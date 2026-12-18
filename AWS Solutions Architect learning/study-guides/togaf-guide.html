@@ -1,0 +1,1484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Enterprise Architecture &amp; TOGAF Visual Study Guide</title>
+<meta name="claude:search" content="A visual study guide to enterprise architecture and the TOGAF Standard, 10th Edition. Learners follow animated diagrams of the Architecture Development Method (ADM) cycle and every phase from Preliminary to Architecture Change Management, requirements management, stakeholder management, architecture principles, gap analysis, transition architectures, architecture governance and compliance, the content framework, building blocks, the Enterprise Continuum and repository, plus capability maps, value streams, portfolio rationalisation and ArchiMate. They use a deliverable-to-phase explorer, browse a glossary and take practice tests in the style of the TOGAF Enterprise Architecture Foundation and Practitioner exams.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same field-guide workbench as the SAA study kit: sticky top bar, module rail on the left, one module at a time. */
+:root{
+  --bg:#f2f5f8; --surface:#ffffff; --surface-2:#e8edf3; --ink:#15233b; --muted:#5b6981; --line:#cbd5e1;
+  --accent:#dd6a14; --accent-soft:#fde5d0; --on-accent:#ffffff;
+  --teal:#0f7f6e; --teal-soft:#d3efe8; --blue:#2a5db0; --blue-soft:#dde8f8;
+  --violet:#7346c0; --violet-soft:#ebe3f8; --red:#c23a3a; --red-soft:#f8dddd; --gold:#a87a00; --gold-soft:#f8ecc8;
+  --code-bg:#101a2b; --code-ink:#dfe7f3; --code-c:#8b9bb4; --code-k:#ffb27a; --code-s:#7fdcc8;
+  --font-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  --r:14px; --shadow:0 1px 2px rgba(21,35,59,.06), 0 6px 20px rgba(21,35,59,.06);
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1522; --surface:#162033; --surface-2:#1d2a41; --ink:#e7edf6; --muted:#9aa7bd; --line:#2e3c55;
+  --accent:#f28c3d; --accent-soft:#3c2817; --on-accent:#1b1006;
+  --teal:#3fc4ab; --teal-soft:#14322d; --blue:#7ea7ee; --blue-soft:#1b2b49;
+  --violet:#b595ef; --violet-soft:#2a2143; --red:#f07575; --red-soft:#3b1d22; --gold:#e6bd4d; --gold-soft:#352b12;
+  --code-bg:#0a111c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1522; --surface:#162033; --surface-2:#1d2a41; --ink:#e7edf6; --muted:#9aa7bd; --line:#2e3c55;
+  --accent:#f28c3d; --accent-soft:#3c2817; --on-accent:#1b1006;
+  --teal:#3fc4ab; --teal-soft:#14322d; --blue:#7ea7ee; --blue-soft:#1b2b49;
+  --violet:#b595ef; --violet-soft:#2a2143; --red:#f07575; --red-soft:#3b1d22; --gold:#e6bd4d; --gold-soft:#352b12;
+  --code-bg:#0a111c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
+[hidden]{display:none!important}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+code,.mono{font-family:var(--font-mono);font-size:.86em}
+:not(pre)>code{background:var(--surface-2);padding:1px 6px;border-radius:6px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--font-mono);font-weight:600;font-size:.82rem;letter-spacing:-.04em}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:999px;overflow-x:auto;max-width:100%}
+.tab{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--muted);white-space:nowrap}
+.tab[aria-current="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.prog{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:700}
+.prog-bar{width:90px;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .5s}
+.chip-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;cursor:pointer}
+.chip-btn:hover{border-color:var(--accent)}
+a.chip-btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:640px){.home-link{font-size:0;padding:5px 10px}.home-link::before{content:"← Guides";font-size:.82rem}}
+@media (max-width:620px){.prog{display:none}}
+
+.shell{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+.learn{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.rail-h{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 10px 8px}
+.rail a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.93rem}
+.rail a:hover{background:var(--surface-2)}
+.rail a[aria-current="true"]{background:var(--surface);box-shadow:var(--shadow)}
+.rail .num{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--surface-2);color:var(--muted);font-family:var(--font-mono)}
+.rail a.done .num{background:var(--teal);color:var(--surface)}
+.rail a[aria-current="true"] .num{background:var(--accent);color:var(--on-accent)}
+@media (max-width:880px){
+  .learn{grid-template-columns:minmax(0,1fr);gap:16px}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .rail-h{display:none}
+  .rail a{flex:none;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+}
+
+.module{display:flex;flex-direction:column;gap:28px;min-width:0}
+.mod-head{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+.mod-head h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.12rem;color:var(--muted);max-width:68ch}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.dtag{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue)}
+.sec-h{font-size:1.3rem;margin-bottom:-12px}
+
+.analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
+.analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
+.analogy h3{font-size:1.05rem;margin-bottom:4px}
+.analogy p{max-width:70ch}
+
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fig-head h3{font-size:1.05rem}
+.fig-sub{font-size:.85rem;color:var(--muted)}
+.fig-body{padding:16px 18px;overflow-x:auto}
+.fig-body svg{display:block;width:100%;min-width:640px;height:auto}
+.fig-cap{padding:12px 18px 16px;font-size:.92rem;color:var(--muted);border-top:1px dashed var(--line)}
+.fig-cap b{color:var(--ink)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--accent);color:var(--on-accent);font-weight:800;padding:9px 16px;border-radius:10px;cursor:pointer;font-size:.92rem;min-height:40px}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.sel,.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.stepper{border-top:1px solid var(--line);padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;height:100%;text-align:left;font-size:.92rem;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.steps button.cur{border-color:var(--accent);background:var(--accent-soft)}
+.steps .sn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:.8rem}
+svg [data-s]{transition:opacity .25s}
+svg.focus [data-s]{opacity:.14}
+svg.focus [data-s].on{opacity:1}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0;border-top:4px solid var(--c,var(--line))}
+.card h4{font-size:1.02rem}
+.card p,.card li{font-size:.93rem;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.remember{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.box-rem,.box-trap{border-radius:var(--r);padding:16px 20px}
+.box-rem{background:var(--teal-soft)} .box-trap{background:var(--red-soft)}
+.box-rem h4,.box-trap h4{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.box-rem h4{color:var(--teal)} .box-trap h4{color:var(--red)}
+.box-rem ul,.box-trap ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.box-rem li,.box-trap li{font-size:.95rem}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+
+.codebox{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--code-bg)}
+.code-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.code-h b{font-size:.9rem}
+.code-h span{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.copy{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:800;cursor:pointer}
+pre.code{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.65;tab-size:4}
+pre.code .c{color:var(--code-c);font-style:italic} pre.code .p{color:var(--code-k);user-select:none} pre.code .s{color:var(--code-s)}
+.code-note{padding:10px 16px;font-size:.88rem;background:var(--surface);border-top:1px solid var(--line);color:var(--muted)}
+.code-note b{color:var(--ink)}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.fact b{display:block;font-family:var(--font-display);font-size:1.7rem;font-weight:800;line-height:1.1}
+.fact span{font-size:.88rem;color:var(--muted)}
+.decoder{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.dec{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dec q{font-weight:800}
+.dec span{font-size:.9rem;color:var(--muted)}
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;counter-reset:rm}
+.roadmap a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.roadmap a:hover{border-color:var(--accent)}
+.roadmap a b{font-family:var(--font-display);font-size:1rem}
+.roadmap a span{font-size:.86rem;color:var(--muted)}
+.roadmap a i{font-style:normal;font-family:var(--font-mono);font-size:.75rem;color:var(--accent);font-weight:600}
+
+.qc{background:var(--surface);border:2px dashed var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.qc-h{font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.qc-q{font-weight:700;font-size:1.02rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 14px;cursor:pointer;font-size:.97rem;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font-weight:800;font-size:.8rem;font-family:var(--font-mono)}
+.opt.picked{border-color:var(--blue);background:var(--blue-soft)} .opt.picked .k{background:var(--blue);color:var(--surface)}
+.opt.right{border-color:var(--teal);background:var(--teal-soft)} .opt.right .k{background:var(--teal);color:var(--surface)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)} .opt.wrong .k{background:var(--red);color:var(--surface)}
+.opt:disabled{cursor:default}
+.explain{border-left:4px solid var(--teal);background:var(--surface-2);padding:12px 16px;border-radius:0 10px 10px 0;font-size:.95rem}
+.explain.bad{border-color:var(--red)}
+.mod-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.learned{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
+.learned input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* widget kit */
+.wg{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wg-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wg label{font-weight:700;font-size:.9rem}
+.wg input[type=range]{accent-color:var(--accent);width:min(320px,100%)}
+.wg select,.wg input[type=text],.wg input[type=number]{font:inherit;font-size:16px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.out{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.94rem}
+.meter{height:12px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:800;font-size:.8rem;background:var(--surface-2)}
+.pill.ok{background:var(--teal-soft);color:var(--teal)} .pill.bad{background:var(--red-soft);color:var(--red)} .pill.warn{background:var(--gold-soft);color:var(--gold)} .pill.info{background:var(--blue-soft);color:var(--blue)}
+.term{background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;border-radius:12px;padding:12px 14px;white-space:pre-wrap;min-height:60px;line-height:1.6;overflow-x:auto}
+.term .c{color:var(--code-c)} .term .g{color:var(--code-s)} .term .r{color:#ff8f8f} .term .y{color:#f5cf6a} .term .k{color:var(--code-k)}
+
+/* animation player (content/anim) */
+.an{display:flex;flex-direction:column;gap:12px}
+.an-stage{overflow-x:auto;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.an-stage:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.an-stage svg{display:block;width:100%;min-width:640px;height:auto}
+.an-t{font-size:13px;font-weight:800} .an-s{font-size:11.5px;fill:var(--muted)} .an-l{font-size:11.5px;font-weight:700}
+.an-note{fill:var(--surface);stroke-width:1.5;stroke-dasharray:5 4}
+.an-bar{fill:var(--line)} .an-wire{stroke-width:1.6;stroke-dasharray:3 5;opacity:.75} .an-path{fill:none;stroke-width:2.4;opacity:.65} .an-dot{stroke:var(--surface);stroke-width:2}
+.an-seg{display:flex;gap:5px}
+.an-seg button{flex:1;height:24px;padding:8px 0;background:none;border:0;cursor:pointer;min-width:0}
+.an-seg button::before{content:none}
+.an-seg button{background:linear-gradient(var(--line),var(--line)) center/100% 8px no-repeat;border-radius:6px}
+.an-seg i{display:block;height:8px;width:0;background:var(--accent);border-radius:4px}
+.an-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.an-cnt{font-weight:800;font-size:.85rem;color:var(--muted);margin-left:auto}
+.an-cap{font-size:1.02rem;line-height:1.55;min-height:5.2em;max-width:78ch}
+.an-cap code,.an-all code{font-family:var(--font-mono);font-size:.88em}
+.an-term{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.6;border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.an-pr{color:var(--code-k)} .an-out{color:var(--code-c)}
+.an-all summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted)} .an-all ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:.94rem}
+.an-idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.an-idx h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px} .an-n{font:700 .78rem var(--font-body);color:var(--muted)}
+.an-links{display:flex;flex-direction:column}
+.an-links button{font:inherit;font-size:.92rem;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:8px 4px 8px 24px;cursor:pointer;position:relative;min-height:38px}
+.an-links button::before{content:"▷";position:absolute;left:3px;color:var(--accent)} .an-links button.seen::before{content:"✓";color:var(--teal);font-weight:800} .an-links button:hover{background:var(--surface-2)}
+.rail-l{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);padding:12px 10px 2px}
+@media(max-width:880px){.rail-l{flex:none;align-self:center;padding:0 4px}}
+.road-l{grid-column:1/-1;font-size:1.05rem;margin-top:8px}
+
+/* SVG language */
+svg text{font-family:var(--font-body);fill:var(--ink)}
+.t-s{font-size:12px} .t-xs{font-size:10.5px} .t-m{font-size:13.5px;font-weight:800} .t-l{font-size:16px;font-weight:800;font-family:var(--font-display)}
+.t-mut{fill:var(--muted)} .t-acc{fill:var(--accent)} .t-teal{fill:var(--teal)} .t-red{fill:var(--red)} .t-blue{fill:var(--blue)} .t-vio{fill:var(--violet)} .t-mono{font-family:var(--font-mono)}
+.node{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.node-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.node-teal{fill:var(--teal-soft);stroke:var(--teal);stroke-width:2}
+.node-vio{fill:var(--violet-soft);stroke:var(--violet);stroke-width:2}
+.node-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-width:2}
+.node-gold{fill:var(--gold-soft);stroke:var(--gold);stroke-width:2}
+.node-red{fill:var(--red-soft);stroke:var(--red);stroke-width:2}
+.node-ghost{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.zn{stroke-width:1.6;fill-opacity:.45}
+.zn-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-dasharray:8 5}
+.zn-vio{fill:var(--violet-soft);stroke:var(--violet)}
+.zn-teal{fill:var(--teal-soft);stroke:var(--teal)}
+.zn-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:6 4}
+.zn-gold{fill:var(--gold-soft);stroke:var(--gold);stroke-dasharray:5 4}
+.zn-gray{fill:var(--surface-2);stroke:var(--muted);stroke-dasharray:3 4}
+.zn-red{fill:var(--red-soft);stroke:var(--red);stroke-dasharray:8 5}
+.zchip{fill:var(--surface);stroke-width:1.2}
+.zt{font:800 10.5px var(--font-body)}
+.wire{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4}
+.flow{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-dasharray:7 7;animation:flow .9s linear infinite}
+.flow-teal{stroke:var(--teal)} .flow-blue{stroke:var(--blue)} .flow-vio{stroke:var(--violet)} .flow-red{stroke:var(--red);animation:none;stroke-dasharray:none} .flow-gold{stroke:var(--gold)}
+.pkt{fill:var(--accent)} .pkt-teal{fill:var(--teal)} .pkt-blue{fill:var(--blue)} .pkt-vio{fill:var(--violet)} .pkt-gold{fill:var(--gold)}
+.lchip{fill:var(--surface);stroke:var(--line)} .ltxt{font:700 10px var(--font-body)}
+.nbadge{fill:var(--accent)} .nbt{font:800 10px var(--font-body);fill:var(--on-accent)}
+.mk-a{fill:var(--accent)} .mk-t{fill:var(--teal)} .mk-b{fill:var(--blue)} .mk-v{fill:var(--violet)} .mk-r{fill:var(--red)} .mk-m{fill:var(--muted)} .mk-g{fill:var(--gold)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.blink{animation:pulse 1.6s ease-in-out infinite}
+body.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+/* concepts A-Z */
+.gl-wrap{display:flex;flex-direction:column;gap:18px}
+.gl-tools{position:sticky;top:58px;z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.gl-search{font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.gl-search:focus{border-color:var(--accent);outline:none}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.cats button{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.cats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.gl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.gl-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.gl h4{font-size:1.05rem}
+.gl .badge{flex:none;font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.gl p{font-size:.93rem}
+.gl pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.8rem;padding:9px 12px;border-radius:10px;overflow-x:auto;white-space:pre}
+.gl .tip{font-size:.86rem;color:var(--muted);border-left:3px solid var(--teal);padding-left:10px}
+.gl-empty{padding:30px;text-align:center;color:var(--muted);background:var(--surface);border-radius:var(--r);border:1px dashed var(--line)}
+@media (max-width:880px){.gl-tools{position:static}}
+
+/* practice */
+.practice{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow)}
+.setup h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800}
+.field{display:flex;flex-direction:column;gap:8px}
+.field .lab{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.92rem;text-align:left}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg button small{display:block;font-weight:600;font-size:.76rem;opacity:.75}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qprog{height:8px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+.qtext{font-size:1.08rem;font-weight:700;line-height:1.5}
+.qtext pre,.rev-body pre{background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;font-weight:400;padding:10px 12px;border-radius:10px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+.timer{font-family:var(--font-mono);font-weight:600;background:var(--surface-2);padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.timer.low{background:var(--red-soft);color:var(--red)}
+.qnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.score-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:560px){.score-hero{grid-template-columns:minmax(0,1fr)}}
+.ring svg{width:150px;height:150px;min-width:0}
+.dbar{display:grid;grid-template-columns:200px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:.9rem;font-weight:700}
+.dbar .bar{height:12px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.dbar .bar i{display:block;height:100%;background:var(--accent)}
+.dbar .v{font-family:var(--font-mono);text-align:right;font-size:.82rem}
+@media (max-width:560px){.dbar{grid-template-columns:minmax(0,1fr) 60px}.dbar .bar{grid-column:1/-1;order:3}}
+details.rev{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px}
+details.rev summary{cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:flex-start;list-style:none}
+details.rev summary::-webkit-details-marker{display:none}
+.mark{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--surface)}
+.mark.ok{background:var(--teal)} .mark.no{background:var(--red)}
+.rev-body{padding-top:10px;display:flex;flex-direction:column;gap:8px;font-size:.93rem}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.stack{display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-a"/></marker>
+<marker id="m-t" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-t"/></marker>
+<marker id="m-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-b"/></marker>
+<marker id="m-v" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-v"/></marker>
+<marker id="m-r" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-r"/></marker>
+<marker id="m-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-m"/></marker>
+<marker id="m-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-g"/></marker>
+</defs></svg>
+
+<header class="top"><div class="top-in">
+  <a class="brand" href="#m-overview"><span class="brand-mark" aria-hidden="true">EA</span><span>TOGAF Study Kit</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="#m-overview" id="tabLearn">Learn</a>
+    <a class="tab" href="#concepts" id="tabGloss">Concepts A–Z</a>
+    <a class="tab" href="#practice" id="tabPractice">Practice test</a>
+  </nav>
+  <div class="top-right">
+    <a class="chip-btn home-link" href="index.html" title="Back to the study library">← All guides</a>
+    <div class="prog" aria-label="Modules marked as learned"><span id="progTxt"></span><div class="prog-bar"><i id="progBar"></i></div></div>
+    <button class="chip-btn" id="motionBtn" type="button" aria-pressed="false">Pause animations</button>
+  </div>
+</div></header>
+
+<main class="shell">
+  <div id="viewLearn" class="learn"><nav class="rail" id="rail" aria-label="Modules"></nav><article class="module" id="mod" aria-live="polite"></article></div>
+  <div id="viewGloss" hidden><div class="gl-wrap">
+    <div class="mod-head"><div class="eyebrow">Concepts A–Z</div><h2 id="glTitle">Every concept in one place</h2><p class="lede" id="glLede"></p></div>
+    <div class="gl-tools"><input class="gl-search" id="glQ" type="search" placeholder="Search concepts, commands, keywords…" aria-label="Search concepts"><div class="cats" id="glCats" role="group" aria-label="Filter by category"></div><div class="small muted" id="glCount" aria-live="polite"></div></div>
+    <div id="glList" class="stack"></div>
+  </div></div>
+  <div id="viewPractice" hidden><div class="practice" id="practiceRoot"></div></div>
+</main>
+
+<script>
+window.GUIDE={
+id:"togaf-guide",title:"Enterprise Architecture & TOGAF Visual Study Guide",brand:"TOGAF Study Kit",mark:"EA",
+search:"A visual study guide to enterprise architecture and the TOGAF Standard, 10th Edition. Learners follow animated diagrams of the Architecture Development Method (ADM) cycle and every phase from Preliminary to Architecture Change Management, requirements management, stakeholder management, architecture principles, gap analysis, transition architectures, architecture governance and compliance, the content framework, building blocks, the Enterprise Continuum and repository, plus capability maps, value streams, portfolio rationalisation and ArchiMate. They use a deliverable-to-phase explorer, browse a glossary and take practice tests in the style of the TOGAF Enterprise Architecture Foundation and Practitioner exams.",
+railTitle:"EA & TOGAF modules",
+conceptsTitle:"Enterprise architecture & TOGAF terms A–Z",
+conceptsLede:"ADM phases, deliverables, governance and content terms. Search by term, for example <b>Phase E</b>, <b>building block</b> or <b>architecture contract</b>.",
+practiceTitle:"TOGAF practice test",
+practiceLede:"Questions in the style of the TOGAF Enterprise Architecture Foundation exam, with some Practitioner-style scenarios. Check The Open Group's current exam details before you book.",
+domains:{ea:"EA fundamentals",adm:"ADM phases",gov:"Governance & requirements",content:"Content & repository",prac:"Practice & techniques"},
+modules:[
+{id:"overview",title:"Enterprise architecture: align the whole organisation's change",short:"Overview",
+lede:"Enterprise architecture (EA) describes how an organisation's business, data, applications and technology fit together today, where they should be tomorrow, and the roadmap between. TOGAF is the most widely used framework for doing it.",
+blocks:[
+{facts:[["ADM","the TOGAF method: a cycle of 10 phases"],["4","architecture domains: business, data, application, technology"],["8","modules with animated diagrams"],["40","practice questions"]]},
+{h:"Big ideas"},
+{decoder:[["Strategy to execution","EA connects business strategy to the projects that implement it, so investment goes to what matters."],["Baseline → target → roadmap","Describe where you are, where you want to be, and the transition steps between."],["Iterate and tailor","TOGAF is a toolkit, not a checklist. Tailor the ADM to your organisation and iterate."],["Stakeholders first","Architecture exists to answer stakeholders' concerns, using views they understand."],["Governance keeps it real","Architecture contracts and compliance reviews ensure projects follow the agreed design."],["Reuse via the repository","Store standards, building blocks and past architectures so each project doesn't start from zero."]]},
+{h:"Your route"},{roadmap:true},
+{cards:[{h:"Builds on",c:"accent",p:"Solution Architecture (designing one solution) and System Design. EA zooms out to the whole portfolio and multi-year change."},{h:"Certifications",c:"teal",li:["TOGAF Enterprise Architecture Foundation (knowledge, multiple choice)","TOGAF Enterprise Architecture Practitioner (scenario-based, open book)","ArchiMate 3 Foundation / Practitioner","Check exam formats on The Open Group's site: they change between editions"]},{h:"Practise",c:"blue",li:["Draw a business capability map for a company you know","Write 5 architecture principles in TOGAF format","Do a gap analysis for a small change","Read the TOGAF Standard's ADM chapters alongside this guide"]}]}
+]},
+
+{id:"ea",title:"What enterprise architecture is and why it matters",short:"EA basics",blurb:"Domains, frameworks, EA vs solution architecture, value.",
+lede:"EA looks across the whole enterprise rather than one project. It reduces duplication, manages risk and guides investment by showing how capabilities, processes, data, applications and technology connect.",
+tags:["enterprise","architecture domains","TOGAF","Zachman","EA value"],
+analogy:{icon:"🏙️",t:"A city plan",p:"Individual architects design buildings; the city plan decides zones, roads, utilities and rules so the buildings work together. Without it, every building brings its own power station."},
+blocks:[
+{fig:{t:"The four architecture domains (BDAT)",sub:"TOGAF's layers, from business down to technology",steps:["Business architecture: strategy, governance, organisation, capabilities, value streams and key processes.","Data architecture: the structure of logical and physical data assets and how they're managed.","Application architecture: the individual applications, their interactions and relationships to business processes.","Technology architecture: the software and hardware infrastructure (platforms, networks, cloud) supporting applications and data.","Each lower layer serves the one above; EA keeps them aligned and traces technology spend back to business capabilities."],
+svg:S=>{const L=[["Business","strategy · capabilities · value streams · processes","node-acc","1"],["Data","entities · data stores · ownership · flows","node-blue","2"],["Application","applications · interfaces · services","node-teal","3"],["Technology","platforms · cloud · networks · devices","node-vio","4"]];let o="";
+L.forEach((l,i)=>{o+=S.box(60,20+i*68,560,56,l[0],l[1],l[2],l[3]);if(i<3)o+=S.line([[340,76+i*68],[340,86+i*68]],"wire","5");});
+o+=S.box(650,40,150,230,"EA aligns\nthe layers","trace cost &\nrisk to\ncapabilities","node-gold","5");
+o+=S.raw(S.txt(340,305,"Data + Application = Information Systems Architectures (Phase C)","t-s t-mut","middle"),"2 3");
+return S.svg(820,320,o,"Business, data, application and technology architecture domains stacked, aligned by enterprise architecture");}}},
+{table:{head:["Framework","What it is","Use"],rows:[["TOGAF Standard (10th Ed.)","Method (ADM) + content framework + guidance","Most popular end-to-end EA framework"],["Zachman Framework","A 6×6 classification schema (what/how/where/who/when/why × perspectives)","Organising architecture descriptions; not a method"],["ArchiMate","Modelling language for EA (Open Group)","Diagrams across layers, pairs well with TOGAF"],["FEAF / DoDAF","Government and defence frameworks","Public-sector EA"],["BIZBOK","Business architecture body of knowledge","Capabilities and value streams"]]}},
+{cards:[{h:"EA vs solution architecture",c:"blue",li:["EA: whole enterprise, multi-year, portfolio and standards","SA: one solution, months, delivery-focused","EA sets context and guardrails; SA works within them","Good EAs stay close to delivery"]},{h:"Value of EA",c:"teal",li:["Fewer duplicate systems and lower cost","Faster, safer change (reuse, standards)","Better investment decisions (roadmaps)","Risk and compliance visibility","Smoother mergers and acquisitions"]},{h:"TOGAF 10 structure",c:"gold",p:"The 10th Edition splits into the TOGAF Fundamental Content (the core: ADM, techniques, content, capability) and the TOGAF Series Guides (guidance on topics like agile, security, digital, business architecture)."}]}
+],
+remember:["EA spans business, data, application and technology (BDAT).","TOGAF = method (ADM) + content + capability guidance.","Zachman classifies; TOGAF provides a method; ArchiMate is the modelling language."],
+traps:["Calling Zachman a method (it's a taxonomy).","Treating EA as an ivory tower producing documents nobody uses."],
+qc:[{q:"Which TOGAF domain covers infrastructure and platforms?",o:["Business","Data","Application","Technology"],a:3,e:"Technology architecture."},{q:"Zachman Framework is best described as:",o:["A development method","A classification schema for architecture artefacts","A modelling language","A certification"],a:1,e:"Ontology, not method."}]},
+
+{id:"adm",title:"The Architecture Development Method (ADM)",short:"ADM cycle",blurb:"The phases, requirements at the centre, iteration and tailoring.",
+lede:"The ADM is TOGAF's core: a repeatable cycle for developing and governing architecture. Requirements management sits at the centre, feeding and taking input from every phase.",
+tags:["ADM","Preliminary","Phases A–H","requirements management","iteration"],
+analogy:{icon:"🔄",t:"A planning cycle for a city",p:"Set up the planning office (Preliminary), agree the vision, design each district, plan projects, oversee construction, then watch for change and start again. The residents' requests (requirements) feed every step."},
+blocks:[
+{fig:{t:"The ADM cycle",sub:"Ten phases with requirements management at the centre",steps:["Preliminary: prepare the organisation — scope, principles, framework tailoring, governance and the architecture capability.","A Architecture Vision → B Business → C Information Systems (data, application) → D Technology: define baseline and target, and the gaps.","E Opportunities & Solutions → F Migration Planning: group gaps into work packages, transition architectures and a prioritised roadmap.","G Implementation Governance → H Architecture Change Management: oversee projects through architecture contracts, then manage change and decide when to start a new cycle.","Requirements Management is central: every phase can raise, change or consume requirements, which are stored and tracked."],
+svg:S=>{const P=[["Prelim","",410,20,"node-ghost","1"],["A","Vision",410,70,"node-acc","2"],["B","Business",560,110,"node-acc","2"],["C","Info Systems",620,185,"node-acc","2"],["D","Technology",560,260,"node-acc","2"],["E","Opps & Solutions",410,295,"node-blue","3"],["F","Migration",260,260,"node-blue","3"],["G","Impl. Gov.",200,185,"node-vio","4"],["H","Change Mgmt",260,110,"node-vio","4"]];let o="";
+P.forEach((p,i)=>{if(i===0)o+=S.box(p[2]-60,p[3]-12,120,36,"Preliminary","",p[4],p[5],{rx:18});else o+=S.box(p[2]-55,p[3]-10,110,46,p[0]+" · "+p[1],"",p[4],p[5],{rx:23});});
+o+=S.box(330,150,160,90,"Requirements\nManagement","centre of the ADM","node-red","5");
+o+=S.line("M465,95 C510,95 530,100 540,108","flow","2")+S.line("M610,156 C630,165 630,172 625,180","flow","2")+S.line("M610,232 C600,245 590,252 580,258","flow","2")+S.line("M505,290 C480,300 470,305 465,308","flow","3")+S.line("M355,305 C320,300 300,295 290,290","flow","3")+S.line("M240,258 C220,240 210,232 205,230","flow","4")+S.line("M215,182 C225,160 235,150 250,145","flow","4")+S.line("M315,110 C340,95 350,90 355,90","flow","4");
+return S.svg(820,330,o,"ADM cycle: Preliminary, phases A to H around a central Requirements Management");}}},
+{table:{head:["Iteration cycle","Phases","Purpose"],rows:[["Architecture Capability","Preliminary, A","Establish and adjust the architecture practice"],["Architecture Development","B, C, D (and A)","Develop baseline and target architectures"],["Transition Planning","E, F","Create the roadmap and migration plan"],["Architecture Governance","G, H","Govern implementation and change"]]}},
+{cards:[{h:"Tailoring",c:"teal",li:["Adapt terminology, phases and deliverables to your organisation","Integrate with project, portfolio and agile methods","Skip, merge or reorder where it makes sense — consciously"]},{h:"Scoping an effort",c:"blue",li:["Breadth: which parts of the enterprise","Depth: how detailed","Time period: horizon of the target","Architecture domains: which of BDAT"]},{h:"Architecture landscape levels",c:"violet",li:["Strategic architecture: long-term, enterprise-wide direction","Segment architecture: a portfolio or business area","Capability architecture: a specific capability increment"]}]}
+],
+remember:["Preliminary + phases A–H, with Requirements Management at the centre.","Four iteration cycles: capability, development, transition planning, governance.","Tailor the ADM; scope by breadth, depth, time and domains."],
+traps:["Treating the ADM as strictly sequential waterfall.","Forgetting Requirements Management is central and continuous."],
+qc:[{q:"What sits at the centre of the ADM?",o:["Phase A","Requirements Management","Phase G","The Architecture Board"],a:1,e:"It interacts with all phases."},{q:"Which phases form the Transition Planning iteration?",o:["B and C","E and F","G and H","Preliminary and A"],a:1,e:"Opportunities & Solutions and Migration Planning."}]},
+
+{id:"vision",title:"Preliminary, Phase A and stakeholders",short:"Preliminary & Vision",blurb:"Principles, Request for Architecture Work, Statement of Architecture Work, stakeholder maps.",
+lede:"Before designing anything, set up how architecture is done (Preliminary) and agree what this cycle will achieve (Phase A Architecture Vision). Stakeholder management and principles run through both.",
+tags:["architecture principles","Request for Architecture Work","Architecture Vision","Statement of Architecture Work","stakeholder map","business scenario"],
+analogy:{icon:"🧭",t:"Agreeing an expedition plan",p:"Before the trek: pick the rules of the team (principles), agree where you're going and why (vision), who's paying and who must be kept happy (stakeholders), and sign off the plan (statement of work)."},
+blocks:[
+{widget:{t:"Deliverable → phase explorer",sub:"Click a TOGAF deliverable to see where it's created and what it's for. A common exam topic.",
+html:`<div class="wg-row" id="dpBtns" style="flex-wrap:wrap"></div><div class="out" id="dpOut">Pick a deliverable.</div>`,
+init(root,{$,$$,esc}){const D=[["Architecture Principles","Preliminary","Rules and guidelines that inform how the enterprise uses IT assets (name, statement, rationale, implications)."],["Request for Architecture Work","Input to Phase A (from the sponsor)","Triggers the ADM cycle: sponsor, goals, constraints, budget."],["Statement of Architecture Work","Phase A","Defines scope and approach of the architecture project; signed off by the sponsor. Reviewed in later phases."],["Architecture Vision","Phase A","High-level aspirational view of the target and its value, to win stakeholder buy-in."],["Communications Plan","Phase A","How and when to engage each stakeholder group."],["Architecture Definition Document","Phases B, C, D (updated in E, F)","The core architectural artefacts: baseline, target and gaps across domains."],["Architecture Requirements Specification","Phases B, C, D (updated in E, F)","Measurable criteria the implementation must meet: requirements, constraints, interoperability, service contracts."],["Architecture Roadmap","Phases B–D (initial), finalised in E & F","Work packages and transition architectures over time."],["Implementation and Migration Plan","Phase F (started in E)","Schedule of projects, dependencies, costs and benefits to deliver the roadmap."],["Architecture Contract","Phase G","Joint agreement between architecture and development partners on deliverables, quality and fitness for purpose."],["Compliance Assessment","Phase G","Review of projects against the architecture."],["Change Request","Phase H (and Requirements Management)","Proposal to change the architecture; may trigger a new ADM cycle."],["Requirements Impact Assessment","Requirements Management","Assesses the impact of new or changed requirements on the architecture."]];
+$("#dpBtns",root).innerHTML=D.map((d,i)=>`<button class="chip-btn" data-i="${i}">${esc(d[0])}</button>`).join("");
+$$("[data-i]",root).forEach(b=>b.addEventListener("click",()=>{$$("[data-i]",root).forEach(x=>x.style.borderColor="");b.style.borderColor="var(--accent)";const d=D[+b.dataset.i];$("#dpOut",root).innerHTML=`<b>${esc(d[0])}</b><br>Where: <span class="pill">${esc(d[1])}</span><br><br>${esc(d[2])}`;}));}}},
+{fig:{t:"Stakeholder power/interest grid",sub:"A Phase A technique: who to engage, and how",steps:["List stakeholders and their concerns: CFO (cost), CIO (risk, standards), business unit heads (capabilities), regulators, delivery teams, end users.","High power, high interest → KEY PLAYERS: manage closely, involve in decisions (CIO, sponsor).","High power, low interest → KEEP SATISFIED: brief concisely on what matters to them (CFO).","Low power, high interest → KEEP INFORMED: regular updates, use their insight (delivery teams, users).","Low power, low interest → MONITOR: minimal effort. Each stakeholder gets viewpoints and views tailored to their concerns."],
+svg:S=>S.svg(820,310,
+S.line("M80,290 L80,20","wire","1")+S.line("M80,290 L760,290","wire","1")+S.raw(S.txt(50,160,"Power ↑","t-s","middle"),"1")+S.raw(S.txt(420,308,"Interest →","t-s","middle"),"1")+
+S.box(430,30,320,110,"Key players","manage closely\nsponsor · CIO","node-red","2")+
+S.box(100,30,310,110,"Keep satisfied","brief concisely\nCFO · board","node-gold","3")+
+S.box(430,160,320,110,"Keep informed","regular updates\ndelivery teams · users","node-teal","4")+
+S.box(100,160,310,110,"Monitor","minimal effort","node-ghost","5"),
+"Power-interest grid with key players, keep satisfied, keep informed and monitor quadrants")}},
+{table:{head:["Principle component","Example"],rows:[["Name","Data is an asset"],["Statement","Data is an asset with value to the enterprise and is managed accordingly"],["Rationale","Accurate, timely data drives decisions; duplicates cost money and cause errors"],["Implications","Data owners are appointed; data quality is measured; shared data stores are preferred over copies"]]}},
+{cards:[{h:"Preliminary phase outputs",c:"blue",li:["Organisational model for EA (roles, budget, governance)","Tailored architecture framework","Architecture principles","Initial Architecture Repository","Request for Architecture Work (often)"]},{h:"Phase A steps",c:"accent",li:["Establish the project; identify stakeholders and concerns","Confirm business goals, drivers and constraints","Evaluate capabilities and readiness for change","Define scope; develop the vision (business scenarios help)","Identify risks; develop the Statement of Architecture Work and get approval"]},{h:"Business scenarios",c:"teal",p:"A technique to discover requirements: describe the problem, environment, objectives, human and computer actors, roles and responsibilities, refined until the business problem and its solution are clear."}]}
+],
+remember:["Principles have name, statement, rationale, implications.","Request for Architecture Work triggers Phase A; Statement of Architecture Work is its signed-off scope.","Use the power/interest grid to plan stakeholder engagement."],
+traps:["Confusing Request for (input) with Statement of (output) Architecture Work.","Writing principles without implications."],
+qc:[{q:"Which deliverable is the signed-off scope and approach of an architecture project?",o:["Request for Architecture Work","Statement of Architecture Work","Architecture Contract","Change Request"],a:1,e:"Produced in Phase A."},{q:"Where are architecture principles first established?",o:["Phase G","Preliminary phase","Phase F","Phase H"],a:1,e:"Reviewed again in Phase A."}]},
+
+{id:"domains",title:"Phases B, C and D: Business, Information Systems and Technology",short:"Phases B–D",blurb:"Baseline, target, gap analysis, viewpoints, candidate roadmap components.",
+lede:"Phases B, C and D follow the same pattern for each domain: describe the baseline and target, analyse gaps, define roadmap components, assess impacts and review with stakeholders.",
+tags:["baseline","target","gap analysis","viewpoint","view","Architecture Definition Document"],
+analogy:{icon:"🏠",t:"Renovating a house, room by room",p:"For each room you note what's there now (baseline), what you want (target), and the difference (gaps): walls to remove, sockets to add. You do the structure first, then wiring, then plumbing."},
+blocks:[
+{fig:{t:"The common steps in Phases B, C and D",sub:"Same pattern for each architecture domain",steps:["Select reference models, viewpoints and tools appropriate to the stakeholders' concerns.","Develop the Baseline Architecture description (as-is) — only as far as needed to support the target.","Develop the Target Architecture description (to-be).","Perform gap analysis: what's in the target but missing in the baseline (new), what's eliminated, what changes.","Define candidate roadmap components, resolve impacts across the landscape, hold a formal stakeholder review, finalise and update the Architecture Definition Document and Requirements Specification."],
+svg:S=>{const P=[["Select views","reference models\n· viewpoints","node-ghost","1"],["Baseline","as-is","node-blue","2"],["Target","to-be","node-acc","3"],["Gap analysis","new · eliminated\n· changed","node-red","4"],["Roadmap parts","review · ADD +\nARS updated","node-teal","5"]];let o="";
+P.forEach((p,i)=>{const x=20+i*160;o+=S.box(x,80,145,90,p[0],p[1],p[2],p[3]);if(i<4)o+=S.line([[x+145,125],[x+158,125]],"flow",String(i+2));});
+o+=S.raw(S.txt(410,220,"Phase B: Business · Phase C: Data + Application · Phase D: Technology","t-s t-mut","middle"),"1");
+o+=S.raw(S.txt(410,250,"Baseline-first or target-first order is a tailoring choice","t-xs t-mut","middle"),"2 3");
+return S.svg(820,270,o,"Common steps for phases B, C and D: select viewpoints, baseline, target, gap analysis, roadmap components and review");}}},
+{table:{head:["Gap analysis matrix","Target: CRM-new","Target: Data platform","Eliminated"],rows:[["Baseline: CRM-legacy","Replaced (migrate data)","—","✓ eliminated"],["Baseline: Excel reports","—","Replaced","✓ eliminated"],["Baseline: ERP","Integrate","Feed data","Retained"],["New (no baseline)","—","✓ new: must be built","—"]]}},
+{cards:[{h:"Phase B — Business",c:"accent",li:["Business capabilities and value streams","Organisation, roles, processes","Business services and information","Often the most important domain: drives the rest"]},{h:"Phase C — Information Systems",c:"blue",li:["Data architecture: entities, data management, lifecycle, security","Application architecture: applications, interfaces, services","May be done in either order (data or application first)"]},{h:"Phase D — Technology",c:"violet",li:["Platforms, infrastructure, networks, cloud services","Technology standards and portfolio","Maps application components to technology components"]}]},
+{cards:[{h:"Viewpoints and views",c:"teal",p:"A viewpoint is the template for a perspective (who it's for, which concerns, which notation). A view is what you produce from it for a specific system. E.g. a \"security viewpoint\" yields a security view of the CRM."},{h:"Interoperability",c:"gold",p:"Define how systems share information and services across domains: degrees of interoperability (business, information, technical) are captured in the Architecture Requirements Specification."}]}
+],
+remember:["B, C, D share steps: viewpoints → baseline → target → gaps → roadmap components → review.","Gap analysis finds new, eliminated and changed elements.","Viewpoint = template; view = the produced representation."],
+traps:["Over-describing the baseline in exhaustive detail.","Mixing up viewpoint and view."],
+qc:[{q:"Which phase covers both data and application architecture?",o:["Phase B","Phase C","Phase D","Phase E"],a:1,e:"Information Systems Architectures."},{q:"A component appears in the target but not the baseline. Gap analysis classes it as:",o:["Eliminated","New / to be developed or procured","Retained","Irrelevant"],a:1,e:"A gap to fill."}]},
+
+{id:"transition",title:"Phases E and F: Opportunities, Solutions and Migration Planning",short:"Phases E–F",blurb:"Work packages, transition architectures, roadmap and migration plan.",
+lede:"Phase E turns gaps into work packages and decides how to deliver them (build, buy, reuse), grouping them into transition architectures. Phase F prioritises, costs and schedules them into an Implementation and Migration Plan.",
+tags:["work package","transition architecture","consolidated gaps","Architecture Roadmap","Implementation and Migration Plan","business value"],
+analogy:{icon:"🧩",t:"Planning a house move in stages",p:"You list everything to change (gaps), bundle jobs that belong together (work packages), decide which rooms are usable at each stage (transition states), then book the trades in the right order (migration plan)."},
+blocks:[
+{fig:{t:"From gaps to a migration plan",sub:"Phases E and F",steps:["Phase E consolidates gaps from B, C and D into one list, with dependencies and interoperability requirements.","Determine solution approach per gap: reuse, buy (COTS/SaaS), build — and identify major work packages.","Group work packages into transition architectures: stable, valuable intermediate states (Transition 1, 2…) on the way to the target.","Phase F assigns business value, cost and risk, prioritises the work, and confirms the Architecture Roadmap.","The Implementation and Migration Plan schedules projects with resources and dependencies, coordinated with portfolio management; the architecture evolution cycle and lessons are documented."],
+svg:S=>{let o="";o+=S.box(20,40,170,100,"Consolidated gaps","from B · C · D\n+ dependencies","node-red","1");
+o+=S.box(220,40,170,100,"Work packages","reuse · buy · build","node-blue","2");
+const T=[["Baseline","node-ghost"],["Transition 1","node-gold"],["Transition 2","node-gold"],["Target","node-acc"]];T.forEach((t,i)=>{o+=S.box(20+i*200,190,170,56,t[0],"",t[1],"3");if(i<3)o+=S.line([[190+i*200,218],[218+i*200,218]],"flow","3");});
+o+=S.box(430,30,370,120,"Phase F","value · cost · risk → prioritise\nArchitecture Roadmap (final)\nImplementation & Migration Plan","node-teal","4 5");
+o+=S.line([[190,90],[218,90]],"flow","2")+S.line([[390,90],[428,90]],"flow","4")+S.line("M305,140 L305,188","wire","3");
+o+=S.raw(S.txt(410,280,"Each transition state delivers value on its own","t-s t-acc","middle"),"3");
+return S.svg(820,300,o,"Consolidated gaps become work packages grouped into transition architectures, prioritised into a roadmap and migration plan");}}},
+{table:{head:["Phase","Key outputs"],rows:[["E – Opportunities & Solutions","Consolidated gaps, solutions and dependencies; work packages; transition architectures; draft Implementation and Migration Plan; Architecture Roadmap (updated)"],["F – Migration Planning","Finalised Architecture Roadmap; finalised Implementation and Migration Plan; Architecture Definition Document and Requirements Specification updated; implementation governance model; change requests for the architecture capability"]]}},
+{cards:[{h:"Readiness for change",c:"gold",li:["Business transformation readiness assessment (started in Phase A)","Vision, desire, need, funding, skills, governance","Low readiness → more transition steps, change management"]},{h:"Phase E is the first implementation-focused phase",c:"blue",p:"It moves from \"what the architecture is\" to \"how we'll deliver it\": the first place delivery options, vendors and project structure are considered."},{h:"Link to portfolio management",c:"teal",p:"Phase F coordinates with the enterprise's portfolio and project management, budgeting and change management, so the plan becomes funded projects."}]}
+],
+remember:["E: consolidate gaps, work packages, transition architectures.","F: prioritise by value, cost, risk; finalise roadmap and migration plan.","Transition architectures are stable, valuable intermediate states."],
+traps:["Planning only the end state with no transitions.","Ignoring readiness for change."],
+qc:[{q:"In which phase are work packages first identified and grouped into transition architectures?",o:["Phase B","Phase E","Phase G","Preliminary"],a:1,e:"Opportunities & Solutions."},{q:"The Implementation and Migration Plan is finalised in:",o:["Phase A","Phase D","Phase F","Phase H"],a:2,e:"Migration Planning."}]},
+
+{id:"governance",title:"Phases G and H, Requirements Management and governance",short:"Governance",blurb:"Architecture contracts, compliance, change management, Architecture Board.",
+lede:"Architecture only matters if it's implemented. Phase G governs projects through architecture contracts and compliance reviews; Phase H manages changes; requirements are tracked centrally throughout.",
+tags:["Architecture Contract","compliance review","Architecture Board","change management","requirements repository","dispensation"],
+analogy:{icon:"👷",t:"A building inspector",p:"The approved plans (architecture) become a contract with the builder. Inspectors check the work at key stages (compliance reviews). If the owner wants a new extension, it goes through a change request — small tweaks are simplified, big ones restart the planning."},
+blocks:[
+{fig:{t:"Governing implementation and change",sub:"Phases G, H and Requirements Management",steps:["Phase G: confirm scope and priorities with development teams, then sign Architecture Contracts that define what must be delivered and how it must conform.","Compliance reviews check projects against the architecture; the Architecture Board can grant a dispensation (time-limited exception) where justified.","Phase H monitors technology and business changes and assesses change requests.","Change classification: simplification change (handled by change management), incremental change (may be handled in Phase H or by a partial re-run), re-architecting change (new ADM cycle, starting with a Request for Architecture Work).","Requirements Management stores requirements in a repository, assesses impact of changes (Requirements Impact Assessment) and feeds every phase."],
+svg:S=>S.svg(820,310,
+S.box(20,30,200,80,"Phase G","Architecture Contracts\nwith delivery teams","node-vio","1")+
+S.box(20,140,200,80,"Compliance review","+ dispensations by\nArchitecture Board","node-gold","2")+
+S.box(270,30,200,80,"Phase H","monitor change ·\nassess change requests","node-blue","3")+
+S.zone(510,20,290,200,"Change classification","zn-gray","4")+S.box(525,50,260,45,"Simplification → change mgmt","","node-teal","4")+S.box(525,105,260,45,"Incremental → H or partial cycle","","node-gold","4")+S.box(525,160,260,45,"Re-architecting → new ADM cycle","","node-red","4")+
+S.box(150,245,520,56,"Requirements Management: repository · impact assessment · feeds every phase","","node-red","5")+
+S.line("M120,110 L120,138","flow","2")+S.line([[220,70],[268,70]],"flow","3")+S.line([[470,70],[508,90]],"flow","4"),
+"Phase G contracts and compliance with dispensations, Phase H change assessment with three change classes, central requirements management")}},
+{table:{head:["Compliance level","Meaning"],rows:[["Irrelevant","The implementation has no features in common with the architecture spec"],["Consistent","Has some features in common, implemented per spec, but not all spec features are implemented"],["Compliant","Some features not in the spec, but all spec features are implemented per spec"],["Conformant","All spec features implemented per spec, plus some features not in the spec"],["Fully conformant","Full correspondence between spec and implementation"],["Non-conformant","Some spec features are implemented NOT in accordance with the spec"]]}},
+{cards:[{h:"Architecture Board",c:"violet",li:["Cross-organisation body overseeing architecture","Approves architectures, contracts and dispensations","Ensures consistency and compliance","Resolves ambiguities and conflicts"]},{h:"Architecture governance",c:"blue",li:["Framework of controls, processes and accountability","Discipline, transparency, independence, accountability, responsibility, fairness","Repository of decisions and compliance records"]},{h:"Requirements Management",c:"red",p:"It doesn't create requirements itself; it manages them: identifying, storing, prioritising, assessing the impact of changes and keeping every phase working from the same baseline."}]}
+],
+remember:["G: Architecture Contracts + compliance reviews; Board grants dispensations.","H: simplification / incremental / re-architecting changes.","Requirements Management is central and continuous."],
+traps:["Mixing up 'compliant' and 'conformant'.","Thinking Requirements Management is a one-off phase."],
+qc:[{q:"Which document is the joint agreement between architecture and development partners?",o:["Statement of Architecture Work","Architecture Contract","Architecture Vision","Change Request"],a:1,e:"Phase G."},{q:"A change requires a fundamental redesign. TOGAF classifies it as:",o:["Simplification","Incremental","Re-architecting, triggering a new ADM cycle","Irrelevant"],a:2,e:"New cycle via Request for Architecture Work."}]},
+
+{id:"content",title:"Content framework, building blocks and the repository",short:"Content & repository",blurb:"Deliverables, artifacts, ABBs/SBBs, Enterprise Continuum, Architecture Repository.",
+lede:"TOGAF classifies what architecture produces (deliverables, artifacts, building blocks), how it's stored (Architecture Repository) and how it relates to generic and industry models (Enterprise Continuum).",
+tags:["deliverable","artifact","building block","ABB","SBB","Enterprise Continuum","Architecture Repository","content metamodel"],
+analogy:{icon:"📚",t:"A library and a parts catalogue",p:"Deliverables are the signed-off books, artifacts are the chapters (catalogues, matrices, diagrams), and building blocks are the reusable parts in the catalogue. The repository is the library; the continuum shelves things from generic to organisation-specific."},
+blocks:[
+{fig:{t:"The Enterprise Continuum",sub:"From generic to organisation-specific",steps:["The Architecture Continuum classifies architectures from Foundation (generic, e.g. a technical reference model) → Common Systems (e.g. security, network) → Industry (e.g. banking, telecom) → Organisation-Specific.","The Solutions Continuum does the same for solutions: Foundation Solutions → Common Systems Solutions → Industry Solutions → Organisation-Specific Solutions.","Moving right adds specificity; moving left generalises for reuse. Architectures guide and support solutions.","Architecture Building Blocks (ABBs) describe required capability (what, technology-agnostic); Solution Building Blocks (SBBs) are the products or components that implement them (how, with vendor/product).","Everything is stored in the Architecture Repository: Architecture Metamodel, Architecture Capability, Architecture Landscape, Standards Library (also called Standards Information Base), Reference Library, Governance Log (plus Architecture Requirements and Solutions Landscape)."],
+svg:S=>{let o="";const A=["Foundation","Common Systems","Industry","Organisation-Specific"];
+o+=S.zone(20,20,780,90,"Architecture Continuum","zn-blue","1");A.forEach((a,i)=>o+=S.box(40+i*190,50,170,46,a,"","node-blue","1",{rx:6}));
+o+=S.zone(20,125,780,90,"Solutions Continuum","zn-teal","2");A.forEach((a,i)=>o+=S.box(40+i*190,155,170,46,a+" Sol.","","node-teal","2",{rx:6}));
+o+=S.raw(S.txt(410,235,"← generalise for reuse · · · · · add specificity →","t-s t-mut","middle"),"3");
+o+=S.box(40,250,350,56,"ABB: \"identity management\"","what's needed (agnostic)","node-acc","4")+S.box(430,250,350,56,"SBB: \"Product X SSO, configured\"","how it's met (specific)","node-gold","4")+S.line([[390,278],[428,278]],"flow","4");
+o+=S.raw(S.txt(410,18,"All stored in the Architecture Repository","t-xs t-vio","middle"),"5");
+return S.svg(820,320,o,"Enterprise Continuum with architecture and solutions continua from foundation to organisation-specific, ABB realised by SBB");}}},
+{table:{head:["Term","Meaning","Example"],rows:[["Deliverable","Contractually specified, formally reviewed and signed-off work product","Architecture Definition Document"],["Artifact","Architectural work product describing an aspect: catalogue, matrix or diagram","Application portfolio catalogue; application/function matrix; network diagram"],["Building block","Potentially reusable component of business, IT or architectural capability","CRM capability; API gateway"],["ABB","Architecture building block: required capability, guides SBBs","\"Customer data management\""],["SBB","Solution building block: product or custom implementation","\"Salesforce configured for EU\""]]}},
+{cards:[{h:"Architecture Repository (6 classes + 2)",c:"blue",li:["Architecture Metamodel (tailored framework)","Architecture Capability (processes, roles)","Architecture Landscape (strategic, segment, capability)","Standards Library (also called Standards Information Base)","Reference Library","Governance Log","+ Architecture Requirements Repository, Solutions Landscape"]},{h:"Content metamodel",c:"violet",p:"Defines the entities (actor, role, business service, application component, technology component, data entity…) and their relationships, so artifacts are consistent and traceable."},{h:"TRM and III-RM",c:"gold",p:"Classic TOGAF reference models (now in Series Guides): the Technical Reference Model (foundation platform services) and the Integrated Information Infrastructure Reference Model (boundaryless information flow)."}]}
+],
+remember:["Deliverables contain artifacts (catalogues, matrices, diagrams) that describe building blocks.","ABB = what is needed; SBB = how it's implemented.","Enterprise Continuum: foundation → common systems → industry → organisation-specific."],
+traps:["Swapping ABB and SBB.","Calling every diagram a deliverable."],
+qc:[{q:"Which is a Solution Building Block?",o:["\"Payment processing capability\"","A specific payment gateway product configured for the enterprise","An architecture principle","A stakeholder"],a:1,e:"SBBs are concrete implementations."},{q:"Artifacts are classified as:",o:["Plans, budgets, contracts","Catalogues, matrices and diagrams","Phases A–H","ABBs only"],a:1,e:"The three artifact types."}]},
+
+{id:"practice",title:"EA in practice: capabilities, portfolios, ArchiMate and agile",short:"EA in practice",blurb:"Capability maps, value streams, TIME portfolio, ArchiMate, agile EA.",
+lede:"Real EA teams use a handful of techniques every week: capability maps to talk strategy, value streams to show how value flows, portfolio assessments to rationalise applications, and ArchiMate to model across layers — all at an agile pace.",
+tags:["capability map","value stream","heat map","TIME","ArchiMate","agile EA"],
+analogy:{icon:"🗺️",t:"A map of what the business does",p:"A capability map is like a map of a country's regions: stable, independent of who governs them. You colour regions to show where to invest, like a weather map of priorities."},
+blocks:[
+{fig:{t:"A capability heat map driving investment",sub:"Insurance company, level-1 and level-2 capabilities",steps:["Capabilities describe WHAT the business does (not how or who): Customer Management, Policy Administration, Claims, Finance.","Break them into level-2 capabilities: Claims → First Notice of Loss, Assessment, Fraud Detection, Settlement.","Heat-map by strategic importance and current maturity: red = important and weak (invest), green = fine.","Map applications to capabilities to find duplication (three claims systems) and gaps (no fraud analytics).","The heat map drives the roadmap and portfolio decisions: invest in fraud detection, consolidate claims systems."],
+svg:S=>{let o="";const C=[["Customer Mgmt",["Onboarding","Service","Retention"]],["Policy Admin",["Quote","Issue","Renew"]],["Claims",["FNOL","Assessment","Fraud","Settlement"]],["Finance",["Billing","Ledger","Reporting"]]];
+const heat={"Fraud":"node-red","Assessment":"node-gold","Retention":"node-gold","FNOL":"node-teal","Settlement":"node-gold"};
+C.forEach((c,i)=>{const x=20+i*198;o+=S.box(x,20,185,46,c[0],"","node-acc","1");c[1].forEach((s,j)=>o+=S.box(x+10,80+j*48,165,40,s,"",heat[s]&&true?heat[s]:"node","2 3",{rx:6}));});
+o+=S.box(410,260,390,46,"3 claims apps → consolidate; no fraud analytics → invest","","node-red","4 5");
+o+=S.raw(S.txt(200,285,"red = invest · amber = improve · green = fine","t-xs t-mut","middle"),"3");
+return S.svg(820,320,o,"Capability map with level-1 and level-2 capabilities heat-mapped, showing fraud as invest and claims app duplication");}}},
+{table:{head:["TIME quadrant","Business value","Technical fit","Action"],rows:[["Tolerate","Low","High","Keep running with minimal investment"],["Invest","High","High","Enhance and extend"],["Migrate","High","Low","Move to a better platform or replace"],["Eliminate","Low","Low","Retire and decommission"]]}},
+{cards:[{h:"ArchiMate in one breath",c:"violet",li:["Layers: Strategy, Business, Application, Technology, Physical, Implementation & Migration","Aspects: active structure (who), behaviour (what they do), passive structure (what's acted on)","Relationships: composition, aggregation, assignment, realisation, serving, access, flow, triggering…","Open Group standard; complements TOGAF"]},{h:"Agile EA",c:"teal",li:["Just enough, just in time architecture","Architecture runway and enabler epics (SAFe)","Guardrails and paved roads instead of approval gates","Architects embedded with teams; lightweight ADRs","TOGAF Series Guide on agile shows how the ADM fits"]},{h:"Value streams",c:"gold",p:"End-to-end stages that create value for a stakeholder (e.g. \"Acquire insurance\": explore → quote → buy → onboard). Map capabilities to each stage to see which ones enable value."}]}
+],
+remember:["Capabilities = what the business does; heat-map them to guide investment.","TIME: tolerate, invest, migrate, eliminate.","ArchiMate models across layers; agile EA uses guardrails and just-in-time architecture."],
+traps:["Mixing capabilities with org units or processes.","Heavyweight EA documents that delivery teams never read."],
+qc:[{q:"An application has high business value but poor technical fit. TIME says:",o:["Tolerate","Invest","Migrate","Eliminate"],a:2,e:"Move it to a better platform."},{q:"A business capability describes:",o:["Who does the work","What the business does, independent of how or who","A software product","A project"],a:1,e:"Stable over time."}]}
+],
+
+conceptCats:{ea:"EA basics",adm:"ADM",del:"Deliverables",gov:"Governance",content:"Content",prac:"Practice"},
+concepts:[
+["Enterprise architecture","ea","Description of an organisation's structure and change across business, data, application and technology.",""],
+["TOGAF Standard","ea","The Open Group's EA framework; 10th Edition splits Fundamental Content and Series Guides.",""],
+["BDAT domains","ea","Business, Data, Application, Technology architectures.",""],
+["Zachman Framework","ea","6×6 classification schema for architecture artefacts.",""],
+["ArchiMate","ea","Open Group modelling language for EA.",""],
+["Stakeholder / concern","ea","Party with interests in the architecture / their key interest.",""],
+["Viewpoint / view","ea","Template for a perspective / its realisation for a system.",""],
+["ADM","adm","Architecture Development Method: TOGAF's iterative cycle.",""],
+["Preliminary phase","adm","Prepare the organisation: framework, principles, capability.",""],
+["Phase A – Architecture Vision","adm","Scope, stakeholders, vision, Statement of Architecture Work.",""],
+["Phase B – Business Architecture","adm","Baseline/target business architecture and gaps.",""],
+["Phase C – Information Systems","adm","Data and application architectures.",""],
+["Phase D – Technology Architecture","adm","Platforms and infrastructure.",""],
+["Phase E – Opportunities & Solutions","adm","Work packages and transition architectures.",""],
+["Phase F – Migration Planning","adm","Prioritised Implementation and Migration Plan.",""],
+["Phase G – Implementation Governance","adm","Architecture Contracts and compliance.",""],
+["Phase H – Architecture Change Mgmt","adm","Manage changes; trigger new cycles.",""],
+["Requirements Management","adm","Central, continuous management of requirements.",""],
+["Gap analysis","adm","Comparing baseline and target to find what to add, remove, change.",""],
+["Transition architecture","adm","Stable intermediate state between baseline and target.",""],
+["Iteration cycles","adm","Capability, development, transition planning, governance.",""],
+["Request for Architecture Work","del","Sponsor's request that triggers Phase A.",""],
+["Statement of Architecture Work","del","Signed-off scope and approach (Phase A).",""],
+["Architecture Vision","del","High-level target and value proposition (Phase A).",""],
+["Architecture Definition Document","del","Core architecture content across domains (B–D).",""],
+["Architecture Requirements Specification","del","Measurable criteria for implementation (B–D).",""],
+["Architecture Roadmap","del","Work packages and transitions over time.",""],
+["Implementation and Migration Plan","del","Scheduled projects to deliver the roadmap (F).",""],
+["Architecture Contract","del","Agreement with development partners (G).",""],
+["Change Request","del","Proposal to change the architecture (H).",""],
+["Architecture principle","gov","Name, statement, rationale, implications.",""],
+["Architecture Board","gov","Body overseeing architecture and approving dispensations.",""],
+["Compliance review","gov","Checking projects against the architecture.",""],
+["Dispensation","gov","Time-limited approved exception to the architecture.",""],
+["Conformant vs compliant","gov","All spec + extras / all spec features implemented, some extras.",""],
+["Architecture governance","gov","Controls and accountability over architecture.",""],
+["Deliverable / artifact","content","Signed-off work product / catalogue, matrix or diagram.",""],
+["Building block (ABB / SBB)","content","Reusable capability: required (ABB) or implemented (SBB).",""],
+["Enterprise Continuum","content","Classification from foundation to organisation-specific.",""],
+["Architecture Repository","content","Store for metamodel, capability, landscape, standards, reference library, governance log.",""],
+["Content metamodel","content","Entities and relationships used in architecture content.",""],
+["Standards Library (also called Standards Information Base)","content","Repository of standards the enterprise follows.",""],
+["Business capability","prac","What the business does, independent of how/who.",""],
+["Value stream","prac","End-to-end stages delivering value to a stakeholder.",""],
+["Capability heat map","prac","Capabilities coloured by importance/maturity.",""],
+["TIME model","prac","Tolerate, Invest, Migrate, Eliminate for app portfolios.",""],
+["Business scenario","prac","Technique to discover and document business requirements.",""],
+["Agile architecture / runway","prac","Just-enough architecture enabling near-term features.",""]
+],
+
+bank:[
+{d:"ea",q:"Which TOGAF domains make up the Information Systems Architectures?",o:["Business and technology","Data and application","Application and technology","Business and data"],a:1,e:"Phase C."},
+{d:"ea",q:"The Zachman Framework is:",o:["A method like the ADM","A classification schema (ontology) for descriptive representations","A modelling language","A governance board"],a:1,e:"Classification, not process."},
+{d:"ea",q:"ArchiMate is:",o:["A cloud provider","An Open Group modelling language for enterprise architecture","A TOGAF phase","A certification body"],a:1,e:"Complements TOGAF."},
+{d:"ea",q:"A view is:",o:["A template for perspectives","A representation of a system from the perspective of related concerns, created using a viewpoint","A stakeholder","A deliverable type"],a:1,e:"Viewpoint = template; view = instance."},
+{d:"ea",q:"TOGAF 10th Edition separates content into:",o:["Levels 1 and 2","Fundamental Content and Series Guides","Parts I–VII only","Foundation and Practitioner"],a:1,e:"Modular structure."},
+{d:"ea",q:"Which is a primary benefit of EA?",o:["Writing code faster individually","Aligning IT investment with business strategy and reducing duplication","Replacing project management","Eliminating governance"],a:1,e:"Strategy to execution."},
+{d:"adm",q:"Which phase establishes the architecture capability and principles?",o:["Phase A","Preliminary","Phase G","Phase H"],a:1,e:"Prepare the organisation."},
+{d:"adm",q:"The Statement of Architecture Work is produced in:",o:["Preliminary","Phase A","Phase E","Phase G"],a:1,e:"Phase A, signed by the sponsor."},
+{d:"adm",q:"What triggers the start of an ADM cycle?",o:["Architecture Contract","Request for Architecture Work","Compliance assessment","Change log"],a:1,e:"From the sponsor."},
+{d:"adm",q:"Phases B, C and D share which steps? Choose 2.",o:["Develop baseline and target descriptions","Perform gap analysis","Sign Architecture Contracts","Grant dispensations"],a:[0,1],e:"Common pattern across domains."},
+{d:"adm",q:"In which phase are transition architectures first defined?",o:["Phase B","Phase E","Phase G","Phase H"],a:1,e:"Opportunities & Solutions."},
+{d:"adm",q:"Phase F's main output:",o:["Architecture Vision","Finalised Implementation and Migration Plan and Architecture Roadmap","Architecture principles","Architecture Contracts"],a:1,e:"Migration Planning."},
+{d:"adm",q:"Architecture Contracts are created in:",o:["Phase A","Phase D","Phase G","Phase H"],a:2,e:"Implementation Governance."},
+{d:"adm",q:"Which phase decides whether a change needs a new ADM cycle?",o:["Phase E","Phase F","Phase G","Phase H"],a:3,e:"Architecture Change Management."},
+{d:"adm",q:"Phase E is described as:",o:["The first phase concerned with implementation: how the architecture will be delivered","A governance phase","The business phase","Optional only"],a:0,e:"Moves toward delivery."},
+{d:"adm",q:"Which iteration cycle contains phases E and F?",o:["Architecture Capability","Architecture Development","Transition Planning","Architecture Governance"],a:2,e:"Transition Planning."},
+{d:"adm",q:"Gap analysis in TOGAF identifies:",o:["Only budget gaps","Elements to add, eliminate or change between baseline and target","Staff shortages only","Network gaps only"],a:1,e:"Core technique."},
+{d:"adm",q:"Business scenarios are mainly used to:",o:["Price projects","Discover and document business requirements","Design networks","Approve dispensations"],a:1,e:"Often in Phase A."},
+{d:"gov",q:"Requirements Management in the ADM:",o:["Is a one-time step after Phase H","Is central and continuous, interacting with all phases","Only applies in Phase B","Creates requirements itself"],a:1,e:"It manages, not originates, requirements."},
+{d:"gov",q:"Who grants dispensations from the architecture?",o:["Any developer","The Architecture Board","The vendor","Requirements Management"],a:1,e:"Time-limited exceptions."},
+{d:"gov",q:"All features in the spec are implemented according to it, plus extra features not in the spec. Compliance level?",o:["Compliant","Conformant","Fully conformant","Consistent"],a:1,e:"Conformant = full spec + extras."},
+{d:"gov",q:"Some spec features are implemented contrary to the spec. Level?",o:["Consistent","Irrelevant","Non-conformant","Compliant"],a:2,e:"Violates the spec."},
+{d:"gov",q:"An architecture principle includes:",o:["Name, statement, rationale, implications","Owner and budget only","Phase and deliverable","Vendor and product"],a:0,e:"Standard four parts."},
+{d:"gov",q:"A simplification change in Phase H is normally handled:",o:["By a new ADM cycle","Through change management techniques","By the Architecture Contract","It's ignored"],a:1,e:"Re-architecting changes need a new cycle."},
+{d:"gov",q:"The stakeholder power/interest grid quadrant for high power, high interest:",o:["Monitor","Keep informed","Keep satisfied","Key players (manage closely)"],a:3,e:"Engage fully."},
+{d:"gov",q:"Architecture governance characteristics include:",o:["Secrecy","Discipline, transparency, independence, accountability, responsibility, fairness","Speed only","Vendor control"],a:1,e:"TOGAF lists these."},
+{d:"content",q:"A catalogue, matrix and diagram are types of:",o:["Deliverable","Artifact","Building block","Phase"],a:1,e:"Artifact types."},
+{d:"content",q:"Which is formally reviewed and signed off?",o:["Artifact","Deliverable","Building block","View"],a:1,e:"Deliverables are contractual."},
+{d:"content",q:"An Architecture Building Block:",o:["Is a vendor product","Describes required capability and guides solution building blocks","Is a project plan","Is a stakeholder"],a:1,e:"What, not how."},
+{d:"content",q:"The Enterprise Continuum classifies assets from:",o:["Cheap to expensive","Foundation → Common Systems → Industry → Organisation-Specific","Phase A to H","Old to new"],a:1,e:"Generic to specific."},
+{d:"content",q:"Where are standards the enterprise must comply with held?",o:["Governance Log","Standards Library (also called Standards Information Base)","Reference Library","Architecture Contract"],a:1,e:"Part of the Architecture Repository."},
+{d:"content",q:"Which is NOT a class of the Architecture Repository?",o:["Architecture Landscape","Reference Library","Governance Log","Project Gantt Chart"],a:3,e:"Gantt charts aren't a repository class."},
+{d:"content",q:"The content metamodel defines:",o:["Exam questions","Entities (actors, services, components…) and their relationships","Budgets","Phases"],a:1,e:"Consistency and traceability."},
+{d:"content",q:"Architecture Landscape is divided into:",o:["Strategic, Segment and Capability architectures","Gold, silver, bronze","Phases","Domains only"],a:0,e:"Levels of detail and scope."},
+{d:"prac",q:"A business capability map shows:",o:["The org chart","What the business does, independent of organisation, process or technology","Server racks","Project budgets"],a:1,e:"Stable abstraction."},
+{d:"prac",q:"High business value, poor technical fit application (TIME):",o:["Tolerate","Invest","Migrate","Eliminate"],a:2,e:"Re-platform or replace."},
+{d:"prac",q:"Low business value, low technical fit:",o:["Invest","Tolerate","Migrate","Eliminate"],a:3,e:"Retire."},
+{d:"prac",q:"A value stream is:",o:["A cash-flow report","End-to-end stages that create value for a stakeholder","A data pipeline","A Kafka topic"],a:1,e:"Map capabilities to stages."},
+{d:"prac",q:"Agile EA typically favours:",o:["Big up-front design only","Just-enough architecture, guardrails and an architecture runway","No architecture","Annual approval gates"],a:1,e:"Enable flow, not block it."},
+{d:"prac",q:"In ArchiMate, which layer contains application components and services?",o:["Business","Application","Technology","Motivation"],a:1,e:"Application layer."}
+]
+};
+
+;(G=>{
+G.modules.push({id:"metamodel",title:"Under the hood: content metamodel, building blocks and phase artefacts",short:"Metamodel & artefacts",blurb:"Core metamodel entities, ABBs vs SBBs, catalogs/matrices/diagrams per phase, gap analysis, stakeholder grid, readiness.",
+lede:"Exam questions and real EA work both hinge on precise vocabulary: which entity links to which, whether something is an ABB or an SBB, which phase produces which catalog or matrix, and how gap analysis feeds the roadmap. This module is the detailed reference.",
+tags:["Content Metamodel","ABB","SBB","catalog","matrix","diagram","gap analysis","stakeholder map","Business Transformation Readiness","capability-based planning"],
+analogy:{icon:"🗂️",t:"A city's planning archive",p:"The metamodel is the archive's index card format: every building, road and utility is recorded with the same fields and links. Building blocks are standard designs (\"a 3-bed house\") versus the actual product chosen (\"Acme Homes model 3B\")."},
+blocks:[
+{fig:{t:"The core Content Metamodel (simplified)",sub:"How entities connect across Business, Data, Application and Technology",steps:["Business architecture: an Actor performs a Role; an Organization Unit contains Actors. Business Services are realised by Processes and Functions, governed by Drivers, Goals, Objectives and Measures from the Motivation extension.","Data architecture: Data Entities are logically grouped into Logical Data Components and physically realised by Physical Data Components.","Application architecture: Information System Services are realised by Logical Application Components, implemented by Physical Application Components that create/read/update/delete Data Entities.","Technology architecture: Technology Services are provided by Logical Technology Components, realised by Physical Technology Components (platforms, devices) that host applications.","Cross-cutting: Principles, Requirements, Constraints, Assumptions, Gaps and Work Packages link the layers and feed the roadmap in Phases E and F."],
+svg:S=>S.svg(820,330,
+S.zone(20,20,780,70,"Business","zn-gold","1")+S.box(40,40,120,40,"Actor → Role","","node-gold","1",{rx:6})+S.box(180,40,150,40,"Business Service","","node-gold","1",{rx:6})+S.box(350,40,170,40,"Process / Function","","node-gold","1",{rx:6})+S.box(540,40,240,40,"Driver · Goal · Objective","","node","1",{rx:6})+
+S.zone(20,100,780,60,"Data","zn-blue","2")+S.box(40,115,200,35,"Data Entity","","node-blue","2",{rx:6})+S.box(260,115,240,35,"Logical → Physical Data Comp.","","node-blue","2",{rx:6})+
+S.zone(20,170,780,60,"Application","zn-teal","3")+S.box(40,185,230,35,"Info System Service","","node-teal","3",{rx:6})+S.box(290,185,300,35,"Logical → Physical App Component","","node-teal","3",{rx:6})+
+S.zone(20,240,780,60,"Technology","zn-vio","4")+S.box(40,255,230,35,"Technology Service","","node-vio","4",{rx:6})+S.box(290,255,320,35,"Logical → Physical Tech Component","","node-vio","4",{rx:6})+
+S.box(630,175,170,120,"Principles\nRequirements\nGaps\nWork Packages","","node-red","5")+
+S.line("M440,220 L440,253","flow flow-vio","4")+S.line("M440,150 L440,183","flow flow-teal","3")+S.line("M255,80 L150,113","flow flow-blue","2"),
+"Content Metamodel layers: business entities, data entities and components, application services and components, technology services and components, with cross-cutting principles, requirements, gaps and work packages")}},
+{table:{head:["Phase","Key catalogs","Key matrices","Key diagrams"],rows:[["Preliminary","Principles catalog","—","—"],["A Vision","Stakeholder catalog","Stakeholder map matrix","Value chain, Solution concept, Business model"],["B Business","Organization/Actor, Role, Business Service/Function, Location, Process/Event/Control/Product, Contract/Measure","Business interaction, Actor/Role","Business footprint, Functional decomposition, Process flow, Goal/Objective/Service, Business capability map"],["C Data","Data entity/Data component","Data entity/Business function, Application/Data","Conceptual/Logical data, Data dissemination, Data lifecycle, Data security, Data migration"],["C Application","Application portfolio, Interface","Application/Organization, Role/Application, Application/Function, Application interaction","Application communication, Application & user location, Application use-case, Process/Application realization"],["D Technology","Technology standards, Technology portfolio","Application/Technology","Environments & locations, Platform decomposition, Networked computing/hardware"],["E Opportunities","—","—","Project context, Benefits"],["Requirements Mgmt","Requirements catalog","—","—"]]}},
+{table:{head:["Concept","Definition","Exam tip"],rows:[["Architecture Building Block (ABB)","Capability-level, technology-aware but product-neutral description (what's needed)","Defined in Phases B–D; guide SBB selection"],["Solution Building Block (SBB)","Product- or vendor-specific implementation of ABBs","Identified in Phase E (and refined in F/G)"],["Gap analysis","Matrix of Baseline ABBs (rows) vs Target ABBs (columns): eliminated, new, retained","Gaps become work packages; check intentional vs accidental omissions"],["Stakeholder grid","Power × interest: keep satisfied, key players, minimal effort, keep informed","Stakeholder management in Phase A, revisited throughout"],["Business Transformation Readiness Assessment","Rates readiness factors (vision, desire, sponsorship, skills, funding…)","Started in Phase A, used in E/F planning"],["Capability-based planning","Plan and deliver by business capability increments across projects","Architecture definition increments → Transition Architectures"],["Architecture Contract","Joint agreement between architecture and development partners on deliverables and quality","Created in Phase G (Implementation Governance)"],["Compliance levels","Irrelevant, Consistent, Compliant, Conformant, Fully Conformant, Non-conformant","Six levels; know the order"]]}},
+{cards:[{h:"TOGAF Standard, 10th Edition structure",c:"blue",li:["Fundamental Content: Introduction & Core Concepts, ADM, ADM Techniques, Applying the ADM, Architecture Content, Enterprise Architecture Capability & Governance","Series Guides: practical guidance (e.g. business architecture, security, agile, digital)","Modular: fundamentals change slowly, guides evolve faster"]},{h:"Certifications",c:"gold",li:["TOGAF Enterprise Architecture Foundation (formerly Level 1): concepts and terminology, closed book","TOGAF Enterprise Architecture Practitioner (formerly Level 2): scenario-based, apply the ADM, gradient scoring","Check The Open Group site for current question counts, timing and pass marks before booking"]},{h:"Iteration cycles",c:"teal",li:["Architecture Context: Preliminary + A","Architecture Definition: B, C, D (and E, F)","Transition Planning: E and F","Architecture Governance: G and H (+ Requirements Management)"]}]}
+],
+remember:["Metamodel: Business → Data → Application → Technology, each logical → physical, linked by services.","ABBs (what, product-neutral) in B–D; SBBs (how, product-specific) from Phase E.","Gap analysis: baseline vs target building blocks → gaps → work packages → roadmap."],
+traps:["Calling a vendor product an ABB.","Placing the Architecture Contract in Phase F (it's created in G)."],
+qc:[{q:"\"PostgreSQL 16 on Amazon RDS\" is best classified as:",o:["An ABB","An SBB","A principle","A capability"],a:1,e:"Product-specific implementation."},{q:"Which artefact maps applications to the data entities they use?",o:["Application/Data matrix","Stakeholder catalog","Value chain diagram","Principles catalog"],a:0,e:"Phase C."}]});
+G.concepts.push(
+["Content Metamodel","content","Defines entities and relationships for architecture content.",""],
+["Actor / Role","content","Person/system performing a role in the business.",""],
+["Business Service","content","Service exposed by the business, realised by processes.",""],
+["Information System Service","content","Automated service supporting business services.",""],
+["Logical vs physical component","content","Product-neutral grouping vs concrete implementation.",""],
+["Architecture Building Block","del","Product-neutral capability building block.",""],
+["Solution Building Block","del","Product-specific implementation of ABBs.",""],
+["Catalog / matrix / diagram","del","The three artefact kinds in the metamodel.",""],
+["Gap analysis matrix","adm","Baseline vs target building blocks.",""],
+["Stakeholder power/interest grid","prac","Classifies stakeholders for engagement.",""],
+["Business Transformation Readiness","adm","Assessment of the organisation's ability to change.",""],
+["Capability-based planning","adm","Plan by business capability increments.",""],
+["Iteration cycles","adm","Context, definition, transition planning, governance.",""],
+["Series Guides","ea","Practical guidance documents in TOGAF 10.",""],
+["Compliance levels","gov","Irrelevant → Fully Conformant, plus Non-conformant.",""]
+);
+G.domains.internals="Metamodel & artefacts";
+G.bank.push(
+{d:"internals",q:"In which phase are Solution Building Blocks first identified?",o:["Phase B","Phase C","Phase E","Phase H"],a:2,e:"Opportunities and Solutions."},
+{d:"internals",q:"In gap analysis, a building block in the baseline but not in the target that was intentionally removed is:",o:["A new gap","Eliminated","Retained","A constraint"],a:1,e:"Unintended omissions must be investigated."},
+{d:"internals",q:"Which iteration cycle groups Phases B, C and D?",o:["Architecture Context","Architecture Definition","Transition Planning","Governance"],a:1,e:"Often iterated together."},
+{d:"internals",q:"Stakeholders with high power and low interest should be:",o:["Ignored","Kept satisfied","Key players","Kept informed"],a:1,e:"Power/interest grid."},
+{d:"internals",q:"A Logical Application Component is realised by a:",o:["Business Service","Physical Application Component","Data Entity","Driver"],a:1,e:"Logical → physical pattern."},
+{d:"internals",q:"How many architecture compliance levels does TOGAF define?",o:["3","4","6","8"],a:2,e:"Irrelevant, Consistent, Compliant, Conformant, Fully Conformant, Non-conformant."}
+);
+})(window.GUIDE);
+
+;// Beginner layer helpers. build.js puts this in front of content/basics/<name>.js.
+// fig(title, sub, text): diagram from text. Lines:
+//   id col,row[,span][:steps] Title | sub | colour      box (colour: b t v g r a x, empty = plain)
+//   a>b steps label | colour                            arrow (a-b: line without arrow)
+//   [c0,r0,c1,r1][:steps] Label | colour                zone around cells
+//   1. text                                             explanation of step 1
+// sq(title, sub, text): sequence diagram. First line: "Name|sub ; Name|sub". Then "0>1 step text | colour" or "0! step note".
+// words("Term: meaning\n…"): plain-words list.   Problems go to window.__W and fail the build.
+window.__B=(G=>{
+const W=window.__W=window.__W||[],warn=(t,m)=>W.push(`"${t}": ${m}`);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const CL={b:"node-blue",t:"node-teal",v:"node-vio",g:"node-gold",r:"node-red",a:"node-acc",x:"node-ghost"},FL={b:"flow flow-blue",t:"flow flow-teal",v:"flow flow-vio",g:"flow flow-gold",r:"flow flow-red",w:"wire"},ZN={b:"zn-blue",t:"zn-teal",v:"zn-vio",g:"zn-gold",r:"zn-red",x:"zn-gray"};
+const wrap=(t,n)=>{const o=[];String(t).split(/\s+/).forEach(w=>{const l=o[o.length-1];if(l!==undefined&&(l+" "+w).length<=n)o[o.length-1]=l+" "+w;else o.push(w);});return o;};
+const lines=s=>s.split("\n").map(x=>x.trim()).filter(Boolean);
+const stepsOf=L=>L.filter(x=>/^\d+\.\s/.test(x)).map(x=>x.replace(/^\d+\.\s+/,""));
+const bits=s=>s.split("|").map(x=>x.trim());
+const fig=(t,sub,src)=>{const L=lines(src),steps=stepsOf(L),N={},E=[],Z=[];
+for(const l of L){let m;if(/^\d+\.\s/.test(l))continue;
+if(m=l.match(/^(\w+)([>-])(\w+)(?:\s+([\d,]+))?(?:\s+(.*))?$/)){const p=bits(m[5]||"");let lb=p[0],c=p[1];if(/^\|/.test(lb)){c=lb.slice(1).trim();lb="";}E.push({a:m[1],b:m[3],arrow:m[2]===">",s:m[4]?m[4].split(","):[],label:lb,c:c||""});continue;}
+if(m=l.match(/^\[(\d+),(\d+),(\d+),(\d+)\](?::([\d,]+))?\s*(.*)$/)){const p=bits(m[6]);Z.push({c0:+m[1],r0:+m[2],c1:+m[3],r1:+m[4],s:m[5]?m[5].split(","):null,label:p[0],c:p[1]||"b"});continue;}
+if(m=l.match(/^(\w+)\s+(\d+),(\d+)(?:,(\d+))?(?::([\d,]+))?\s+(.*)$/)){const p=bits(m[6]);N[m[1]]={id:m[1],c:+m[2],r:+m[3],n:+(m[4]||1),s:m[5]?m[5].split(","):[],t:p[0],sub:p[1]||"",k:p[2]||""};continue;}
+warn(t,"can't read line: "+l);}
+E.forEach(e=>{if(!N[e.a]||!N[e.b])warn(t,`unknown box in ${e.a}>${e.b}`);});
+return{fig:{t,sub,steps,svg:S=>{const V=Object.values(N),all=steps.map((_,i)=>String(i+1)),cols=Math.max(...V.map(n=>n.c+n.n)),rows=Math.max(...V.map(n=>n.r))+1;
+const tag=s=>{const u=[...new Set(s)];return(u.length?u:all).join(" ");};
+V.forEach(n=>{n.st=tag([...n.s,...E.filter(e=>e.a===n.id||e.b===n.id).flatMap(e=>e.s)]);});
+// column gap: wide enough for the longest word in a side-by-side label
+const lw=ls=>Math.max(...ls.map(x=>x.length))*6.1+12;
+const hor=E.filter(e=>N[e.a].r===N[e.b].r&&(N[e.a].c+N[e.a].n===N[e.b].c||N[e.b].c+N[e.b].n===N[e.a].c));
+let gx=Z.length?40:34;const minW=cols>5?88:100,maxG=cols>1?(790-cols*minW)/(cols-1):0;
+for(const e of hor){if(!e.label)continue;let n=Math.max(...e.label.split(/\s+/).map(w=>w.length)),best=null;for(let k=n;k<=26;k++){const ls=wrap(e.label,k),g=lw(ls)+(e.s.length===1?18:0)+16;if(g<=maxG&&(!best||ls.length<best.ls.length))best={ls,g};}
+if(!best){const ls=wrap(e.label,n);best={ls,g:lw(ls)+16};if(best.g>maxG+6)warn(t,`label "${e.label}" too wide for the gap`);}e.ls=best.ls;gx=Math.max(gx,Math.min(best.g,maxG));}
+let w=cols>1?(790-(cols-1)*gx)/cols:360;if(cols>1&&w>250){w=250;gx=(790-cols*w)/(cols-1);}const x0=cols>1?15:(820-w)/2;
+V.forEach(n=>{n.w=w*n.n+gx*(n.n-1);n.x=x0+n.c*(w+gx);n.tl=wrap(n.t,Math.floor((n.w-12)/8));n.sl=n.sub?wrap(n.sub,Math.floor((n.w-12)/6.2)):[];n.h0=n.tl.length*16+n.sl.length*14.5+20;if(n.tl.some(l=>l.length*7.9>n.w-4)||n.sl.some(l=>l.length*6.1>n.w-4))warn(t,`text too wide in box "${n.t}"`);});
+const rh=[],gy=[];for(let r=0;r<rows;r++)rh[r]=Math.max(54,...V.filter(n=>n.r===r).map(n=>n.h0));
+E.forEach(e=>{const A=N[e.a],B=N[e.b];e.same=A.r===B.r;e.adj=hor.includes(e);if(!e.adj)e.ls=e.label?wrap(e.label,26):[];});
+for(let r=0;r<rows;r++){let g=Z.length?46:34;E.forEach(e=>{const A=N[e.a],B=N[e.b],lo=Math.min(A.r,B.r);if(!e.same&&lo===r)g=Math.max(g,e.ls.length?e.ls.length*14+34:38);if(e.same&&!e.adj&&A.r===r)g=Math.max(g,e.ls.length*14+36);});if(Z.some(z=>z.r1===r)&&Z.some(z=>z.r0===r+1))g=Math.max(g,62);gy[r]=g;}
+const top=Z.some(z=>z.r0===0)?34:14,ys=[];let y=top;for(let r=0;r<rows;r++){ys[r]=y;y+=rh[r]+gy[r];}
+const lastArc=E.some(e=>e.same&&!e.adj&&N[e.a].r===rows-1),H=y-gy[rows-1]+(lastArc?gy[rows-1]:Z.some(z=>z.r1===rows-1)?22:14);
+V.forEach(n=>{n.h=rh[n.r];n.y=ys[n.r];});
+// spread arrows along each box side
+const side={};const put=(n,sd,e,end,key)=>{(side[n.id+sd]=side[n.id+sd]||[]).push({e,end,key});};
+E.forEach((e,i)=>{const A=N[e.a],B=N[e.b];if(e.same){if(e.adj){const r=A.c<B.c;put(A,r?"R":"L",e,"p",B.y*1e3+i);put(B,r?"L":"R",e,"q",A.y*1e3+i);}else{put(A,"B",e,"p",B.x*1e3+i);put(B,"B",e,"q",A.x*1e3+i);}}
+else if(A.c===B.c&&A.n===B.n&&Math.abs(A.r-B.r)>1&&V.some(n=>n.c<=A.c&&n.c+n.n>A.c&&n.r>Math.min(A.r,B.r)&&n.r<Math.max(A.r,B.r))){e.loop=1;const sd=A.c+A.n===cols&&cols>1?"L":"R";e.sd=sd;put(A,sd,e,"p",B.y*1e3+i);put(B,sd,e,"q",A.y*1e3+i);}
+else{const d=B.r>A.r;put(A,d?"B":"T",e,"p",(B.x+B.w/2)*1e3+i);put(B,d?"T":"B",e,"q",(A.x+A.w/2)*1e3+i);}});
+Object.entries(side).forEach(([k,l])=>{const n=N[k.slice(0,-1)],sd=k.slice(-1);l.sort((a,b)=>a.key-b.key).forEach((o,i)=>{const f=(i+1)/(l.length+1);let px,py;if(sd==="R"||sd==="L"){px=sd==="R"?n.x+n.w:n.x;py=n.y+n.h*f;}else{px=n.x+n.w*f;py=sd==="B"?n.y+n.h:n.y;
+if(l.length===1){const m=N[o.e.a===n.id?o.e.b:o.e.a];const lo=Math.max(n.x+14,m.x+14),hi=Math.min(n.x+n.w-14,m.x+m.w-14);if(n.n!==m.n&&lo<hi)px=Math.max(lo,Math.min(hi,m.n<n.n?m.x+m.w/2:px));}}
+o.e[o.end]=[px,py,sd];});});
+const labs=[];let o="",lab="";
+Z.forEach(z=>{const a=x0+z.c0*(w+gx)-11,b=x0+z.c1*(w+gx)+w+11,yy=ys[z.r0]-19,hh=ys[z.r1]+rh[z.r1]+11-yy;const ins=V.filter(n=>n.c>=z.c0&&n.c<=z.c1&&n.r>=z.r0&&n.r<=z.r1);o+=S.zone(Math.max(3,a),yy,Math.min(817,b)-Math.max(3,a),hh,z.label,ZN[z.c]||"zn-blue",tag(z.s||ins.flatMap(n=>n.st.split(" "))));});
+let arrows="";
+E.forEach(e=>{const[p,q]=[e.p,e.q],g=3;let d,at;const st=tag(e.s);
+if(e.same&&!e.adj){const by=p[1]+gy[N[e.a].r]-12;d=`M${p[0]},${p[1]} C${p[0]},${by+6} ${q[0]},${by+6} ${q[0]},${q[1]+g}`;at=f=>[(1-f)**3*p[0]+3*(1-f)**2*f*p[0]+3*(1-f)*f*f*q[0]+f**3*q[0],(1-f)**3*p[1]+3*(1-f)**2*f*(by+6)+3*(1-f)*f*f*(by+6)+f**3*q[1]];}
+else if(e.loop){const k=(e.sd==="R"?1:-1)*Math.min(gx*1.1,60);d=`M${p[0]},${p[1]} C${p[0]+k},${p[1]} ${q[0]+k},${q[1]} ${q[0]+(k>0?g:-g)},${q[1]}`;at=f=>[(1-f)**3*p[0]+3*(1-f)**2*f*(p[0]+k)+3*(1-f)*f*f*(q[0]+k)+f**3*q[0],(1-f)**3*p[1]+3*(1-f)**2*f*p[1]+3*(1-f)*f*f*q[1]+f**3*q[1]];}
+else{const D=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/D,(q[1]-p[1])/D];d=[[p[0],p[1]],[q[0]-u[0]*g,q[1]-u[1]*g]];at=f=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];}
+arrows+=S.line(d,FL[e.c]||"flow",st,!e.arrow);
+for(let f=.04;f<.97;f+=.04){const[x,yy]=at(f),hit=V.find(n=>n.id!==e.a&&n.id!==e.b&&x>n.x-1&&x<n.x+n.w+1&&yy>n.y-1&&yy<n.y+n.h+1);if(hit){warn(t,`arrow ${e.a}>${e.b} crosses box ${hit.id}`);break;}}
+const num=e.s.length===1?e.s[0]:"";if(!e.ls)e.ls=[];if(!e.ls.length&&!num)return;
+const bw=(e.ls.length?lw(e.ls):0)+(num?18:0),bh=Math.max(17,e.ls.length*14+4);let pos=null,bad=1e9;
+for(const f of[.5,.42,.58,.34,.66,.26,.74,.2,.8]){const c=at(f);const r=[c[0]-bw/2,c[1]-bh/2,bw,bh];const ov=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));const z=labs.reduce((s,l)=>s+ov(r,l)*3,0)+V.reduce((s,n)=>s+ov(r,[n.x,n.y,n.w,n.h]),0)+(r[0]<2||r[0]+bw>818?500:0);if(z<bad){bad=z;pos=r;}if(!z)break;}
+if(bad>60&&e.ls.length)warn(t,`label "${e.label}" overlaps (${Math.round(bad)})`);labs.push(pos);
+const lx=pos[0]+(num?18:0),lwid=lw(e.ls.length?e.ls:[""]);
+lab+=S.raw((num?`<circle cx="${pos[0]+8.5}" cy="${pos[1]+bh/2}" r="8.5" class="nbadge"/><text x="${pos[0]+8.5}" y="${pos[1]+bh/2+3.7}" text-anchor="middle" class="nbt">${num}</text>`:"")+(e.ls.length?`<rect x="${lx}" y="${pos[1]}" width="${lwid}" height="${bh}" rx="5" class="lchip"/>`+e.ls.map((x,i)=>`<text x="${lx+lwid/2}" y="${pos[1]+13+i*14}" text-anchor="middle" class="ltxt" style="font-size:11.5px">${esc(x)}</text>`).join(""):""),st);});
+o+=arrows;V.forEach(n=>{const tot=n.tl.length*16+n.sl.length*14.5;let ty=n.y+n.h/2-tot/2+12.5;const cx=n.x+n.w/2;o+=S.raw(`<rect x="${n.x.toFixed(1)}" y="${n.y}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9" class="${CL[n.k]||"node"}"/>`+n.tl.map(l=>{const r=`<text x="${cx.toFixed(1)}" y="${ty}" text-anchor="middle" class="t-m">${esc(l)}</text>`;ty+=16;return r;}).join("")+n.sl.map(l=>{const r=`<text x="${cx.toFixed(1)}" y="${ty-.5}" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">${esc(l)}</text>`;ty+=14.5;return r;}).join(""),n.st);});
+return S.svg(820,Math.ceil(H),o+lab,t+". "+sub);}}};};
+const sq=(t,sub,src)=>{const L=lines(src),steps=stepsOf(L),act=L[0].split(" ; "),ms=[];
+for(const l of L.slice(1)){let m;if(/^\d+\.\s/.test(l))continue;if(m=l.match(/^(\d)(?:>(\d)|!)\s+(\d+)\s+(.*)$/)){const p=bits(m[4]);ms.push({a:+m[1],b:m[2]===undefined?+m[1]:+m[2],s:m[3],t:p[0],c:p[1]||""});}else warn(t,"can't read line: "+l);}
+if(!ms.length||!steps.length)warn(t,"sequence diagram has no messages or steps");
+return{fig:{t,sub,steps,svg:S=>{const n=act.length,X=i=>820/n*(i+.5),bw=Math.min(190,820/n-12),H=82+ms.length*44,st=i=>[...new Set(ms.filter(m=>m.a===i||m.b===i).map(m=>m.s))].join(" ")||steps.map((_,k)=>k+1).join(" ");
+return S.svg(820,H,act.map((_,i)=>S.line([[X(i),56],[X(i),H-8]],"wire",st(i),true)).join("")+act.map((a,i)=>{const p=a.split("|");if(p[0].length*7.9>bw||(p[1]||"").length*6.1>bw)warn(t,"actor too wide: "+a);return S.raw(`<rect x="${X(i)-bw/2}" y="8" width="${bw}" height="48" rx="9" class="${["node-blue","node-acc","node-teal","node-vio","node-gold"][i%5]}"/><text x="${X(i)}" y="${p[1]?28:37}" text-anchor="middle" class="t-m">${esc(p[0])}</text>`+(p[1]?`<text x="${X(i)}" y="45" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">${esc(p[1])}</text>`:""),st(i));}).join("")+
+ms.map((m,k)=>{const y=100+k*44,tw=m.t.length*6.5;if(m.a===m.b){const w=tw+22,cx=Math.max(w/2+4,Math.min(816-w/2,X(m.a)));if(w>810)warn(t,"note too long: "+m.t);return S.raw(`<rect x="${cx-w/2}" y="${y-18}" width="${w}" height="26" rx="7" class="node-gold"/><text x="${cx}" y="${y}" class="t-xs" text-anchor="middle" style="font-size:12.5px">${esc(m.t)}</text>`,m.s);}
+const d=m.b>m.a?1:-1,x1=X(m.a),x2=X(m.b);if(tw>Math.abs(x2-x1)-26)warn(t,`message too long: ${m.t}`);return S.line([[x1+d*3,y],[x2-d*3,y]],FL[m.c]||(d<0?"flow flow-teal":"flow"),m.s)+S.raw(`<text x="${(x1+x2)/2+d*6}" y="${y-7}" class="t-xs" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round;font-size:12.5px">${esc(m.t)}</text>`,m.s)+S.num(x1+d*3,y,m.s,m.s);}).join(""),t+". "+sub);}}};};
+const known=new Set(G.concepts.map(c=>c[0].toLowerCase().replace(/ \(.*/,"")));
+const words=(cat,src)=>{const d=lines(src).map(l=>{const i=l.indexOf(": ");if(i<0)warn("words","no colon: "+l);return[l.slice(0,i),l.slice(i+2)];});d.forEach(([a,b])=>{const k=a.toLowerCase();if(!known.has(k)){known.add(k);G.concepts.push([a,cat,b,""]);}});return[{h:"In plain words"},{decoder:d}];};
+const M=id=>{const m=G.modules.find(x=>x.id===id);if(!m)throw Error("no module "+id);return m;};
+return{fig,sq,words,M,
+ // mod(after, cat, module, words, ...blocks): a whole new module behind module `after`
+ mod:(after,cat,m,w,...blocks)=>{const a=G.modules,i=a.findIndex(x=>x.id===after);if(i<0)throw Error("no module "+after);if(a.some(x=>x.id===m.id))throw Error("module exists "+m.id);a.splice(i+1,0,{...m,blocks:[...words(cat,w),...blocks]});},
+ // terms(cat, text): glossary entries only
+ terms:(cat,src)=>{words(cat,src);},
+ // lab(module, rows, ...blocks): hands-on lab, the last module. Rows: [do, see, understand]
+ lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],analogy:{icon:"🛠️",t:"Learning to swim",p:"You can read every book about swimming and still go under. This lab is the pool: small steps, shallow water first."},...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
+ table:(head,...rows)=>({table:{head,rows}}),code:(t,lang,src)=>({code:{t,lang,src}}),cards:(...c)=>({cards:c.map(([h,c,...li])=>({h,c,li}))}),
+ // zero(cat, module, words, ...blocks): the "Start from zero" module, placed right after the overview
+ zero:(cat,m,w,...blocks)=>{G.modules.splice(1,0,{id:"zero",short:"Start from zero",...m,blocks:[...words(cat,w),...blocks]});},
+ // add(id, cat, words, ...blocks): plain words and beginner diagrams at the start of an existing module
+ add:(id,cat,w,...blocks)=>{M(id).blocks.unshift(...words(cat,w),...blocks);},
+ // map(...blocks): big picture on the overview, plus the "New to this?" card
+ map:(...blocks)=>{const b=G.modules[0].blocks,i=b.findIndex(x=>x.facts)+1;b.splice(i,0,...blocks,{cards:[{h:"New to this?",c:"accent",li:["Begin with <b>Start from zero</b>. It needs no background","Each module opens with <b>In plain words</b>: read that list first","On a diagram, press <b>Next ›</b> and follow the numbers","Skip the internals modules on your first read"]}]});},
+ ask:(d,q,o,a,e)=>G.bank.push({d,q,o,a,e})};
+})(window.GUIDE);
+
+;(B=>{const{fig,sq,words,table,code,cards,zero,add,map,ask}=B;
+map(fig("The whole map on one page","TOGAF in one sentence: from today to tomorrow, step by step",`
+s 0,0 Strategy | where do we want to go? | b
+v 1,0 Vision | phase A | a
+d 2,0 Design | B, C, D: today and target | v
+p 3,0 Plan | E, F: in which order? | g
+i 3,1 Build | G: is it built as planned? | t
+c 2,1 Look after it | H: has something changed? | t
+r 1,1 Repository | everything we know and reuse | x
+m 0,1 Requirements | always in the middle | r
+s>v 1
+v>d 2
+d>p 3
+p>i 4 | t
+i>c 5 | t
+c>v 6 | w
+m>v 7 | r
+r-c 7 | w
+1. At the beginning is the company's goal, not technology.
+2. <b>Phase A</b>: a short picture of the goal that everyone agrees with.
+3. <b>B, C, D</b>: describe what it looks like today and what it should look like, for business, data, applications and technology. The difference is the work.
+4. <b>E and F</b>: pack the work into projects and put them in order.
+5. <b>G</b>: make sure that it's built as agreed. <b>H</b>: watch whether the world changes.
+6. Then a new round begins. That's why the picture of the ADM is a circle.
+7. Requirements are looked after in every phase, and everything that's created goes into the <b>repository</b>.`));
+zero("ea",{title:"Start from zero: why does a company need a plan?",blurb:"Chaos that grows by itself, four views of a company, and the idea behind TOGAF.",
+lede:"TOGAF sounds dry, with its many terms. But the idea is simple: a large company is like a city, and a city needs a development plan. Once you know why, the terms are only names for things that make sense.",
+tags:["enterprise","four domains","baseline","target","gap"],
+analogy:{icon:"🏙️",t:"A city plan",p:"No single person builds a city. Many people build many houses over decades. The city plan says where streets run, where factories may be and where a park will be. It shows today's map and the one for 2035, and a list of what's built when. The <b>enterprise architect</b> is the city planner. TOGAF is a handbook for city planners."},
+remember:["Baseline = today, target = tomorrow, gap = what's missing.","Four views: business, data, applications, technology.","TOGAF is a toolbox. You're allowed to adapt it."],
+traps:["Drawing everything exactly as it is today. Draw only what you need for a decision.","Seeing TOGAF as a rigid list that you have to work through."],
+qc:[{q:"What is a gap?",o:["An error in the program","The difference between today and the target","A break in the project","A missing document"],a:1,e:"From the gaps come the projects."},{q:"\"Which system stores customer addresses?\" Which domain is it about?",o:["Business","Data and applications","Technology","None"],a:1,e:"Data describes the address, and applications the system."}]},`
+Enterprise: Any organisation with common goals: a company, an authority, part of a group.
+Enterprise architecture (EA): The plan of how everything fits together, today and tomorrow.
+Framework: A collection of methods and terms. You don't have to invent them yourself.
+Baseline: How it is today.
+Target: How it should be.
+Gap: What's missing in between.
+Stakeholder: Anyone who has an interest in the result.`,
+fig("How chaos comes about","A company buys two others",`
+a 0,0 2015: one customer system | tidy | t
+b 1,0 2018: + company B | brings its own | g
+c 2,0 2021: + company C | a third one | g
+d 3,0 2026: three systems | who has the right address? | r
+e 3,1 Each change three times | slow and expensive | r
+f 2,1 Plan: one system by 2028 | | v
+g 1,1 In which order? | who, when, what first? | a
+h 0,1 One truth about customers | | t
+a>b 1
+b>c 1
+c>d 2 | r
+d>e 2 | r
+e>f 3 | v
+f>g 4
+g>h 5 | t
+1. Nobody made a mistake. Every decision made sense at the time.
+2. But together the result is a mess that makes everything slow.
+3. Someone must look at the <b>whole</b> and draw a target picture.
+4. The way there needs an order, because it can't all be done at once.
+5. That's exactly what enterprise architecture is for.`),
+fig("Four views of the same shop","BDAT: business, data, applications, technology",`
+b 0,0:1 Business | what do we do? | b
+b1 1,0,2:1 Sell, deliver, answer questions. Who does what? | | x
+d 0,1:2 Data | what must we know? | g
+d1 1,1,2:2 Customers, orders, products | | x
+a 0,2:3 Applications | which programs help? | v
+a1 1,2,2:3 Web shop, stock system, customer system | | x
+t 0,3:4 Technology | what does it all run on? | t
+t1 1,3,2:4 Cloud, networks, laptops | | x
+b>d 2 needs
+d>a 3 is used by
+a>t 4 runs on
+b-b1 1 | w
+d-d1 2 | w
+a-a1 3 | w
+t-t1 4 | w
+1. At the top is what the company does. This comes first, always.
+2. For that it needs information.
+3. Programs work with this information.
+4. And the programs run on technology. If you read from top to bottom, every server has a reason. If you can't find one, perhaps it can go.`),
+fig("The idea behind everything: today, target, gap","A library wants to lend e-books",`
+h 0,0 Today | books at the counter | b
+z 2,0 Target | + e-books at home | t
+g 1,0 Gaps | compare the two | g
+p1 0,1 Login for readers | | v
+p2 1,1 Contract with publishers | | v
+p3 2,1 Download system | | v
+o 0,2,3 Order: 1. contract, 2. login, 3. download system | | a
+h>g 1
+z>g 1 | t
+g>p1 2
+g>p2 2
+g>p3 2
+p1>o 3
+p2>o 3
+p3>o 3
+1. Describe both pictures in the same way. Then you can compare them.
+2. Each difference is a gap: something new, something changed or something that goes.
+3. Put them in an order that makes sense. Without the contract, the download system is useless. The rest of TOGAF describes how to do this with 500 systems and 5,000 people.`),
+table(["Abbreviation","Means","In simple words"],["EA","Enterprise architecture","The city plan"],["ADM","Architecture Development Method","The circle of phases A to H"],["ABB","Architecture building block","What's needed: \"something for login\""],["SBB","Solution building block","What it becomes: \"Microsoft Entra ID\""],["SoAW","Statement of Architecture Work","The order with scope and date"],["ARB","Architecture review board","The group that checks and decides"]),
+cards(["How to learn the terms","accent","First the circle: say the phases out loud","Then for each phase: what goes in, what comes out?","Think of an example from your own life each time"],["For the exam","gold","Many questions ask: \"in which phase does … happen?\"","TOGAF has its own words. Learn exactly these","Check the current exam format at The Open Group"]));
+add("ea","ea",`
+Capability: Something that the company can do, such as "deliver".
+Principle: A rule for decisions, such as "buy before build".
+Roadmap: What comes when.
+Architecture landscape: All plans together, large and small.`,
+fig("What does it bring?","The same request, with and without EA",`
+[0,0,2,0]:1 Without | r
+[0,1,3,1]:2,3 With | t
+a 0,0 "We need a CRM" | a system for customers | b
+b 1,0 Buy the fourth one | | r
+c 2,0 400,000 € a year | and more chaos | r
+d 0,1 "We need a CRM" | | b
+e 1,1 Look at the map | there are three already | v
+f 2,1 Is one good enough? | yes, the second | g
+g 3,1 Done in 6 weeks | two others go later | t
+a>b 1 | r
+b>c 1 | r
+d>e 2
+e>f 2
+f>g 3 | t
+1. Each department decides for itself. From its view it's right.
+2. With an overview, you ask first: do we have that already?
+3. That saves money and time. EA is worthwhile when it helps with <b>decisions</b>. Drawings in a drawer help nobody.`));
+add("adm","adm",`
+ADM: The method: ten parts, of which eight form the circle A to H.
+Phase: One section with its own question.
+Iteration: Going through it again, or back one phase.
+Tailoring: Adapting the method to your company.
+Deliverable: A result that someone signs off.`,
+fig("One question for each phase","Remember the question and you'll remember the phase",`
+p 0,0:1 Preliminary | how do we want to work? | x
+a 1,0:2 A | what's the goal, who's in? | a
+b 2,0:3 B | how does the business work? | b
+c 3,0:3 C | which data and programs? | v
+d 3,1:3 D | which technology? | t
+e 2,1:4 E | which projects come from it? | g
+f 1,1:4 F | when and for how much? | g
+g 0,1:5 G | is it built as agreed? | t
+h 0,2:5 H | has something changed? | r
+r 1,2,3:6 Requirements management: what's needed, and is it still true? | | r
+p>a 2
+a>b 3
+b>c 3
+c>d 3
+d>e 4
+e>f 4
+f>g 5 | t
+g>h 5 | t
+h-r 6 | w
+1. <b>Preliminary</b>: once at the start. Who decides, which rules, which tools?
+2. <b>A</b>: the goal and the order.
+3. <b>B, C, D</b>: today, target and gap, for each domain.
+4. <b>E</b> bundles the gaps into projects, and <b>F</b> makes a plan with dates and costs.
+5. <b>G</b> accompanies the building, and <b>H</b> watches over it afterwards.
+6. Requirements are in the centre of the circle, because they play a part everywhere.`));
+add("vision","adm",`
+Architecture vision: A short picture of the goal that convinces people.
+Statement of Architecture Work: The order: what, by when, with whom.
+Concern: What someone worries about or cares about.
+Sponsor: The one who pays for it and stands up for it.
+Architecture principle: A lasting rule for decisions.`,
+fig("Who needs how much attention?","Power and interest",`
+h1 0,0 Much power, little interest | keep satisfied | g
+h2 1,0 Much power, much interest | work closely together | r
+l1 0,1 Little power, little interest | inform now and then | x
+l2 1,1 Little power, much interest | keep informed, listen | b
+e1 2,0 Finance director | wants to know: what does it cost? | a
+e2 2,1 Employees | want to know: what changes for me? | b
+h2-e1 1 | w
+l2-e2 2 | w
+h1-l1 3 | w
+1. Those with much power and much interest can stop or carry the project. Talk to them first and often. Each has a different worry, so each gets a different drawing.
+2. Those with little power but much interest know the everyday work best. They tell you what won't work.
+3. Don't overload the others. But watch out: people move from one field to another.`));
+add("domains","adm",`
+Domain: One of the four views: business, data, application, technology.
+Process: Steps that lead to a result.
+Entity: A thing about which data is stored, such as a customer.
+Matrix: A table that compares two things.
+Gap analysis: A comparison of today and the target.`,
+fig("A gap analysis as a table","Applications today (left) and in the target (top)",`
+x 0,0 Today ↓ Target → | | x
+a 1,0 Web shop | | v
+b 2,0 New customer system | | v
+c 3,0 Goes away | | r
+d 0,1 Web shop | | b
+d1 1,1 stays | | t
+e 0,2 Customer system 1 | | b
+e1 2,2 is replaced | move the data! | g
+f 0,3 Fax server | | b
+f1 3,3 on purpose? | ask | r
+n 0,4 Not there today | | x
+n1 2,4 new: to buy | → a project | a
+d>d1 1 | t
+e>e1 2 | g
+f>f1 3 | r
+n>n1 4
+x-a 1 | w
+a-b 2 | w
+b-c 3 | w
+1. On the left is everything that exists, at the top everything that's planned. If something is in both, it stays.
+2. If it becomes something else, there's work to do, here: move the data.
+3. If something disappears, ask whether that's <b>on purpose</b> or was forgotten. That's the greatest use of this table.
+4. What's at the top but not on the left is new: buy it or build it.`));
+add("transition","adm",`
+Work package: A bundle of tasks that belong together.
+Transition architecture: A stage in between that already works.
+Migration plan: Order, dates, costs.
+Business value: What it brings the company.
+Dependency: This has to be finished before that.`,
+fig("Why stages?","Three customer systems become one",`
+a 0,0 2026 | three systems | r
+b 1,0 2027 Q1 | one login for all | g
+c 2,0 2027 Q4 | B has moved, two systems | g
+d 3,0 2028 | one system | t
+a1 0,1 Today | baseline | x
+b1 1,1 Already useful | employees save time | t
+c1 2,1 Already useful | saves licences | t
+d1 3,1 Goal | target | x
+s 1,2,2 If the money runs out, what's there still works | | a
+a>b 1
+b>c 2
+c>d 3 | t
+a-a1 1 | w
+b-b1 1 | w
+c-c1 2 | w
+d-d1 3 | w
+b1-s 4 | w
+c1-s 4 | w
+1. You don't jump from today to the target. The first stage is small and brings something at once.
+2. Each stage is a state in which the company can work well.
+3. At the end is the target.
+4. If priorities change after a year, you don't have a half-built ruin. Such stages are called <b>transition architectures</b>.`));
+add("governance","gov",`
+Governance: Who decides, by which rules, and who checks it.
+Architecture board: The group that decides on architecture.
+Architecture contract: The agreement between architects and the project.
+Compliance review: Is the project sticking to the plan?
+Dispensation: A permitted exception with an end date.`,
+fig("A project wants to do it differently","What does the board decide?",`
+a 0,0 Project | "we need another database" | b
+b 1,0 Review | does it fit the rules? | v
+c 2,0 Yes | go on | t
+d 1,1 No, but for a good reason? | | g
+e 2,1 Exception until 2027 | written down | a
+f 0,1 No: change it | | r
+g 3,1 Does it happen often? | then change the rule | v
+a>b 1
+b>c 2 | t
+b>d 3 | g
+d>e 4 | a
+d>f 5 | r
+e>g 6 | v
+1. Anyone who departs from the plan says so early.
+2. Usually everything fits.
+3. If not, the board asks for the reason.
+4. A good reason gets a <b>dispensation</b>: an exception with an end date, so that it isn't forgotten.
+5. Without a good reason, the project adapts.
+6. If the same exception keeps coming up, perhaps the rule is wrong. Good governance helps teams. Bad governance only slows them down.`));
+add("content","content",`
+Deliverable: A signed-off result, such as a document.
+Artifact: One piece in it: a list, a table or a drawing.
+Building block: A part you can reuse.
+Catalog, matrix, diagram: List, comparison, drawing: the three kinds of artifacts.
+Repository: The library in which everything is kept.`,
+fig("What's inside what?","Like a travel guide",`
+d 0,0 Deliverable | the whole book, signed off | a
+a 1,0 Artifacts | list of hotels, table, map | v
+b 2,0 Building blocks | the hotels and roads themselves | t
+d1 0,1 Architecture definition document | | x
+a1 1,1 Catalog, matrix, diagram | | x
+b1 2,1 Login, customer data, payment | | x
+c 1,2 ABB: "something for login" | what's needed | g
+s 2,2 SBB: "this product" | with version | b
+d>a 1 contains
+a>b 2 describe
+d-d1 1 | w
+a-a1 2 | w
+b-b1 3 | w
+b1-s 4 | w
+c>s 4 becomes
+1. A <b>deliverable</b> is what you hand over. It contains artifacts.
+2. An <b>artifact</b> shows one aspect: a list, a comparison or a drawing.
+3. Artifacts describe <b>building blocks</b>: the real parts of the company.
+4. First as an idea (ABB: what must it be able to do?), later as a concrete product (SBB). The exam likes to ask about exactly these differences.`));
+add("practice","prac",`
+Capability map: All the abilities of a company on one page.
+Heat map: The same with colours: where is it burning?
+Value stream: The steps by which a customer gets something of value.
+Application portfolio: The list of all programs, with a rating.
+TIME: Tolerate, invest, migrate, eliminate: four ways to deal with a program.`,
+fig("A heat map for a shop","Where should the money go?",`
+[0,0,3,0]:1,2 What customers notice | b
+[0,1,3,1]:1,2 What keeps it running | v
+a 0,0 Advertise | good | t
+b 1,0:1,2,3 Sell online | weak, very important | r
+c 2,0 Deliver | fair | g
+d 3,0 Service | weak, important | r
+e 0,1 Buy | good | t
+f 1,1 Stock | fair | g
+g 2,1 Staff | good | t
+h 3,1 Accounts | good | t
+m 1,2,2:3 Here first: sell online | programs: 3, two of them from 2009 | a
+m-f 4 | w
+1. Each box is something that the company <b>can do</b>, no matter who does it or with which program.
+2. Colours show how good it is. Ask for importance too: weak and unimportant can wait.
+3. Where it's red and important, the money goes.
+4. Only then look at which programs are behind it. You can discuss this page with any director, without a single technical term.`));
+add("metamodel","content",`
+Metamodel: A plan of which kinds of things exist and how they're linked.
+Entity: One kind of thing, such as process or application.
+Relationship: How two are connected, such as "supports".
+Traceability: You can follow the line from the goal to the server.`,
+fig("From the goal to the server","Why do we pay for this server?",`
+g 0,0 Goal | faster delivery | a
+c 1,0 Capability | plan routes | b
+p 2,0 Process | put together a tour | b
+a 3,0 Application | RoutePlanner 4 | v
+t 3,1 Technology | 2 virtual machines | t
+d 2,1 Data | orders, addresses | g
+q 1,1 If RoutePlanner fails? | no tours, no delivery | r
+x 0,1 If the goal goes away? | perhaps the server can too | x
+g>c 1 needs
+c>p 1
+p>a 2
+a>t 3
+a>d 3 | g
+q-d 4 | w
+x-q 5 | w
+1. A goal needs an ability, and the ability consists of processes.
+2. A process is supported by an application.
+3. The application uses data and runs on technology.
+4. If everything is linked in this way, you can ask in both directions. From bottom to top: what happens if this fails?
+5. From top to bottom: what do we no longer need? The metamodel only says which links are allowed. The answers come from well-kept data.`));
+ask("adm","In which phase is the Architecture Vision created?",["Preliminary","Phase A","Phase E","Phase H"],1,"A is for goal, scope and agreement.");
+ask("content","\"We need a service for login\" and \"We take product X, version 5\". What are the two?",["SBB, then ABB","ABB, then SBB","Two artifacts","Two principles"],1,"First what's needed, then the concrete solution.");
+ask("gov","A project may depart from the standard until the end of 2027. What's that called?",["Deliverable","Dispensation","Gap","Baseline"],1,"A permitted exception with a time limit.");
+
+})(window.__B);
+;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;
+mod("domains","content",{id:"bizarch",title:"Business architecture: four maps that fit together",short:"Business maps",blurb:"Capability, value stream, organization and information maps, plus the business model.",
+lede:"Business architecture is the part that IT people like to skip, and the part that questions in the exam and in companies begin with. Four maps answer four simple questions: what can we do, how does value arise, who does it, and what do we talk about?",
+tags:["capability map","value stream","organization map","information map","business model"],
+analogy:{icon:"🗺️",t:"Four maps of one city",p:"The same city, four maps: one shows the <b>districts</b> (capabilities), one the <b>bus routes</b> (value streams), one the <b>authorities</b> in charge (organization), and one the <b>pipes</b> under the street (information). None is wrong, and none shows everything. Only on top of each other do they tell you where to dig."},
+remember:["Capability = WHAT the company can do. It changes rarely. Process = HOW. Organization = WHO.","A value stream is seen from the customer's side and ends with value for them.","Information concepts are business terms, not database tables."],
+traps:["Drawing a capability map that's just the organization chart.","Naming capabilities with verbs such as \"process claim\". Better: \"claims management\"."],
+qc:[{q:"The company is reorganised: three departments become two. What happens to the capability map?",o:["It must be redrawn completely","It mostly stays the same, and only the organization map changes","It's deleted","It becomes a process"],a:1,e:"The company still has to be able to do the same things. That's why the capability map is such a stable foundation."},{q:"Which map shows which business terms exist and how they're connected?",o:["Value stream map","Information map","Organization map","Roadmap"],a:1,e:"It contains things such as customer, contract and claim, and their relationships."}]},`
+Business capability: Something the company can do, such as "claims management".
+Value stream: The steps that create value for a customer, from start to finish.
+Value stage: One step in a value stream.
+Organization map: Shows units, partners and how they work together, not only who reports to whom.
+Information map: Shows the important business terms and how they're related.
+Business model: How the company creates, delivers and earns value.
+Heat map: A map coloured by need for action: red = urgent.`,
+fig("The four maps on top of each other","An insurance company: \"settle a claim\"",`
+v1 0,0:1 Report claim | value stage 1 | a
+v2 1,0:1 Examine | value stage 2 | a
+v3 2,0:1 Decide | value stage 3 | a
+v4 3,0:1 Pay out | value stage 4 | a
+c1 0,1:2 Customer contact | capability: good | t
+c2 1,1:2 Claims management | capability: weak! | r
+c3 2,1:2 Risk assessment | capability: medium | g
+c4 3,1:2 Payments | capability: good | t
+o1 0,2:3 Service centre | unit | b
+o2 1,2,2:3 Claims department + external experts | unit and partner | b
+o4 3,2:3 Finance | unit | b
+i1 0,3,4:4 Information: customer · contract · claim · expert report · payment | terms everyone uses in the same way | v
+v1>v2 1
+v2>v3 1
+v3>v4 1
+v1-c1 2 | w
+v2-c2 2 | w
+v3-c3 2 | w
+v4-c4 2 | w
+c1-o1 3 | w
+c2-o2 3 | w
+c4-o4 3 | w
+o2-i1 4 | w
+1. The <b>value stream</b>: what does the customer experience, from the report to the money?
+2. For each stage: which <b>capability</b> is needed, and how good is it? "Examine" depends on a weak capability. That's where the investment belongs.
+3. The <b>organization map</b>: who does it? Note the external partners.
+4. The <b>information map</b>: which terms do they all need? If "claim" means something different in each unit, every system project goes wrong.`),
+table(["Map","Question","Stable for","Typical mistake"],["Capability map","What can we do?","Years","Copying the organization chart"],["Value stream map","How does value arise for the customer?","Years","Describing internal processes"],["Organization map","Who does it, with whom?","Months","Only drawing lines of command"],["Information map","What do we talk about?","Years","Copying database tables"],["Process","How exactly?","Weeks to months","Beginning with it"]),
+fig("From the maps to a project","How the architect argues",`
+s 0,0 Strategy | claims settled in 3 days instead of 14 | v
+v 1,0 Value stream | "Examine" takes 9 days | a
+c 2,0 Capability | claims management: level 2 of 5 | r
+g 3,0 Gap | no photos, no rules | g
+w 3,1 Work package | app + rule engine | b
+m 2,1 Measure | days per claim | t
+b 1,1 Business case | €2m a year | t
+s>v 1
+v>c 2 | r
+c>g 3
+g>w 4 | b
+w>m 5 | t
+m>b 5 | t
+1. Begin with the goal of the business, with a number.
+2. Where in the value stream is the time lost? In one stage.
+3. Which capability is behind it, and what's missing?
+4. Only now comes the project. Nobody can say any more that IT is buying itself toys.
+5. You measure the same number as in the goal. So you can prove that it was worth it.`),
+fig("The business model on one page","Nine fields, for a bakery chain",`
+p 0,0 Partners | mills, delivery service | x
+a 1,0 Activities | baking, selling | b
+v 2,0 Value proposition | fresh, near, fast | a
+r 3,0 Relationship | loyalty card, app | b
+c 4,0 Customers | commuters, families | t
+e 1,1 Resources | 120 shops, brand | b
+k 3,1 Channels | shop, app | b
+o 0,2,2 Costs | staff, rent, flour | r
+i 3,2,2 Revenue | bread, coffee, catering | g
+v>r 1
+r>c 1
+a>v 2
+e>v 2
+p>a 2
+k>c 1
+o-e 3 | w
+i-k 3 | w
+1. On the right: for whom, through which channels, with what relationship?
+2. On the left: what do we need to do, have and buy for it?
+3. At the bottom: does it pay off? This picture (the Business Model Canvas) isn't an invention of TOGAF, but it's often used as an input for phases A and B.`)
+);
+mod("governance","gov",{id:"largeea",title:"Large companies: partitions, levels, security and skills",short:"Partitions & security",blurb:"Dividing the architecture, landscape levels, iterations, security in every phase and the skills framework.",
+lede:"One architecture for 80,000 employees in a single document? Nobody could read it. So you divide it, and the art is to divide it so that the parts still fit together.",
+tags:["partitioning","strategic–segment–capability","iteration","security architecture","skills framework","Standards Library"],
+analogy:{icon:"🧩",t:"A large jigsaw with several people",p:"Everybody takes a corner (<b>partition</b>). So that it fits in the end, everybody looks at the same picture on the box (<b>strategic architecture</b>), and there are rules for the edges (<b>standards and interfaces</b>). One person keeps an eye on the whole."},
+remember:["Three levels: strategic (wide, rough), segment (one area), capability (one piece, exact).","Partitions are divided by subject, time, and level of detail.","Security isn't a phase of its own. It belongs in every phase."],
+traps:["Calling security in phase G. Then only expensive repairs are possible.","Partitions without an owner for the connections between them."],
+qc:[{q:"Which level gives the direction for the whole company over several years?",o:["Strategic architecture","Segment architecture","Capability architecture","Solution building block"],a:0,e:"It's broad and deliberately rough. Segment and capability architectures fill it in."},{q:"In which phase does security architecture belong?",o:["Only D","Only G","In every phase","In none, that's operations"],a:2,e:"From principles and risk appetite at the beginning to checks of changes in phase H."}]},`
+Architecture partition: A part of the overall architecture with its own team and its own boundaries.
+Strategic architecture: Broad and rough, for the direction.
+Segment architecture: One business area, such as claims or sales.
+Capability architecture: One piece, exact enough to be built.
+Iteration: Going through phases several times, or in a different order.
+Risk appetite: How much risk the company wants to bear.
+Skills framework: A table of which role needs which skill and how well. The current guide is called "Architecture Roles and Skills".
+Standards Library: Which standards are valid here, and for how long. Also called Standards Information Base; check which name your exam uses.`,
+fig("Three levels of the landscape","From wide to exact",`
+s 0,0,4:1 Strategic architecture | whole company · 3 to 5 years · 20 pages | v
+a 0,1:2 Segment Sales | 1 to 3 years | b
+b 1,1,2:2 Segment Claims | 1 to 3 years | b
+c 3,1:2 Segment Finance | 1 to 3 years | b
+x 1,2:3 Capability: photo report | 6 months, exact | t
+y 2,2:3 Capability: rule engine | 6 months, exact | t
+i 0,2:4 Shared: customer ID, login | owner needed! | r
+s-a 2 | w
+s-b 2 | w
+s-c 2 | w
+b>x 3 | t
+b>y 3 | t
+a-i 4 | w
+1. The <b>strategic</b> level gives direction and common rules. It's kept short on purpose.
+2. Each <b>segment</b> has its own architect and its own cycle through the ADM.
+3. <b>Capability</b> architectures are exact enough to be built. They're often the link to agile teams.
+4. What several partitions share needs an owner. Most problems arise at the seams.`),
+table(["Divide by","Example","Good if"],["Subject","Sales, claims, finance","The areas are fairly independent"],["Time","Target 2027, target 2030","The change happens in stages"],["Level of detail","Strategic, segment, capability","Different readers"],["Region or company","Germany, France, the subsidiary","Different laws, recent mergers"]),
+fig("Going through the ADM more than once","Four kinds of iteration",`
+a 0,0:1 Architecture capability | Preliminary + A | v
+b 1,0:2 Architecture development | B, C, D, again and again | b
+c 2,0:3 Transition planning | E + F | a
+d 3,0:4 Architecture governance | G + H | t
+a1 0,1 Team, principles, tools | | x
+b1 1,1 First rough, then finer | | x
+c1 2,1 Order, money, risk | | x
+d1 3,1 Check, changes | | x
+a>b 1
+b>c 2
+c>d 3
+d>b 4 a larger change | t
+a-a1 1 | w
+b-b1 2 | w
+c-c1 3 | w
+d-d1 4 | w
+1. First you build the ability to do architecture at all.
+2. You go round B, C and D several times, with <b>baseline first</b> (if today isn't clear) or <b>target first</b> (if the goal is clear).
+3. E and F belong closely together, because order and money depend on each other.
+4. G and H accompany the implementation. A larger change starts a new round. So TOGAF isn't a waterfall, even if the circle looks like one.`),
+table(["Phase","What security contributes"],["Preliminary","Principles, risk appetite, laws, security team involved"],["A: Vision","Which assets need protection? Who could want them?"],["B: Business","Processes with two-person rule, roles, trust relationships"],["C: Data and applications","Data classes, access rules, login"],["D: Technology","Zones, encryption, logging"],["E, F","Which risks are reduced first? Residual risk per transition"],["G: Governance","Checks, tests, dispensations with an end date"],["H: Change","New threats and incidents as a reason for change"],["Requirements management","Security requirements are requirements like any others"]),
+fig("The skills framework","Which role needs what? Levels 1 to 4",`
+h 0,0 Role | | x
+h1 1,0 Business | | x
+h2 2,0 Technology | | x
+h3 3,0 Leading, talking | | x
+a 0,1:1 Enterprise architect | | v
+a1 1,1:1 4: expert | | t
+a2 2,1:1 3: knowledge | | g
+a3 3,1:1 4: expert | | t
+b 0,2:2 Domain architect | e.g. data | b
+b1 1,2:2 3 | | g
+b2 2,2:2 4 in their field | | t
+b3 3,2:2 3 | | g
+c 0,3:3 Sponsor, board | | a
+c1 1,3:3 3 | | g
+c2 2,3:3 1: background | | x
+c3 3,3:3 4 | | t
+h-h1 1 | w
+h1-h2 1 | w
+h2-h3 1 | w
+1. TOGAF describes four levels: <b>1 background, 2 awareness, 3 knowledge, 4 expert</b>. An enterprise architect needs breadth and must be able to convince.
+2. A domain architect goes deeper in one area.
+3. The sponsor needn't know the technology, but must be able to decide. Use such a table for job descriptions and for your own plan: where are you today, and where do you want to be? (The numbers are an example.)`),
+table(["Reference model","What it is","Status"],["TRM","Technical Reference Model: general platform services as a list","An older part, today a separate document"],["III-RM","Integrated Information Infrastructure: getting information across boundaries","An older part, today a separate document"],["Industry models","BIAN (banks), TM Forum (telecoms), ACORD (insurance)","A good starting point: adapt it instead of inventing"],["Security","SABSA and the Open Group's risk standard (Open FAIR)","Go well with TOGAF"]),
+table(["TOGAF in the 10th Edition","Contents"],["Fundamental Content","The core: introduction, ADM, techniques, content, governance. It stays stable"],["Series Guides","How-to for certain topics: agile, security, business architecture, digital"],["TOGAF Library","Further material from the Open Group"],["Exams","Foundation (knowledge) and Practitioner (applying it to cases). Check the current rules with the Open Group"])
+);
+ask("ea","A capability is called \"claims management\". Which statement is right?",["It describes exactly how a claim is processed","It describes that the company can do this, independent of who does it and how","It's the name of a department","It's a program"],1,"What, not how and not who.");
+ask("content","Sales and claims are separate partitions. Both need the customer number. What's most important?",["Each invents its own","A clear owner and a common standard for this shared part","Merge the partitions","Wait for phase H"],1,"The seams between partitions need governance, or they won't fit together later.");
+ask("adm","The goal is clear and new, and today's state is confused and will be replaced anyway. Which approach fits?",["Baseline first","Target first","Only phase G","No ADM"],1,"You then examine today's state only as far as you need it for the transition.");
+ask("prac","A project team introduces agile working. The architects want to finish everything in detail beforehand. What do you advise?",["That's right","Keep the strategic level stable and rough, and work out the capability level iteratively with the teams","Abolish architecture","Skip phase A"],1,"Just enough architecture in time, and the rest together with the teams.");
+lab({title:"Hands-on lab: a full ADM cycle on ten pages",blurb:"One case, every phase, one page each.",lede:"The case: the city library has 12 branches, a catalogue from 1998, paper cards and 90,000 readers. The city wants a digital library in three years. Budget: €1.5 million. Make one page for each phase. Paper or a free tool such as Archi (for ArchiMate) is enough.",
+remember:["Each phase has a question. If you know the question, you don't need to learn the list of results by heart."],traps:["Writing 100 pages. In practice and in the exam, what counts is whether you understand the purpose."],
+qc:[{q:"In your library case, the city cuts the budget by half in year 2. Which phase do you go back to?",o:["None","E and F: change the order and the transition architectures. If the vision is in danger, back to A","D","Preliminary only"],a:1,e:"That's why transition architectures should each be useful on their own."}]},
+[["Preliminary: 5 principles, each with a reason and a consequence","\"Data belongs to the city, not to the supplier\"","Principles"],["A: vision on one page, stakeholder map, 3 goals with numbers","The mayor understands it in 2 minutes","Statement of Architecture Work"],["B: capability map with colours, value stream \"borrow a book\"","2 or 3 red capabilities","Business architecture"],["C: information map (reader, work, copy, loan), list of applications","Work and copy are two things!","Data and applications"],["D: today's and target technology","Servers in the cellar → cloud","Technology"],["Gap table over B, C and D","Stays, new, goes away","Gap analysis"],["E: 6 work packages, dependencies, 2 transition architectures","Each is useful by itself","Opportunities and solutions"],["F: order, costs, risks, benefit","A roadmap on one page","Migration planning"],["G: an architecture contract, and one exception with an end date","Half a page","Governance"],["H: \"The university wants to join in.\" Small or large change?","A reason for a new cycle","Change management"],["Explain the whole thing to someone in 10 minutes","They can repeat the three goals","Communication"]]);
+
+})(window.__B);
+;(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);
+</script>
+<script>
+(function(){
+"use strict";
+const G=window.GUIDE;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEY=G.id;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(KEY+"-"+k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(KEY+"-"+k,JSON.stringify(v));}catch(e){}}};
+let learned=store.get("learned",[]);
+const MODS=G.modules;
+
+/* motion */
+let paused=!!reduce;
+function applyMotion(){document.body.classList.toggle("paused",paused);$("#motionBtn").setAttribute("aria-pressed",String(paused));$("#motionBtn").textContent=paused?"Play animations":"Pause animations";$$("svg").forEach(s=>{try{paused?s.pauseAnimations():s.unpauseAnimations();}catch(e){}});}
+$("#motionBtn").addEventListener("click",()=>{paused=!paused;applyMotion();});
+
+/* code highlighting (comments, prompts, strings) */
+function hl(src,lang){
+  return src.split("\n").map(line=>{
+    let e=esc(line);
+    if(/^\s*(\$|#&gt;|&gt;&gt;&gt;|\.\.\.|PS&gt;) /.test(e)&&lang!=="python-src"){e=e.replace(/^(\s*)(\$|#&gt;|&gt;&gt;&gt;|\.\.\.|PS&gt;) /,'$1<span class="p">$2 </span>');}
+    if(lang!=="none"){const m=e.match(/(^|\s)(#(?!!).*|\/\/.*)$/);if(m){const before=e.slice(0,m.index);const odd=c=>(before.split(c).length-1)%2;if(!odd('"')&&!odd("'")&&!/<span class="p">#&gt; <\/span>$/.test(before+m[1])){e=before+m[1]+'<span class="c">'+m[2]+"</span>";}}}
+    return e;
+  }).join("\n");
+}
+function codeBox(c){
+  return `<div class="codebox"><div class="code-h"><b>${c.t}</b><span>${c.lang||""}</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="code"><code>${hl(c.src,c.lang)}</code></pre>${c.note?`<div class="code-note">${c.note}</div>`:""}</div>`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const txt=b.closest(".codebox").querySelector("pre").innerText;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});
+
+/* quick check */
+function qcHTML(q,i){return `<div class="qc" data-qc="${i}"><div class="qc-h">Quick check</div><div class="qc-q">${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" type="button" data-j="${j}"><span class="k">${"ABCDE"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="explain" hidden></div></div>`;}
+function wireQC(root,list){$$(".qc",root).forEach(box=>{const q=list[+box.dataset.qc];$$(".opt",box).forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;$$(".opt",box).forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add("right");else if(k===j)x.classList.add("wrong");});const ex=$(".explain",box);ex.hidden=false;ex.classList.toggle("bad",j!==q.a);ex.innerHTML=(j===q.a?"<b>Correct.</b> ":"<b>Not quite.</b> ")+q.e;}));});}
+
+/* figures with optional step walkthrough */
+function figHTML(f,mi,fi){
+  const svg=typeof f.svg==="function"?f.svg(SV):f.svg;
+  return `<section class="figure" data-fig="${mi}-${fi}"><div class="fig-head"><div><h3>${f.t}</h3>${f.sub?`<div class="fig-sub">${f.sub}</div>`:""}</div>${f.steps?`<div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div>`:""}</div><div class="fig-body">${svg}</div>${f.steps?`<div class="stepper"><ol class="steps">${f.steps.map((s,k)=>`<li><button type="button" data-k="${k+1}"><span class="sn">${k+1}</span><span>${s}</span></button></li>`).join("")}</ol></div>`:""}${f.cap?`<div class="fig-cap">${f.cap}</div>`:""}</section>`;
+}
+let figTimers=[];
+function wireFig(sec){
+  const svg=$(".fig-body svg",sec),n=$$(".steps button",sec).length;if(!n||!svg)return;let cur=0,timer=null;
+  const set=k=>{cur=k;svg.classList.toggle("focus",k>0);$$("[data-s]",svg).forEach(el=>el.classList.toggle("on",k>0&&el.getAttribute("data-s").split(" ").includes(String(k))));$$(".steps button",sec).forEach(b=>b.classList.toggle("cur",+b.dataset.k===k));$("[data-sa]",sec).setAttribute("aria-pressed",String(k===0));};
+  const stop=()=>{clearInterval(timer);timer=null;$("[data-play]",sec).textContent="▶ Play steps";};
+  $("[data-play]",sec).addEventListener("click",()=>{if(timer){stop();return;}let k=cur>=n?0:cur;const tick=()=>{k++;if(k>n){stop();set(0);return;}set(k);};tick();timer=setInterval(tick,3800);figTimers.push(()=>clearInterval(timer));$("[data-play]",sec).textContent="❚❚ Pause";});
+  $("[data-sp]",sec).addEventListener("click",()=>{stop();set(Math.max(1,cur-1));});
+  $("[data-sn]",sec).addEventListener("click",()=>{stop();set(Math.min(n,cur+1));});
+  $("[data-sa]",sec).addEventListener("click",()=>{stop();set(0);});
+  $$(".steps button",sec).forEach(b=>b.addEventListener("click",()=>{stop();set(+b.dataset.k);}));
+}
+
+/* SVG helpers used by content */
+/*SV-START*/
+const SV=(()=>{
+  const E=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const S=s=>s?` data-s="${s}"`:"";
+  const MK={flow:"m-a","flow flow-teal":"m-t","flow flow-blue":"m-b","flow flow-vio":"m-v","flow flow-red":"m-r","flow flow-gold":"m-g",wire:"m-m"};
+  const api={
+    svg:(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(label||"")}">${inner}</svg>`,
+    box:(x,y,w,h,t,sub,cls,s,o)=>{o=o||{};const lines=String(t).split("\n"),subs=sub?String(sub).split("\n"):[];const lh=14,sh=12,tot=lines.length*lh+subs.length*sh;let ty=y+h/2-tot/2+11;const cx=x+w/2;let out=`<g${S(s)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??9}" class="${cls||"node"}"/>`;lines.forEach(l=>{out+=`<text x="${cx}" y="${ty}" text-anchor="middle" class="t-m${o.mono?" t-mono":""}">${E(l)}</text>`;ty+=lh;});subs.forEach(l=>{out+=`<text x="${cx}" y="${ty-1}" text-anchor="middle" class="t-xs t-mut${o.mono?" t-mono":""}">${E(l)}</text>`;ty+=sh;});return out+"</g>";},
+    zone:(x,y,w,h,t,cls,s)=>{const cw=String(t).length*6+16;return `<g${S(s)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" class="zn ${cls||"zn-blue"}"/><rect x="${x+10}" y="${y-8}" width="${cw}" height="16" rx="8" class="zchip ${cls||"zn-blue"}" style="fill:var(--surface);fill-opacity:1"/><text x="${x+10+cw/2}" y="${y+3.8}" text-anchor="middle" class="zt">${E(t)}</text></g>`;},
+    line:(d,cls,s,noArrow)=>{cls=cls||"flow";const mk=noArrow?"":` marker-end="url(#${MK[cls]||"m-a"})"`;return `<path d="${Array.isArray(d)?"M"+d.map(p=>p.join(",")).join(" L"):d}" class="${cls}"${mk}${S(s)}/>`;},
+    lab:(x,y,t,s,n)=>{const w=String(t).length*5.4+12,nw=n?18:0,x0=x-(w+nw)/2;return `<g${S(s)}>${n?`<circle cx="${x0+8}" cy="${y}" r="8" class="nbadge"/><text x="${x0+8}" y="${y+3.5}" text-anchor="middle" class="nbt">${n}</text>`:""}${t?`<rect x="${x0+nw}" y="${y-7.5}" width="${w}" height="15" rx="5" class="lchip"/><text x="${x0+nw+w/2}" y="${y+3.5}" text-anchor="middle" class="ltxt">${E(t)}</text>`:""}</g>`;},
+    num:(x,y,n,s)=>`<g${S(s)}><circle cx="${x}" cy="${y}" r="9" class="nbadge"/><text x="${x}" y="${y+3.6}" text-anchor="middle" class="nbt">${n}</text></g>`,
+    pk:(d,dur,cls,s,begin)=>`<circle r="5" class="${cls||"pkt"}"${S(s)}><animateMotion dur="${dur||2}s" begin="${begin||0}s" repeatCount="indefinite" path="${Array.isArray(d)?"M"+d.map(p=>p.join(",")).join(" L"):d}"/></circle>`,
+    txt:(x,y,t,cls,anchor,s)=>`<text x="${x}" y="${y}" text-anchor="${anchor||"middle"}" class="${cls||"t-s"}"${S(s)}>${E(t)}</text>`,
+    raw:(t,s)=>s?`<g${S(s)}>${t}</g>`:t
+  };
+  return api;
+})();
+/*SV-END*/
+
+/* rail + routing */
+function railHTML(cur){return `<div class="rail-h">${G.railTitle||"Modules"}</div>`+MODS.map((m,i)=>`${m.level&&m.level!==(MODS[i-1]||{}).level?`<div class="rail-l">${m.level}</div>`:""}<a href="#m-${m.id}" class="${learned.includes(m.id)?"done":""}" ${m.id===cur?'aria-current="true"':""}><span class="num">${i===0?"★":i}</span>${m.short||m.title}</a>`).join("");}
+function updProg(){const n=MODS.length-1,d=MODS.slice(1).filter(m=>learned.includes(m.id)).length;$("#progTxt").textContent=`${d}/${n} learned`;$("#progBar").style.width=(n?d/n*100:0)+"%";}
+
+function modHTML(m,i){
+  let h=`<div class="mod-head"><div class="eyebrow">${i===0?"Start here":`Module ${i} of ${MODS.length-1}`}</div><h2>${m.title}</h2>${m.lede?`<p class="lede">${m.lede}</p>`:""}${m.tags?`<div class="tags">${m.tags.map(t=>`<span class="dtag">${t}</span>`).join("")}</div>`:""}</div>`;
+  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
+  (m.blocks||[]).forEach((b,bi)=>{
+    if(b.fig)h+=figHTML(b.fig,i,bi);
+    else if(b.h)h+=`<h3 class="sec-h">${b.h}</h3>${b.p?`<p class="muted" style="margin-top:4px">${b.p}</p>`:""}`;
+    else if(b.cards)h+=`<div class="cols">${b.cards.map(c=>`<div class="card" style="--c:var(--${c.c||"line"})"><h4>${c.h}</h4>${c.p?`<p>${c.p}</p>`:""}${c.li?`<ul>${c.li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`).join("")}</div>`;
+    else if(b.code)h+=codeBox(b.code);
+    else if(b.table)h+=`<div class="tbl-wrap"><table><thead><tr>${b.table.head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${b.table.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    else if(b.widget)h+=`<section class="figure" data-widget="${bi}"><div class="fig-head"><div><h3>${b.widget.t}</h3>${b.widget.sub?`<div class="fig-sub">${b.widget.sub}</div>`:""}</div></div><div class="wg">${b.widget.html}</div></section>`;
+    else if(b.facts)h+=`<div class="facts">${b.facts.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>`;
+    else if(b.decoder)h+=`<div class="decoder">${b.decoder.map(d=>`<div class="dec"><q>${d[0]}</q><span><span style="color:var(--accent);font-weight:800">→</span> ${d[1]}</span></div>`).join("")}</div>`;
+    else if(b.roadmap)h+=`<div class="roadmap">${MODS.slice(1).map((mm,k)=>`${mm.level&&mm.level!==MODS[k].level?`<h4 class="road-l">${mm.level}</h4>`:""}<a href="#m-${mm.id}"><i>MODULE ${k+1}</i><b>${mm.title}</b><span>${mm.blurb||""}</span></a>`).join("")}</div>`;
+    else if(b.html)h+=b.html;
+  });
+  if(m.remember||m.traps)h+=`<div class="remember">${m.remember?`<div class="box-rem"><h4>Remember</h4><ul>${m.remember.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${m.traps?`<div class="box-trap"><h4>Common traps</h4><ul>${m.traps.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div>`;
+  if(m.qc)h+=m.qc.map(qcHTML).join("");
+  const prev=MODS[i-1],next=MODS[i+1];
+  h+=`<div class="mod-foot">${i>0?`<label class="learned"><input type="checkbox" id="lrn" ${learned.includes(m.id)?"checked":""}> I've learned this module</label>`:"<span></span>"}<div class="controls">${prev?`<a class="btn ghost" href="#m-${prev.id}">‹ ${prev.short||prev.title}</a>`:""}${next?`<a class="btn" href="#m-${next.id}">${next.short||next.title} ›</a>`:`<a class="btn" href="#practice">Take the practice test ›</a>`}</div></div>`;
+  return h;
+}
+function showModule(id){
+  figTimers.forEach(f=>f());figTimers=[];
+  let i=MODS.findIndex(m=>m.id===id);if(i<0)i=0;const m=MODS[i];
+  $("#rail").innerHTML=railHTML(m.id);
+  const root=$("#mod");root.innerHTML=modHTML(m,i);
+  $$("[data-fig]",root).forEach(wireFig);
+  (m.blocks||[]).forEach((b,bi)=>{if(b.widget&&b.widget.init){const sec=$(`[data-widget="${bi}"]`,root);try{b.widget.init(sec,{$,$$,esc,SV,reduce});}catch(e){console.error(e);}}});
+  if(m.qc)wireQC(root,m.qc);
+  const l=$("#lrn",root);if(l)l.addEventListener("change",()=>{learned=l.checked?[...new Set([...learned,m.id])]:learned.filter(x=>x!==m.id);store.set("learned",learned);updProg();$("#rail").innerHTML=railHTML(m.id);});
+  applyMotion();
+}
+function route(){
+  const h=(location.hash||"#m-overview").slice(1);
+  const view=h==="practice"?"Practice":h==="concepts"?"Gloss":"Learn";
+  ["Learn","Gloss","Practice"].forEach(v=>{$("#view"+v).hidden=v!==view;$("#tab"+v).setAttribute("aria-current",String(v===view));});
+  if(view==="Learn"){showModule(h.startsWith("m-")?h.slice(2):"overview");}
+  if(view==="Practice"&&!prState.started)renderSetup();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* concepts A-Z */
+let glCat="all";
+const GL=G.concepts||[];const GCATS=G.conceptCats||{};
+$("#glTitle").textContent=G.conceptsTitle||"Every concept in one place";$("#glLede").innerHTML=G.conceptsLede||"";
+function glCats(){const cnt={all:GL.length};GL.forEach(c=>cnt[c[1]]=(cnt[c[1]]||0)+1);$("#glCats").innerHTML=[["all","All"],...Object.entries(GCATS)].map(([k,v])=>`<button type="button" data-c="${k}" aria-pressed="${glCat===k}">${v} <span class="small" style="opacity:.6">${cnt[k]||0}</span></button>`).join("");$$("#glCats button").forEach(b=>b.addEventListener("click",()=>{glCat=b.dataset.c;glCats();renderGl();}));}
+function renderGl(){
+  const w=$("#glQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list=GL.filter(c=>(glCat==="all"||c[1]===glCat)&&w.every(x=>c.join(" ").toLowerCase().includes(x)));
+  $("#glCount").textContent=`Showing ${list.length} of ${GL.length} concepts`;
+  if(!list.length){$("#glList").innerHTML=`<div class="gl-empty">Nothing matches that. Try a shorter word, or clear the filter.</div>`;return;}
+  $("#glList").innerHTML=Object.keys(GCATS).map(k=>{const g=list.filter(c=>c[1]===k).sort((a,b)=>a[0].localeCompare(b[0]));return g.length?`<section class="stack"><h3>${GCATS[k]} <span class="small muted">${g.length}</span></h3><div class="gl-grid">${g.map(c=>`<article class="gl"><div class="gl-top"><h4>${c[0]}</h4><span class="badge">${GCATS[c[1]]}</span></div><p>${c[2]}</p>${c[3]?`<pre>${esc(c[3])}</pre>`:""}${c[4]?`<p class="tip">${c[4]}</p>`:""}</article>`).join("")}</div></section>`:"";}).join("");
+}
+$("#glQ").addEventListener("input",renderGl);glCats();renderGl();
+
+/* practice */
+const BANK=G.bank,DOM=G.domains;
+let prState={started:false};
+let setup={n:Math.min(20,BANK.length),mode:"practice",dom:"all"};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const isMulti=q=>Array.isArray(q.a);
+function renderSetup(){
+  prState={started:false};const best=store.get("best",null);
+  const pool=BANK.filter(q=>setup.dom==="all"||q.d===setup.dom).length;
+  const counts=[10,20,BANK.length].filter((v,i,a)=>a.indexOf(v)===i&&v<=BANK.length);
+  $("#practiceRoot").innerHTML=`<div class="setup"><div class="eyebrow">Practice test</div><h2>${G.practiceTitle||"Test yourself"}</h2><p class="muted">${G.practiceLede||""} ${best!==null?`Your best score so far: <b>${best}%</b>.`:""}</p>
+  <div class="field"><div class="lab">Mode</div><div class="seg" id="sMode"><button type="button" data-v="practice" aria-pressed="${setup.mode==="practice"}">Practice<small>See the answer after each question</small></button><button type="button" data-v="exam" aria-pressed="${setup.mode==="exam"}">Exam<small>Timed, answers at the end</small></button></div></div>
+  <div class="field"><div class="lab">Topic</div><div class="seg" id="sDom"><button type="button" data-v="all" aria-pressed="${setup.dom==="all"}">All topics<small>${BANK.length} questions</small></button>${Object.entries(DOM).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${setup.dom===k}">${v}<small>${BANK.filter(q=>q.d===k).length} questions</small></button>`).join("")}</div></div>
+  <div class="field"><div class="lab">Questions</div><div class="seg" id="sN">${counts.map(c=>`<button type="button" data-v="${c}" aria-pressed="${setup.n===c}">${c===BANK.length?"All":c}</button>`).join("")}</div></div>
+  <div><button class="btn" id="startBtn" type="button">Start ${Math.min(setup.n,pool)} questions ›</button></div></div>`;
+  const seg=(id,key,num)=>$$(`#${id} button`).forEach(b=>b.addEventListener("click",()=>{setup[key]=num?+b.dataset.v:b.dataset.v;renderSetup();}));
+  seg("sMode","mode");seg("sDom","dom");seg("sN","n",true);
+  $("#startBtn").addEventListener("click",start);
+}
+function start(){
+  const pool=shuffle(BANK.filter(q=>setup.dom==="all"||q.d===setup.dom)).slice(0,setup.n);
+  prState={started:true,qs:pool.map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return{...q,o:idx.map(i=>q.o[i]),a:isMulti(q)?q.a.map(a=>idx.indexOf(a)).sort():idx.indexOf(q.a)};}),i:0,ans:[],checked:[],mode:setup.mode,left:pool.length*90};
+  if(prState.mode==="exam"){clearInterval(prState.t);prState.t=setInterval(()=>{prState.left--;const t=$("#timer");if(t){t.textContent=fmt(prState.left);t.classList.toggle("low",prState.left<60);}if(prState.left<=0)finish();},1000);}
+  renderQ();
+}
+const fmt=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.max(0,s)%60).padStart(2,"0")}`;
+const same=(a,b)=>isMulti({a:b})?Array.isArray(a)&&a.length===b.length&&a.slice().sort().every((x,i)=>x===b[i]):a===b;
+function renderQ(){
+  const P=prState,q=P.qs[P.i],multi=isMulti(q),sel=P.ans[P.i]??(multi?[]:null),chk=P.checked[P.i];
+  $("#practiceRoot").innerHTML=`<div class="qhead"><span class="pill info">${DOM[q.d]||q.d}</span><span class="small muted">Question ${P.i+1} of ${P.qs.length}</span>${P.mode==="exam"?`<span class="timer" id="timer">${fmt(P.left)}</span>`:""}</div><div class="qprog"><i style="width:${(P.i)/P.qs.length*100}%"></i></div>
+  <div class="qcard"><div class="qtext">${q.q}${multi?` <span class="pill warn">Choose ${q.a.length}</span>`:""}</div><div class="opts">${q.o.map((o,j)=>{let c="";if(chk){if(multi?q.a.includes(j):q.a===j)c="right";else if(multi?sel.includes(j):sel===j)c="wrong";}else if(multi?sel.includes(j):sel===j)c="picked";return `<button class="opt ${c}" type="button" data-j="${j}" ${chk?"disabled":""}><span class="k">${"ABCDEF"[j]}</span><span>${o}</span></button>`;}).join("")}</div>
+  ${chk?`<div class="explain ${same(sel,q.a)?"":"bad"}"><b>${same(sel,q.a)?"Correct.":"Not quite."}</b> ${q.e}</div>`:""}
+  <div class="qnav"><button class="btn ghost" type="button" id="qPrev" ${P.i===0?"disabled":""}>‹ Back</button><div class="controls">${P.mode==="practice"&&!chk?`<button class="btn" type="button" id="qCheck" ${(multi?sel.length!==q.a.length:sel===null)?"disabled":""}>Check answer</button>`:`<button class="btn" type="button" id="qNext">${P.i===P.qs.length-1?"See results":"Next ›"}</button>`}</div></div></div>`;
+  $$(".opt").forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;if(multi){let s=(P.ans[P.i]||[]).slice();s=s.includes(j)?s.filter(x=>x!==j):[...s,j];if(s.length>q.a.length)s.shift();P.ans[P.i]=s;}else P.ans[P.i]=j;renderQ();}));
+  const ck=$("#qCheck");if(ck)ck.addEventListener("click",()=>{P.checked[P.i]=true;renderQ();});
+  const nx=$("#qNext");if(nx)nx.addEventListener("click",()=>{if(P.i<P.qs.length-1){P.i++;renderQ();}else finish();});
+  $("#qPrev").addEventListener("click",()=>{P.i--;renderQ();});
+}
+function finish(){
+  const P=prState;clearInterval(P.t);
+  const ok=P.qs.map((q,i)=>same(P.ans[i]??(isMulti(q)?[]:null),q.a));const sc=Math.round(ok.filter(Boolean).length/P.qs.length*100);
+  const best=store.get("best",null);if(best===null||sc>best)store.set("best",sc);
+  const byD={};P.qs.forEach((q,i)=>{byD[q.d]=byD[q.d]||[0,0];byD[q.d][1]++;if(ok[i])byD[q.d][0]++;});
+  const C=2*Math.PI*60;
+  $("#practiceRoot").innerHTML=`<div class="setup"><div class="score-hero"><div class="ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="60" fill="none" stroke="var(--surface-2)" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="${sc>=72?"var(--teal)":"var(--accent)"}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:800 30px var(--font-display)">${sc}%</text></svg></div><div class="stack"><h2>${sc>=85?"Excellent work":sc>=72?"Solid, you're getting there":"Good start, keep going"}</h2><p class="muted">${ok.filter(Boolean).length} of ${P.qs.length} correct. ${sc>=72?"Aim to stay above 80% across a few different sets.":"Review the explanations below, revisit the weaker topics, then try a fresh set."}</p></div></div>
+  <div class="stack">${Object.entries(byD).map(([d,[a,b]])=>`<div class="dbar"><span>${DOM[d]||d}</span><div class="bar"><i style="width:${a/b*100}%"></i></div><span class="v">${a}/${b}</span></div>`).join("")}</div>
+  <div class="controls"><button class="btn" id="again" type="button">New set ›</button><a class="btn ghost" href="#m-overview">Back to modules</a></div></div>
+  <h3>Review your answers</h3><div class="stack">${P.qs.map((q,i)=>{const a=P.ans[i];const txt=v=>v===null||v===undefined||(Array.isArray(v)&&!v.length)?"(no answer)":(Array.isArray(v)?v:[v]).map(j=>q.o[j]).join(" + ");return `<details class="rev"><summary><span class="mark ${ok[i]?"ok":"no"}">${ok[i]?"✓":"✕"}</span><span>${q.q}</span></summary><div class="rev-body"><div><b>Your answer:</b> ${txt(a)}</div><div><b>Correct:</b> ${txt(q.a)}</div><div class="explain">${q.e}</div></div></details>`;}).join("")}</div>`;
+  $("#again").addEventListener("click",()=>{prState={started:false};renderSetup();});
+  P.started=false;
+}
+
+addEventListener("claude:export",e=>{if(e.detail&&e.detail.setRows)e.detail.setRows("#glList",GL.map(c=>({Concept:c[0],Category:GCATS[c[1]],Meaning:c[2],Example:c[3]||"","Tip":c[4]||""})));});
+updProg();route();applyMotion();
+})();
+</script>
+</body>
+</html>

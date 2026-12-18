@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Engineering &amp; SQL Visual Study Guide</title>
+<meta name="claude:search" content="A visual study guide to data engineering and SQL. Learners follow animated diagrams of SQL joins, window functions, indexes and query plans, data modelling with star schemas, batch and streaming pipelines, orchestration with Airflow, dbt transformations, lakehouse storage formats, data quality, and data for AI and RAG. They use a JOIN explorer, browse a searchable glossary and take practice tests in the style of data engineering interviews and certifications.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same field-guide workbench as the SAA study kit: sticky top bar, module rail on the left, one module at a time. */
+:root{
+  --bg:#f2f5f8; --surface:#ffffff; --surface-2:#e8edf3; --ink:#15233b; --muted:#5b6981; --line:#cbd5e1;
+  --accent:#dd6a14; --accent-soft:#fde5d0; --on-accent:#ffffff;
+  --teal:#0f7f6e; --teal-soft:#d3efe8; --blue:#2a5db0; --blue-soft:#dde8f8;
+  --violet:#7346c0; --violet-soft:#ebe3f8; --red:#c23a3a; --red-soft:#f8dddd; --gold:#a87a00; --gold-soft:#f8ecc8;
+  --code-bg:#101a2b; --code-ink:#dfe7f3; --code-c:#8b9bb4; --code-k:#ffb27a; --code-s:#7fdcc8;
+  --font-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  --r:14px; --shadow:0 1px 2px rgba(21,35,59,.06), 0 6px 20px rgba(21,35,59,.06);
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1522; --surface:#162033; --surface-2:#1d2a41; --ink:#e7edf6; --muted:#9aa7bd; --line:#2e3c55;
+  --accent:#f28c3d; --accent-soft:#3c2817; --on-accent:#1b1006;
+  --teal:#3fc4ab; --teal-soft:#14322d; --blue:#7ea7ee; --blue-soft:#1b2b49;
+  --violet:#b595ef; --violet-soft:#2a2143; --red:#f07575; --red-soft:#3b1d22; --gold:#e6bd4d; --gold-soft:#352b12;
+  --code-bg:#0a111c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1522; --surface:#162033; --surface-2:#1d2a41; --ink:#e7edf6; --muted:#9aa7bd; --line:#2e3c55;
+  --accent:#f28c3d; --accent-soft:#3c2817; --on-accent:#1b1006;
+  --teal:#3fc4ab; --teal-soft:#14322d; --blue:#7ea7ee; --blue-soft:#1b2b49;
+  --violet:#b595ef; --violet-soft:#2a2143; --red:#f07575; --red-soft:#3b1d22; --gold:#e6bd4d; --gold-soft:#352b12;
+  --code-bg:#0a111c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
+[hidden]{display:none!important}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+code,.mono{font-family:var(--font-mono);font-size:.86em}
+:not(pre)>code{background:var(--surface-2);padding:1px 6px;border-radius:6px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--font-mono);font-weight:600;font-size:.82rem;letter-spacing:-.04em}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:999px;overflow-x:auto;max-width:100%}
+.tab{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--muted);white-space:nowrap}
+.tab[aria-current="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.prog{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:700}
+.prog-bar{width:90px;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .5s}
+.chip-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;cursor:pointer}
+.chip-btn:hover{border-color:var(--accent)}
+a.chip-btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:640px){.home-link{font-size:0;padding:5px 10px}.home-link::before{content:"← Guides";font-size:.82rem}}
+@media (max-width:620px){.prog{display:none}}
+
+.shell{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+.learn{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.rail-h{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 10px 8px}
+.rail a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.93rem}
+.rail a:hover{background:var(--surface-2)}
+.rail a[aria-current="true"]{background:var(--surface);box-shadow:var(--shadow)}
+.rail .num{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--surface-2);color:var(--muted);font-family:var(--font-mono)}
+.rail a.done .num{background:var(--teal);color:var(--surface)}
+.rail a[aria-current="true"] .num{background:var(--accent);color:var(--on-accent)}
+@media (max-width:880px){
+  .learn{grid-template-columns:minmax(0,1fr);gap:16px}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .rail-h{display:none}
+  .rail a{flex:none;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+}
+
+.module{display:flex;flex-direction:column;gap:28px;min-width:0}
+.mod-head{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+.mod-head h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.12rem;color:var(--muted);max-width:68ch}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.dtag{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue)}
+.sec-h{font-size:1.3rem;margin-bottom:-12px}
+
+.analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
+.analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
+.analogy h3{font-size:1.05rem;margin-bottom:4px}
+.analogy p{max-width:70ch}
+
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fig-head h3{font-size:1.05rem}
+.fig-sub{font-size:.85rem;color:var(--muted)}
+.fig-body{padding:16px 18px;overflow-x:auto}
+.fig-body svg{display:block;width:100%;min-width:640px;height:auto}
+.fig-cap{padding:12px 18px 16px;font-size:.92rem;color:var(--muted);border-top:1px dashed var(--line)}
+.fig-cap b{color:var(--ink)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--accent);color:var(--on-accent);font-weight:800;padding:9px 16px;border-radius:10px;cursor:pointer;font-size:.92rem;min-height:40px}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.sel,.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.stepper{border-top:1px solid var(--line);padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;height:100%;text-align:left;font-size:.92rem;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.steps button.cur{border-color:var(--accent);background:var(--accent-soft)}
+.steps .sn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:.8rem}
+svg [data-s]{transition:opacity .25s}
+svg.focus [data-s]{opacity:.14}
+svg.focus [data-s].on{opacity:1}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0;border-top:4px solid var(--c,var(--line))}
+.card h4{font-size:1.02rem}
+.card p,.card li{font-size:.93rem;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.remember{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.box-rem,.box-trap{border-radius:var(--r);padding:16px 20px}
+.box-rem{background:var(--teal-soft)} .box-trap{background:var(--red-soft)}
+.box-rem h4,.box-trap h4{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.box-rem h4{color:var(--teal)} .box-trap h4{color:var(--red)}
+.box-rem ul,.box-trap ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.box-rem li,.box-trap li{font-size:.95rem}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+
+.codebox{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--code-bg)}
+.code-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.code-h b{font-size:.9rem}
+.code-h span{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.copy{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:800;cursor:pointer}
+pre.code{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.65;tab-size:4}
+pre.code .c{color:var(--code-c);font-style:italic} pre.code .p{color:var(--code-k);user-select:none} pre.code .s{color:var(--code-s)}
+.code-note{padding:10px 16px;font-size:.88rem;background:var(--surface);border-top:1px solid var(--line);color:var(--muted)}
+.code-note b{color:var(--ink)}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.fact b{display:block;font-family:var(--font-display);font-size:1.7rem;font-weight:800;line-height:1.1}
+.fact span{font-size:.88rem;color:var(--muted)}
+.decoder{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.dec{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dec q{font-weight:800}
+.dec span{font-size:.9rem;color:var(--muted)}
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;counter-reset:rm}
+.roadmap a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.roadmap a:hover{border-color:var(--accent)}
+.roadmap a b{font-family:var(--font-display);font-size:1rem}
+.roadmap a span{font-size:.86rem;color:var(--muted)}
+.roadmap a i{font-style:normal;font-family:var(--font-mono);font-size:.75rem;color:var(--accent);font-weight:600}
+
+.qc{background:var(--surface);border:2px dashed var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.qc-h{font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.qc-q{font-weight:700;font-size:1.02rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 14px;cursor:pointer;font-size:.97rem;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font-weight:800;font-size:.8rem;font-family:var(--font-mono)}
+.opt.picked{border-color:var(--blue);background:var(--blue-soft)} .opt.picked .k{background:var(--blue);color:var(--surface)}
+.opt.right{border-color:var(--teal);background:var(--teal-soft)} .opt.right .k{background:var(--teal);color:var(--surface)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)} .opt.wrong .k{background:var(--red);color:var(--surface)}
+.opt:disabled{cursor:default}
+.explain{border-left:4px solid var(--teal);background:var(--surface-2);padding:12px 16px;border-radius:0 10px 10px 0;font-size:.95rem}
+.explain.bad{border-color:var(--red)}
+.mod-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.learned{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
+.learned input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* widget kit */
+.wg{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wg-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wg label{font-weight:700;font-size:.9rem}
+.wg input[type=range]{accent-color:var(--accent);width:min(320px,100%)}
+.wg select,.wg input[type=text],.wg input[type=number]{font:inherit;font-size:16px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.out{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.94rem}
+.meter{height:12px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:800;font-size:.8rem;background:var(--surface-2)}
+.pill.ok{background:var(--teal-soft);color:var(--teal)} .pill.bad{background:var(--red-soft);color:var(--red)} .pill.warn{background:var(--gold-soft);color:var(--gold)} .pill.info{background:var(--blue-soft);color:var(--blue)}
+.term{background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;border-radius:12px;padding:12px 14px;white-space:pre-wrap;min-height:60px;line-height:1.6;overflow-x:auto}
+.term .c{color:var(--code-c)} .term .g{color:var(--code-s)} .term .r{color:#ff8f8f} .term .y{color:#f5cf6a} .term .k{color:var(--code-k)}
+
+/* animation player (content/anim) */
+.an{display:flex;flex-direction:column;gap:12px}
+.an-stage{overflow-x:auto;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.an-stage:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.an-stage svg{display:block;width:100%;min-width:640px;height:auto}
+.an-t{font-size:13px;font-weight:800} .an-s{font-size:11.5px;fill:var(--muted)} .an-l{font-size:11.5px;font-weight:700}
+.an-note{fill:var(--surface);stroke-width:1.5;stroke-dasharray:5 4}
+.an-bar{fill:var(--line)} .an-wire{stroke-width:1.6;stroke-dasharray:3 5;opacity:.75} .an-path{fill:none;stroke-width:2.4;opacity:.65} .an-dot{stroke:var(--surface);stroke-width:2}
+.an-seg{display:flex;gap:5px}
+.an-seg button{flex:1;height:24px;padding:8px 0;background:none;border:0;cursor:pointer;min-width:0}
+.an-seg button::before{content:none}
+.an-seg button{background:linear-gradient(var(--line),var(--line)) center/100% 8px no-repeat;border-radius:6px}
+.an-seg i{display:block;height:8px;width:0;background:var(--accent);border-radius:4px}
+.an-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.an-cnt{font-weight:800;font-size:.85rem;color:var(--muted);margin-left:auto}
+.an-cap{font-size:1.02rem;line-height:1.55;min-height:5.2em;max-width:78ch}
+.an-cap code,.an-all code{font-family:var(--font-mono);font-size:.88em}
+.an-term{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.6;border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.an-pr{color:var(--code-k)} .an-out{color:var(--code-c)}
+.an-all summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted)} .an-all ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:.94rem}
+.an-idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.an-idx h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px} .an-n{font:700 .78rem var(--font-body);color:var(--muted)}
+.an-links{display:flex;flex-direction:column}
+.an-links button{font:inherit;font-size:.92rem;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:8px 4px 8px 24px;cursor:pointer;position:relative;min-height:38px}
+.an-links button::before{content:"▷";position:absolute;left:3px;color:var(--accent)} .an-links button.seen::before{content:"✓";color:var(--teal);font-weight:800} .an-links button:hover{background:var(--surface-2)}
+.rail-l{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);padding:12px 10px 2px}
+@media(max-width:880px){.rail-l{flex:none;align-self:center;padding:0 4px}}
+.road-l{grid-column:1/-1;font-size:1.05rem;margin-top:8px}
+
+/* SVG language */
+svg text{font-family:var(--font-body);fill:var(--ink)}
+.t-s{font-size:12px} .t-xs{font-size:10.5px} .t-m{font-size:13.5px;font-weight:800} .t-l{font-size:16px;font-weight:800;font-family:var(--font-display)}
+.t-mut{fill:var(--muted)} .t-acc{fill:var(--accent)} .t-teal{fill:var(--teal)} .t-red{fill:var(--red)} .t-blue{fill:var(--blue)} .t-vio{fill:var(--violet)} .t-mono{font-family:var(--font-mono)}
+.node{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.node-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.node-teal{fill:var(--teal-soft);stroke:var(--teal);stroke-width:2}
+.node-vio{fill:var(--violet-soft);stroke:var(--violet);stroke-width:2}
+.node-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-width:2}
+.node-gold{fill:var(--gold-soft);stroke:var(--gold);stroke-width:2}
+.node-red{fill:var(--red-soft);stroke:var(--red);stroke-width:2}
+.node-ghost{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.zn{stroke-width:1.6;fill-opacity:.45}
+.zn-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-dasharray:8 5}
+.zn-vio{fill:var(--violet-soft);stroke:var(--violet)}
+.zn-teal{fill:var(--teal-soft);stroke:var(--teal)}
+.zn-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:6 4}
+.zn-gold{fill:var(--gold-soft);stroke:var(--gold);stroke-dasharray:5 4}
+.zn-gray{fill:var(--surface-2);stroke:var(--muted);stroke-dasharray:3 4}
+.zn-red{fill:var(--red-soft);stroke:var(--red);stroke-dasharray:8 5}
+.zchip{fill:var(--surface);stroke-width:1.2}
+.zt{font:800 10.5px var(--font-body)}
+.wire{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4}
+.flow{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-dasharray:7 7;animation:flow .9s linear infinite}
+.flow-teal{stroke:var(--teal)} .flow-blue{stroke:var(--blue)} .flow-vio{stroke:var(--violet)} .flow-red{stroke:var(--red);animation:none;stroke-dasharray:none} .flow-gold{stroke:var(--gold)}
+.pkt{fill:var(--accent)} .pkt-teal{fill:var(--teal)} .pkt-blue{fill:var(--blue)} .pkt-vio{fill:var(--violet)} .pkt-gold{fill:var(--gold)}
+.lchip{fill:var(--surface);stroke:var(--line)} .ltxt{font:700 10px var(--font-body)}
+.nbadge{fill:var(--accent)} .nbt{font:800 10px var(--font-body);fill:var(--on-accent)}
+.mk-a{fill:var(--accent)} .mk-t{fill:var(--teal)} .mk-b{fill:var(--blue)} .mk-v{fill:var(--violet)} .mk-r{fill:var(--red)} .mk-m{fill:var(--muted)} .mk-g{fill:var(--gold)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.blink{animation:pulse 1.6s ease-in-out infinite}
+body.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+/* concepts A-Z */
+.gl-wrap{display:flex;flex-direction:column;gap:18px}
+.gl-tools{position:sticky;top:58px;z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.gl-search{font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.gl-search:focus{border-color:var(--accent);outline:none}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.cats button{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.cats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.gl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.gl-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.gl h4{font-size:1.05rem}
+.gl .badge{flex:none;font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.gl p{font-size:.93rem}
+.gl pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.8rem;padding:9px 12px;border-radius:10px;overflow-x:auto;white-space:pre}
+.gl .tip{font-size:.86rem;color:var(--muted);border-left:3px solid var(--teal);padding-left:10px}
+.gl-empty{padding:30px;text-align:center;color:var(--muted);background:var(--surface);border-radius:var(--r);border:1px dashed var(--line)}
+@media (max-width:880px){.gl-tools{position:static}}
+
+/* practice */
+.practice{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow)}
+.setup h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800}
+.field{display:flex;flex-direction:column;gap:8px}
+.field .lab{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.92rem;text-align:left}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg button small{display:block;font-weight:600;font-size:.76rem;opacity:.75}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qprog{height:8px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+.qtext{font-size:1.08rem;font-weight:700;line-height:1.5}
+.qtext pre,.rev-body pre{background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;font-weight:400;padding:10px 12px;border-radius:10px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+.timer{font-family:var(--font-mono);font-weight:600;background:var(--surface-2);padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.timer.low{background:var(--red-soft);color:var(--red)}
+.qnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.score-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:560px){.score-hero{grid-template-columns:minmax(0,1fr)}}
+.ring svg{width:150px;height:150px;min-width:0}
+.dbar{display:grid;grid-template-columns:200px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:.9rem;font-weight:700}
+.dbar .bar{height:12px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.dbar .bar i{display:block;height:100%;background:var(--accent)}
+.dbar .v{font-family:var(--font-mono);text-align:right;font-size:.82rem}
+@media (max-width:560px){.dbar{grid-template-columns:minmax(0,1fr) 60px}.dbar .bar{grid-column:1/-1;order:3}}
+details.rev{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px}
+details.rev summary{cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:flex-start;list-style:none}
+details.rev summary::-webkit-details-marker{display:none}
+.mark{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--surface)}
+.mark.ok{background:var(--teal)} .mark.no{background:var(--red)}
+.rev-body{padding-top:10px;display:flex;flex-direction:column;gap:8px;font-size:.93rem}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.stack{display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-a"/></marker>
+<marker id="m-t" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-t"/></marker>
+<marker id="m-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-b"/></marker>
+<marker id="m-v" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-v"/></marker>
+<marker id="m-r" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-r"/></marker>
+<marker id="m-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-m"/></marker>
+<marker id="m-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-g"/></marker>
+</defs></svg>
+
+<header class="top"><div class="top-in">
+  <a class="brand" href="#m-overview"><span class="brand-mark" aria-hidden="true">SQL</span><span>Data Engineering Study Kit</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="#m-overview" id="tabLearn">Learn</a>
+    <a class="tab" href="#concepts" id="tabGloss">Concepts A–Z</a>
+    <a class="tab" href="#practice" id="tabPractice">Practice test</a>
+  </nav>
+  <div class="top-right">
+    <a class="chip-btn home-link" href="index.html" title="Back to the study library">← All guides</a>
+    <div class="prog" aria-label="Modules marked as learned"><span id="progTxt"></span><div class="prog-bar"><i id="progBar"></i></div></div>
+    <button class="chip-btn" id="motionBtn" type="button" aria-pressed="false">Pause animations</button>
+  </div>
+</div></header>
+
+<main class="shell">
+  <div id="viewLearn" class="learn"><nav class="rail" id="rail" aria-label="Modules"></nav><article class="module" id="mod" aria-live="polite"></article></div>
+  <div id="viewGloss" hidden><div class="gl-wrap">
+    <div class="mod-head"><div class="eyebrow">Concepts A–Z</div><h2 id="glTitle">Every concept in one place</h2><p class="lede" id="glLede"></p></div>
+    <div class="gl-tools"><input class="gl-search" id="glQ" type="search" placeholder="Search concepts, commands, keywords…" aria-label="Search concepts"><div class="cats" id="glCats" role="group" aria-label="Filter by category"></div><div class="small muted" id="glCount" aria-live="polite"></div></div>
+    <div id="glList" class="stack"></div>
+  </div></div>
+  <div id="viewPractice" hidden><div class="practice" id="practiceRoot"></div></div>
+</main>
+
+<script>
+window.GUIDE={
+id:"dataeng-guide",title:"Data Engineering & SQL Visual Study Guide",brand:"Data Engineering Study Kit",mark:"SQL",
+search:"A visual study guide to data engineering and SQL. Learners follow animated diagrams of SQL joins, window functions, indexes and query plans, data modelling with star schemas, batch and streaming pipelines, orchestration with Airflow, dbt transformations, lakehouse storage formats, data quality, and data for AI and RAG. They use a JOIN explorer, browse a searchable glossary and take practice tests in the style of data engineering interviews and certifications.",
+railTitle:"Data modules",
+conceptsTitle:"Data engineering concepts A–Z",
+conceptsLede:"SQL, modelling, pipelines and platforms. Search by problem, for example <b>slow query</b>, <b>late data</b> or <b>duplicates</b>.",
+practiceTitle:"Data engineering practice test",
+practiceLede:"Scenario questions in the style of data engineering interviews, dbt and cloud data certifications.",
+domains:{sql:"SQL",model:"Data modelling",pipe:"Pipelines & orchestration",plat:"Storage & platforms",qual:"Quality, governance & AI data"},
+modules:[
+{id:"overview",title:"Data engineering: turn raw events into trusted answers",short:"Overview",
+lede:"Every dashboard, ML model and AI assistant depends on data that someone collected, cleaned, modelled and delivered on time. Data engineers build that plumbing, and SQL is the language they use most.",
+blocks:[
+{facts:[["SQL","still the #1 data skill in job posts"],["ELT","load raw first, transform in the warehouse"],["8","modules with animated diagrams"],["36","practice questions"]]},
+{h:"Big ideas"},
+{decoder:[["SQL is declarative","You say WHAT you want; the database plans HOW. Understanding the plan is how you make queries fast."],["Model for the questions","Shape tables around how people query them (facts and dimensions), not how the app stores them."],["Pipelines are software","Version control, tests, code review and CI apply to data transformations too."],["Idempotent and re-runnable","Running a job twice for the same day should give the same result, never duplicates."],["Data quality is a feature","Freshness, completeness and correctness are checked automatically, with owners and alerts."],["AI runs on data","RAG, fine-tuning and evals all need clean, governed, well-described data."]]},
+{h:"Your route"},{roadmap:true},
+{cards:[{h:"Builds on",c:"accent",p:"Python (for pipelines), System Design (for storage trade-offs) and AWS (S3, Glue, Redshift, Kinesis)."},{h:"Certifications",c:"teal",li:["AWS Certified Data Engineer – Associate","dbt Analytics Engineering","Databricks Data Engineer Associate","Snowflake SnowPro Core"]},{h:"Practise",c:"blue",li:["Solve SQL problems daily (window functions especially)","Build a pipeline: API → S3 → dbt → dashboard","Load a public dataset into DuckDB and model it"]}]}
+]},
+
+{id:"sql",title:"SQL fundamentals and joins",short:"SQL & joins",blurb:"SELECT order of execution, filtering, grouping, joins.",
+lede:"SQL reads like English but runs in a different order than you write it. Learn the logical order and the four joins, and most queries become predictable.",
+tags:["SELECT","WHERE vs HAVING","GROUP BY","JOIN","NULL"],
+analogy:{icon:"🧺",t:"Sorting laundry",p:"FROM picks the basket, WHERE throws out what you don't want, GROUP BY makes piles, HAVING drops piles that are too small, SELECT decides what to write on each label, ORDER BY lines them up."},
+blocks:[
+{fig:{t:"The logical order a query runs in",sub:"Written top to bottom, executed in a different order",steps:["FROM and JOIN: build the working set of rows from the tables.","WHERE: filter individual rows (before any grouping).","GROUP BY: collapse rows into groups; HAVING then filters whole groups using aggregates.","SELECT: compute output columns and aliases (window functions run here).","DISTINCT, ORDER BY, then LIMIT: dedupe, sort and cut. That's why a SELECT alias works in ORDER BY but not in WHERE."],
+svg:S=>{const R=[["FROM / JOIN","1","node-blue"],["WHERE","2","node-red"],["GROUP BY","3","node-vio"],["HAVING","3","node-vio"],["SELECT","4","node-teal"],["ORDER BY","5","node-gold"],["LIMIT","5","node-gold"]];let o="";
+R.forEach((r,i)=>{const x=20+i*114;o+=S.box(x,110,100,60,r[0],"",r[2],r[1]);if(i<6)o+=S.line([[x+100,140],[x+112,140]],"flow",r[1]);});
+o+=S.raw(S.txt(70,90,"rows in","t-xs t-mut","middle"),"1")+S.raw(S.txt(184,200,"row filter","t-xs t-red","middle"),"2")+S.raw(S.txt(355,200,"group + group filter","t-xs t-vio","middle"),"3")+S.raw(S.txt(526,200,"columns, windows","t-xs t-teal","middle"),"4")+S.raw(S.txt(697,200,"sort & cut","t-xs","middle"),"5");
+return S.svg(820,240,o,"Logical query order: FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT");}}},
+{widget:{t:"JOIN explorer",sub:"Customers and orders. Pick a join type to see which rows survive.",
+html:`<div class="wg-row" id="jxBtns"></div><div id="jxOut" class="out" style="font-family:var(--font-mono);font-size:.85rem"></div>`,
+init(root,{$,$$,esc}){const C=[[1,"Ana"],[2,"Ben"],[3,"Chen"]],O=[[101,1,40],[102,1,15],[103,3,80],[104,9,22]];
+const T=["INNER","LEFT","RIGHT","FULL OUTER"];let cur="INNER";
+const run=()=>{const rows=[];const seenO=new Set();
+C.forEach(c=>{const m=O.filter(o=>o[1]===c[0]);if(m.length)m.forEach(o=>{rows.push([c[0],c[1],o[0],o[2]]);seenO.add(o[0]);});else if(cur==="LEFT"||cur==="FULL OUTER")rows.push([c[0],c[1],null,null]);});
+if(cur==="RIGHT"||cur==="FULL OUTER")O.forEach(o=>{if(!seenO.has(o[0]))rows.push([null,null,o[0],o[2]]);});
+const fin=cur==="RIGHT"?rows.filter(r=>r[2]!==null):rows;
+const f=v=>v===null?'<span style="color:var(--red)">NULL</span>':esc(String(v));
+$("#jxOut",root).innerHTML=`<b>SELECT c.id, c.name, o.id, o.total FROM customers c ${cur} JOIN orders o ON o.customer_id = c.id</b><br><br><table style="border-collapse:collapse">`+
+`<tr>${["c.id","c.name","o.id","o.total"].map(h=>`<th style="padding:3px 12px;text-align:left">${h}</th>`).join("")}</tr>`+fin.map(r=>`<tr>${r.map(v=>`<td style="padding:3px 12px">${f(v)}</td>`).join("")}</tr>`).join("")+`</table><br>${fin.length} rows. `+
+({INNER:"Only matches. Ben (no orders) and order 104 (unknown customer 9) disappear.",LEFT:"Every customer kept; Ben gets NULLs. Use this to find customers with no orders (WHERE o.id IS NULL).",RIGHT:"Every order kept; order 104 has no customer (an orphan). Usually written as a LEFT JOIN with tables swapped.","FULL OUTER":"Everything from both sides. Useful for reconciling two sources."})[cur];
+$("#jxBtns",root).innerHTML=T.map(t=>`<button class="chip-btn" data-t="${t}" style="${t===cur?"border-color:var(--accent);background:var(--accent-soft)":""}">${t}</button>`).join("");
+$$("[data-t]",root).forEach(b=>b.addEventListener("click",()=>{cur=b.dataset.t;run();}));};run();}}},
+{code:{t:"Grouping with a group filter",lang:"sql",src:"SELECT customer_id,\n       COUNT(*)        AS orders,\n       SUM(total)      AS revenue\nFROM   orders\nWHERE  order_date >= DATE '2026-01-01'   -- row filter\nGROUP  BY customer_id\nHAVING SUM(total) > 1000                 -- group filter\nORDER  BY revenue DESC\nLIMIT  10;"}},
+{cards:[{h:"NULL rules",c:"red",li:["NULL = NULL is not true; use IS NULL","COUNT(col) skips NULLs; COUNT(*) doesn't","NOT IN with a NULL in the list returns nothing: prefer NOT EXISTS","COALESCE(x, 0) to default"]},{h:"Join pitfalls",c:"gold",li:["Fan-out: joining to a many-side duplicates rows and inflates SUMs","A WHERE on the right table turns a LEFT JOIN into an INNER JOIN (put it in ON)","Always know the grain of each table"]},{h:"Set operations",c:"blue",p:"UNION removes duplicates (costly), UNION ALL keeps them (fast). INTERSECT and EXCEPT compare whole rows."}]}
+],
+remember:["Order: FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY → LIMIT.","WHERE filters rows; HAVING filters groups.","LEFT JOIN keeps all left rows; know each table's grain."],
+traps:["Filtering the right table in WHERE after a LEFT JOIN.","Summing after a join that fanned out rows."],
+qc:[{q:"Which clause filters on an aggregate like SUM(total) > 100?",o:["WHERE","HAVING","ON","LIMIT"],a:1,e:"Aggregates exist only after grouping."},{q:"Find customers with no orders:",o:["INNER JOIN orders","LEFT JOIN orders … WHERE o.id IS NULL","RIGHT JOIN only","UNION"],a:1,e:"The anti-join pattern."}]},
+
+{id:"advsql",title:"Window functions, CTEs and query performance",short:"Advanced SQL",blurb:"ROW_NUMBER, running totals, CTEs, indexes, EXPLAIN.",
+lede:"Window functions answer \"top N per group\", running totals and period-over-period questions without self-joins. Indexes and query plans explain why one query takes 20 ms and another 20 minutes.",
+tags:["window functions","CTE","index","EXPLAIN","partition pruning"],
+analogy:{icon:"🪟",t:"Looking through a window at your neighbours",p:"A window function looks at a row's neighbours (same partition, in order) to compute something, but unlike GROUP BY, every row stays in the result."},
+blocks:[
+{fig:{t:"How a window function sees the data",sub:"SUM(amount) OVER (PARTITION BY user ORDER BY day)",steps:["PARTITION BY user splits rows into separate windows per user. Rows aren't collapsed.","ORDER BY day orders rows inside each window.","The default frame for SUM with ORDER BY is \"from the start of the partition to this row\", so each row gets a running total.","ROW_NUMBER() over the same window numbers rows 1, 2, 3… per user: filter to 1 for \"latest per user\" (via a CTE or QUALIFY).","LAG(amount) reads the previous row: perfect for day-over-day changes."],
+svg:S=>{let o="";const D=[["ana","Mon",10],["ana","Tue",5],["ana","Wed",20],["ben","Mon",7],["ben","Wed",3]];let run=0,prev="";
+o+=S.zone(20,30,390,150,"PARTITION user = ana","zn-blue","1")+S.zone(20,195,390,100,"PARTITION user = ben","zn-teal","1");
+D.forEach((d,i)=>{if(d[0]!==prev){run=0;}prev=d[0];run+=d[2];const y=d[0]==="ana"?60+i*38:225+(i-3)*38;
+o+=S.box(40,y,120,30,`${d[1]}  ${d[2]}`,"","node","2",{rx:6})+S.box(200,y,90,30,`run ${run}`,"","node-acc","3",{rx:6})+S.box(305,y,90,30,`rn ${d[0]==="ana"?i+1:i-2}`,"","node-vio","4",{rx:6});});
+o+=S.box(450,60,350,90,"SUM(amount) OVER (\n PARTITION BY user ORDER BY day)","running total; rows kept","node-acc","3")+S.box(450,175,350,56,"ROW_NUMBER() OVER (…) = 1","latest / first per group","node-vio","4")+S.box(450,245,350,50,"LAG(amount) OVER (…)","previous row's value","node-gold","5");
+return S.svg(820,310,o,"Window function partitions by user, orders by day, computes running totals and row numbers while keeping rows");}}},
+{code:{t:"Latest order per customer (CTE + ROW_NUMBER)",lang:"sql",src:"WITH ranked AS (\n  SELECT o.*,\n         ROW_NUMBER() OVER (PARTITION BY customer_id\n                            ORDER BY created_at DESC) AS rn\n  FROM orders o\n)\nSELECT * FROM ranked WHERE rn = 1;\n\n-- Snowflake / BigQuery / DuckDB shortcut:\n-- SELECT * FROM orders\n-- QUALIFY ROW_NUMBER() OVER (PARTITION BY customer_id ORDER BY created_at DESC) = 1;"}},
+{table:{head:["Symptom in EXPLAIN","Likely cause","Fix"],rows:[["Seq Scan on a huge table for a selective filter","No usable index","Index the filter column(s); composite index matching WHERE + ORDER BY"],["Index exists but unused","Function on column (LOWER(email)), type cast, low selectivity","Expression index, fix types, rewrite predicate"],["Nested loop with huge row counts","Bad row estimates","ANALYZE to refresh stats; rewrite join"],["Full scan of all partitions (warehouse)","Filter not on partition/cluster key","Filter on the date partition column"],["Large sort / spill to disk","ORDER BY or DISTINCT on many rows","Index for order, reduce rows earlier, more memory"]]}},
+{cards:[{h:"OLTP indexing (Postgres, MySQL)",c:"blue",li:["B-tree indexes for equality and range","Composite index order matters: (a, b) helps WHERE a=… AND b=…, not b alone","Covering indexes avoid table lookups","Every index slows writes"]},{h:"Warehouse performance (Snowflake, BigQuery, Redshift)",c:"teal",li:["Columnar: SELECT only the columns you need","Partition / cluster by date and common filters","Pruning: filters on those keys skip files","Pre-aggregate hot dashboards"]},{h:"Interview favourites",c:"accent",li:["Second-highest salary per department","Running totals and 7-day moving averages","Sessionisation with LAG and gaps","Retention / cohort tables","Dedupe keeping latest row"]}]}
+],
+remember:["Window functions keep every row; GROUP BY collapses them.","ROW_NUMBER = 1 per partition for latest/first per group.","Read EXPLAIN: scans, joins, row estimates."],
+traps:["Using RANK when you need exactly one row per group (ties give several rank 1s).","SELECT * on a columnar warehouse table with 300 columns."],
+qc:[{q:"Running total per user ordered by date:",o:["GROUP BY user","SUM(x) OVER (PARTITION BY user ORDER BY date)","COUNT(*)","DISTINCT"],a:1,e:"A window SUM with ORDER BY gives a running total."},{q:"An index on email isn't used for WHERE LOWER(email) = 'a@b.com'. Fix?",o:["Drop the index","Create an expression index on LOWER(email) or store normalised emails","Add LIMIT","Use UNION"],a:1,e:"The function on the column prevents use of the plain index."}]},
+
+{id:"modeling",title:"Data modelling: OLTP, star schemas and slowly changing dimensions",short:"Data modelling",blurb:"Normalisation, facts and dimensions, grain, SCD Type 2.",
+lede:"Apps store data normalised for safe writes. Analytics needs data shaped for reading: wide, friendly star schemas with a clear grain. Good modelling makes every later query simpler.",
+tags:["normalisation","star schema","fact","dimension","grain","SCD2"],
+analogy:{icon:"⭐",t:"A receipt and the catalogues",p:"The fact table is a pile of receipts (one line per item sold). Dimensions are the catalogues you look things up in: who the customer is, what the product is, which store, which date."},
+blocks:[
+{fig:{t:"A star schema for sales",sub:"Grain: one row per order line",steps:["Declare the grain first: one row in fct_sales = one product on one order line. Everything else follows.","The fact table holds foreign keys and numeric measures (quantity, revenue, discount) that you sum and average.","Dimension tables describe the who, what, where and when with readable attributes (customer segment, product category, region, fiscal quarter).","Queries join the fact to whichever dimensions they need and GROUP BY attributes: revenue by category by quarter.","Slowly changing dimension Type 2: when a customer moves region, close the old row (valid_to) and add a new one, so history reports the region at the time of sale."],
+svg:S=>S.svg(820,320,
+S.box(300,115,220,100,"fct_sales","grain: order line\nqty · revenue · discount\n+ 4 foreign keys","node-acc","1 2")+
+S.box(40,30,200,70,"dim_customer","segment · region\nvalid_from / valid_to","node-blue","3 5")+S.box(580,30,200,70,"dim_product","name · category · brand","node-teal","3")+
+S.box(40,225,200,70,"dim_store","city · region · format","node-vio","3")+S.box(580,225,200,70,"dim_date","day · week · fiscal qtr","node-gold","3")+
+S.line("M300,135 C270,110 260,80 242,70","flow flow-blue","4")+S.line("M520,135 C550,110 560,80 578,70","flow flow-teal","4")+S.line("M300,195 C270,220 260,250 242,258","flow flow-vio","4")+S.line("M520,195 C550,220 560,250 578,258","flow flow-gold","4")+
+S.raw(S.txt(140,120,"SCD2: new row on change","t-xs t-blue","middle"),"5"),
+"Star schema with fct_sales at order-line grain joined to customer, product, store and date dimensions")}},
+{table:{head:["Approach","Shape","Best for"],rows:[["3NF (normalised)","Many narrow tables, no duplication","OLTP apps: safe concurrent writes"],["Star schema (Kimball)","Facts + denormalised dimensions","BI and analytics; easy for analysts"],["One Big Table (OBT)","Pre-joined wide table","Simple dashboards, ML features; costs storage"],["Data Vault","Hubs, links, satellites","Auditable enterprise integration of many sources"],["Medallion (bronze/silver/gold)","Layers of refinement","Lakehouses: raw → cleaned → business-ready"]]}},
+{cards:[{h:"SCD types",c:"blue",li:["Type 1: overwrite (no history)","Type 2: new row with validity dates (full history)","Type 3: previous value column (limited history)","dbt snapshots implement Type 2 for you"]},{h:"Naming conventions",c:"teal",li:["stg_ = cleaned source tables","int_ = intermediate joins","fct_ = facts, dim_ = dimensions","Surrogate keys for dimensions"]},{h:"Grain discipline",c:"red",p:"Most wrong numbers come from mixing grains, for example joining order-level shipping cost to line-level facts and summing it once per line."}]}
+],
+remember:["State the grain before designing a fact table.","Facts = measures + keys; dimensions = descriptive attributes.","SCD Type 2 keeps history with validity ranges."],
+traps:["Fact tables without a stated grain.","Overwriting dimension attributes when history matters."],
+qc:[{q:"Revenue by product category: category lives in…",o:["The fact table","dim_product","dim_date","A log file"],a:1,e:"Descriptive attributes belong in dimensions."},{q:"Reports must show the customer's region at time of sale, even after they move. Use:",o:["SCD Type 1","SCD Type 2","Delete old rows","No dimension"],a:1,e:"Type 2 versions dimension rows with validity dates."}]},
+
+{id:"pipelines",title:"Batch and streaming pipelines",short:"Batch & streaming",blurb:"ETL vs ELT, CDC, Kafka, late data, idempotency.",
+lede:"Pipelines move data from sources to where it's used. Batch is simpler and cheaper; streaming gives freshness in seconds. Either way, make loads idempotent and plan for late and duplicate data.",
+tags:["ETL/ELT","CDC","Kafka","watermark","exactly-once","idempotent"],
+analogy:{icon:"🚚",t:"Deliveries vs a conveyor belt",p:"Batch is a lorry that arrives every night with everything. Streaming is a conveyor belt that brings each parcel as it's ready. The belt is faster but needs constant attention."},
+blocks:[
+{fig:{t:"A modern data platform",sub:"Batch and streaming paths into a lakehouse",steps:["Sources: an app database, SaaS tools (Stripe, Salesforce) and clickstream events.","Batch ELT: a tool like Fivetran/Airbyte or a Python job copies SaaS data nightly into the raw (bronze) layer.","Change data capture (Debezium) streams every insert/update from the app database into Kafka; clickstream events go to Kafka too.","Stream processing (Flink, Spark Structured Streaming) cleans and aggregates events with watermarks for late data, writing to the lakehouse and a real-time store.","dbt transforms raw → silver → gold models in the warehouse; BI, ML and AI apps read the gold layer."],
+svg:S=>S.svg(820,320,
+S.zone(20,20,150,280,"Sources","zn-gray","1")+S.box(35,50,120,50,"App DB","Postgres","node","1 3")+S.box(35,130,120,50,"SaaS APIs","Stripe · CRM","node","1 2")+S.box(35,210,120,50,"Clickstream","events","node","1 3")+
+S.box(210,120,130,60,"Batch ELT","Airbyte · nightly","node-gold","2")+S.box(210,30,130,60,"CDC","Debezium","node-red","3")+S.box(210,215,130,60,"Kafka","event log","node-red","3 4")+
+S.box(380,215,130,60,"Flink / Spark\nstreaming","watermarks","node-vio","4")+
+S.zone(380,20,250,170,"Lakehouse / warehouse","zn-blue","2 5")+S.box(395,50,70,50,"bronze","raw","node","2")+S.box(475,50,70,50,"silver","clean","node-teal","5")+S.box(555,50,65,50,"gold","marts","node-acc","5")+S.box(430,120,150,50,"dbt models","tests · docs","node-teal","5")+
+S.box(670,60,130,60,"BI · ML · AI","dashboards, RAG","node-acc","5")+S.box(670,215,130,60,"Real-time store","alerts, features","node-vio","4")+
+S.line([[155,155],[208,150]],"flow flow-gold","2")+S.line("M340,150 C370,130 380,100 393,90","flow flow-gold","2")+
+S.line([[155,75],[208,60]],"flow flow-red","3")+S.line("M275,90 L275,213","flow flow-red","3")+S.line([[155,235],[208,240]],"flow flow-red","3")+
+S.line([[340,245],[378,245]],"flow flow-vio","4")+S.line("M445,215 L445,192","flow flow-vio","4")+S.line([[510,245],[668,245]],"flow flow-vio","4")+
+S.line([[630,90],[668,90]],"flow","5"),
+"Sources feed batch ELT and CDC into Kafka, streaming processing and dbt layers in a lakehouse, served to BI, ML and AI")}},
+{table:{head:["Choice","Batch","Streaming"],rows:[["Freshness","Minutes to hours","Seconds"],["Complexity & cost","Lower","Higher (always-on, state, ordering)"],["Correctness tools","Re-run a partition","Watermarks, exactly-once sinks, dedupe keys"],["Use when","Reporting, most analytics, training data","Fraud, alerts, live features, operational dashboards"]]}},
+{code:{t:"Idempotent daily load (MERGE / upsert)",lang:"sql",src:"MERGE INTO silver.orders AS t\nUSING (\n  SELECT * FROM bronze.orders_raw\n  WHERE _ingest_date = DATE '2026-12-16'\n  QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY updated_at DESC) = 1\n) AS s\nON t.order_id = s.order_id\nWHEN MATCHED AND s.updated_at > t.updated_at THEN UPDATE SET *\nWHEN NOT MATCHED THEN INSERT *;",note:"Re-running this for the same day produces the same table: no duplicates."}},
+{cards:[{h:"Make pipelines safe to re-run",c:"teal",li:["Process by partition (date) and overwrite or MERGE","Deduplicate on a business key","Never append blindly","Store raw data unchanged so you can replay"]},{h:"Streaming vocabulary",c:"violet",li:["Event time vs processing time","Watermark: how late data may arrive","Windows: tumbling, sliding, session","At-least-once + idempotent sink ≈ exactly-once"]},{h:"Schema changes",c:"gold",p:"Sources add, rename and drop columns. Use a schema registry for events, contracts with source teams, and alerts when schemas drift."}]}
+],
+remember:["ELT: land raw, transform in the warehouse with SQL/dbt.","CDC streams database changes without heavy queries.","Idempotent loads: MERGE or partition overwrite, dedupe on keys."],
+traps:["Appending the same day twice after a retry.","Using processing time for event-time metrics."],
+qc:[{q:"Replicate every change from Postgres with low load on the source:",o:["SELECT * every minute","Change data capture from the write-ahead log (e.g. Debezium)","Manual exports","Screenshots"],a:1,e:"CDC reads the log, not the tables."},{q:"A daily job retried and doubled yesterday's rows. Fix?",o:["Run it less","Make it idempotent: overwrite the partition or MERGE on a key","Delete the table","Disable retries"],a:1,e:"Re-runs must not change the result."}]},
+
+{id:"orchestration",title:"Orchestration and transformation with Airflow and dbt",short:"Airflow & dbt",blurb:"DAGs, scheduling, backfills, dbt models, tests and lineage.",
+lede:"Orchestrators run tasks in the right order, on schedule, with retries and alerts. dbt turns SQL SELECT statements into a tested, documented, versioned transformation layer.",
+tags:["DAG","Airflow","backfill","dbt","ref()","lineage"],
+analogy:{icon:"🎼",t:"A conductor and the sheet music",p:"Airflow is the conductor: it cues each section at the right time and restarts a passage if someone misses. dbt is the sheet music: each model knows which others it depends on."},
+blocks:[
+{fig:{t:"A daily pipeline DAG",sub:"Airflow orchestrates; dbt builds the models",steps:["The DAG is scheduled daily for a logical date (data interval), say 2026-12-16.","Extract tasks run in parallel: load Stripe and CRM data to bronze.","A sensor or dataset trigger waits for the app-database CDC export to land.","dbt build runs models in dependency order (from ref() calls) and their tests; a failed test stops downstream models.","On success, refresh dashboards and notify; on failure, retry then alert the owner. Backfills re-run past dates with the same code."],
+svg:S=>S.svg(820,290,
+S.raw(S.txt(400,18,"schedule: daily @ 02:00 · logical date 2026-12-16","t-xs t-mut","middle"),"1")+S.box(20,40,140,56,"extract_stripe","→ bronze","node-gold","1 2")+S.box(20,120,140,56,"extract_crm","→ bronze","node-gold","2")+S.box(20,200,140,56,"wait_for_cdc","sensor","node-red","3")+
+S.zone(210,30,380,230,"dbt build (ordered by ref())","zn-teal","4")+S.box(230,70,100,50,"stg_*","","node","4")+S.box(355,70,100,50,"int_*","","node","4")+S.box(480,50,95,45,"fct_sales","","node-acc","4")+S.box(480,115,95,45,"dim_customer","","node-blue","4")+S.box(300,170,220,60,"tests: unique, not_null,\nrelationships, freshness","","node-red","4")+
+S.box(630,60,170,56,"refresh BI","","node-teal","5")+S.box(630,170,170,70,"on failure:\nretry → alert owner","","node-red","5")+
+S.line([[160,68],[228,92]],"flow flow-gold","2")+S.line([[160,148],[228,100]],"flow flow-gold","2")+S.line("M160,228 C200,228 210,120 228,110","flow flow-red","3")+
+S.line([[330,95],[353,95]],"flow","4")+S.line([[455,90],[478,75]],"flow","4")+S.line([[455,100],[478,135]],"flow","4")+
+S.line([[590,90],[628,88]],"flow flow-teal","5")+S.line([[590,200],[628,205]],"flow flow-red","5"),
+"Airflow DAG: parallel extracts, a sensor, dbt build with tests in dependency order, then refresh BI or alert")}},
+{code:{t:"A dbt model and its tests",lang:"sql",src:"-- models/marts/fct_sales.sql\n{{ config(materialized='incremental', unique_key='order_line_id') }}\nselect l.order_line_id, l.order_id, o.customer_id, l.product_id,\n       o.order_date, l.quantity, l.quantity * l.unit_price as revenue\nfrom {{ ref('stg_order_lines') }} l\njoin {{ ref('stg_orders') }} o using (order_id)\n{% if is_incremental() %}\nwhere o.order_date >= (select max(order_date) - 3 from {{ this }})\n{% endif %}\n\n# models/marts/schema.yml\n# - name: fct_sales\n#   columns:\n#     - name: order_line_id\n#       tests: [unique, not_null]\n#     - name: customer_id\n#       tests: [{relationships: {to: ref('dim_customer'), field: customer_id}}]"}},
+{cards:[{h:"Airflow essentials",c:"blue",li:["DAG = tasks + dependencies, no cycles","Logical date / data interval, not \"now\"","Retries, SLAs, alerts","Backfill = run the DAG for past intervals","Keep heavy compute out of the scheduler (push to warehouse/Spark)"]},{h:"dbt essentials",c:"teal",li:["Models are SELECTs; ref() builds the DAG and lineage","Materialisations: view, table, incremental, ephemeral","Tests and docs live next to the code","Snapshots for SCD2","Run in CI on every pull request"]},{h:"Alternatives",c:"violet",p:"Dagster (asset-based), Prefect, AWS Step Functions / MWAA, Databricks Workflows. The ideas — dependencies, retries, backfills — carry over."}]}
+],
+remember:["Orchestrators handle order, schedules, retries, backfills.","dbt: SQL models + ref() lineage + tests + docs.","Tasks use the logical date so backfills work."],
+traps:["Using datetime.now() inside tasks, breaking backfills.","Doing heavy pandas processing on the Airflow worker."],
+qc:[{q:"What does ref('stg_orders') in dbt do?",o:["Runs Python","References another model and records the dependency for build order and lineage","Creates an index","Deletes a table"],a:1,e:"ref() builds the DAG."},{q:"You fixed a bug and must recompute the last 30 days. In Airflow you:",o:["Edit data by hand","Backfill the DAG for those dates","Delete the DAG","Change the schedule to hourly"],a:1,e:"Backfills re-run past intervals with current code."}]},
+
+{id:"storage",title:"Warehouses, lakes and lakehouses",short:"Storage & platforms",blurb:"Columnar storage, Parquet, Iceberg/Delta, partitioning, cost.",
+lede:"Analytics storage is columnar, compressed and separates storage from compute. Open table formats like Iceberg and Delta bring warehouse features (ACID, time travel) to cheap object storage.",
+tags:["columnar","Parquet","Iceberg","Delta Lake","partitioning","compute/storage separation"],
+analogy:{icon:"📚",t:"A library organised by column",p:"A row store keeps each book whole. A column store keeps all the titles together, all the authors together… To count books by author, you only read the author shelf."},
+blocks:[
+{fig:{t:"Row vs column storage",sub:"SELECT region, SUM(revenue) FROM sales",steps:["A row store (Postgres) keeps each row together: great for fetching or updating one order.","To sum one column it must read every whole row from disk.","A column store keeps each column together, compressed (similar values compress well).","The query reads only region and revenue: a fraction of the bytes. Min/max stats per file let it skip irrelevant files (pruning).","Lakehouse: Parquet files on S3 + a table format (Iceberg/Delta) for transactions, schema evolution and time travel, queried by many engines (Spark, Trino, Snowflake, Athena)."],
+svg:S=>{let o="";const cols=["id","date","region","product","revenue"];
+o+=S.zone(20,20,360,180,"Row store","zn-gray","1 2");for(let r=0;r<4;r++)o+=S.box(35,50+r*36,330,28,cols.join(" · "),"",r<4?"node":"node","1 2",{rx:5});
+o+=S.raw(S.txt(200,220,"reads ALL bytes to sum one column","t-xs t-red","middle"),"2");
+o+=S.zone(420,20,380,180,"Column store","zn-blue","3 4");cols.forEach((c,i)=>{const hit=c==="region"||c==="revenue";o+=S.box(435+i*72,50,64,135,c,"",hit?"node-acc":"node-ghost","3 4",{rx:6});});
+o+=S.raw(S.txt(610,220,"reads 2 of 5 columns, compressed","t-xs t-teal","middle"),"4");
+o+=S.box(150,240,520,56,"Parquet on S3 + Iceberg/Delta table format","ACID · schema evolution · time travel · many engines","node-teal","5");
+return S.svg(820,310,o,"Row store reads whole rows; column store reads only needed columns; lakehouse adds table format over Parquet");}}},
+{table:{head:["Platform","Model","Notes"],rows:[["Snowflake","Warehouse, separate compute (warehouses)","Easy scaling, per-second billing"],["BigQuery","Serverless warehouse","Pay per bytes scanned or slots"],["Redshift","Warehouse (provisioned or serverless)","Tight AWS integration"],["Databricks","Lakehouse on Delta","Spark, ML, notebooks"],["Athena / Trino","SQL engine over S3","Iceberg tables, pay per scan"],["DuckDB","In-process analytics","Great for laptops, tests, small data"]]}},
+{cards:[{h:"File and table tips",c:"blue",li:["Parquet over CSV/JSON for analytics","Target files of ~100 MB–1 GB; compact small files","Partition by date; don't over-partition","Iceberg hidden partitioning avoids user mistakes"]},{h:"Cost control",c:"gold",li:["Scan less: partitions, clustering, select columns","Auto-suspend idle compute","Materialise expensive models once, not per dashboard","Tag queries by team for chargeback"]},{h:"OLTP vs OLAP",c:"red",p:"Never run heavy analytics on the production app database. Replicate (CDC) to a warehouse instead."}]}
+],
+remember:["Columnar + compression + pruning = fast analytics.","Lakehouse = Parquet on object storage + Iceberg/Delta.","Cost scales with bytes scanned and compute time."],
+traps:["Thousands of tiny files slowing every query.","Partitioning by a high-cardinality column like user_id."],
+qc:[{q:"Why are columnar formats faster for analytics?",o:["They store less data overall always","Queries read only the needed columns, compressed, and skip files using stats","They use more indexes","They are row-based"],a:1,e:"I/O is the bottleneck; columnar reduces it."},{q:"What does Apache Iceberg add to Parquet files on S3?",o:["A GUI","Table semantics: ACID commits, schema evolution, time travel, partition metadata","Encryption only","Streaming"],a:1,e:"Open table formats make files behave like tables."}]},
+
+{id:"quality",title:"Data quality, governance and contracts",short:"Quality & governance",blurb:"Tests, observability, lineage, catalogues, PII, contracts.",
+lede:"Bad data is worse than no data because people trust it. Test data like code, monitor it in production, know where it came from, and protect sensitive fields.",
+tags:["data quality","freshness","lineage","catalog","data contract","PII"],
+analogy:{icon:"🥛",t:"Milk production",p:"Farms (sources) agree on standards (contracts). The dairy tests every batch (tests), labels expiry dates (freshness), tracks which farm each carton came from (lineage), and recalls quickly when something's wrong."},
+blocks:[
+{fig:{t:"Quality checks along the pipeline",sub:"Catch problems before a dashboard does",steps:["Data contract at the source: the producing team agrees a schema, meaning and SLAs; breaking changes fail their CI.","On ingestion: schema checks and row-count/volume anomaly detection.","In transformations: dbt tests (unique, not_null, accepted_values, relationships) and business rules (revenue ≥ 0).","In production: freshness checks and observability (Monte Carlo, Elementary, Great Expectations) alert the model owner.","The catalogue (DataHub, Unity Catalog, Glue) shows owners, lineage, descriptions and PII tags, so users find and trust the right table."],
+svg:S=>S.svg(820,290,
+S.box(20,110,140,70,"Source team","data contract\nschema + SLA","node-blue","1")+
+S.box(200,110,130,70,"Ingest","schema check ·\nvolume anomaly","node-gold","2")+
+S.box(370,110,140,70,"Transform","dbt tests ·\nbusiness rules","node-teal","3")+
+S.box(550,110,130,70,"Serve","freshness ·\nobservability","node-vio","4")+
+S.box(700,110,100,70,"Users","trust ✓","node-acc","4")+
+S.box(150,220,520,56,"Catalogue: owners · lineage · descriptions · PII tags · access","","node-blue","5")+
+S.line([[160,145],[198,145]],"flow","2")+S.line([[330,145],[368,145]],"flow","3")+S.line([[510,145],[548,145]],"flow","4")+S.line([[680,145],[698,145]],"flow","4")+
+S.raw(S.txt(265,95,"✕ stop bad loads","t-xs t-red","middle"),"2")+S.raw(S.txt(440,95,"✕ failing test blocks","t-xs t-red","middle"),"3")+S.line("M410,218 L410,182","wire","5"),
+"Quality gates from data contract at the source through ingest checks, transform tests and production observability, with a catalogue")}},
+{table:{head:["Dimension","Question","Example check"],rows:[["Freshness","Is it up to date?","max(loaded_at) within 2 hours"],["Completeness","Is anything missing?","row count vs 7-day average"],["Uniqueness","Any duplicates?","unique(order_id)"],["Validity","Values allowed?","status in (paid, refunded, pending)"],["Consistency","Do sources agree?","sum(revenue) matches finance ledger ±0.5%"],["Accuracy","Is it correct?","spot checks against source of truth"]]}},
+{cards:[{h:"Protect sensitive data",c:"red",li:["Tag PII columns in the catalogue","Column masking and row-level security by role","Tokenise or hash identifiers for analytics","Retention and deletion (GDPR right to erasure)"]},{h:"Ownership",c:"teal",li:["Every table has an owner and on-call","Data products with documented SLAs","Data mesh: domain teams own their data products"]},{h:"Lineage pays off",c:"blue",p:"When a source column changes, lineage tells you exactly which models, dashboards and ML features break, before users notice."}]}
+],
+remember:["Test data like code; monitor freshness and volume in production.","Contracts stop upstream changes from silently breaking you.","Catalogue + lineage + PII tags build trust and safety."],
+traps:["Tests that only run locally and never in CI/production.","Copying production PII into dev environments."],
+qc:[{q:"A dashboard silently showed yesterday's numbers for a week. Which check was missing?",o:["Uniqueness","Freshness","Accepted values","Primary key"],a:1,e:"Freshness checks alert when data stops arriving."},{q:"What is a data contract?",o:["A vendor invoice","An agreed schema, semantics and SLA between data producer and consumers, enforced in CI","A backup","A GDPR form"],a:1,e:"Contracts make breaking changes visible early."}]},
+
+{id:"aidata",title:"Data for AI: features, embeddings and RAG pipelines",short:"Data for AI",blurb:"Feature stores, training sets, document pipelines, vector stores.",
+lede:"AI systems need the same discipline as analytics: reproducible datasets, fresh features and well-governed documents. RAG adds document ingestion, chunking and embeddings as a new pipeline.",
+tags:["feature store","point-in-time","embeddings","vector DB","document pipeline"],
+analogy:{icon:"🍳",t:"Prepping a kitchen",p:"A chef is only as good as the prep: ingredients washed, chopped and labelled (features and chunks), stored where they can be grabbed instantly (feature/vector store), and rotated so nothing is stale."},
+blocks:[
+{fig:{t:"A RAG ingestion pipeline",sub:"From company documents to searchable chunks",steps:["Sources: wikis, PDFs, tickets and databases, each with owners and access rules.","Ingest incrementally: detect new/changed/deleted documents (hashes, modified dates), extract text and tables.","Clean and chunk: strip boilerplate, split by structure (headings), attach metadata (source, date, ACL groups).","Embed each chunk and upsert into a vector store (pgvector, OpenSearch, a managed vector DB) alongside keyword indexes.","Serve: retrieval filters by the user's permissions, and freshness/quality metrics are monitored like any other pipeline."],
+svg:S=>S.svg(820,290,
+S.zone(20,20,140,250,"Sources","zn-gray","1")+["Wiki","PDFs","Tickets","DB rows"].map((t,i)=>S.box(35,45+i*55,110,42,t,"","node","1")).join("")+
+S.box(195,100,130,80,"Incremental\ningest","hash · changed ·\ndeleted","node-gold","2")+
+S.box(360,100,130,80,"Clean + chunk","by headings\n+ metadata, ACLs","node-teal","3")+
+S.box(525,100,120,80,"Embed","model batch\nupsert","node-vio","4")+
+S.box(680,60,120,70,"Vector + keyword\nindex","","node-blue","4 5")+
+S.box(680,170,120,80,"Retrieval API","permission\nfilter · metrics","node-acc","5")+
+S.line([[160,140],[193,140]],"flow","2")+S.line([[325,140],[358,140]],"flow","3")+S.line([[490,140],[523,140]],"flow","4")+S.line([[645,120],[678,100]],"flow flow-blue","4")+S.line("M740,130 L740,168","flow","5"),
+"Documents are ingested incrementally, cleaned and chunked with metadata, embedded, indexed and served with permission filters")}},
+{table:{head:["Need","Data engineering answer"],rows:[["Training set without leakage","Point-in-time correct joins (features as of the label time)"],["Same features online and offline","Feature store (Feast, SageMaker, Databricks) with one definition"],["Reproducible experiments","Versioned datasets / snapshots (Iceberg time travel, DVC)"],["RAG freshness","Incremental document pipeline with deletes propagated"],["RAG security","ACL metadata on every chunk, filtered at query time"],["Evaluation data","Curated, labelled question sets stored and versioned like code"]]}},
+{cards:[{h:"Point-in-time correctness",c:"red",p:"If you train a churn model with a customer's CURRENT number of support tickets, you leak the future. Join features as they were at prediction time."},{h:"Vector store choices",c:"blue",li:["pgvector: simple if you already run Postgres","OpenSearch / Elasticsearch: hybrid keyword + vector","Managed vector DBs for very large scale","Always keep the source text and metadata"]},{h:"Re-embedding",c:"gold",p:"Changing the embedding model means re-embedding everything. Store model name/version with each vector and plan backfills."}]}
+],
+remember:["Point-in-time joins prevent training leakage.","RAG ingestion is a pipeline: incremental, chunked, embedded, permission-tagged.","Version datasets and embedding models."],
+traps:["Forgetting to delete chunks when source documents are removed.","Joining current feature values to historical labels."],
+qc:[{q:"Why use point-in-time joins for training data?",o:["Faster queries","To use only feature values known at prediction time, avoiding leakage","To save storage","For encryption"],a:1,e:"Otherwise the model learns from the future."},{q:"A document is deleted from the wiki but still appears in RAG answers. Fix?",o:["Bigger model","Propagate deletes in the ingestion pipeline (track source IDs, remove their chunks)","Lower temperature","Add more chunks"],a:1,e:"Incremental pipelines must handle deletes."}]}
+],
+
+conceptCats:{sql:"SQL",model:"Modelling",pipe:"Pipelines",orch:"Orchestration",plat:"Platforms",qual:"Quality & governance",ai:"Data for AI"},
+concepts:[
+["SELECT logical order","sql","FROM, WHERE, GROUP BY, HAVING, SELECT, ORDER BY, LIMIT.",""],
+["INNER / LEFT / FULL JOIN","sql","Keep matches / all left rows / everything.","LEFT JOIN orders o ON o.cust_id = c.id"],
+["Anti-join","sql","Rows with no match.","WHERE o.id IS NULL / NOT EXISTS"],
+["HAVING","sql","Filters groups after aggregation.","HAVING COUNT(*) > 5"],
+["CTE","sql","Named subquery with WITH.","WITH t AS (SELECT …)"],
+["Window function","sql","Computes over related rows without collapsing them.","SUM(x) OVER (PARTITION BY u ORDER BY d)"],
+["ROW_NUMBER / RANK / DENSE_RANK","sql","Numbering with different tie handling.",""],
+["LAG / LEAD","sql","Previous / next row's value.","LAG(x) OVER (ORDER BY d)"],
+["QUALIFY","sql","Filter on window results (Snowflake, BigQuery, DuckDB).",""],
+["Index (B-tree)","sql","Speeds lookups and ranges; slows writes.","CREATE INDEX ON orders(customer_id)"],
+["EXPLAIN / query plan","sql","Shows how the database executes a query.","EXPLAIN ANALYZE SELECT …"],
+["NULL semantics","sql","Unknown; comparisons yield NULL, use IS NULL.",""],
+["Normalisation (3NF)","model","Remove duplication for safe writes.",""],
+["Star schema","model","Fact table joined to dimension tables.",""],
+["Grain","model","What one row of a fact table represents.",""],
+["Fact / dimension","model","Measures and keys / descriptive attributes.",""],
+["SCD Type 2","model","Track history with validity date ranges.","dbt snapshot"],
+["Surrogate key","model","Warehouse-generated key for dimensions.",""],
+["Medallion architecture","model","Bronze (raw), silver (clean), gold (business).",""],
+["Data Vault","model","Hubs, links, satellites for auditable integration.",""],
+["ETL vs ELT","pipe","Transform before vs after loading.",""],
+["CDC","pipe","Capture database changes from the log.","Debezium"],
+["Kafka","pipe","Durable, partitioned event log.",""],
+["Event time / watermark","pipe","When it happened / how late data may arrive.",""],
+["Idempotency","pipe","Re-running gives the same result.","MERGE, partition overwrite"],
+["Exactly-once","pipe","At-least-once delivery + idempotent sink.",""],
+["Schema registry","pipe","Versioned event schemas with compatibility checks.",""],
+["DAG","orch","Tasks with dependencies, no cycles.",""],
+["Airflow","orch","Python-defined workflow orchestrator.",""],
+["Backfill","orch","Run a pipeline for past intervals.","airflow dags backfill"],
+["dbt","orch","SQL transformations with ref(), tests, docs.","dbt build"],
+["Incremental model","orch","Process only new/changed data.","materialized='incremental'"],
+["Columnar storage","plat","Store data by column for analytics.",""],
+["Parquet","plat","Columnar file format with stats.",""],
+["Iceberg / Delta Lake","plat","Open table formats: ACID, time travel.",""],
+["Partition pruning","plat","Skip files that can't match a filter.",""],
+["Lakehouse","plat","Warehouse features on object storage.",""],
+["DuckDB","plat","In-process analytical database.",""],
+["Data contract","qual","Agreed schema/SLA between producer and consumers.",""],
+["Freshness check","qual","Alert when data stops arriving.",""],
+["Data lineage","qual","Where data came from and what depends on it.",""],
+["Data catalog","qual","Searchable inventory with owners and tags.","DataHub, Unity Catalog, Glue"],
+["Row-level security / masking","qual","Restrict rows or columns by role.",""],
+["Data mesh","qual","Domain-owned data products.",""],
+["Feature store","ai","Shared online/offline feature definitions.","Feast"],
+["Point-in-time join","ai","Features as of the label timestamp.",""],
+["Embeddings / vector store","ai","Numeric text representations for similarity search.","pgvector"],
+["Chunking","ai","Splitting documents for retrieval.",""]
+],
+
+bank:[
+{d:"sql",q:"Which runs first logically?",o:["SELECT","WHERE","ORDER BY","HAVING"],a:1,e:"WHERE runs before grouping and SELECT."},
+{d:"sql",q:"Why can't you use a SELECT alias in WHERE in most databases?",o:["Bug","WHERE is evaluated before SELECT computes the alias","Aliases are forbidden","Only in MySQL"],a:1,e:"Logical order."},
+{d:"sql",q:"Top 3 products by revenue in each category:",o:["GROUP BY with LIMIT 3","ROW_NUMBER() OVER (PARTITION BY category ORDER BY revenue DESC) <= 3","DISTINCT","UNION"],a:1,e:"Window ranking per partition."},
+{d:"sql",q:"NOT IN (subquery) returns no rows unexpectedly. Likely cause?",o:["Index missing","The subquery returns a NULL","Too many rows","Wrong ORDER BY"],a:1,e:"Use NOT EXISTS."},
+{d:"sql",q:"A LEFT JOIN with WHERE right_table.col = 'x' behaves like…",o:["FULL JOIN","INNER JOIN, because NULL rows are filtered out","CROSS JOIN","No change"],a:1,e:"Move the condition into ON to keep unmatched rows."},
+{d:"sql",q:"Difference between RANK and DENSE_RANK with ties (100,100,90)?",o:["Same","RANK: 1,1,3; DENSE_RANK: 1,1,2","RANK: 1,2,3","DENSE_RANK skips"],a:1,e:"RANK leaves gaps."},
+{d:"sql",q:"Composite index (customer_id, created_at) best serves:",o:["WHERE created_at > …","WHERE customer_id = ? ORDER BY created_at DESC","WHERE LOWER(name)=…","Full table scans"],a:1,e:"Leftmost prefix + order."},
+{d:"sql",q:"UNION vs UNION ALL:",o:["Same","UNION removes duplicates (extra work); UNION ALL keeps all rows","UNION ALL sorts","UNION is faster"],a:1,e:"Prefer UNION ALL unless dedupe is needed."},
+{d:"model",q:"First step when designing a fact table:",o:["Pick colours","Declare the grain","Add indexes","Choose a BI tool"],a:1,e:"Grain drives everything."},
+{d:"model",q:"Which belongs in a dimension?",o:["Revenue","Product category","Quantity","Discount amount"],a:1,e:"Descriptive attribute."},
+{d:"model",q:"Keep full history of a customer's address changes:",o:["SCD Type 1","SCD Type 2","Drop table","Type 0"],a:1,e:"Versioned rows with validity dates."},
+{d:"model",q:"Revenue doubled after joining orders to order_lines and summing order shipping cost. Cause?",o:["Index","Fan-out: order-level values repeated per line","NULLs","Wrong date"],a:1,e:"Mixed grains."},
+{d:"model",q:"Bronze/silver/gold layers describe:",o:["Pricing tiers","Medallion architecture: raw, cleaned, business-ready","Security levels","Index types"],a:1,e:"Lakehouse refinement layers."},
+{d:"model",q:"Best model for an OLTP app database:",o:["Star schema","Normalised (3NF)","One big table","Data cube"],a:1,e:"Safe, consistent writes."},
+{d:"pipe",q:"ELT means:",o:["Transform before loading","Load raw data, then transform inside the warehouse","Only streaming","Excel"],a:1,e:"Modern cloud warehouses make ELT practical."},
+{d:"pipe",q:"Low-latency replication of database changes:",o:["Nightly dump","CDC from the transaction log","Screenshots","Manual CSV"],a:1,e:"Debezium, DMS, etc."},
+{d:"pipe",q:"Events arrive up to 10 minutes late. Streaming windows should use:",o:["Processing time only","Event time with a watermark allowing lateness","No windows","Random time"],a:1,e:"Watermarks bound lateness."},
+{d:"pipe",q:"A job retries after partial success. To avoid duplicates:",o:["Disable retries","Write idempotently: MERGE on keys or overwrite the partition","Append twice","Ignore"],a:1,e:"Idempotency."},
+{d:"pipe",q:"Which TWO suit streaming? Choose 2.",o:["Card fraud detection","Monthly finance report","Real-time inventory alerts","Annual audit"],a:[0,2],e:"Need second-level freshness."},
+{d:"pipe",q:"Exactly-once outcomes are typically achieved by:",o:["Hope","At-least-once delivery plus idempotent or transactional sinks","Disabling acks","Bigger brokers"],a:1,e:"Dedupe at the sink."},
+{d:"pipe",q:"In Airflow, a task should read data for:",o:["datetime.now()","The DAG run's logical date / data interval","Random date","Yesterday always"],a:1,e:"Makes backfills correct."},
+{d:"pipe",q:"dbt materialisation that processes only new rows:",o:["view","incremental","ephemeral","seed"],a:1,e:"Incremental models."},
+{d:"pipe",q:"Where do dbt tests like unique and not_null live?",o:["In a separate wiki","In schema.yml next to models, run with dbt build/test","In Airflow only","Nowhere"],a:1,e:"Tests as code."},
+{d:"plat",q:"Why is Parquet preferred over CSV for analytics?",o:["Human readable","Columnar, compressed, typed, with stats for skipping","Smaller schema","Works only on Windows"],a:1,e:"Less I/O."},
+{d:"plat",q:"Queries scan every partition despite a date filter. Likely cause?",o:["Filter is on a column that isn't the partition key, or wrapped in a function","Too much RAM","Parquet","Too few users"],a:0,e:"Filter directly on the partition column."},
+{d:"plat",q:"Iceberg/Delta give data lakes:",o:["GUIs","ACID transactions, schema evolution, time travel","GPUs","Faster networks"],a:1,e:"Table semantics."},
+{d:"plat",q:"Reduce BigQuery on-demand cost for a dashboard query:",o:["SELECT *","Select only needed columns, filter on partitions, pre-aggregate","Run it more","Disable cache"],a:1,e:"Billed by bytes scanned."},
+{d:"plat",q:"Running heavy analytics directly on the production Postgres:",o:["Best practice","Risky: replicate to a warehouse instead","Required","Free"],a:1,e:"Protect OLTP workloads."},
+{d:"qual",q:"Data stopped arriving yesterday but jobs show success. Which check catches it?",o:["Uniqueness","Freshness / volume anomaly","Not null","Accepted values"],a:1,e:"Monitor recency and row counts."},
+{d:"qual",q:"Lineage helps most when:",o:["Writing CSS","A source column changes and you need to know what breaks downstream","Buying hardware","Hiring"],a:1,e:"Impact analysis."},
+{d:"qual",q:"Analysts need customer behaviour without seeing emails. Use:",o:["Copy everything","Column masking / hashing PII by role","Delete data","Public bucket"],a:1,e:"Least exposure."},
+{d:"qual",q:"Data mesh emphasises:",o:["One central team owns all data","Domain teams owning data products with standards and self-serve platform","No governance","Only streaming"],a:1,e:"Decentralised ownership."},
+{d:"qual",q:"Training a model with today's feature values against last year's labels causes:",o:["Better accuracy in production","Leakage: inflated offline metrics","Lower cost","Nothing"],a:1,e:"Use point-in-time joins."},
+{d:"qual",q:"Changing the embedding model for a RAG index requires:",o:["Nothing","Re-embedding all chunks (store model version with vectors)","Only new docs","Deleting the app"],a:1,e:"Vectors from different models aren't comparable."},
+{d:"qual",q:"How should RAG enforce document permissions?",o:["Prompt the model","Store ACL metadata per chunk and filter retrieval by user","Trust users","Public index"],a:1,e:"Never retrieve what the user can't see."},
+{d:"qual",q:"A feature store's main benefit:",o:["Cheaper GPUs","Same feature definitions for training (offline) and serving (online)","Dashboards","Encryption"],a:1,e:"Avoids training-serving skew."}
+]
+};
+
+;(G=>{
+G.modules.push({id:"engine",title:"Under the hood: query engines, Parquet, table formats and Kafka",short:"Engine internals",blurb:"Planner and join algorithms, columnar files, predicate pushdown, Iceberg metadata, Kafka partitions and ISR.",
+lede:"Every SQL statement becomes a physical plan of scans, joins and shuffles; every lakehouse table is Parquet files plus a metadata tree; every stream is a replicated, partitioned log. Reading EXPLAIN output and file statistics is how senior data engineers make queries 100× cheaper.",
+tags:["EXPLAIN","cost-based optimizer","hash join","shuffle","Parquet row group","dictionary/RLE","predicate pushdown","Iceberg snapshot","Kafka ISR","acks=all"],
+analogy:{icon:"🏭",t:"A factory floor plan",p:"The SQL is the order; the optimizer is the planner who decides which machines (operators) to use and in what order. Parquet is a warehouse with labelled shelves, so pickers skip whole aisles that can't contain what's needed."},
+blocks:[
+{fig:{t:"From SQL to a distributed physical plan",sub:"SELECT c.region, SUM(o.amount) FROM orders o JOIN customers c … WHERE o.dt >= '2026-12-01' GROUP BY 1",steps:["Parse and bind: SQL → abstract syntax tree → logical plan; names are resolved against the catalog.","The cost-based optimizer rewrites the plan: pushes the dt filter down to the scan, prunes unused columns, reorders joins using table statistics (row counts, distinct values, min/max).","It picks physical operators: a broadcast hash join if customers is small (copy it to every worker), otherwise a shuffle hash or sort-merge join that repartitions both sides by customer_id.","Scans read only matching partitions/files and only needed columns; partial aggregates are computed on each worker before the shuffle to cut network traffic.","Final aggregation merges partials per region. EXPLAIN (ANALYZE) shows estimated vs actual rows — big mismatches mean stale statistics or skew."],
+svg:S=>S.svg(820,310,
+S.box(20,30,150,70,"SQL text","","node-ghost","1")+S.box(200,30,170,70,"logical plan","AST → bound","node-blue","1")+S.box(400,30,190,70,"optimizer (CBO)","pushdown · prune ·\njoin reorder","node-vio","2")+S.box(620,30,180,70,"physical plan","broadcast / shuffle join","node-gold","3")+
+S.zone(20,130,780,110,"workers","zn-teal","4 5")+["scan orders (dt ≥ 12-01, 3 cols)","partial SUM","shuffle by region","final SUM"].map((t,i)=>S.box(35+i*192,165,180,50,t,"","node",i<2?"4":"5",{rx:6})).join("")+
+S.box(20,260,780,40,"EXPLAIN ANALYZE: estimated rows vs actual rows → stale stats or data skew","","node-red","5")+
+S.line([[170,65],[198,65]],"flow","1")+S.line([[370,65],[398,65]],"flow","2")+S.line([[590,65],[618,65]],"flow","3")+S.line("M710,100 L710,128","flow flow-gold","4"),
+"SQL is parsed into a logical plan, optimized, turned into a physical plan and executed on workers with scans, partial aggregation and a shuffle")}},
+{table:{head:["Join algorithm","How it works","Best when"],rows:[["Nested loop","For each outer row, scan/probe the inner side","Tiny inputs or an index on the inner join key"],["Hash join","Build a hash table on the smaller side, probe with the larger","Equality joins, no useful order; the default in analytics"],["Sort-merge join","Sort both sides by key, then walk them together","Huge inputs already sorted/clustered, or range-ish joins"],["Broadcast join","Copy the small table to every worker; no shuffle of the big one","Dimension tables under the broadcast threshold (e.g. Spark 10 MB default)"],["Skew handling","Split hot keys (salting) or adaptive query execution","One customer has 40% of the orders"]]}},
+{fig:{t:"Inside a Parquet file and an Iceberg table",sub:"Why the same query can read 2 GB or 200 MB",steps:["A Parquet file is split into row groups (often ~128 MB); each row group stores each column as a separate column chunk made of pages.","Columns are encoded (dictionary, run-length, bit-packing, delta) and then compressed (Snappy, ZSTD). Low-cardinality columns shrink dramatically.","The footer holds the schema and per-column min/max/null-count statistics for every row group, so engines skip row groups whose range can't match (predicate pushdown). Sorting on a filter column makes those ranges tight.","Iceberg adds a metadata tree: metadata.json (schema, partition spec, snapshots) → manifest list per snapshot → manifest files listing data files with their partition values and column stats.","Each commit writes a new snapshot atomically via the catalog (swap the metadata pointer), giving ACID writes, time travel and hidden partitioning. Small files and old snapshots need compaction and expiry."],
+svg:S=>S.svg(820,320,
+S.zone(20,20,380,280,"Parquet file","zn-blue","1 2 3")+S.box(40,50,340,70,"row group 1 (~128 MB)","col chunks: dt | customer_id | amount\npages · dictionary + RLE · ZSTD","node-blue","1 2")+S.box(40,130,340,50,"row group 2 …","","node","1")+S.box(40,200,340,80,"footer","schema · per-row-group min/max/nulls\n→ skip non-matching row groups","node-gold","3")+
+S.zone(430,20,370,280,"Iceberg table","zn-vio","4 5")+S.box(450,50,330,45,"catalog → current metadata.json","","node-acc","5")+S.box(450,105,330,45,"snapshot → manifest list","","node-vio","4 5")+S.box(450,160,330,45,"manifests: data files + stats","","node-vio","4")+S.box(450,215,330,65,"Parquet data files","compaction · expire snapshots","node-teal","4 5")+
+S.line("M615,95 L615,103","wire","5")+S.line("M615,150 L615,158","wire","4")+S.line("M615,205 L615,213","wire","4")+S.line([[448,245],[382,240]],"flow flow-teal","4"),
+"Parquet file with row groups, encoded column chunks and a footer of statistics; Iceberg metadata tree from catalog to snapshots, manifests and data files")}},
+{table:{head:["Kafka mechanic","Detail","Consequence"],rows:[["Partition","Ordered, append-only log; ordering only within a partition","Key by entity (order_id) to keep its events ordered"],["Offset","Position of a record in a partition; consumers commit offsets","Replay by resetting offsets; at-least-once by default"],["Replication / ISR","Leader + followers; in-sync replicas keep up","acks=all + min.insync.replicas=2 (RF 3) survives one broker loss without losing acked writes"],["Consumer group","Each partition is read by one consumer in the group","Parallelism ≤ partition count"],["Retention / compaction","Delete by time/size, or keep latest value per key","Compacted topics act like a changelog table"],["Idempotent producer + transactions","Sequence numbers dedupe retries; transactions span topics + offsets","Exactly-once processing within Kafka"]]}},
+{code:{t:"Read the plan before you pay for it",lang:"sql",src:"EXPLAIN ANALYZE\nSELECT c.region, SUM(o.amount)\nFROM orders o JOIN customers c ON c.id = o.customer_id\nWHERE o.dt >= DATE '2026-12-01'\nGROUP BY c.region;\n-- Look for: Seq Scan vs Index Scan, Hash Join build side, rows est vs actual,\n--           partitions/files pruned, bytes scanned, spills to disk\n\n-- Iceberg (Spark SQL): inspect and maintain\nSELECT snapshot_id, committed_at, operation FROM lake.sales.orders.snapshots;\nSELECT file_path, record_count, file_size_in_bytes FROM lake.sales.orders.files LIMIT 5;\nCALL lake.system.rewrite_data_files(table => 'sales.orders');      -- compact small files\nCALL lake.system.expire_snapshots(table => 'sales.orders', older_than => TIMESTAMP '2026-12-01 00:00:00');"}},
+{cards:[{h:"Indexes in OLTP",c:"blue",li:["B-tree index: equality, range and ORDER BY","Composite index order matters (leftmost prefix)","Covering index avoids table lookups","Every index slows writes"]},{h:"Cost levers in the warehouse",c:"gold",li:["Partition / cluster on filter columns","Select only needed columns (columnar!)","Avoid SELECT * on wide tables","Materialise heavy joins; incremental models"]},{h:"CDC internals",c:"teal",li:["Debezium reads the database log (Postgres WAL via logical replication, MySQL binlog)","Emits before/after images with LSN/position","Snapshot first, then stream changes","Watch replication slot lag — it can fill the disk"]}]}
+],
+remember:["Optimizer: pushdown, pruning, join reorder; physical join choice drives cost.","Parquet row groups + column stats enable skipping; Iceberg adds snapshots and manifests for ACID.","Kafka: order per partition, acks=all + min.insync.replicas for durability, consumers ≤ partitions."],
+traps:["Assuming Kafka orders messages across a whole topic.","Thousands of tiny files in a lake table (slow planning and scans)."],
+qc:[{q:"A query on a 2 TB Parquet table filtered on dt reads all 2 TB. Likely cause?",o:["Too much RAM","Data isn't partitioned/sorted by dt, so min/max stats can't prune","ZSTD","Hash join"],a:1,e:"Partition or cluster on the filter column."},{q:"Joining a 5 billion row fact with a 2 MB country table in Spark — best join?",o:["Nested loop","Broadcast hash join","Sort-merge after shuffling both","Cross join"],a:1,e:"Copy the small side to every executor."}]});
+G.concepts.push(
+["Cost-based optimizer","sql","Chooses plans using statistics.","EXPLAIN"],
+["Predicate pushdown","plat","Applying filters at the scan/storage layer.",""],
+["Column pruning","plat","Reading only referenced columns.",""],
+["Hash join","sql","Build hash table on small side, probe with large.",""],
+["Sort-merge join","sql","Join two sorted inputs by walking them.",""],
+["Broadcast join","plat","Ship the small table to all workers.",""],
+["Shuffle","plat","Repartitioning data across the network by key.",""],
+["Data skew / salting","plat","Hot keys overloading a worker; split them.",""],
+["Parquet row group","plat","Horizontal slice of a Parquet file with column chunks.",""],
+["Dictionary / RLE encoding","plat","Columnar encodings shrinking repeated values.",""],
+["Iceberg snapshot","plat","Immutable table state; enables time travel.",""],
+["Manifest file","plat","Iceberg list of data files with stats.",""],
+["Compaction (lake)","qual","Merging small files into larger ones.",""],
+["Kafka ISR","pipe","In-sync replicas eligible for leadership.",""],
+["min.insync.replicas","pipe","Minimum replicas that must ack with acks=all.",""],
+["Log compaction","pipe","Keep latest record per key.",""],
+["Replication slot","pipe","Postgres CDC position; lag fills disk.",""]
+);
+G.domains.internals="Engine internals";
+G.bank.push(
+{d:"internals",q:"EXPLAIN ANALYZE shows estimated 1,000 rows but actual 40 million. First suspect?",o:["Network","Stale or missing statistics (or skew)","Too many indexes","Parquet version"],a:1,e:"Run ANALYZE / refresh stats."},
+{d:"internals",q:"What lets an engine skip whole Parquet row groups?",o:["Snappy","Footer min/max statistics per column chunk","Dictionary pages only","The file name"],a:1,e:"Predicate pushdown."},
+{d:"internals",q:"With replication factor 3, which setting combo avoids losing acknowledged writes when one broker dies?",o:["acks=0","acks=1","acks=all + min.insync.replicas=2","acks=all + min.insync.replicas=1 only"],a:2,e:"Writes are acked only once on 2 replicas."},
+{d:"internals",q:"A consumer group has 12 consumers on a topic with 6 partitions. What happens?",o:["All 12 share every partition","6 consumers are idle","Kafka adds partitions","Messages duplicate"],a:1,e:"One consumer per partition per group."},
+{d:"internals",q:"What makes an Iceberg commit atomic?",o:["Locking every file","Atomically swapping the catalog's pointer to a new metadata.json","Rewriting the table","Kafka"],a:1,e:"Readers see old or new snapshot, never half."},
+{d:"internals",q:"Which column order suits a composite index used by WHERE tenant_id = ? AND created_at > ?",o:["(created_at, tenant_id)","(tenant_id, created_at)","Either","Neither"],a:1,e:"Equality column first, then range."}
+);
+})(window.GUIDE);
+
+;// Beginner layer helpers. build.js puts this in front of content/basics/<name>.js.
+// fig(title, sub, text): diagram from text. Lines:
+//   id col,row[,span][:steps] Title | sub | colour      box (colour: b t v g r a x, empty = plain)
+//   a>b steps label | colour                            arrow (a-b: line without arrow)
+//   [c0,r0,c1,r1][:steps] Label | colour                zone around cells
+//   1. text                                             explanation of step 1
+// sq(title, sub, text): sequence diagram. First line: "Name|sub ; Name|sub". Then "0>1 step text | colour" or "0! step note".
+// words("Term: meaning\n…"): plain-words list.   Problems go to window.__W and fail the build.
+window.__B=(G=>{
+const W=window.__W=window.__W||[],warn=(t,m)=>W.push(`"${t}": ${m}`);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const CL={b:"node-blue",t:"node-teal",v:"node-vio",g:"node-gold",r:"node-red",a:"node-acc",x:"node-ghost"},FL={b:"flow flow-blue",t:"flow flow-teal",v:"flow flow-vio",g:"flow flow-gold",r:"flow flow-red",w:"wire"},ZN={b:"zn-blue",t:"zn-teal",v:"zn-vio",g:"zn-gold",r:"zn-red",x:"zn-gray"};
+const wrap=(t,n)=>{const o=[];String(t).split(/\s+/).forEach(w=>{const l=o[o.length-1];if(l!==undefined&&(l+" "+w).length<=n)o[o.length-1]=l+" "+w;else o.push(w);});return o;};
+const lines=s=>s.split("\n").map(x=>x.trim()).filter(Boolean);
+const stepsOf=L=>L.filter(x=>/^\d+\.\s/.test(x)).map(x=>x.replace(/^\d+\.\s+/,""));
+const bits=s=>s.split("|").map(x=>x.trim());
+const fig=(t,sub,src)=>{const L=lines(src),steps=stepsOf(L),N={},E=[],Z=[];
+for(const l of L){let m;if(/^\d+\.\s/.test(l))continue;
+if(m=l.match(/^(\w+)([>-])(\w+)(?:\s+([\d,]+))?(?:\s+(.*))?$/)){const p=bits(m[5]||"");let lb=p[0],c=p[1];if(/^\|/.test(lb)){c=lb.slice(1).trim();lb="";}E.push({a:m[1],b:m[3],arrow:m[2]===">",s:m[4]?m[4].split(","):[],label:lb,c:c||""});continue;}
+if(m=l.match(/^\[(\d+),(\d+),(\d+),(\d+)\](?::([\d,]+))?\s*(.*)$/)){const p=bits(m[6]);Z.push({c0:+m[1],r0:+m[2],c1:+m[3],r1:+m[4],s:m[5]?m[5].split(","):null,label:p[0],c:p[1]||"b"});continue;}
+if(m=l.match(/^(\w+)\s+(\d+),(\d+)(?:,(\d+))?(?::([\d,]+))?\s+(.*)$/)){const p=bits(m[6]);N[m[1]]={id:m[1],c:+m[2],r:+m[3],n:+(m[4]||1),s:m[5]?m[5].split(","):[],t:p[0],sub:p[1]||"",k:p[2]||""};continue;}
+warn(t,"can't read line: "+l);}
+E.forEach(e=>{if(!N[e.a]||!N[e.b])warn(t,`unknown box in ${e.a}>${e.b}`);});
+return{fig:{t,sub,steps,svg:S=>{const V=Object.values(N),all=steps.map((_,i)=>String(i+1)),cols=Math.max(...V.map(n=>n.c+n.n)),rows=Math.max(...V.map(n=>n.r))+1;
+const tag=s=>{const u=[...new Set(s)];return(u.length?u:all).join(" ");};
+V.forEach(n=>{n.st=tag([...n.s,...E.filter(e=>e.a===n.id||e.b===n.id).flatMap(e=>e.s)]);});
+// column gap: wide enough for the longest word in a side-by-side label
+const lw=ls=>Math.max(...ls.map(x=>x.length))*6.1+12;
+const hor=E.filter(e=>N[e.a].r===N[e.b].r&&(N[e.a].c+N[e.a].n===N[e.b].c||N[e.b].c+N[e.b].n===N[e.a].c));
+let gx=Z.length?40:34;const minW=cols>5?88:100,maxG=cols>1?(790-cols*minW)/(cols-1):0;
+for(const e of hor){if(!e.label)continue;let n=Math.max(...e.label.split(/\s+/).map(w=>w.length)),best=null;for(let k=n;k<=26;k++){const ls=wrap(e.label,k),g=lw(ls)+(e.s.length===1?18:0)+16;if(g<=maxG&&(!best||ls.length<best.ls.length))best={ls,g};}
+if(!best){const ls=wrap(e.label,n);best={ls,g:lw(ls)+16};if(best.g>maxG+6)warn(t,`label "${e.label}" too wide for the gap`);}e.ls=best.ls;gx=Math.max(gx,Math.min(best.g,maxG));}
+let w=cols>1?(790-(cols-1)*gx)/cols:360;if(cols>1&&w>250){w=250;gx=(790-cols*w)/(cols-1);}const x0=cols>1?15:(820-w)/2;
+V.forEach(n=>{n.w=w*n.n+gx*(n.n-1);n.x=x0+n.c*(w+gx);n.tl=wrap(n.t,Math.floor((n.w-12)/8));n.sl=n.sub?wrap(n.sub,Math.floor((n.w-12)/6.2)):[];n.h0=n.tl.length*16+n.sl.length*14.5+20;if(n.tl.some(l=>l.length*7.9>n.w-4)||n.sl.some(l=>l.length*6.1>n.w-4))warn(t,`text too wide in box "${n.t}"`);});
+const rh=[],gy=[];for(let r=0;r<rows;r++)rh[r]=Math.max(54,...V.filter(n=>n.r===r).map(n=>n.h0));
+E.forEach(e=>{const A=N[e.a],B=N[e.b];e.same=A.r===B.r;e.adj=hor.includes(e);if(!e.adj)e.ls=e.label?wrap(e.label,26):[];});
+for(let r=0;r<rows;r++){let g=Z.length?46:34;E.forEach(e=>{const A=N[e.a],B=N[e.b],lo=Math.min(A.r,B.r);if(!e.same&&lo===r)g=Math.max(g,e.ls.length?e.ls.length*14+34:38);if(e.same&&!e.adj&&A.r===r)g=Math.max(g,e.ls.length*14+36);});if(Z.some(z=>z.r1===r)&&Z.some(z=>z.r0===r+1))g=Math.max(g,62);gy[r]=g;}
+const top=Z.some(z=>z.r0===0)?34:14,ys=[];let y=top;for(let r=0;r<rows;r++){ys[r]=y;y+=rh[r]+gy[r];}
+const lastArc=E.some(e=>e.same&&!e.adj&&N[e.a].r===rows-1),H=y-gy[rows-1]+(lastArc?gy[rows-1]:Z.some(z=>z.r1===rows-1)?22:14);
+V.forEach(n=>{n.h=rh[n.r];n.y=ys[n.r];});
+// spread arrows along each box side
+const side={};const put=(n,sd,e,end,key)=>{(side[n.id+sd]=side[n.id+sd]||[]).push({e,end,key});};
+E.forEach((e,i)=>{const A=N[e.a],B=N[e.b];if(e.same){if(e.adj){const r=A.c<B.c;put(A,r?"R":"L",e,"p",B.y*1e3+i);put(B,r?"L":"R",e,"q",A.y*1e3+i);}else{put(A,"B",e,"p",B.x*1e3+i);put(B,"B",e,"q",A.x*1e3+i);}}
+else if(A.c===B.c&&A.n===B.n&&Math.abs(A.r-B.r)>1&&V.some(n=>n.c<=A.c&&n.c+n.n>A.c&&n.r>Math.min(A.r,B.r)&&n.r<Math.max(A.r,B.r))){e.loop=1;const sd=A.c+A.n===cols&&cols>1?"L":"R";e.sd=sd;put(A,sd,e,"p",B.y*1e3+i);put(B,sd,e,"q",A.y*1e3+i);}
+else{const d=B.r>A.r;put(A,d?"B":"T",e,"p",(B.x+B.w/2)*1e3+i);put(B,d?"T":"B",e,"q",(A.x+A.w/2)*1e3+i);}});
+Object.entries(side).forEach(([k,l])=>{const n=N[k.slice(0,-1)],sd=k.slice(-1);l.sort((a,b)=>a.key-b.key).forEach((o,i)=>{const f=(i+1)/(l.length+1);let px,py;if(sd==="R"||sd==="L"){px=sd==="R"?n.x+n.w:n.x;py=n.y+n.h*f;}else{px=n.x+n.w*f;py=sd==="B"?n.y+n.h:n.y;
+if(l.length===1){const m=N[o.e.a===n.id?o.e.b:o.e.a];const lo=Math.max(n.x+14,m.x+14),hi=Math.min(n.x+n.w-14,m.x+m.w-14);if(n.n!==m.n&&lo<hi)px=Math.max(lo,Math.min(hi,m.n<n.n?m.x+m.w/2:px));}}
+o.e[o.end]=[px,py,sd];});});
+const labs=[];let o="",lab="";
+Z.forEach(z=>{const a=x0+z.c0*(w+gx)-11,b=x0+z.c1*(w+gx)+w+11,yy=ys[z.r0]-19,hh=ys[z.r1]+rh[z.r1]+11-yy;const ins=V.filter(n=>n.c>=z.c0&&n.c<=z.c1&&n.r>=z.r0&&n.r<=z.r1);o+=S.zone(Math.max(3,a),yy,Math.min(817,b)-Math.max(3,a),hh,z.label,ZN[z.c]||"zn-blue",tag(z.s||ins.flatMap(n=>n.st.split(" "))));});
+let arrows="";
+E.forEach(e=>{const[p,q]=[e.p,e.q],g=3;let d,at;const st=tag(e.s);
+if(e.same&&!e.adj){const by=p[1]+gy[N[e.a].r]-12;d=`M${p[0]},${p[1]} C${p[0]},${by+6} ${q[0]},${by+6} ${q[0]},${q[1]+g}`;at=f=>[(1-f)**3*p[0]+3*(1-f)**2*f*p[0]+3*(1-f)*f*f*q[0]+f**3*q[0],(1-f)**3*p[1]+3*(1-f)**2*f*(by+6)+3*(1-f)*f*f*(by+6)+f**3*q[1]];}
+else if(e.loop){const k=(e.sd==="R"?1:-1)*Math.min(gx*1.1,60);d=`M${p[0]},${p[1]} C${p[0]+k},${p[1]} ${q[0]+k},${q[1]} ${q[0]+(k>0?g:-g)},${q[1]}`;at=f=>[(1-f)**3*p[0]+3*(1-f)**2*f*(p[0]+k)+3*(1-f)*f*f*(q[0]+k)+f**3*q[0],(1-f)**3*p[1]+3*(1-f)**2*f*p[1]+3*(1-f)*f*f*q[1]+f**3*q[1]];}
+else{const D=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/D,(q[1]-p[1])/D];d=[[p[0],p[1]],[q[0]-u[0]*g,q[1]-u[1]*g]];at=f=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];}
+arrows+=S.line(d,FL[e.c]||"flow",st,!e.arrow);
+for(let f=.04;f<.97;f+=.04){const[x,yy]=at(f),hit=V.find(n=>n.id!==e.a&&n.id!==e.b&&x>n.x-1&&x<n.x+n.w+1&&yy>n.y-1&&yy<n.y+n.h+1);if(hit){warn(t,`arrow ${e.a}>${e.b} crosses box ${hit.id}`);break;}}
+const num=e.s.length===1?e.s[0]:"";if(!e.ls)e.ls=[];if(!e.ls.length&&!num)return;
+const bw=(e.ls.length?lw(e.ls):0)+(num?18:0),bh=Math.max(17,e.ls.length*14+4);let pos=null,bad=1e9;
+for(const f of[.5,.42,.58,.34,.66,.26,.74,.2,.8]){const c=at(f);const r=[c[0]-bw/2,c[1]-bh/2,bw,bh];const ov=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));const z=labs.reduce((s,l)=>s+ov(r,l)*3,0)+V.reduce((s,n)=>s+ov(r,[n.x,n.y,n.w,n.h]),0)+(r[0]<2||r[0]+bw>818?500:0);if(z<bad){bad=z;pos=r;}if(!z)break;}
+if(bad>60&&e.ls.length)warn(t,`label "${e.label}" overlaps (${Math.round(bad)})`);labs.push(pos);
+const lx=pos[0]+(num?18:0),lwid=lw(e.ls.length?e.ls:[""]);
+lab+=S.raw((num?`<circle cx="${pos[0]+8.5}" cy="${pos[1]+bh/2}" r="8.5" class="nbadge"/><text x="${pos[0]+8.5}" y="${pos[1]+bh/2+3.7}" text-anchor="middle" class="nbt">${num}</text>`:"")+(e.ls.length?`<rect x="${lx}" y="${pos[1]}" width="${lwid}" height="${bh}" rx="5" class="lchip"/>`+e.ls.map((x,i)=>`<text x="${lx+lwid/2}" y="${pos[1]+13+i*14}" text-anchor="middle" class="ltxt" style="font-size:11.5px">${esc(x)}</text>`).join(""):""),st);});
+o+=arrows;V.forEach(n=>{const tot=n.tl.length*16+n.sl.length*14.5;let ty=n.y+n.h/2-tot/2+12.5;const cx=n.x+n.w/2;o+=S.raw(`<rect x="${n.x.toFixed(1)}" y="${n.y}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9" class="${CL[n.k]||"node"}"/>`+n.tl.map(l=>{const r=`<text x="${cx.toFixed(1)}" y="${ty}" text-anchor="middle" class="t-m">${esc(l)}</text>`;ty+=16;return r;}).join("")+n.sl.map(l=>{const r=`<text x="${cx.toFixed(1)}" y="${ty-.5}" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">${esc(l)}</text>`;ty+=14.5;return r;}).join(""),n.st);});
+return S.svg(820,Math.ceil(H),o+lab,t+". "+sub);}}};};
+const sq=(t,sub,src)=>{const L=lines(src),steps=stepsOf(L),act=L[0].split(" ; "),ms=[];
+for(const l of L.slice(1)){let m;if(/^\d+\.\s/.test(l))continue;if(m=l.match(/^(\d)(?:>(\d)|!)\s+(\d+)\s+(.*)$/)){const p=bits(m[4]);ms.push({a:+m[1],b:m[2]===undefined?+m[1]:+m[2],s:m[3],t:p[0],c:p[1]||""});}else warn(t,"can't read line: "+l);}
+if(!ms.length||!steps.length)warn(t,"sequence diagram has no messages or steps");
+return{fig:{t,sub,steps,svg:S=>{const n=act.length,X=i=>820/n*(i+.5),bw=Math.min(190,820/n-12),H=82+ms.length*44,st=i=>[...new Set(ms.filter(m=>m.a===i||m.b===i).map(m=>m.s))].join(" ")||steps.map((_,k)=>k+1).join(" ");
+return S.svg(820,H,act.map((_,i)=>S.line([[X(i),56],[X(i),H-8]],"wire",st(i),true)).join("")+act.map((a,i)=>{const p=a.split("|");if(p[0].length*7.9>bw||(p[1]||"").length*6.1>bw)warn(t,"actor too wide: "+a);return S.raw(`<rect x="${X(i)-bw/2}" y="8" width="${bw}" height="48" rx="9" class="${["node-blue","node-acc","node-teal","node-vio","node-gold"][i%5]}"/><text x="${X(i)}" y="${p[1]?28:37}" text-anchor="middle" class="t-m">${esc(p[0])}</text>`+(p[1]?`<text x="${X(i)}" y="45" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">${esc(p[1])}</text>`:""),st(i));}).join("")+
+ms.map((m,k)=>{const y=100+k*44,tw=m.t.length*6.5;if(m.a===m.b){const w=tw+22,cx=Math.max(w/2+4,Math.min(816-w/2,X(m.a)));if(w>810)warn(t,"note too long: "+m.t);return S.raw(`<rect x="${cx-w/2}" y="${y-18}" width="${w}" height="26" rx="7" class="node-gold"/><text x="${cx}" y="${y}" class="t-xs" text-anchor="middle" style="font-size:12.5px">${esc(m.t)}</text>`,m.s);}
+const d=m.b>m.a?1:-1,x1=X(m.a),x2=X(m.b);if(tw>Math.abs(x2-x1)-26)warn(t,`message too long: ${m.t}`);return S.line([[x1+d*3,y],[x2-d*3,y]],FL[m.c]||(d<0?"flow flow-teal":"flow"),m.s)+S.raw(`<text x="${(x1+x2)/2+d*6}" y="${y-7}" class="t-xs" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round;font-size:12.5px">${esc(m.t)}</text>`,m.s)+S.num(x1+d*3,y,m.s,m.s);}).join(""),t+". "+sub);}}};};
+const known=new Set(G.concepts.map(c=>c[0].toLowerCase().replace(/ \(.*/,"")));
+const words=(cat,src)=>{const d=lines(src).map(l=>{const i=l.indexOf(": ");if(i<0)warn("words","no colon: "+l);return[l.slice(0,i),l.slice(i+2)];});d.forEach(([a,b])=>{const k=a.toLowerCase();if(!known.has(k)){known.add(k);G.concepts.push([a,cat,b,""]);}});return[{h:"In plain words"},{decoder:d}];};
+const M=id=>{const m=G.modules.find(x=>x.id===id);if(!m)throw Error("no module "+id);return m;};
+return{fig,sq,words,M,
+ // mod(after, cat, module, words, ...blocks): a whole new module behind module `after`
+ mod:(after,cat,m,w,...blocks)=>{const a=G.modules,i=a.findIndex(x=>x.id===after);if(i<0)throw Error("no module "+after);if(a.some(x=>x.id===m.id))throw Error("module exists "+m.id);a.splice(i+1,0,{...m,blocks:[...words(cat,w),...blocks]});},
+ // terms(cat, text): glossary entries only
+ terms:(cat,src)=>{words(cat,src);},
+ // lab(module, rows, ...blocks): hands-on lab, the last module. Rows: [do, see, understand]
+ lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],analogy:{icon:"🛠️",t:"Learning to swim",p:"You can read every book about swimming and still go under. This lab is the pool: small steps, shallow water first."},...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
+ table:(head,...rows)=>({table:{head,rows}}),code:(t,lang,src)=>({code:{t,lang,src}}),cards:(...c)=>({cards:c.map(([h,c,...li])=>({h,c,li}))}),
+ // zero(cat, module, words, ...blocks): the "Start from zero" module, placed right after the overview
+ zero:(cat,m,w,...blocks)=>{G.modules.splice(1,0,{id:"zero",short:"Start from zero",...m,blocks:[...words(cat,w),...blocks]});},
+ // add(id, cat, words, ...blocks): plain words and beginner diagrams at the start of an existing module
+ add:(id,cat,w,...blocks)=>{M(id).blocks.unshift(...words(cat,w),...blocks);},
+ // map(...blocks): big picture on the overview, plus the "New to this?" card
+ map:(...blocks)=>{const b=G.modules[0].blocks,i=b.findIndex(x=>x.facts)+1;b.splice(i,0,...blocks,{cards:[{h:"New to this?",c:"accent",li:["Begin with <b>Start from zero</b>. It needs no background","Each module opens with <b>In plain words</b>: read that list first","On a diagram, press <b>Next ›</b> and follow the numbers","Skip the internals modules on your first read"]}]});},
+ ask:(d,q,o,a,e)=>G.bank.push({d,q,o,a,e})};
+})(window.GUIDE);
+
+;(B=>{const{fig,sq,words,table,code,cards,zero,add,map,ask}=B;
+map(fig("The whole map on one page","The way of one order, from the shop to the boss's chart",`
+a 0,0 Shop database | one order, right now | b
+e 0,1 Other sources | ads, payments, apps | b
+p 1,0 Pipeline | fetches the data | a
+l 2,0 Lake or warehouse | a copy of everything | g
+t 3,0 Transformation | clean, join, count | v
+d 4,0 Dashboard | sales per day | t
+m 4,1 AI and ML | learns from it | t
+o 1,1 Orchestrator | every night at 2 | x
+q 3,1 Tests | is it right? | r
+a>p 1
+e>p 1
+p>l 2
+l>t 3
+t>d 4 | t
+t>m 4 | t
+o>p 5
+q>t 6 | r
+1. Orders are created in the shop's database. Other data comes from other systems.
+2. A <b>pipeline</b> copies it regularly to one central place.
+3. There it's cleaned, joined and summed up. Mostly with <b>SQL</b>.
+4. The result feeds charts, reports and AI systems.
+5. An <b>orchestrator</b> starts everything in the right order.
+6. <b>Tests</b> check the data, because a wrong number is worse than none.`));
+zero("sql",{title:"Start from zero: tables and your first questions",blurb:"What a table is, how to ask it questions, and why companies copy their data.",
+lede:"All you need to know is what a spreadsheet looks like. First you'll get to know tables and how they're linked. Then you'll write your first SQL questions, and see why nobody does big analyses directly in the shop's database.",
+tags:["table","row","column","key","query"],
+analogy:{icon:"🗂️",t:"The register in a library",p:"Each book has a card with title, author and shelf. That's a <b>row</b>. All cards have the same fields, the <b>columns</b>. The card only notes the author's number, and the author's details are in another drawer. That number is a <b>foreign key</b>. SQL is how you ask the librarian: \"All books by author 17 since 2020, please, newest first.\""},
+remember:["SELECT = which columns, FROM = which table, WHERE = which rows.","Keys link tables with each other.","The shop writes, analysis reads. So keep them apart."],
+traps:["Running <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>. It hits every row.","Treating NULL (unknown) like 0 or like empty text."],
+qc:[{q:"What does WHERE do?",o:["Chooses columns","Chooses rows that meet a condition","Sorts","Links tables"],a:1,e:"Columns are chosen after SELECT, and sorting is ORDER BY."},{q:"In orders, customer_id is 7. What is it?",o:["The seventh order","A foreign key: it points to the row with id 7 in customers","A price","An error"],a:1,e:"So the customer's name is stored only once."}]},`
+Database: A program that stores data safely and answers questions about it.
+Table: Data in rows and columns, like a spreadsheet with strict rules.
+Row: One thing, such as one order.
+Column: One property, such as the price. It always has the same type.
+Primary key: The unique number of a row.
+Foreign key: The number of a row in another table.
+Query: A question to the database, written in SQL.`,
+fig("Two tables and a key","Why the name isn't in the order",`
+[0,0,1,2]:1,2 customers | b
+[2,0,3,2]:2,3 orders | t
+h1 0,0 id | primary key | g
+h2 1,0 name | | b
+h3 2,0 customer_id | foreign key | g
+h4 3,0 amount | | t
+a1 0,1 7 | | x
+a2 1,1 Ana | | b
+a3 2,1 7 | | x
+a4 3,1 40 € | | t
+b1 0,2 8 | | x
+b2 1,2 Ben | | b
+b3 2,2 7 | | x
+b4 3,2 25 € | | t
+h1-h2 1 | w
+a1-a2 1 | w
+b1-b2 1 | w
+h3-h4 3 | w
+a2>a3 2 | g
+a3-a4 3 | w
+b3-b4 3 | w
+1. Each customer has one row and a unique number, the <b>primary key</b>.
+2. An order only notes the number: 7. So it belongs to Ana.
+3. The second order also belongs to 7. If Ana's name changes, you change <b>one</b> row, and all orders are right again. Ben has no order yet.`),
+fig("A question in SQL","How much has each customer spent since January?",`
+f 0,0 FROM orders | all 1,000 rows | b
+w 1,0 WHERE date >= … | 400 rows are left | g
+g 2,0 GROUP BY customer_id | 50 piles, one per customer | v
+s 2,1 SELECT …, SUM(amount) | one number per pile | a
+o 1,1 ORDER BY 2 DESC | largest first | b
+l 0,1 LIMIT 3 | the top three | t
+f>w 1
+w>g 2
+g>s 3
+s>o 4
+o>l 5 | t
+1. The database begins with the table, although you write SELECT first.
+2. It throws out the rows that don't fit.
+3. It sorts the rest into piles, one for each customer.
+4. From each pile comes one row with the sum.
+5. At the end it sorts and cuts off. Remember this order. It explains most error messages.`),
+fig("Why copy the data?","One question stops the checkout",`
+[0,0,2,0]:1,2 Directly in the shop's database | r
+[0,1,3,1]:3,4 With a copy | t
+a 0,0 "Sales of the last 5 years?" | reads 200 million rows | v
+b 1,0 Shop database | is busy for 10 minutes | r
+c 2,0 Checkout hangs | customers leave | r
+d 0,1 Shop database | only small, quick questions | b
+e 1,1 Copy every night | or every minute | a
+f 2,1 Warehouse | built for big questions | g
+g 3,1 Answer in seconds | nobody is disturbed | t
+a>b 1 | r
+b>c 2 | r
+d>e 3
+e>f 3
+f>g 4 | t
+1. The shop's database is built for many small steps: one order, one customer.
+2. A huge question uses up its power, and the checkout waits.
+3. So the data is copied into a system that's built for big questions.
+4. There you can calculate as much as you like. The first kind is called <b>OLTP</b>, the second <b>OLAP</b>.`),
+code("Try it without installing a server","sql",`-- sqlite3 shop.db      (or the website sqliteonline.com, with made-up data only)
+CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER, day TEXT, amount REAL);
+
+INSERT INTO customers VALUES (7,'Ana'), (8,'Ben');
+INSERT INTO orders VALUES (1,7,'2026-12-01',40), (2,7,'2026-12-03',25);
+
+SELECT * FROM orders;                            -- show everything
+SELECT day, amount FROM orders WHERE amount > 30;
+
+SELECT c.name, SUM(o.amount) AS total            -- Ana 65
+FROM customers c JOIN orders o ON o.customer_id = c.id
+GROUP BY c.name;
+
+SELECT c.name, COUNT(o.id) AS n                  -- Ana 2, Ben 0
+FROM customers c LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.name;`),
+table(["Word","Who does what"],["Data engineer","Builds the pipes: fetch, clean, store, deliver"],["Analytics engineer","Turns raw data into clear, tested tables"],["Data analyst","Asks questions and draws conclusions"],["Data scientist","Predicts, with statistics and machine learning"]));
+add("sql","sql",`
+JOIN: Puts two tables next to each other, using a shared key.
+INNER JOIN: Only rows that have a partner on both sides.
+LEFT JOIN: All rows from the left, even without a partner.
+NULL: Unknown or missing. It isn't 0 and isn't equal to anything.
+Aggregate: One number from many rows: SUM, COUNT, AVG, MIN, MAX.`,
+fig("INNER or LEFT?","Ana has two orders, Ben has none, and order 3 has no customer",`
+a 0,0 customers | Ana, Ben | b
+o 0,1 orders | Ana 40, Ana 25, unknown 10 | t
+i 1,0 INNER JOIN | partner on both sides | v
+l 1,1 LEFT JOIN | all customers | g
+ir 2,0 Ana 40, Ana 25 | 2 rows | v
+lr 2,1 Ana 40, Ana 25, Ben NULL | 3 rows | g
+q 3,1 Customers without orders? | WHERE o.id IS NULL → Ben | a
+a>i 1
+o>i 1
+i>ir 2
+a>l 3
+o>l 3
+l>lr 3 | g
+lr>q 4
+1. Both joins compare the customer numbers.
+2. INNER keeps only pairs. Ben and the order without a customer disappear.
+3. LEFT keeps every row of the left table. Ben stays, and the order fields are <b>NULL</b>.
+4. That's how you find what's missing. By the way: Ana appears twice, once per order. If you add up something from the customers table afterwards, it's counted twice.`));
+add("advsql","sql",`
+Window function: Calculates over several rows but keeps every row.
+PARTITION BY: Start again for each customer, for example.
+CTE (WITH …): A step in between with a name. Makes long queries readable.
+Index: A sorted list that finds rows quickly.
+Query plan: How the database will proceed. EXPLAIN shows it.`,
+fig("GROUP BY or window?","Both calculate sums per customer",`
+a 0,0 Three orders | Ana 40, Ana 25, Ben 10 | b
+g 1,0 GROUP BY customer | makes piles | v
+w 1,1 SUM() OVER (PARTITION BY customer) | looks around | t
+gr 2,0 Ana 65, Ben 10 | 2 rows left | v
+wr 2,1 Ana 40 of 65, Ana 25 of 65, Ben 10 of 10 | still 3 rows | t
+a>g 1
+g>gr 2 | v
+a>w 3
+w>wr 3 | t
+1. GROUP BY presses each pile into one row.
+2. Afterwards you no longer see the single orders.
+3. A window function writes the sum <b>next to</b> each order. So you can calculate what share an order has, or number them: <code>ROW_NUMBER() … ORDER BY day</code>.`));
+add("modeling","model",`
+Normalised: Each fact is stored only once. Good for writing.
+Star schema: A fact table in the middle, with dimension tables around it.
+Fact: Something that happened and can be counted, such as a sale.
+Dimension: Describes it: who, what, where, when.
+Grain: What exactly one row stands for.`,
+fig("A star for questions","How much coffee did we sell in Bonn in May?",`
+f 1,1 fact_sales | one row = one product on one receipt | a
+d 0,0 dim_date | day, month, weekday | b
+p 2,0 dim_product | name, category | t
+s 0,2 dim_store | city, region | g
+c 2,2 dim_customer | age group, since when | v
+r 1,2 amount, quantity | the numbers | x
+d>f 1 May
+p>f 2 coffee
+s>f 3 Bonn
+c>f 4
+f-r 4 | w
+1. The date table knows which days belong to May.
+2. The product table knows what is coffee.
+3. The store table knows which shops are in Bonn.
+4. In the middle are the numbers and four keys. Nearly every question has the same pattern: filter the edges, add up the middle. So first decide on the <b>grain</b>: what is one row?`));
+add("pipelines","pipe",`
+Batch: A lot at once, for example every night.
+Streaming: One by one, within seconds.
+ETL and ELT: Transform before loading, or after it in the warehouse.
+CDC: Change data capture: read the changes from the database's log.
+Idempotent: Running it twice gives the same result as once.
+Backfill: Calculating the past again.`,
+fig("What happens if a job runs twice?","The run for 17 December fails halfway and starts again",`
+[0,0,2,0]:1,2 Only append | r
+[0,1,3,1]:3,4 Replace the day | t
+a 0,0 First try | 500 of 1,000 rows | g
+b 1,0 Second try | 1,000 rows | g
+c 2,0 1,500 rows | sales far too high | r
+d 0,1 First try | 500 of 1,000 rows | g
+e 1,1 Delete 17 December | in the same transaction | v
+f 2,1 Insert 1,000 rows | | b
+g 3,1 1,000 rows | as often as you like | t
+a>b 1
+b>c 2 | r
+d>e 3
+e>f 3
+f>g 4 | t
+1. The first run breaks off in the middle.
+2. The second adds everything again. Half is now double, and nobody notices it.
+3. Better: each run first removes the day it's about to fill.
+4. Then you can repeat it without fear. This is called <b>idempotent</b>, and it's the most important habit in this job.`));
+add("orchestration","orch",`
+DAG: A plan with arrows and without circles: first A, then B and C, then D.
+Task: One step in the plan.
+Schedule: When it starts, such as every day at 2.
+Retry: Trying again by itself after an error.
+dbt: A tool that builds tables from SQL files in the right order and tests them.`,
+fig("A night in the data team","The plan (DAG) for 2 a.m.",`
+a 0,0 Orders | 2:00 | b
+b 0,1 Payments | 2:00, fails | r
+b2 1,1 Retry after 5 min | works | t
+c 1,0 Wait for both | | x
+d 2,0 Clean and join | 2:12 | v
+t 3,0 Tests | any doubles? any gaps? | g
+r 3,1 Sales report | ready at 2:30 | t
+n 2,1 Message to the team | only if it fails | r
+a>c 1
+b>b2 2 | r
+b2>c 2 | t
+c>d 3
+d>t 4
+t>r 5 | t
+t>n 6 | r
+1. Two tasks start at the same time, because they don't need each other.
+2. Payments can't be reached. The orchestrator waits and tries again. Nobody has to get up.
+3. The next step starts only when both are ready.
+4. Tests check the result.
+5. If they pass, the report is updated.
+6. If not, the old report stays, and the team gets a message. Yesterday's right numbers are better than today's wrong ones.`));
+add("storage","plat",`
+Data lake: Files of all kinds in cheap storage.
+Data warehouse: A database built for big questions.
+Lakehouse: Files in a lake, with the order of a warehouse.
+Parquet: A file format that stores column by column.
+Partition: Files sorted into folders, such as one per day.`,
+fig("Row by row or column by column?","\"What's the average price?\" 10 columns, 1 TB",`
+[0,0,2,0]:1,2 CSV: row by row | r
+[0,1,3,1]:3,4 Parquet: column by column | t
+a 0,0 7, Ana, 40, Bonn … | then the next row | b
+b 1,0 Must read it all | 1 TB | r
+c 2,0 Minutes | | r
+d 0,1 All prices together | 40, 25, 10, 40 … | b
+e 1,1 Reads one of 10 columns | about 100 GB | g
+f 2,1 And it's compressed | perhaps 20 GB | g
+g 3,1 Seconds | and cheaper | t
+a>b 1 | r
+b>c 2 | r
+d>e 3 | t
+e>f 4 | t
+f>g 4 | t
+1. In a CSV file, the fields of one row are next to each other.
+2. To get all prices, the computer must read past everything else.
+3. Parquet puts all values of a column together. Then it reads only what's needed.
+4. Similar values next to each other can be compressed well. Many cloud services charge by the amount read, so it saves money as well.`));
+add("quality","qual",`
+Data test: A check such as "no amount is negative".
+Freshness: How old the newest data is.
+Lineage: Where a number comes from, back to the source.
+Data contract: An agreement about what the source delivers.
+PII: Data about a person, such as a name or email. Needs protection.`,
+fig("Where does this wrong number come from?","Sales are down 30% today",`
+d 3,0 Dashboard | minus 30% | r
+s 2,0 daily_sales | are rows missing? | v
+o 1,0 orders_clean | 300 rows thrown out | g
+r 0,0 Source: app | field is now called "amt" | b
+t 1,1 Test: no empty amount | would have warned at 2 a.m. | t
+c 0,1 Data contract | tell us before you rename | a
+d>s 1 | r
+s>o 2 | r
+o>r 3 | r
+t-o 4 | w
+c-r 5 | w
+1. Don't believe it at once. Go back step by step along the <b>lineage</b>.
+2. The daily table is missing some orders.
+3. The app team has renamed a field. The cleaning step threw those rows out as empty.
+4. A simple test would have noticed it at night.
+5. A <b>data contract</b> prevents it: whoever delivers says beforehand when something changes.`));
+add("aidata","ai",`
+Feature: A property a model learns from, such as "orders in the last 30 days".
+Training data: Examples from which a model learns.
+Data leakage: The model sees something in training that it won't know later.
+Embedding: A text as a list of numbers. Similar meaning, similar numbers.
+Chunk: A small piece of a long document.`,
+fig("Too good to be true: data leakage","Will this customer cancel?",`
+[0,0,2,0]:1,2 Training | v
+[0,1,3,1]:3 In real life | r
+a 0,0 Orders, visits, age | | b
+b 1,0 "Number of calls to the cancellation line" | known only afterwards! | r
+c 2,0 98% correct | wow? | g
+d 0,1 Orders, visits, age | | b
+e 1,1 Calls: 0 | hasn't cancelled yet | x
+f 2,1 61% correct | | r
+g 3,1 Solution | only use what was known that day | t
+a-b 1 | w
+b>c 2 | r
+d-e 3 | w
+e>f 3 | r
+f>g 4 | t
+1. The table contains a column that only exists because the customer has already cancelled.
+2. The model learns to look exactly there. It looks brilliant.
+3. In real life the column is still empty when you need the prediction.
+4. So always ask: <b>what did we know on that day?</b> This is called point-in-time correct.`));
+add("engine","plat",`
+Optimiser: The part of the database that chooses the fastest way.
+Scan: Reading through a table or file.
+Shuffle: Moving rows between machines so that equal keys meet.
+Skew: One machine gets far more than the others.
+Snapshot: The state of a table at one moment.`,
+fig("Counting on 100 machines","Sales per country",`
+a 0,0 Machine 1 | DE 5, FR 2 | b
+b 0,1 Machine 2 | DE 1, FR 4 | b
+c 0,2 Machine 3 | DE 3, FR 3 | b
+s 1,1 Shuffle | everyone sends by country | r
+d 2,0 Machine A | DE: 5 + 1 + 3 = 9 | v
+f 2,2 Machine B | FR: 2 + 4 + 3 = 9 | v
+r 3,1 Result | DE 9, FR 9 | t
+a>s 2
+b>s 2
+c>s 2
+d>r 3 | t
+f>r 3 | t
+s>d 2
+s>f 2
+k 2,1:4 Skew | if 90% were DE, A would have nearly all the work | g
+a-b 1 | w
+b-c 1 | w
+1. Each machine first counts what it has itself. That makes the rest small.
+2. Then rows with the same country must come to the same machine. This <b>shuffle</b> goes over the network and is usually the most expensive part.
+3. There it's added up.
+4. If one country is far bigger, one machine works and 99 wait. That's called <b>skew</b>.`));
+ask("sql","<code>UPDATE customers SET city = 'Bonn';</code> What happens?",["One customer moves","All customers now have Bonn as their city","Nothing","An error"],1,"The WHERE is missing. Run a SELECT with the same WHERE first, and use a transaction.");
+ask("sql","Customer Ben has no orders. Which join shows Ben anyway?",["INNER JOIN","customers LEFT JOIN orders","None","Only GROUP BY"],1,"LEFT keeps all rows of the left table.");
+ask("pipe","Why should a daily job first delete its own day before it inserts?",["To save space","So that it can be repeated without double rows","Because SQL requires it","So it runs faster"],1,"This makes the job idempotent.");
+
+})(window.__B);
+;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;
+mod("advsql","sql",{id:"sqldeep",title:"Transactions, locks, recursion and materialized views",short:"SQL in depth",blurb:"Isolation levels, MVCC, deadlocks, recursive queries and precomputed results.",
+lede:"A query that's right when you're alone can be wrong when 500 people use it at the same time. This is where beginners and experts part ways.",
+tags:["ACID","isolation","MVCC","deadlock","recursive CTE","materialized view"],
+analogy:{icon:"📓",t:"One notebook, many authors",p:"Everybody writes in the same notebook. <b>Isolation</b> decides what you see while others are writing: their half-finished sentence, only finished pages, or a photo of the notebook from the moment you began. A <b>deadlock</b> is when Ana holds page 1 and waits for page 2, and Ben holds page 2 and waits for page 1."},
+remember:["Read committed is the default in PostgreSQL, Oracle and SQL Server. It doesn't protect against lost updates.","Deadlocks: always lock in the same order, keep transactions short, and try again.","Serializable is correct but needs a retry loop in your program."],
+traps:["Read, calculate in the program, write back: a classic lost update.","Keeping a transaction open while waiting for a person or another service."],
+qc:[{q:"Two transactions read stock = 1 and both write 0. Two items were sold. What's this called?",o:["Deadlock","Lost update / write conflict","Normalisation","Vacuum"],a:1,e:"Solve it with one statement (SET stock = stock − 1 WHERE stock > 0), FOR UPDATE or serializable."},{q:"How do you avoid deadlocks?",o:["Longer transactions","Always touch rows in the same order","More indexes on everything","Never use transactions"],a:1,e:"Without a circle, nobody can wait for each other."}]},`
+Transaction: Several steps that all happen, or none of them.
+ACID: Atomic, consistent, isolated, durable: the four promises of a transaction.
+Isolation level: How much you notice of others working at the same time.
+MVCC: The database keeps several versions of a row. Readers don't wait for writers.
+Deadlock: Two wait for each other, for ever. The database ends one of them.
+Recursive query: A query that calls itself, for trees such as "who is whose boss?".
+Materialized view: A stored result that's refreshed from time to time.`,
+sq("The lost update","Two people withdraw money at the same time",`Ana|−30 ; Database|balance 100 ; Ben|−50
+0>1 1 read: 100 | b
+2>1 1 read: 100 | g
+0>1 2 write: 70 | b
+2>1 2 write: 50 | g
+1! 2 should be 20
+0>1 3 SET b = b − 30 | b
+2>1 3 waits, then SET b = b − 50 | g
+1! 3 20, correct
+1. Both read 100 and calculate in their program.
+2. The second one overwrites the first. 30 euros have appeared from nowhere.
+3. Better: let the <b>database</b> calculate. The second statement waits for the first and sees its result. If you really must read first, use <code>SELECT … FOR UPDATE</code>.`),
+table(["Level","Dirty read","Non-repeatable read","Phantom","Other anomalies"],["Read uncommitted","possible (not in PostgreSQL)","possible","possible","possible"],["<b>Read committed</b>","no","possible","possible","lost update"],["Repeatable read","no","no","possible in the standard, not in PostgreSQL","write skew"],["Serializable","no","no","no","none: as if one after the other"]),
+fig("A deadlock, and how it's solved","Two transfers in opposite directions",`
+[0,0,3,0]:1,2 In any order | r
+[0,1,3,1]:3 Always the smaller number first | t
+a 0,0 T1 locks account 1 | wants 2 | b
+b 1,0 T2 locks account 2 | wants 1 | g
+c 2,0 Both wait | a circle | r
+d 3,0 Database ends T2 | error 40P01 | r
+e 0,1 T1 locks 1, then 2 | | b
+f 1,1 T2 wants 1 first too | waits | g
+g 2,1 T1 finished | | t
+h 3,1 T2 goes on | | t
+a>b 1
+b>c 1 | r
+c>d 2 | r
+e>f 3
+f>g 3
+g>h 3 | t
+1. Each holds what the other needs.
+2. After about a second, PostgreSQL notices the circle and ends one of them. Your program must try again.
+3. If everybody locks in the same order, there can't be a circle.`),
+code("Recursion: a whole tree in one query","sql",`-- Who works, directly or indirectly, under Ana (id 1)?
+WITH RECURSIVE team AS (
+  SELECT id, name, boss_id, 1 AS level, name AS path
+  FROM staff WHERE id = 1                          -- start
+  UNION ALL
+  SELECT s.id, s.name, s.boss_id, t.level + 1, t.path || ' > ' || s.name
+  FROM staff s JOIN team t ON s.boss_id = t.id     -- one level deeper each time
+  WHERE t.level < 20                               -- emergency brake against circles
+)
+SELECT level, path FROM team ORDER BY path;
+-- 1  Ana
+-- 2  Ana > Ben
+-- 3  Ana > Ben > Cleo
+
+-- A materialized view: calculate once, read often
+CREATE MATERIALIZED VIEW revenue_per_day AS
+  SELECT date_trunc('day', created) AS day, sum(total) AS revenue
+  FROM orders GROUP BY 1;
+CREATE UNIQUE INDEX ON revenue_per_day (day);
+REFRESH MATERIALIZED VIEW CONCURRENTLY revenue_per_day;   -- readers aren't blocked`),
+fig("What MVCC leaves behind","Why PostgreSQL has to tidy up",`
+a 0,0 Row: price 35 | version 1 | g
+b 1,0 UPDATE: 29 | writes version 2 | a
+c 2,0 Old readers | still see 35 | b
+d 2,1 New readers | see 29 | t
+e 3,0 Version 1 is dead | but takes up space | r
+f 3,1 VACUUM | makes room | v
+a>b 1
+b>c 2
+b>d 2 | t
+c>e 3
+e>f 4 | v
+1. An update doesn't overwrite. It writes a new version.
+2. So readers never wait for writers: everyone sees the version that suits their start time.
+3. When nobody needs the old version any more, it's rubbish.
+4. Autovacuum clears it away. A transaction that stays open for hours prevents that, and the table swells up (bloat).`)
+);
+mod("storage","plat",{id:"formats",title:"Formats, engines and the last mile",short:"Formats & reverse ETL",blurb:"Avro, Parquet, ORC, Iceberg, Delta, Hudi, vectorised engines, semantic layer and reverse ETL.",
+lede:"Why can one query on the same data cost 5 cents and another 50 euros? The answer is in the file format and in how the engine reads it. And at the end, the numbers must get to the people who need them.",
+tags:["Avro","Parquet","Iceberg","Hudi","vectorised","semantic layer","reverse ETL"],
+analogy:{icon:"🗃️",t:"Index cards or lists",p:"<b>Row by row</b> (Avro, CSV) is like index cards: one card per customer, good for adding and for reading a whole customer. <b>Column by column</b> (Parquet) is like lists: all prices on one sheet. If you want the average price, you take just that sheet."},
+remember:["Avro for moving, Parquet for analysing, Iceberg, Delta or Hudi as the table on top.","Columns, statistics and partitions: the fastest data is the data you don't read.","One definition of \"revenue\" in the semantic layer, not twelve in twelve dashboards."],
+traps:["Millions of tiny files. Opening them takes longer than reading.","Reverse ETL without a check: a wrong number now lands in customers' mailboxes."],
+qc:[{q:"You read 2 of 200 columns. Which format is best?",o:["CSV","Parquet","JSON","Avro"],a:1,e:"A column format reads only the two columns and skips blocks by their statistics."},{q:"What is reverse ETL?",o:["Restoring a backup","Bringing results from the warehouse back into tools such as the CRM","Deleting old data","Sorting backwards"],a:1,e:"So sales see the customer's score directly where they work."}]},`
+Row format: Stores record after record. Examples: CSV, Avro.
+Column format: Stores column after column. Examples: Parquet, ORC.
+Table format: Makes many files into a table with transactions. Examples: Iceberg, Delta Lake, Hudi.
+Row group: A block in Parquet, often about 128 MB, with minimum and maximum per column.
+Predicate pushdown: The filter is applied while reading, not afterwards.
+Vectorised: The engine works on a thousand values at a time instead of one.
+Semantic layer: A place where terms such as "active customer" are defined once for everyone.
+Reverse ETL: From the warehouse back into the tools people work with.`,
+fig("What a query doesn't read","SELECT avg(price) WHERE day = '2026-12-18'",`
+a 0,0 Table: 1,000 GB | 365 days, 50 columns | b
+b 1,0 Partition: 1 day | 2.7 GB | t
+c 2,0 1 column + filter | about 55 MB | t
+d 3,0 Row groups | those that don't fit are skipped | t
+e 4,0 Vectorised | 1,000 values at a time | a
+f 0,1 CSV: read everything | 1,000 GB | r
+g 4,1 18,000 times less | same answer | g
+a>b 1 | t
+b>c 2 | t
+c>d 3 | t
+d>e 4
+a-f 5 | w
+e>g 5 | g
+1. Files are in folders per day. 364 of them aren't even opened: 1,000 ÷ 365 = 2.7 GB.
+2. Parquet stores column by column. If all 50 are the same size, one is 2.7 GB ÷ 50 = 55 MB.
+3. Each block knows its minimum and maximum. What can't fit is skipped.
+4. Modern engines such as DuckDB, Velox or Photon calculate on whole blocks at once. The processor is made for that (SIMD).
+5. Services such as Athena charge by the amount read, so this saves not only time but money.`),
+table(["Format","Stores by","Strong at","Typical place"],["CSV, JSON","Row, as text","Everyone can read it","Exchange with others"],["Avro","Row, binary, schema included","Writing fast, changing the schema","Kafka"],["Parquet","Column","Analysis, small","Data lake"],["ORC","Column","Analysis with Hive","Older Hadoop systems"],["Arrow","Column, in memory","Passing data between programs without converting","Python, engines"]),
+table(["Table format","Strength","Think of it when"],["Iceberg","Open, supported by almost all engines, hidden partitions","Several engines use the same data"],["Delta Lake","Very good with Spark and Databricks","You use Databricks"],["Hudi","Many small updates and deletes, incremental reading","A change stream from a database flows in constantly"]),
+fig("The last mile","From the warehouse to where people work",`
+w 0,0 Warehouse | orders, visits, support | v
+s 1,0 Semantic layer | "active = bought in 90 days" | a
+d 2,0 Dashboard | 48,210 active | b
+a 2,1 AI assistant | same number | b
+r 1,1 Reverse ETL | every hour | g
+c 2,2 CRM | "Ana: may cancel soon" | t
+m 1,2 Mail tool | list for the campaign | t
+w>s 1
+s>d 2
+s>a 2
+w>r 3 | g
+r>c 4 | t
+r>m 4 | t
+1. The warehouse contains the facts.
+2. The <b>semantic layer</b> defines terms once, in code and with tests. Dashboards and AI assistants then give the same answer.
+3. <b>Reverse ETL</b> copies selected results back. Only what changed, with a key, so that nothing is created twice.
+4. Sales see the score in the tool they use all day. Nobody needs to open a dashboard.`),
+code("See the difference yourself, with DuckDB","sql",`-- pip install duckdb, or use the duckdb program. No server needed
+COPY (SELECT range AS id, random()*100 AS price, 'city' || (range % 50) AS city
+      FROM range(20000000)) TO 'o.parquet';
+COPY (SELECT * FROM 'o.parquet') TO 'o.csv';
+
+.timer on
+SELECT avg(price) FROM 'o.csv';            -- must read everything
+SELECT avg(price) FROM 'o.parquet';        -- reads one column
+
+EXPLAIN ANALYZE SELECT count(*) FROM 'o.parquet' WHERE id > 19900000;
+SELECT row_group_id, stats_min, stats_max  -- the statistics that allow skipping
+FROM parquet_metadata('o.parquet') WHERE path_in_schema = 'id' LIMIT 5;`)
+);
+terms("pipe",`
+Tumbling window: Fixed periods without overlap: 12:00 to 12:05, 12:05 to 12:10.
+Sliding window: Overlapping periods: the last 5 minutes, recalculated every minute.
+Session window: Ends when nothing has happened for a while, such as 30 minutes.
+Adaptive query execution: Spark changes its plan while running, for example when it notices that a table is small.`);
+ask("sql","A monitoring tool holds a transaction open for 9 hours. The tables keep growing although nothing is added. Why?",["Old row versions can't be cleared away","The index is missing","The disk is broken","Too many columns"],0,"VACUUM may only remove versions that no open transaction could still see.");
+ask("sql","Reports on yesterday's revenue run for 40 seconds, 300 times a day. What helps most simply?",["A materialized view, refreshed once a night","Serializable","A recursive query","More columns"],0,"Calculate once, read 300 times.");
+ask("plat","Changes from a production database should flow into the data lake every minute: many updates of single rows. Which table format was built for exactly that?",["CSV","Hudi","ORC","JSON"],1,"Hudi's merge-on-read is aimed at frequent upserts. Iceberg and Delta can do it too by now.");
+lab({title:"Hands-on lab: a small data platform",blurb:"PostgreSQL, DuckDB, dbt and a broken pipeline on your laptop.",lede:"You'll build the path from a shop database to a dashboard number, and break it on purpose. PostgreSQL runs in Docker, everything else comes through pip.",
+remember:["Run each pipeline twice. If the second run changes the numbers, it isn't idempotent."],traps:["Only testing with clean data. Reality sends duplicates, gaps and late records."],
+qc:[{q:"Your pipeline runs twice by mistake. Revenue is twice as high. What was missing?",o:["An index","Idempotence: MERGE or overwrite the partition instead of INSERT","More memory","A dashboard"],a:1,e:"A repeat must lead to the same result."}]},
+[["Start PostgreSQL in Docker, create tables customers and orders, insert 100,000 rows with <code>generate_series</code>","100,000 rows in seconds","Test data"],["<code>EXPLAIN ANALYZE</code> a search by customer, then create an index and repeat","Seq Scan becomes Index Scan or Bitmap Index Scan","Query plans"],["Two terminals, two transactions: produce a lost update, then repair it","Wrong balance, then the right one","Isolation"],["Produce a deadlock with two accounts","<code>ERROR: deadlock detected</code>","Order of locks"],["Export to Parquet with DuckDB, partitioned by day","Folders such as <code>day=2026-12-18</code>","Partitions"],["Compare size and time: CSV against Parquet","Often several times smaller and much faster","Column formats"],["Build a star schema with dbt, one test for unique and not_null","<code>PASS=2</code>","Models, tests"],["Insert a duplicate and a NULL, run dbt test","It fails and tells you where","Data quality"],["Let the load run twice","Same totals","Idempotence"],["Deliver an order dated three days ago","It's missing, until you recalculate the last few days","Late data"]]);
+
+})(window.__B);
+;(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);
+</script>
+<script>
+(function(){
+"use strict";
+const G=window.GUIDE;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEY=G.id;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(KEY+"-"+k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(KEY+"-"+k,JSON.stringify(v));}catch(e){}}};
+let learned=store.get("learned",[]);
+const MODS=G.modules;
+
+/* motion */
+let paused=!!reduce;
+function applyMotion(){document.body.classList.toggle("paused",paused);$("#motionBtn").setAttribute("aria-pressed",String(paused));$("#motionBtn").textContent=paused?"Play animations":"Pause animations";$$("svg").forEach(s=>{try{paused?s.pauseAnimations():s.unpauseAnimations();}catch(e){}});}
+$("#motionBtn").addEventListener("click",()=>{paused=!paused;applyMotion();});
+
+/* code highlighting (comments, prompts, strings) */
+function hl(src,lang){
+  return src.split("\n").map(line=>{
+    let e=esc(line);
+    if(/^\s*(\$|#&gt;|&gt;&gt;&gt;|\.\.\.|PS&gt;) /.test(e)&&lang!=="python-src"){e=e.replace(/^(\s*)(\$|#&gt;|&gt;&gt;&gt;|\.\.\.|PS&gt;) /,'$1<span class="p">$2 </span>');}
+    if(lang!=="none"){const m=e.match(/(^|\s)(#(?!!).*|\/\/.*)$/);if(m){const before=e.slice(0,m.index);const odd=c=>(before.split(c).length-1)%2;if(!odd('"')&&!odd("'")&&!/<span class="p">#&gt; <\/span>$/.test(before+m[1])){e=before+m[1]+'<span class="c">'+m[2]+"</span>";}}}
+    return e;
+  }).join("\n");
+}
+function codeBox(c){
+  return `<div class="codebox"><div class="code-h"><b>${c.t}</b><span>${c.lang||""}</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="code"><code>${hl(c.src,c.lang)}</code></pre>${c.note?`<div class="code-note">${c.note}</div>`:""}</div>`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const txt=b.closest(".codebox").querySelector("pre").innerText;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});
+
+/* quick check */
+function qcHTML(q,i){return `<div class="qc" data-qc="${i}"><div class="qc-h">Quick check</div><div class="qc-q">${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" type="button" data-j="${j}"><span class="k">${"ABCDE"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="explain" hidden></div></div>`;}
+function wireQC(root,list){$$(".qc",root).forEach(box=>{const q=list[+box.dataset.qc];$$(".opt",box).forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;$$(".opt",box).forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add("right");else if(k===j)x.classList.add("wrong");});const ex=$(".explain",box);ex.hidden=false;ex.classList.toggle("bad",j!==q.a);ex.innerHTML=(j===q.a?"<b>Correct.</b> ":"<b>Not quite.</b> ")+q.e;}));});}
+
+/* figures with optional step walkthrough */
+function figHTML(f,mi,fi){
+  const svg=typeof f.svg==="function"?f.svg(SV):f.svg;
+  return `<section class="figure" data-fig="${mi}-${fi}"><div class="fig-head"><div><h3>${f.t}</h3>${f.sub?`<div class="fig-sub">${f.sub}</div>`:""}</div>${f.steps?`<div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div>`:""}</div><div class="fig-body">${svg}</div>${f.steps?`<div class="stepper"><ol class="steps">${f.steps.map((s,k)=>`<li><button type="button" data-k="${k+1}"><span class="sn">${k+1}</span><span>${s}</span></button></li>`).join("")}</ol></div>`:""}${f.cap?`<div class="fig-cap">${f.cap}</div>`:""}</section>`;
+}
+let figTimers=[];
+function wireFig(sec){
+  const svg=$(".fig-body svg",sec),n=$$(".steps button",sec).length;if(!n||!svg)return;let cur=0,timer=null;
+  const set=k=>{cur=k;svg.classList.toggle("focus",k>0);$$("[data-s]",svg).forEach(el=>el.classList.toggle("on",k>0&&el.getAttribute("data-s").split(" ").includes(String(k))));$$(".steps button",sec).forEach(b=>b.classList.toggle("cur",+b.dataset.k===k));$("[data-sa]",sec).setAttribute("aria-pressed",String(k===0));};
+  const stop=()=>{clearInterval(timer);timer=null;$("[data-play]",sec).textContent="▶ Play steps";};
+  $("[data-play]",sec).addEventListener("click",()=>{if(timer){stop();return;}let k=cur>=n?0:cur;const tick=()=>{k++;if(k>n){stop();set(0);return;}set(k);};tick();timer=setInterval(tick,3800);figTimers.push(()=>clearInterval(timer));$("[data-play]",sec).textContent="❚❚ Pause";});
+  $("[data-sp]",sec).addEventListener("click",()=>{stop();set(Math.max(1,cur-1));});
+  $("[data-sn]",sec).addEventListener("click",()=>{stop();set(Math.min(n,cur+1));});
+  $("[data-sa]",sec).addEventListener("click",()=>{stop();set(0);});
+  $$(".steps button",sec).forEach(b=>b.addEventListener("click",()=>{stop();set(+b.dataset.k);}));
+}
+
+/* SVG helpers used by content */
+/*SV-START*/
+const SV=(()=>{
+  const E=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const S=s=>s?` data-s="${s}"`:"";
+  const MK={flow:"m-a","flow flow-teal":"m-t","flow flow-blue":"m-b","flow flow-vio":"m-v","flow flow-red":"m-r","flow flow-gold":"m-g",wire:"m-m"};
+  const api={
+    svg:(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(label||"")}">${inner}</svg>`,
+    box:(x,y,w,h,t,sub,cls,s,o)=>{o=o||{};const lines=String(t).split("\n"),subs=sub?String(sub).split("\n"):[];const lh=14,sh=12,tot=lines.length*lh+subs.length*sh;let ty=y+h/2-tot/2+11;const cx=x+w/2;let out=`<g${S(s)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??9}" class="${cls||"node"}"/>`;lines.forEach(l=>{out+=`<text x="${cx}" y="${ty}" text-anchor="middle" class="t-m${o.mono?" t-mono":""}">${E(l)}</text>`;ty+=lh;});subs.forEach(l=>{out+=`<text x="${cx}" y="${ty-1}" text-anchor="middle" class="t-xs t-mut${o.mono?" t-mono":""}">${E(l)}</text>`;ty+=sh;});return out+"</g>";},
+    zone:(x,y,w,h,t,cls,s)=>{const cw=String(t).length*6+16;return `<g${S(s)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" class="zn ${cls||"zn-blue"}"/><rect x="${x+10}" y="${y-8}" width="${cw}" height="16" rx="8" class="zchip ${cls||"zn-blue"}" style="fill:var(--surface);fill-opacity:1"/><text x="${x+10+cw/2}" y="${y+3.8}" text-anchor="middle" class="zt">${E(t)}</text></g>`;},
+    line:(d,cls,s,noArrow)=>{cls=cls||"flow";const mk=noArrow?"":` marker-end="url(#${MK[cls]||"m-a"})"`;return `<path d="${Array.isArray(d)?"M"+d.map(p=>p.join(",")).join(" L"):d}" class="${cls}"${mk}${S(s)}/>`;},
+    lab:(x,y,t,s,n)=>{const w=String(t).length*5.4+12,nw=n?18:0,x0=x-(w+nw)/2;return `<g${S(s)}>${n?`<circle cx="${x0+8}" cy="${y}" r="8" class="nbadge"/><text x="${x0+8}" y="${y+3.5}" text-anchor="middle" class="nbt">${n}</text>`:""}${t?`<rect x="${x0+nw}" y="${y-7.5}" width="${w}" height="15" rx="5" class="lchip"/><text x="${x0+nw+w/2}" y="${y+3.5}" text-anchor="middle" class="ltxt">${E(t)}</text>`:""}</g>`;},
+    num:(x,y,n,s)=>`<g${S(s)}><circle cx="${x}" cy="${y}" r="9" class="nbadge"/><text x="${x}" y="${y+3.6}" text-anchor="middle" class="nbt">${n}</text></g>`,
+    pk:(d,dur,cls,s,begin)=>`<circle r="5" class="${cls||"pkt"}"${S(s)}><animateMotion dur="${dur||2}s" begin="${begin||0}s" repeatCount="indefinite" path="${Array.isArray(d)?"M"+d.map(p=>p.join(",")).join(" L"):d}"/></circle>`,
+    txt:(x,y,t,cls,anchor,s)=>`<text x="${x}" y="${y}" text-anchor="${anchor||"middle"}" class="${cls||"t-s"}"${S(s)}>${E(t)}</text>`,
+    raw:(t,s)=>s?`<g${S(s)}>${t}</g>`:t
+  };
+  return api;
+})();
+/*SV-END*/
+
+/* rail + routing */
+function railHTML(cur){return `<div class="rail-h">${G.railTitle||"Modules"}</div>`+MODS.map((m,i)=>`${m.level&&m.level!==(MODS[i-1]||{}).level?`<div class="rail-l">${m.level}</div>`:""}<a href="#m-${m.id}" class="${learned.includes(m.id)?"done":""}" ${m.id===cur?'aria-current="true"':""}><span class="num">${i===0?"★":i}</span>${m.short||m.title}</a>`).join("");}
+function updProg(){const n=MODS.length-1,d=MODS.slice(1).filter(m=>learned.includes(m.id)).length;$("#progTxt").textContent=`${d}/${n} learned`;$("#progBar").style.width=(n?d/n*100:0)+"%";}
+
+function modHTML(m,i){
+  let h=`<div class="mod-head"><div class="eyebrow">${i===0?"Start here":`Module ${i} of ${MODS.length-1}`}</div><h2>${m.title}</h2>${m.lede?`<p class="lede">${m.lede}</p>`:""}${m.tags?`<div class="tags">${m.tags.map(t=>`<span class="dtag">${t}</span>`).join("")}</div>`:""}</div>`;
+  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
+  (m.blocks||[]).forEach((b,bi)=>{
+    if(b.fig)h+=figHTML(b.fig,i,bi);
+    else if(b.h)h+=`<h3 class="sec-h">${b.h}</h3>${b.p?`<p class="muted" style="margin-top:4px">${b.p}</p>`:""}`;
+    else if(b.cards)h+=`<div class="cols">${b.cards.map(c=>`<div class="card" style="--c:var(--${c.c||"line"})"><h4>${c.h}</h4>${c.p?`<p>${c.p}</p>`:""}${c.li?`<ul>${c.li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`).join("")}</div>`;
+    else if(b.code)h+=codeBox(b.code);
+    else if(b.table)h+=`<div class="tbl-wrap"><table><thead><tr>${b.table.head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${b.table.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    else if(b.widget)h+=`<section class="figure" data-widget="${bi}"><div class="fig-head"><div><h3>${b.widget.t}</h3>${b.widget.sub?`<div class="fig-sub">${b.widget.sub}</div>`:""}</div></div><div class="wg">${b.widget.html}</div></section>`;
+    else if(b.facts)h+=`<div class="facts">${b.facts.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>`;
+    else if(b.decoder)h+=`<div class="decoder">${b.decoder.map(d=>`<div class="dec"><q>${d[0]}</q><span><span style="color:var(--accent);font-weight:800">→</span> ${d[1]}</span></div>`).join("")}</div>`;
+    else if(b.roadmap)h+=`<div class="roadmap">${MODS.slice(1).map((mm,k)=>`${mm.level&&mm.level!==MODS[k].level?`<h4 class="road-l">${mm.level}</h4>`:""}<a href="#m-${mm.id}"><i>MODULE ${k+1}</i><b>${mm.title}</b><span>${mm.blurb||""}</span></a>`).join("")}</div>`;
+    else if(b.html)h+=b.html;
+  });
+  if(m.remember||m.traps)h+=`<div class="remember">${m.remember?`<div class="box-rem"><h4>Remember</h4><ul>${m.remember.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${m.traps?`<div class="box-trap"><h4>Common traps</h4><ul>${m.traps.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div>`;
+  if(m.qc)h+=m.qc.map(qcHTML).join("");
+  const prev=MODS[i-1],next=MODS[i+1];
+  h+=`<div class="mod-foot">${i>0?`<label class="learned"><input type="checkbox" id="lrn" ${learned.includes(m.id)?"checked":""}> I've learned this module</label>`:"<span></span>"}<div class="controls">${prev?`<a class="btn ghost" href="#m-${prev.id}">‹ ${prev.short||prev.title}</a>`:""}${next?`<a class="btn" href="#m-${next.id}">${next.short||next.title} ›</a>`:`<a class="btn" href="#practice">Take the practice test ›</a>`}</div></div>`;
+  return h;
+}
+function showModule(id){
+  figTimers.forEach(f=>f());figTimers=[];
+  let i=MODS.findIndex(m=>m.id===id);if(i<0)i=0;const m=MODS[i];
+  $("#rail").innerHTML=railHTML(m.id);
+  const root=$("#mod");root.innerHTML=modHTML(m,i);
+  $$("[data-fig]",root).forEach(wireFig);
+  (m.blocks||[]).forEach((b,bi)=>{if(b.widget&&b.widget.init){const sec=$(`[data-widget="${bi}"]`,root);try{b.widget.init(sec,{$,$$,esc,SV,reduce});}catch(e){console.error(e);}}});
+  if(m.qc)wireQC(root,m.qc);
+  const l=$("#lrn",root);if(l)l.addEventListener("change",()=>{learned=l.checked?[...new Set([...learned,m.id])]:learned.filter(x=>x!==m.id);store.set("learned",learned);updProg();$("#rail").innerHTML=railHTML(m.id);});
+  applyMotion();
+}
+function route(){
+  const h=(location.hash||"#m-overview").slice(1);
+  const view=h==="practice"?"Practice":h==="concepts"?"Gloss":"Learn";
+  ["Learn","Gloss","Practice"].forEach(v=>{$("#view"+v).hidden=v!==view;$("#tab"+v).setAttribute("aria-current",String(v===view));});
+  if(view==="Learn"){showModule(h.startsWith("m-")?h.slice(2):"overview");}
+  if(view==="Practice"&&!prState.started)renderSetup();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* concepts A-Z */
+let glCat="all";
+const GL=G.concepts||[];const GCATS=G.conceptCats||{};
+$("#glTitle").textContent=G.conceptsTitle||"Every concept in one place";$("#glLede").innerHTML=G.conceptsLede||"";
+function glCats(){const cnt={all:GL.length};GL.forEach(c=>cnt[c[1]]=(cnt[c[1]]||0)+1);$("#glCats").innerHTML=[["all","All"],...Object.entries(GCATS)].map(([k,v])=>`<button type="button" data-c="${k}" aria-pressed="${glCat===k}">${v} <span class="small" style="opacity:.6">${cnt[k]||0}</span></button>`).join("");$$("#glCats button").forEach(b=>b.addEventListener("click",()=>{glCat=b.dataset.c;glCats();renderGl();}));}
+function renderGl(){
+  const w=$("#glQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list=GL.filter(c=>(glCat==="all"||c[1]===glCat)&&w.every(x=>c.join(" ").toLowerCase().includes(x)));
+  $("#glCount").textContent=`Showing ${list.length} of ${GL.length} concepts`;
+  if(!list.length){$("#glList").innerHTML=`<div class="gl-empty">Nothing matches that. Try a shorter word, or clear the filter.</div>`;return;}
+  $("#glList").innerHTML=Object.keys(GCATS).map(k=>{const g=list.filter(c=>c[1]===k).sort((a,b)=>a[0].localeCompare(b[0]));return g.length?`<section class="stack"><h3>${GCATS[k]} <span class="small muted">${g.length}</span></h3><div class="gl-grid">${g.map(c=>`<article class="gl"><div class="gl-top"><h4>${c[0]}</h4><span class="badge">${GCATS[c[1]]}</span></div><p>${c[2]}</p>${c[3]?`<pre>${esc(c[3])}</pre>`:""}${c[4]?`<p class="tip">${c[4]}</p>`:""}</article>`).join("")}</div></section>`:"";}).join("");
+}
+$("#glQ").addEventListener("input",renderGl);glCats();renderGl();
+
+/* practice */
+const BANK=G.bank,DOM=G.domains;
+let prState={started:false};
+let setup={n:Math.min(20,BANK.length),mode:"practice",dom:"all"};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const isMulti=q=>Array.isArray(q.a);
+function renderSetup(){
+  prState={started:false};const best=store.get("best",null);
+  const pool=BANK.filter(q=>setup.dom==="all"||q.d===setup.dom).length;
+  const counts=[10,20,BANK.length].filter((v,i,a)=>a.indexOf(v)===i&&v<=BANK.length);
+  $("#practiceRoot").innerHTML=`<div class="setup"><div class="eyebrow">Practice test</div><h2>${G.practiceTitle||"Test yourself"}</h2><p class="muted">${G.practiceLede||""} ${best!==null?`Your best score so far: <b>${best}%</b>.`:""}</p>
+  <div class="field"><div class="lab">Mode</div><div class="seg" id="sMode"><button type="button" data-v="practice" aria-pressed="${setup.mode==="practice"}">Practice<small>See the answer after each question</small></button><button type="button" data-v="exam" aria-pressed="${setup.mode==="exam"}">Exam<small>Timed, answers at the end</small></button></div></div>
+  <div class="field"><div class="lab">Topic</div><div class="seg" id="sDom"><button type="button" data-v="all" aria-pressed="${setup.dom==="all"}">All topics<small>${BANK.length} questions</small></button>${Object.entries(DOM).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${setup.dom===k}">${v}<small>${BANK.filter(q=>q.d===k).length} questions</small></button>`).join("")}</div></div>
+  <div class="field"><div class="lab">Questions</div><div class="seg" id="sN">${counts.map(c=>`<button type="button" data-v="${c}" aria-pressed="${setup.n===c}">${c===BANK.length?"All":c}</button>`).join("")}</div></div>
+  <div><button class="btn" id="startBtn" type="button">Start ${Math.min(setup.n,pool)} questions ›</button></div></div>`;
+  const seg=(id,key,num)=>$$(`#${id} button`).forEach(b=>b.addEventListener("click",()=>{setup[key]=num?+b.dataset.v:b.dataset.v;renderSetup();}));
+  seg("sMode","mode");seg("sDom","dom");seg("sN","n",true);
+  $("#startBtn").addEventListener("click",start);
+}
+function start(){
+  const pool=shuffle(BANK.filter(q=>setup.dom==="all"||q.d===setup.dom)).slice(0,setup.n);
+  prState={started:true,qs:pool.map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return{...q,o:idx.map(i=>q.o[i]),a:isMulti(q)?q.a.map(a=>idx.indexOf(a)).sort():idx.indexOf(q.a)};}),i:0,ans:[],checked:[],mode:setup.mode,left:pool.length*90};
+  if(prState.mode==="exam"){clearInterval(prState.t);prState.t=setInterval(()=>{prState.left--;const t=$("#timer");if(t){t.textContent=fmt(prState.left);t.classList.toggle("low",prState.left<60);}if(prState.left<=0)finish();},1000);}
+  renderQ();
+}
+const fmt=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.max(0,s)%60).padStart(2,"0")}`;
+const same=(a,b)=>isMulti({a:b})?Array.isArray(a)&&a.length===b.length&&a.slice().sort().every((x,i)=>x===b[i]):a===b;
+function renderQ(){
+  const P=prState,q=P.qs[P.i],multi=isMulti(q),sel=P.ans[P.i]??(multi?[]:null),chk=P.checked[P.i];
+  $("#practiceRoot").innerHTML=`<div class="qhead"><span class="pill info">${DOM[q.d]||q.d}</span><span class="small muted">Question ${P.i+1} of ${P.qs.length}</span>${P.mode==="exam"?`<span class="timer" id="timer">${fmt(P.left)}</span>`:""}</div><div class="qprog"><i style="width:${(P.i)/P.qs.length*100}%"></i></div>
+  <div class="qcard"><div class="qtext">${q.q}${multi?` <span class="pill warn">Choose ${q.a.length}</span>`:""}</div><div class="opts">${q.o.map((o,j)=>{let c="";if(chk){if(multi?q.a.includes(j):q.a===j)c="right";else if(multi?sel.includes(j):sel===j)c="wrong";}else if(multi?sel.includes(j):sel===j)c="picked";return `<button class="opt ${c}" type="button" data-j="${j}" ${chk?"disabled":""}><span class="k">${"ABCDEF"[j]}</span><span>${o}</span></button>`;}).join("")}</div>
+  ${chk?`<div class="explain ${same(sel,q.a)?"":"bad"}"><b>${same(sel,q.a)?"Correct.":"Not quite."}</b> ${q.e}</div>`:""}
+  <div class="qnav"><button class="btn ghost" type="button" id="qPrev" ${P.i===0?"disabled":""}>‹ Back</button><div class="controls">${P.mode==="practice"&&!chk?`<button class="btn" type="button" id="qCheck" ${(multi?sel.length!==q.a.length:sel===null)?"disabled":""}>Check answer</button>`:`<button class="btn" type="button" id="qNext">${P.i===P.qs.length-1?"See results":"Next ›"}</button>`}</div></div></div>`;
+  $$(".opt").forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;if(multi){let s=(P.ans[P.i]||[]).slice();s=s.includes(j)?s.filter(x=>x!==j):[...s,j];if(s.length>q.a.length)s.shift();P.ans[P.i]=s;}else P.ans[P.i]=j;renderQ();}));
+  const ck=$("#qCheck");if(ck)ck.addEventListener("click",()=>{P.checked[P.i]=true;renderQ();});
+  const nx=$("#qNext");if(nx)nx.addEventListener("click",()=>{if(P.i<P.qs.length-1){P.i++;renderQ();}else finish();});
+  $("#qPrev").addEventListener("click",()=>{P.i--;renderQ();});
+}
+function finish(){
+  const P=prState;clearInterval(P.t);
+  const ok=P.qs.map((q,i)=>same(P.ans[i]??(isMulti(q)?[]:null),q.a));const sc=Math.round(ok.filter(Boolean).length/P.qs.length*100);
+  const best=store.get("best",null);if(best===null||sc>best)store.set("best",sc);
+  const byD={};P.qs.forEach((q,i)=>{byD[q.d]=byD[q.d]||[0,0];byD[q.d][1]++;if(ok[i])byD[q.d][0]++;});
+  const C=2*Math.PI*60;
+  $("#practiceRoot").innerHTML=`<div class="setup"><div class="score-hero"><div class="ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="60" fill="none" stroke="var(--surface-2)" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="${sc>=72?"var(--teal)":"var(--accent)"}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:800 30px var(--font-display)">${sc}%</text></svg></div><div class="stack"><h2>${sc>=85?"Excellent work":sc>=72?"Solid, you're getting there":"Good start, keep going"}</h2><p class="muted">${ok.filter(Boolean).length} of ${P.qs.length} correct. ${sc>=72?"Aim to stay above 80% across a few different sets.":"Review the explanations below, revisit the weaker topics, then try a fresh set."}</p></div></div>
+  <div class="stack">${Object.entries(byD).map(([d,[a,b]])=>`<div class="dbar"><span>${DOM[d]||d}</span><div class="bar"><i style="width:${a/b*100}%"></i></div><span class="v">${a}/${b}</span></div>`).join("")}</div>
+  <div class="controls"><button class="btn" id="again" type="button">New set ›</button><a class="btn ghost" href="#m-overview">Back to modules</a></div></div>
+  <h3>Review your answers</h3><div class="stack">${P.qs.map((q,i)=>{const a=P.ans[i];const txt=v=>v===null||v===undefined||(Array.isArray(v)&&!v.length)?"(no answer)":(Array.isArray(v)?v:[v]).map(j=>q.o[j]).join(" + ");return `<details class="rev"><summary><span class="mark ${ok[i]?"ok":"no"}">${ok[i]?"✓":"✕"}</span><span>${q.q}</span></summary><div class="rev-body"><div><b>Your answer:</b> ${txt(a)}</div><div><b>Correct:</b> ${txt(q.a)}</div><div class="explain">${q.e}</div></div></details>`;}).join("")}</div>`;
+  $("#again").addEventListener("click",()=>{prState={started:false};renderSetup();});
+  P.started=false;
+}
+
+addEventListener("claude:export",e=>{if(e.detail&&e.detail.setRows)e.detail.setRows("#glList",GL.map(c=>({Concept:c[0],Category:GCATS[c[1]],Meaning:c[2],Example:c[3]||"","Tip":c[4]||""})));});
+updProg();route();applyMotion();
+})();
+</script>
+</body>
+</html>

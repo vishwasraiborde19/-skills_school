@@ -1,0 +1,58 @@
+(G=>{
+G.modules.push({id:"llminternals",title:"Under the hood: tokens, attention, KV cache and retrieval maths",short:"LLM internals",blurb:"BPE tokens, transformer layers, prefill vs decode, KV cache, prompt caching rules, embeddings, HNSW, BM25, RRF.",
+lede:"You don't need to train models to be a great FDE, but you do need to know why a long prompt is slow to start, why output tokens cost more than input, why a cache hit needs an identical prefix, and why vector search misses exact part numbers. All of that falls out of a few mechanics.",
+tags:["BPE","embedding","self-attention","prefill","decode","KV cache","TTFT / TPOT","prompt caching prefix","cosine similarity","HNSW","BM25","RRF"],
+analogy:{icon:"📚",t:"A reader with a perfect notebook",p:"Reading your prompt once, the model writes a note for every word (the KV cache). Writing the answer, it adds one word at a time and glances back at all its notes each time. Prompt caching means keeping yesterday's notes when the first pages of the book haven't changed."},
+blocks:[
+{fig:{t:"One request through a transformer",sub:"Prefill the prompt, then decode token by token",steps:["Tokenization: text is split into subword tokens by a byte-pair-encoding style vocabulary (English averages roughly ¾ of a word per token; code, numbers and non-English text use more tokens).","Each token ID becomes an embedding vector, plus position information. The stack has dozens of layers, each with multi-head self-attention (every token looks at earlier tokens) and a feed-forward network.","Prefill: all prompt tokens are processed in parallel; each layer stores the keys and values (K, V) for every token in the KV cache. This phase sets time-to-first-token (TTFT) and is compute-bound.","Decode: one new token per forward pass, attending to the cached K/V. It's memory-bandwidth-bound, so output tokens are slower and pricier than input tokens; speed is time-per-output-token (TPOT).","The final layer gives a probability distribution over the vocabulary; sampling picks the next token. It repeats until a stop sequence, end-of-turn token or max_tokens."],
+svg:S=>S.svg(820,310,
+S.box(20,30,170,70,"\"Refund order 8841?\"","→ 7 tokens\n[Ref][und][ order][ 88][41][?]","node-ghost","1")+
+S.box(220,30,150,70,"embeddings","+ positions","node-blue","2")+
+S.zone(400,20,250,180,"N transformer layers","zn-vio","2 3 4")+S.box(420,50,210,50,"self-attention (multi-head)","Q·Kᵀ → softmax → ·V","node-vio","2")+S.box(420,115,210,45,"feed-forward (MLP)","","node","2")+S.box(420,165,210,30,"KV cache per layer","","node-gold","3 4")+
+S.box(680,30,120,70,"logits →\nsample","","node-acc","5")+
+S.box(20,220,300,76,"Prefill: whole prompt in parallel\n→ fills KV cache · sets TTFT","","node-teal","3")+S.box(340,220,460,76,"Decode: 1 token / step, reads all cached K,V\nmemory-bound · output tokens cost more · TPOT","","node-red","4")+
+S.line([[190,65],[218,65]],"flow","1")+S.line([[370,65],[398,75]],"flow","2")+S.line([[650,75],[678,65]],"flow","5")+S.line("M740,100 C740,150 600,190 632,180","flow flow-red","4"),
+"Tokens become embeddings, pass through attention and MLP layers filling a KV cache in prefill, then decode generates tokens one by one")}},
+{table:{head:["Mechanic","What actually happens","What you do with it"],rows:[["Context window","Max tokens of input + output the model attends over (1M on current Claude models)","Budget it: system + tools + retrieved docs + history + answer"],["Attention cost","Naive attention compute grows ~quadratically with length; KV cache memory grows linearly","Long prompts → higher TTFT and cost; trim irrelevant context"],["Prompt caching","Server keeps the processed prefix; a later request with a byte-identical prefix (tools → system → messages) skips that prefill","Put stable content first, volatile content last; any change early in the prefix invalidates everything after it"],["Cache economics (Claude 5.5 models)","Writes cost 1.25× base input (5-min TTL) or 2× (1-hour); reads 0.05× on Opus/Sonnet 5.5, 0.1× on Haiku 5.5; up to 4 breakpoints; min 512 tokens","A prefix reused more than about twice in its TTL pays off; each hit refreshes the TTL for free"],["Sampling","Temperature/top-p reshape the next-token distribution; newest Claude models fix sampling and reject temperature/top_p","Control variability with the prompt, structured outputs and effort instead"],["Stop reasons","end_turn, max_tokens, stop_sequence, tool_use, refusal…","Always check stop_reason before using the content"]]}},
+{fig:{t:"Hybrid retrieval, mechanically",sub:"Query: \"error E-4471 on the X200 pump\"",steps:["Dense: the query is embedded into a vector (e.g. 1,024 dimensions); documents were embedded the same way. Similarity = cosine (dot product of normalized vectors). Great for meaning, weak on rare exact tokens like E-4471.","An ANN index such as HNSW (a layered proximity graph) finds approximate nearest neighbours in roughly logarithmic time; parameters M and efSearch trade recall for latency. IVF and product quantization shrink memory for very large corpora.","Sparse: BM25 scores term overlap with IDF weighting (rare terms like E-4471 score high) and document-length normalization (k1≈1.2, b≈0.75). Exact codes and names come back reliably.","Fusion: Reciprocal Rank Fusion sums 1/(k + rank) from each list (k≈60), so documents ranked well by either method rise without needing comparable scores.","A cross-encoder reranker reads the query and each candidate together and rescores the top ~50 → keep the best 5–10 for the prompt, with metadata filters (tenant, region, ACL) applied before or during the search."],
+svg:S=>S.svg(820,310,
+S.box(20,120,150,70,"query","E-4471 X200 pump","node-ghost","1 3")+
+S.zone(200,20,280,120,"dense","zn-blue","1 2")+S.box(220,50,110,70,"embed\n1,024-d","cosine","node-blue","1")+S.box(350,50,115,70,"HNSW graph","M · efSearch","node-vio","2")+
+S.zone(200,160,280,120,"sparse","zn-gold","3")+S.box(220,190,245,70,"BM25 inverted index","IDF · k1 1.2 · b 0.75","node-gold","3")+
+S.box(510,110,130,80,"RRF fusion","Σ 1/(60+rank)","node-teal","4")+
+S.box(670,110,130,80,"cross-encoder\nrerank → top 5","+ ACL filters","node-acc","5")+
+S.line([[170,140],[218,90]],"flow","1")+S.line([[170,170],[218,220]],"flow flow-gold","3")+S.line([[330,85],[348,85]],"flow","2")+S.line([[465,90],[508,135]],"flow","4")+S.line([[465,225],[508,170]],"flow flow-gold","4")+S.line([[640,150],[668,150]],"flow flow-teal","5"),
+"Query goes to dense embedding search with HNSW and to BM25; results are fused with RRF and reranked by a cross-encoder")}},
+{code:{t:"Measure what matters on a real request",lang:"python",src:"import time, anthropic\nclient = anthropic.Anthropic()\nt0 = time.perf_counter(); first = None\nwith client.messages.stream(\n    model=\"claude-opus-5-5\", max_tokens=1024,\n    system=[{\"type\": \"text\", \"text\": HANDBOOK, \"cache_control\": {\"type\": \"ephemeral\"}}],\n    messages=[{\"role\": \"user\", \"content\": question}],\n) as stream:\n    for text in stream.text_stream:\n        first = first or time.perf_counter()     # time to first token\n    msg = stream.get_final_message()\nu = msg.usage\nprint(f\"TTFT {first - t0:.2f}s  stop={msg.stop_reason}\")\nprint(\"input\", u.input_tokens, \"cache write\", u.cache_creation_input_tokens,\n      \"cache read\", u.cache_read_input_tokens, \"output\", u.output_tokens)"}},
+{cards:[{h:"Why outputs drift",c:"gold",li:["Sampling is probabilistic unless fixed","Tiny prompt changes shift the whole distribution","Retrieval order changes the context","Pin model IDs; version prompts; eval before rollout"]},{h:"Embedding gotchas",c:"blue",li:["Use the same model for queries and documents","Re-embed everything when you change models","Normalize vectors for cosine","Chunk size changes what a vector means"]},{h:"Latency budget, typical shape",c:"red",li:["Network + queueing","Prefill (grows with prompt length; caching cuts it)","Decode (grows with output length)","Tool calls and retrieval in between — often the biggest part in agents"]}]}
+],
+remember:["Prefill (parallel, sets TTFT) vs decode (sequential, memory-bound, output tokens cost more).","Prompt caching needs an identical prefix in tools → system → messages order; stable content first.","Hybrid search = dense (meaning) + BM25 (exact terms) + RRF + reranker."],
+traps:["Putting a timestamp or user name at the top of the system prompt and wondering why the cache never hits.","Pure vector search for part numbers, error codes and SKUs."],
+qc:[{q:"Why is time-to-first-token high for a 300-page prompt even when the answer is short?",o:["Decode is slow","Prefill must process every prompt token before the first output token","Network","Sampling"],a:1,e:"Prompt caching or trimming reduces prefill."},{q:"Which retrieval component reliably finds 'E-4471'?",o:["Dense embeddings only","BM25 / keyword search","Temperature","Reranker without candidates"],a:1,e:"Rare exact tokens get high IDF weight."}]});
+G.concepts.push(
+["BPE tokenization","llm","Subword vocabulary built by merging frequent byte pairs.",""],
+["Self-attention","llm","Each token weighs earlier tokens via Q·Kᵀ softmax.",""],
+["Prefill vs decode","llm","Parallel prompt processing vs one-token-at-a-time generation.",""],
+["KV cache","llm","Stored keys/values per token and layer for fast decoding.",""],
+["TTFT / TPOT","prod","Time to first token / time per output token.",""],
+["Prompt cache prefix order","prod","Tools → system → messages; must match exactly.",""],
+["Cache breakpoints","prod","Up to 4 cache_control markers per request.",""],
+["Cache TTL","prod","5 minutes default (refreshed on hit) or 1 hour.",""],
+["stop_reason","llm","Why generation ended: end_turn, max_tokens, tool_use, refusal…",""],
+["Cosine similarity","rag","Angle-based similarity of embedding vectors.",""],
+["HNSW","rag","Layered graph index for approximate nearest neighbours.",""],
+["BM25","rag","Keyword ranking with IDF and length normalization.",""],
+["Reciprocal Rank Fusion","rag","Combine rankings by Σ 1/(k+rank).",""],
+["Cross-encoder reranker","rag","Model scoring query+document pairs jointly.",""],
+["Product quantization","rag","Vector compression for large indexes.",""]
+);
+G.domains.internals="LLM internals";
+G.bank.push(
+{d:"internals",q:"Why do output tokens cost more than input tokens?",o:["Marketing","Decode generates one token per forward pass and is memory-bandwidth-bound; prefill processes input in parallel","Output is encrypted","Input is cached for free"],a:1,e:"Different compute profiles."},
+{d:"internals",q:"A team adds the current time to the first line of the system prompt. Effect on prompt caching?",o:["None","The prefix changes every request, so the cache never hits","Cache gets faster","Cache TTL doubles"],a:1,e:"Keep volatile content after the cached prefix."},
+{d:"internals",q:"What does the KV cache store?",o:["The user's API key","Attention keys and values for already-processed tokens","Embeddings of documents","Billing data"],a:1,e:"It avoids recomputing past tokens during decode."},
+{d:"internals",q:"RRF combines dense and BM25 results using:",o:["Raw scores averaged","Σ 1/(k + rank) across lists","Only the top dense result","Cosine of BM25"],a:1,e:"Rank-based, so scales don't matter."},
+{d:"internals",q:"HNSW's efSearch parameter trades:",o:["Cost for privacy","Recall for query latency","Tokens for context","Precision for storage"],a:1,e:"Larger = more accurate, slower."},
+{d:"internals",q:"Before reading a response's content, you should check:",o:["The model name","stop_reason (e.g. max_tokens, tool_use, refusal)","The HTTP date","Temperature"],a:1,e:"Truncation or refusals change how to handle it."}
+);
+})(window.GUIDE);

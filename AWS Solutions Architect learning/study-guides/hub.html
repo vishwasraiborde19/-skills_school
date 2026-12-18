@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visual Study Library</title>
+<meta name="claude:search" content="A home page for a library of visual study guides across cloud, infrastructure, security, data, MLOps, reliability, software, architecture and applied AI, including AWS Solutions Architect, Kubernetes, Terraform, TOGAF enterprise architecture and an AI Forward Deployed Engineer path. Learners see a learning-path map, cards with counts, saved progress and best scores, and suggested career routes, then open any guide. Like a course catalogue or learning dashboard.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/*BASE-CSS*/
+/* Library hub */
+.hub{max-width:1240px;margin:0 auto;padding:28px max(16px,env(safe-area-inset-left,0px)) 64px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.05;letter-spacing:-.02em}
+.hero .lede{color:var(--muted);font-size:1.06rem;margin:14px 0 20px;max-width:56ch}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px}
+.stat b{display:block;font-family:var(--font-display);font-size:1.7rem;line-height:1.1}
+.stat span{color:var(--muted);font-size:.85rem}
+.overall{margin-top:16px;display:flex;align-items:center;gap:12px;font-weight:700}
+.bar{flex:1;height:10px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.map{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px}
+.map svg{width:100%;height:auto;display:block}
+.map a{cursor:pointer}
+.map a:focus-visible rect.nd{stroke-width:4}
+.map .nd{stroke-width:2}
+.map a:hover .nd{stroke-width:3.5}
+.map .tt{font-family:var(--font-display);font-weight:800;font-size:14.5px;fill:var(--ink)}
+.map .ts{font-size:11.5px;fill:var(--muted)}
+.map .trk{font-family:var(--font-display);font-weight:800;font-size:13px}
+.map .lnk{fill:none;stroke:var(--line);stroke-width:3}
+.map .lnk-d{fill:none;stroke:var(--muted);stroke-width:2;stroke-dasharray:6 5}
+.map-cap{color:var(--muted);font-size:.85rem;margin-top:6px;text-align:center}
+.sec{margin-top:44px}
+.sec-h{display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.sec-h h2{font-size:clamp(1.5rem,2.6vw,2rem)}
+.sec-h p{color:var(--muted)}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filters button{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer;min-height:40px}
+.filters button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:18px;display:flex;flex-direction:column;gap:12px}
+.card-top{display:flex;gap:12px;align-items:center}
+.card .mk{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-family:var(--font-mono);font-weight:600;font-size:.85rem;color:#fff;flex:none}
+.card h3{font-size:1.2rem}
+.card .trk-l{font-size:.8rem;font-weight:700;color:var(--muted)}
+.card p{color:var(--muted);font-size:.95rem}
+.nums{display:flex;gap:16px;flex-wrap:wrap;font-size:.88rem}
+.nums b{font-family:var(--font-display);font-size:1.05rem;margin-right:3px}
+.prog-row{display:flex;align-items:center;gap:10px;font-size:.85rem;font-weight:700}
+.prog-row .bar{height:8px}
+.best{font-size:.85rem;color:var(--muted)}
+.best b{color:var(--ink)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.acts a{flex:1 1 auto;text-align:center;text-decoration:none;font-weight:800;border-radius:10px;padding:10px 12px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--ink);background:var(--surface)}
+.acts a.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.acts a:hover{border-color:var(--accent)}
+.routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.route{border-radius:18px;padding:18px;border:1px solid var(--line);background:var(--surface)}
+.route h3{font-size:1.15rem;margin-bottom:4px}
+.route p{color:var(--muted);font-size:.92rem;margin-bottom:12px}
+.route ol{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:8px}
+.route li{counter-increment:s;display:flex;gap:10px;align-items:center}
+.route li::before{content:counter(s);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:.8rem;background:var(--surface-2);flex:none}
+.route li a{font-weight:700;color:var(--ink)}
+.route li small{color:var(--muted);margin-left:auto;white-space:nowrap}
+.foot{margin-top:40px;color:var(--muted);font-size:.85rem;text-align:center}
+@media(max-width:900px){.hero{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.bar i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <span class="brand"><span class="brand-mark" aria-hidden="true">SL</span><span>Visual Study Library</span></span>
+  <div class="top-right"><div class="prog" aria-label="Modules learned across all guides"><span id="topProg">Loading progress…</span></div></div>
+</div></header>
+
+<main class="hub">
+  <section class="hero">
+    <div>
+      <h1 id="heroH">Visual guides, one library</h1>
+      <p class="lede">Cloud, infrastructure, security, reliability, data, ML, code, architecture and applied AI, each taught with animated diagrams you can step through, hands-on widgets, a glossary and practice tests. Pick a guide, or follow a route below.</p>
+      <div class="stats" id="stats"></div>
+      <div class="overall"><span id="ovTxt">Overall progress</span><div class="bar"><i id="ovBar" style="width:0%"></i></div></div>
+    </div>
+    <div class="map">
+      <svg id="map" viewBox="0 0 760 380" role="img" aria-label="Learning path map with one row per track; each stop opens a guide and shows your progress"></svg>
+      <p class="map-cap">Click any stop to open that guide. Rings show how much you've marked as learned.</p>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="allH">
+    <div class="sec-h">
+      <div><h2 id="allH">All guides</h2><p>Progress is saved in this browser as you mark modules learned and take tests.</p></div>
+      <div class="filters" id="filters" role="group" aria-label="Filter guides by track"></div>
+    </div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="routeH">
+    <div class="sec-h"><div><h2 id="routeH">Suggested routes</h2><p>Rough timings assume 5–7 hours a week.</p></div></div>
+    <div class="routes" id="routes"></div>
+  </section>
+
+  <p class="foot">Each guide works on its own too. Use “← All guides” at the top of any guide to come back here.</p>
+</main>
+
+<script>
+{
+const GUIDES=/*GUIDES*/[];
+const META={
+  "aws-saa":{track:"cloud",color:"var(--accent)",short:"AWS SAA",blurb:"From beginner to expert with 83 step-by-step animations: accounts, networks, servers, databases, serverless, containers and whole designs for SAA-C03, plus 132 services with diagrams and practice exams."},
+  "linux-guide":{track:"infra",color:"var(--teal)",short:"Linux",blurb:"From beginner to expert with 78 step-by-step animations: files, permissions, pipes, the shell, services, SSH, disks, scripts, performance, rescue, containers from scratch, security and the kernel."},
+  "containers-guide":{track:"infra",color:"var(--blue)",short:"Containers",blurb:"From beginner to expert with 59 step-by-step animations: images, Dockerfiles, networks, volumes, Compose, registries, limits, debugging, hardening and building a container by hand."},
+  "k8s-guide":{track:"infra",color:"var(--blue)",short:"Kubernetes",blurb:"From beginner to expert with 66 step-by-step animations: pods, Deployments, Services, storage, scheduling, security, GitOps, etcd, operators and packets."},
+  "terraform-guide":{track:"infra",color:"var(--violet)",short:"Terraform",blurb:"From beginner to expert with 72 step-by-step animations: workflow, HCL, state, providers, loops, modules, a real AWS project, secrets, testing, large estates and rescue."},
+  "python-guide":{track:"code",color:"var(--gold)",short:"Python",blurb:"Names and objects, collections, functions, iteration, classes, errors, packaging, concurrency and testing."},
+  "sysdesign-guide":{track:"code",color:"var(--red)",short:"Sys Design",blurb:"From beginner to expert with 105 step-by-step animations: estimates, scaling, databases, messaging, reliability, eight case studies and a mock interview."},
+  "ai-fde-guide":{track:"ai",color:"var(--accent)",short:"AI FDE",blurb:"The AI Forward Deployed Engineer path: LLM basics, prompting, RAG, agents, evals, production, security and customer skills."},
+  "sre-guide":{track:"ops",color:"var(--teal)",short:"SRE",blurb:"SLOs and error budgets, Prometheus metrics, logs and OpenTelemetry traces, burn-rate alerting, incidents, resilience patterns and progressive delivery."},
+  "cloudsec-guide":{track:"ops",color:"var(--red)",short:"Security",blurb:"Shared responsibility, IAM policy logic, zero-trust networking, KMS and secrets, supply-chain security, detection and response, and AI/LLM security."},
+  "dataeng-guide":{track:"data",color:"var(--blue)",short:"Data & SQL",blurb:"SQL joins and window functions, query plans, star schemas, batch and streaming pipelines, Airflow and dbt, lakehouses, data quality and data for AI."},
+  "network-guide":{track:"infra",color:"var(--blue)",short:"Networking",blurb:"From beginner to expert with 81 step-by-step animations: packets, switches, subnets, routing, TCP, DNS, certificates, firewalls, IPv6, VPNs, cloud networks and BGP, down to the bytes."},
+  "datasys-guide":{track:"data",color:"var(--accent)",short:"Data Stores",blurb:"Kafka, MongoDB, Redis and Elasticsearch: partitions and consumer groups, replica sets and sharding, caching and clusters, search and shards, down to files and wire formats."},
+  "identity-guide":{track:"ops",color:"var(--violet)",short:"Identity",blurb:"LDAP, Active Directory, Kerberos, SAML, AD FS, OAuth, OpenID Connect and passkeys, message by message, with a filter tester and a JWT inspector."},
+  "mlops-guide":{track:"data",color:"var(--violet)",short:"MLOps",blurb:"The ML lifecycle, experiment tracking and registries, model serving, GPU and LLM inference, LLM gateways and evals, agents in production, and drift monitoring."},
+  "solarch-guide":{track:"arch",color:"var(--gold)",short:"Sol. Arch",blurb:"Vendor-neutral solution architecture: requirements and quality attributes, styles, integration patterns, availability and DR, C4 and ADRs, trade-offs and migration."},
+  "togaf-guide":{track:"arch",color:"var(--violet)",short:"EA · TOGAF",blurb:"Enterprise architecture with the TOGAF Standard: the ADM phases, deliverables, governance and compliance, building blocks and repository, capability maps and ArchiMate."}
+};
+const ROWS=[
+  {t:"Infrastructure & cloud",c:"var(--teal)",ids:["linux-guide","network-guide","containers-guide","k8s-guide","terraform-guide","aws-saa"]},
+  {t:"Reliability & security",c:"var(--red)",ids:["sre-guide","cloudsec-guide","identity-guide"]},
+  {t:"Data & ML",c:"var(--blue)",ids:["datasys-guide","dataeng-guide","mlops-guide"]},
+  {t:"Software, design & AI",c:"var(--violet)",ids:["python-guide","sysdesign-guide","ai-fde-guide"]},
+  {t:"Architecture",c:"var(--gold)",ids:["solarch-guide","togaf-guide"]}
+];
+const TRACKS={all:"All",infra:"Infrastructure",cloud:"Cloud",ops:"Reliability & security",data:"Data & ML",code:"Software & design",ai:"Applied AI",arch:"Architecture",more:"More"};
+const ROUTES=[
+  {t:"Cloud & DevOps / platform engineer",p:"From the shell to running reliable production on AWS.",ids:[["linux-guide","2 wks"],["network-guide","3 wks"],["containers-guide","2 wks"],["k8s-guide","3 wks"],["terraform-guide","2 wks"],["aws-saa","5 wks"],["sre-guide","3 wks"]]},
+  {t:"Cloud security engineer",p:"Secure identities, networks, data, pipelines and AI apps.",ids:[["linux-guide","2 wks"],["network-guide","3 wks"],["aws-saa","5 wks"],["k8s-guide","3 wks"],["terraform-guide","2 wks"],["identity-guide","3 wks"],["cloudsec-guide","4 wks"]]},
+  {t:"Data & ML platform engineer",p:"Build the pipelines and platforms models run on.",ids:[["python-guide","3 wks"],["dataeng-guide","4 wks"],["datasys-guide","3 wks"],["containers-guide","2 wks"],["k8s-guide","3 wks"],["mlops-guide","4 wks"]]},
+  {t:"AI Forward Deployed Engineer",p:"Ship LLM applications into customer environments.",ids:[["python-guide","3 wks"],["containers-guide","2 wks"],["sysdesign-guide","3 wks"],["aws-saa","4 wks"],["ai-fde-guide","12 wks"],["mlops-guide","3 wks"]]},
+  {t:"Solutions architect",p:"Design and justify cloud solutions; aim for professional-level certs.",ids:[["network-guide","3 wks"],["aws-saa","5 wks"],["sysdesign-guide","4 wks"],["datasys-guide","3 wks"],["identity-guide","2 wks"],["solarch-guide","4 wks"],["cloudsec-guide","3 wks"],["sre-guide","2 wks"]]},
+  {t:"Enterprise architect",p:"Connect strategy to the portfolio; prepare for TOGAF certification.",ids:[["solarch-guide","4 wks"],["togaf-guide","6 wks"],["dataeng-guide","2 wks"],["cloudsec-guide","2 wks"]]},
+  {t:"Backend engineer",p:"Write solid code, then design systems that scale.",ids:[["python-guide","3 wks"],["linux-guide","2 wks"],["containers-guide","2 wks"],["sysdesign-guide","4 wks"],["datasys-guide","4 wks"],["identity-guide","3 wks"]]}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const get=k=>{try{const v=localStorage.getItem(k);return v==null?null:JSON.parse(v);}catch(e){return null;}};
+const byId=Object.fromEntries(GUIDES.map(g=>[g.id,g]));
+const prog=g=>{const l=get(g.key+"learned");const n=Array.isArray(l)?Math.min(l.length,g.learnable):0;return{n,pct:g.learnable?n/g.learnable:0,best:get(g.key+"best")};};
+GUIDES.forEach(g=>{if(!META[g.id])META[g.id]={track:"more",color:"var(--accent)",short:g.short||g.mark,blurb:g.blurb||""};});
+const order=[...Object.keys(META).filter(id=>byId[id])];
+const extra=order.filter(id=>!ROWS.some(r=>r.ids.includes(id)));if(extra.length)ROWS.push({t:"More guides",c:"var(--accent)",ids:extra});
+let filter="all";
+
+const tot=GUIDES.reduce((a,g)=>({m:a.m+g.learnable,c:a.c+g.concepts,q:a.q+g.questions}),{m:0,c:0,q:0});
+document.getElementById("heroH").textContent=GUIDES.length+" visual guides, one library";document.getElementById("stats").innerHTML=[[GUIDES.length,"guides"],[tot.m,"modules"],[tot.c,"concepts & services"],[tot.q,"practice questions"]].map(([v,l])=>`<div class="stat"><b>${v}</b><span>${l}</span></div>`).join("");
+
+function overall(){const done=GUIDES.reduce((a,g)=>a+prog(g).n,0);const pct=tot.m?Math.round(done/tot.m*100):0;
+  document.getElementById("ovTxt").textContent=`${done} of ${tot.m} modules learned`;document.getElementById("ovBar").style.width=pct+"%";
+  document.getElementById("topProg").textContent=`${pct}% of the library learned`;}
+
+function map(){
+  const W=124,H=74,GAP=150,PER=5,RH=128;const P={};let o="",y=10;
+  ROWS.forEach(r=>{const ids=r.ids.filter(id=>byId[id]);if(!ids.length)return;
+    o+=`<text x="8" y="${y+16}" class="trk" fill="${r.c}">${esc(r.t)}</text>`;
+    ids.forEach((id,i)=>{const row=Math.floor(i/PER),col=i%PER;P[id]=[70+col*GAP,y+70+row*RH];});
+    for(let i=1;i<ids.length;i++){const[a,b]=[P[ids[i-1]],P[ids[i]]];if(a[1]===b[1])o+=`<path class="lnk" d="M${a[0]+W/2},${a[1]} L${b[0]-W/2},${b[1]}"/>`;}
+    y+=RH*Math.ceil(ids.length/PER);});
+  order.forEach(id=>{const g=byId[id],m=META[id];if(!P[id])return;const[cx,cy]=P[id],x=cx-W/2,yy=cy-H/2,pr=prog(g);const r=12,C=2*Math.PI*r,rx=x+W-22,ry=yy+H-21;
+    o+=`<a href="${esc(g.file)}#m-overview" aria-label="Open ${esc(g.title)}, ${pr.n} of ${g.learnable} modules learned"><rect class="nd" x="${x}" y="${yy}" width="${W}" height="${H}" rx="14" fill="var(--surface)" stroke="${m.color}"/>`+
+      `<text x="${x+12}" y="${yy+30}" class="tt">${esc(m.short)}</text><text x="${x+12}" y="${yy+50}" class="ts">${g.learnable} modules</text><text x="${x+12}" y="${yy+64}" class="ts">${g.questions} questions</text>`+
+      `<circle cx="${rx}" cy="${ry}" r="${r}" fill="none" stroke="var(--surface-2)" stroke-width="5"/>`+(pr.n?`<circle cx="${rx}" cy="${ry}" r="${r}" fill="none" stroke="${m.color}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*pr.pct).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 ${rx} ${ry})"/>`:"")+
+      `<text x="${rx}" y="${ry+3.5}" text-anchor="middle" font-size="9" font-weight="800" fill="var(--ink)">${Math.round(pr.pct*100)}</text></a>`;});
+  const el=document.getElementById("map");el.setAttribute("viewBox",`0 0 760 ${y+4}`);el.innerHTML=o;}
+
+function filters(){const used=new Set(order.map(id=>META[id].track));const keys=["all",...Object.keys(TRACKS).filter(k=>k!=="all"&&used.has(k))];
+  document.getElementById("filters").innerHTML=keys.map(k=>`<button type="button" data-f="${k}" aria-pressed="${k===filter}">${esc(TRACKS[k])}</button>`).join("");}
+
+function grid(){const list=order.filter(id=>filter==="all"||META[id].track===filter);
+  document.getElementById("grid").innerHTML=list.map(id=>{const g=byId[id],m=META[id],pr=prog(g);const f=esc(g.file);
+    return `<article class="card"><div class="card-top"><span class="mk" style="background:${m.color}" aria-hidden="true">${esc(g.mark)}</span><div><h3>${esc(g.title)}</h3><span class="trk-l">${esc(TRACKS[m.track])}</span></div></div>
+    <p>${esc(m.blurb)}</p>
+    <div class="nums"><span><b>${g.learnable}</b>modules</span><span><b>${g.concepts}</b>${esc(g.conceptsLabel)}</span><span><b>${g.questions}</b>questions</span></div>
+    <div class="prog-row"><span>${pr.n}/${g.learnable} learned</span><div class="bar"><i style="width:${Math.round(pr.pct*100)}%;background:${m.color}"></i></div></div>
+    <div class="best">${pr.best==null?"No practice test taken yet":`Best test score <b>${esc(pr.best)}%</b>`}</div>
+    <div class="acts"><a class="go" href="${f}#m-overview">${pr.n?"Continue":"Start"}</a><a href="${f}${esc(g.conceptsHash)}">${g.conceptsHash==="#services"?"Services":"Concepts"}</a><a href="${f}#practice">Practice</a></div></article>`;}).join("");}
+
+function routes(){document.getElementById("routes").innerHTML=ROUTES.map(r=>`<div class="route"><h3>${esc(r.t)}</h3><p>${esc(r.p)}</p><ol>${r.ids.filter(([id])=>byId[id]).map(([id,w])=>`<li><a href="${esc(byId[id].file)}#m-overview">${esc(byId[id].title)}</a><small>${esc(w)}</small></li>`).join("")}</ol></div>`).join("");}
+
+function all(){overall();map();filters();grid();routes();}
+document.getElementById("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-f]");if(!b)return;filter=b.dataset.f;filters();grid();});
+addEventListener("pageshow",all);addEventListener("storage",all);
+addEventListener("claude:export",e=>e.detail.setRows("#grid",order.map(id=>{const g=byId[id],pr=prog(g);return{"Guide":g.title,"Track":TRACKS[META[id].track],"About":META[id].blurb,"Modules":String(g.learnable),"Concepts / services":String(g.concepts),"Questions":String(g.questions),"Learned":`${pr.n}/${g.learnable}`,"Best score":pr.best==null?"":pr.best+"%","Link":g.file}})));
+all();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SRE &amp; Observability Visual Study Guide</title>
+<meta name="claude:search" content="A visual study guide to site reliability engineering and observability. Learners follow animated diagrams of SLIs, SLOs and error budgets, metrics with Prometheus and Grafana, structured logs, distributed tracing with OpenTelemetry, alerting on burn rates, incident response and postmortems, chaos engineering, capacity planning and reducing toil. They use an error budget and burn-rate calculator, browse a searchable glossary and take practice tests in the style of SRE interviews.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same field-guide workbench as the SAA study kit: sticky top bar, module rail on the left, one module at a time. */
+:root{
+  --bg:#f2f5f8; --surface:#ffffff; --surface-2:#e8edf3; --ink:#15233b; --muted:#5b6981; --line:#cbd5e1;
+  --accent:#dd6a14; --accent-soft:#fde5d0; --on-accent:#ffffff;
+  --teal:#0f7f6e; --teal-soft:#d3efe8; --blue:#2a5db0; --blue-soft:#dde8f8;
+  --violet:#7346c0; --violet-soft:#ebe3f8; --red:#c23a3a; --red-soft:#f8dddd; --gold:#a87a00; --gold-soft:#f8ecc8;
+  --code-bg:#101a2b; --code-ink:#dfe7f3; --code-c:#8b9bb4; --code-k:#ffb27a; --code-s:#7fdcc8;
+  --font-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  --r:14px; --shadow:0 1px 2px rgba(21,35,59,.06), 0 6px 20px rgba(21,35,59,.06);
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1522; --surface:#162033; --surface-2:#1d2a41; --ink:#e7edf6; --muted:#9aa7bd; --line:#2e3c55;
+  --accent:#f28c3d; --accent-soft:#3c2817; --on-accent:#1b1006;
+  --teal:#3fc4ab; --teal-soft:#14322d; --blue:#7ea7ee; --blue-soft:#1b2b49;
+  --violet:#b595ef; --violet-soft:#2a2143; --red:#f07575; --red-soft:#3b1d22; --gold:#e6bd4d; --gold-soft:#352b12;
+  --code-bg:#0a111c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1522; --surface:#162033; --surface-2:#1d2a41; --ink:#e7edf6; --muted:#9aa7bd; --line:#2e3c55;
+  --accent:#f28c3d; --accent-soft:#3c2817; --on-accent:#1b1006;
+  --teal:#3fc4ab; --teal-soft:#14322d; --blue:#7ea7ee; --blue-soft:#1b2b49;
+  --violet:#b595ef; --violet-soft:#2a2143; --red:#f07575; --red-soft:#3b1d22; --gold:#e6bd4d; --gold-soft:#352b12;
+  --code-bg:#0a111c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
+[hidden]{display:none!important}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+code,.mono{font-family:var(--font-mono);font-size:.86em}
+:not(pre)>code{background:var(--surface-2);padding:1px 6px;border-radius:6px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--font-mono);font-weight:600;font-size:.82rem;letter-spacing:-.04em}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:999px;overflow-x:auto;max-width:100%}
+.tab{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--muted);white-space:nowrap}
+.tab[aria-current="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.prog{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:700}
+.prog-bar{width:90px;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .5s}
+.chip-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;cursor:pointer}
+.chip-btn:hover{border-color:var(--accent)}
+a.chip-btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:640px){.home-link{font-size:0;padding:5px 10px}.home-link::before{content:"← Guides";font-size:.82rem}}
+@media (max-width:620px){.prog{display:none}}
+
+.shell{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+.learn{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.rail-h{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 10px 8px}
+.rail a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.93rem}
+.rail a:hover{background:var(--surface-2)}
+.rail a[aria-current="true"]{background:var(--surface);box-shadow:var(--shadow)}
+.rail .num{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--surface-2);color:var(--muted);font-family:var(--font-mono)}
+.rail a.done .num{background:var(--teal);color:var(--surface)}
+.rail a[aria-current="true"] .num{background:var(--accent);color:var(--on-accent)}
+@media (max-width:880px){
+  .learn{grid-template-columns:minmax(0,1fr);gap:16px}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .rail-h{display:none}
+  .rail a{flex:none;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+}
+
+.module{display:flex;flex-direction:column;gap:28px;min-width:0}
+.mod-head{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+.mod-head h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.12rem;color:var(--muted);max-width:68ch}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.dtag{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue)}
+.sec-h{font-size:1.3rem;margin-bottom:-12px}
+
+.analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
+.analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
+.analogy h3{font-size:1.05rem;margin-bottom:4px}
+.analogy p{max-width:70ch}
+
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fig-head h3{font-size:1.05rem}
+.fig-sub{font-size:.85rem;color:var(--muted)}
+.fig-body{padding:16px 18px;overflow-x:auto}
+.fig-body svg{display:block;width:100%;min-width:640px;height:auto}
+.fig-cap{padding:12px 18px 16px;font-size:.92rem;color:var(--muted);border-top:1px dashed var(--line)}
+.fig-cap b{color:var(--ink)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--accent);color:var(--on-accent);font-weight:800;padding:9px 16px;border-radius:10px;cursor:pointer;font-size:.92rem;min-height:40px}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.sel,.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.stepper{border-top:1px solid var(--line);padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;height:100%;text-align:left;font-size:.92rem;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.steps button.cur{border-color:var(--accent);background:var(--accent-soft)}
+.steps .sn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:.8rem}
+svg [data-s]{transition:opacity .25s}
+svg.focus [data-s]{opacity:.14}
+svg.focus [data-s].on{opacity:1}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0;border-top:4px solid var(--c,var(--line))}
+.card h4{font-size:1.02rem}
+.card p,.card li{font-size:.93rem;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.remember{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.box-rem,.box-trap{border-radius:var(--r);padding:16px 20px}
+.box-rem{background:var(--teal-soft)} .box-trap{background:var(--red-soft)}
+.box-rem h4,.box-trap h4{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.box-rem h4{color:var(--teal)} .box-trap h4{color:var(--red)}
+.box-rem ul,.box-trap ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.box-rem li,.box-trap li{font-size:.95rem}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+
+.codebox{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--code-bg)}
+.code-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.code-h b{font-size:.9rem}
+.code-h span{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.copy{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:800;cursor:pointer}
+pre.code{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.65;tab-size:4}
+pre.code .c{color:var(--code-c);font-style:italic} pre.code .p{color:var(--code-k);user-select:none} pre.code .s{color:var(--code-s)}
+.code-note{padding:10px 16px;font-size:.88rem;background:var(--surface);border-top:1px solid var(--line);color:var(--muted)}
+.code-note b{color:var(--ink)}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.fact b{display:block;font-family:var(--font-display);font-size:1.7rem;font-weight:800;line-height:1.1}
+.fact span{font-size:.88rem;color:var(--muted)}
+.decoder{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.dec{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dec q{font-weight:800}
+.dec span{font-size:.9rem;color:var(--muted)}
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;counter-reset:rm}
+.roadmap a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.roadmap a:hover{border-color:var(--accent)}
+.roadmap a b{font-family:var(--font-display);font-size:1rem}
+.roadmap a span{font-size:.86rem;color:var(--muted)}
+.roadmap a i{font-style:normal;font-family:var(--font-mono);font-size:.75rem;color:var(--accent);font-weight:600}
+
+.qc{background:var(--surface);border:2px dashed var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.qc-h{font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.qc-q{font-weight:700;font-size:1.02rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 14px;cursor:pointer;font-size:.97rem;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font-weight:800;font-size:.8rem;font-family:var(--font-mono)}
+.opt.picked{border-color:var(--blue);background:var(--blue-soft)} .opt.picked .k{background:var(--blue);color:var(--surface)}
+.opt.right{border-color:var(--teal);background:var(--teal-soft)} .opt.right .k{background:var(--teal);color:var(--surface)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)} .opt.wrong .k{background:var(--red);color:var(--surface)}
+.opt:disabled{cursor:default}
+.explain{border-left:4px solid var(--teal);background:var(--surface-2);padding:12px 16px;border-radius:0 10px 10px 0;font-size:.95rem}
+.explain.bad{border-color:var(--red)}
+.mod-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.learned{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
+.learned input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* widget kit */
+.wg{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wg-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wg label{font-weight:700;font-size:.9rem}
+.wg input[type=range]{accent-color:var(--accent);width:min(320px,100%)}
+.wg select,.wg input[type=text],.wg input[type=number]{font:inherit;font-size:16px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.out{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.94rem}
+.meter{height:12px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:800;font-size:.8rem;background:var(--surface-2)}
+.pill.ok{background:var(--teal-soft);color:var(--teal)} .pill.bad{background:var(--red-soft);color:var(--red)} .pill.warn{background:var(--gold-soft);color:var(--gold)} .pill.info{background:var(--blue-soft);color:var(--blue)}
+.term{background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;border-radius:12px;padding:12px 14px;white-space:pre-wrap;min-height:60px;line-height:1.6;overflow-x:auto}
+.term .c{color:var(--code-c)} .term .g{color:var(--code-s)} .term .r{color:#ff8f8f} .term .y{color:#f5cf6a} .term .k{color:var(--code-k)}
+
+/* animation player (content/anim) */
+.an{display:flex;flex-direction:column;gap:12px}
+.an-stage{overflow-x:auto;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.an-stage:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.an-stage svg{display:block;width:100%;min-width:640px;height:auto}
+.an-t{font-size:13px;font-weight:800} .an-s{font-size:11.5px;fill:var(--muted)} .an-l{font-size:11.5px;font-weight:700}
+.an-note{fill:var(--surface);stroke-width:1.5;stroke-dasharray:5 4}
+.an-bar{fill:var(--line)} .an-wire{stroke-width:1.6;stroke-dasharray:3 5;opacity:.75} .an-path{fill:none;stroke-width:2.4;opacity:.65} .an-dot{stroke:var(--surface);stroke-width:2}
+.an-seg{display:flex;gap:5px}
+.an-seg button{flex:1;height:24px;padding:8px 0;background:none;border:0;cursor:pointer;min-width:0}
+.an-seg button::before{content:none}
+.an-seg button{background:linear-gradient(var(--line),var(--line)) center/100% 8px no-repeat;border-radius:6px}
+.an-seg i{display:block;height:8px;width:0;background:var(--accent);border-radius:4px}
+.an-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.an-cnt{font-weight:800;font-size:.85rem;color:var(--muted);margin-left:auto}
+.an-cap{font-size:1.02rem;line-height:1.55;min-height:5.2em;max-width:78ch}
+.an-cap code,.an-all code{font-family:var(--font-mono);font-size:.88em}
+.an-term{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.6;border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.an-pr{color:var(--code-k)} .an-out{color:var(--code-c)}
+.an-all summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted)} .an-all ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:.94rem}
+.an-idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.an-idx h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px} .an-n{font:700 .78rem var(--font-body);color:var(--muted)}
+.an-links{display:flex;flex-direction:column}
+.an-links button{font:inherit;font-size:.92rem;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:8px 4px 8px 24px;cursor:pointer;position:relative;min-height:38px}
+.an-links button::before{content:"▷";position:absolute;left:3px;color:var(--accent)} .an-links button.seen::before{content:"✓";color:var(--teal);font-weight:800} .an-links button:hover{background:var(--surface-2)}
+.rail-l{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);padding:12px 10px 2px}
+@media(max-width:880px){.rail-l{flex:none;align-self:center;padding:0 4px}}
+.road-l{grid-column:1/-1;font-size:1.05rem;margin-top:8px}
+
+/* SVG language */
+svg text{font-family:var(--font-body);fill:var(--ink)}
+.t-s{font-size:12px} .t-xs{font-size:10.5px} .t-m{font-size:13.5px;font-weight:800} .t-l{font-size:16px;font-weight:800;font-family:var(--font-display)}
+.t-mut{fill:var(--muted)} .t-acc{fill:var(--accent)} .t-teal{fill:var(--teal)} .t-red{fill:var(--red)} .t-blue{fill:var(--blue)} .t-vio{fill:var(--violet)} .t-mono{font-family:var(--font-mono)}
+.node{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.node-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.node-teal{fill:var(--teal-soft);stroke:var(--teal);stroke-width:2}
+.node-vio{fill:var(--violet-soft);stroke:var(--violet);stroke-width:2}
+.node-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-width:2}
+.node-gold{fill:var(--gold-soft);stroke:var(--gold);stroke-width:2}
+.node-red{fill:var(--red-soft);stroke:var(--red);stroke-width:2}
+.node-ghost{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.zn{stroke-width:1.6;fill-opacity:.45}
+.zn-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-dasharray:8 5}
+.zn-vio{fill:var(--violet-soft);stroke:var(--violet)}
+.zn-teal{fill:var(--teal-soft);stroke:var(--teal)}
+.zn-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:6 4}
+.zn-gold{fill:var(--gold-soft);stroke:var(--gold);stroke-dasharray:5 4}
+.zn-gray{fill:var(--surface-2);stroke:var(--muted);stroke-dasharray:3 4}
+.zn-red{fill:var(--red-soft);stroke:var(--red);stroke-dasharray:8 5}
+.zchip{fill:var(--surface);stroke-width:1.2}
+.zt{font:800 10.5px var(--font-body)}
+.wire{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4}
+.flow{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-dasharray:7 7;animation:flow .9s linear infinite}
+.flow-teal{stroke:var(--teal)} .flow-blue{stroke:var(--blue)} .flow-vio{stroke:var(--violet)} .flow-red{stroke:var(--red);animation:none;stroke-dasharray:none} .flow-gold{stroke:var(--gold)}
+.pkt{fill:var(--accent)} .pkt-teal{fill:var(--teal)} .pkt-blue{fill:var(--blue)} .pkt-vio{fill:var(--violet)} .pkt-gold{fill:var(--gold)}
+.lchip{fill:var(--surface);stroke:var(--line)} .ltxt{font:700 10px var(--font-body)}
+.nbadge{fill:var(--accent)} .nbt{font:800 10px var(--font-body);fill:var(--on-accent)}
+.mk-a{fill:var(--accent)} .mk-t{fill:var(--teal)} .mk-b{fill:var(--blue)} .mk-v{fill:var(--violet)} .mk-r{fill:var(--red)} .mk-m{fill:var(--muted)} .mk-g{fill:var(--gold)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.blink{animation:pulse 1.6s ease-in-out infinite}
+body.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+/* concepts A-Z */
+.gl-wrap{display:flex;flex-direction:column;gap:18px}
+.gl-tools{position:sticky;top:58px;z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.gl-search{font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.gl-search:focus{border-color:var(--accent);outline:none}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.cats button{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.cats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.gl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.gl-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.gl h4{font-size:1.05rem}
+.gl .badge{flex:none;font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.gl p{font-size:.93rem}
+.gl pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.8rem;padding:9px 12px;border-radius:10px;overflow-x:auto;white-space:pre}
+.gl .tip{font-size:.86rem;color:var(--muted);border-left:3px solid var(--teal);padding-left:10px}
+.gl-empty{padding:30px;text-align:center;color:var(--muted);background:var(--surface);border-radius:var(--r);border:1px dashed var(--line)}
+@media (max-width:880px){.gl-tools{position:static}}
+
+/* practice */
+.practice{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow)}
+.setup h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800}
+.field{display:flex;flex-direction:column;gap:8px}
+.field .lab{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.92rem;text-align:left}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg button small{display:block;font-weight:600;font-size:.76rem;opacity:.75}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qprog{height:8px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+.qtext{font-size:1.08rem;font-weight:700;line-height:1.5}
+.qtext pre,.rev-body pre{background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;font-weight:400;padding:10px 12px;border-radius:10px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+.timer{font-family:var(--font-mono);font-weight:600;background:var(--surface-2);padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.timer.low{background:var(--red-soft);color:var(--red)}
+.qnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.score-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:560px){.score-hero{grid-template-columns:minmax(0,1fr)}}
+.ring svg{width:150px;height:150px;min-width:0}
+.dbar{display:grid;grid-template-columns:200px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:.9rem;font-weight:700}
+.dbar .bar{height:12px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.dbar .bar i{display:block;height:100%;background:var(--accent)}
+.dbar .v{font-family:var(--font-mono);text-align:right;font-size:.82rem}
+@media (max-width:560px){.dbar{grid-template-columns:minmax(0,1fr) 60px}.dbar .bar{grid-column:1/-1;order:3}}
+details.rev{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px}
+details.rev summary{cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:flex-start;list-style:none}
+details.rev summary::-webkit-details-marker{display:none}
+.mark{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--surface)}
+.mark.ok{background:var(--teal)} .mark.no{background:var(--red)}
+.rev-body{padding-top:10px;display:flex;flex-direction:column;gap:8px;font-size:.93rem}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.stack{display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-a"/></marker>
+<marker id="m-t" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-t"/></marker>
+<marker id="m-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-b"/></marker>
+<marker id="m-v" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-v"/></marker>
+<marker id="m-r" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-r"/></marker>
+<marker id="m-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-m"/></marker>
+<marker id="m-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-g"/></marker>
+</defs></svg>
+
+<header class="top"><div class="top-in">
+  <a class="brand" href="#m-overview"><span class="brand-mark" aria-hidden="true">SRE</span><span>SRE Study Kit</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="#m-overview" id="tabLearn">Learn</a>
+    <a class="tab" href="#concepts" id="tabGloss">Concepts A–Z</a>
+    <a class="tab" href="#practice" id="tabPractice">Practice test</a>
+  </nav>
+  <div class="top-right">
+    <a class="chip-btn home-link" href="index.html" title="Back to the study library">← All guides</a>
+    <div class="prog" aria-label="Modules marked as learned"><span id="progTxt"></span><div class="prog-bar"><i id="progBar"></i></div></div>
+    <button class="chip-btn" id="motionBtn" type="button" aria-pressed="false">Pause animations</button>
+  </div>
+</div></header>
+
+<main class="shell">
+  <div id="viewLearn" class="learn"><nav class="rail" id="rail" aria-label="Modules"></nav><article class="module" id="mod" aria-live="polite"></article></div>
+  <div id="viewGloss" hidden><div class="gl-wrap">
+    <div class="mod-head"><div class="eyebrow">Concepts A–Z</div><h2 id="glTitle">Every concept in one place</h2><p class="lede" id="glLede"></p></div>
+    <div class="gl-tools"><input class="gl-search" id="glQ" type="search" placeholder="Search concepts, commands, keywords…" aria-label="Search concepts"><div class="cats" id="glCats" role="group" aria-label="Filter by category"></div><div class="small muted" id="glCount" aria-live="polite"></div></div>
+    <div id="glList" class="stack"></div>
+  </div></div>
+  <div id="viewPractice" hidden><div class="practice" id="practiceRoot"></div></div>
+</main>
+
+<script>
+window.GUIDE={
+id:"sre-guide",title:"SRE & Observability Visual Study Guide",brand:"SRE Study Kit",mark:"SRE",
+search:"A visual study guide to site reliability engineering and observability. Learners follow animated diagrams of SLIs, SLOs and error budgets, metrics with Prometheus and Grafana, structured logs, distributed tracing with OpenTelemetry, alerting on burn rates, incident response and postmortems, chaos engineering, capacity planning and reducing toil. They use an error budget and burn-rate calculator, browse a searchable glossary and take practice tests in the style of SRE interviews.",
+railTitle:"SRE modules",
+conceptsTitle:"SRE & observability concepts A–Z",
+conceptsLede:"Reliability targets, telemetry and incident practice. Search by problem, for example <b>noisy alerts</b>, <b>slow endpoint</b> or <b>outage</b>.",
+practiceTitle:"SRE practice test",
+practiceLede:"Scenario questions in the style of SRE and platform engineering interviews.",
+domains:{slo:"SLOs & error budgets",obs:"Observability",alert:"Alerting & on-call",inc:"Incidents & resilience",cap:"Capacity, toil & releases"},
+modules:[
+{id:"overview",title:"SRE: run reliable systems with engineering, not heroics",short:"Overview",
+lede:"Site reliability engineering treats operations as a software problem. Agree how reliable a service must be, measure it from the user's point of view, and use the remaining error budget to balance speed and stability.",
+blocks:[
+{facts:[["99.9%","= 43 minutes of downtime a month"],["3","pillars: metrics, logs, traces"],["7","modules with animated diagrams"],["36","practice questions"]]},
+{h:"Big ideas"},
+{decoder:[["100% is the wrong target","Users can't tell 99.99% from 100%, but the cost difference is huge. Pick a target that matches user needs."],["Measure what users feel","Availability and latency of user journeys, not CPU usage."],["Error budgets settle arguments","If the budget is healthy, ship faster. If it's burnt, focus on reliability."],["Alert on symptoms","Page humans for user-facing pain, not for every high CPU graph."],["Blameless learning","Incidents are caused by systems, not careless people. Fix the system."],["Eliminate toil","Automate repetitive manual work so engineers can improve the system."]]},
+{h:"Your route"},{roadmap:true},
+{cards:[{h:"Builds on",c:"accent",p:"Linux, Kubernetes, System Design and AWS. SRE is how you keep those systems running."},{h:"Learn more",c:"teal",li:["Google's free SRE books (Site Reliability Engineering, The SRE Workbook)","Prometheus Certified Associate (PCA)","OpenTelemetry Certified Associate"]},{h:"Practise",c:"blue",li:["Run Prometheus + Grafana on a kind cluster","Instrument a small app with OpenTelemetry","Write SLOs and burn-rate alerts for it","Run a game day: kill a pod, watch the dashboards"]}]}
+]},
+
+{id:"slo",title:"SLIs, SLOs and error budgets",short:"SLOs",blurb:"Define reliability from the user's view and spend the budget.",
+lede:"An SLI is what you measure (good requests ÷ all requests). An SLO is the target (99.9% over 30 days). The error budget is what's left (0.1%) — your allowance for failures, releases and experiments.",
+tags:["SLI","SLO","SLA","error budget","burn rate"],
+analogy:{icon:"💳",t:"A monthly spending allowance",p:"Your error budget is pocket money for failure. Spend it on risky launches if you like, but once it's gone you stop spending (freeze risky changes) until next month."},
+blocks:[
+{widget:{t:"Error budget calculator",sub:"Pick an SLO and see how much failure it allows, and how fast an incident burns it.",
+html:`<div class="wg-row"><label>SLO <select id="ebS"><option>99</option><option>99.5</option><option selected>99.9</option><option>99.95</option><option>99.99</option></select> %</label><label>Window <select id="ebW"><option value="30" selected>30 days</option><option value="7">7 days</option><option value="90">90 days</option></select></label></div>
+<div class="wg-row"><label>Current error rate during an incident <input type="range" id="ebE" min="0.1" max="20" step="0.1" value="2"></label><b id="ebEv"></b></div>
+<div class="out" id="ebOut"></div>`,
+init(root,{$}){const s=$("#ebS",root),w=$("#ebW",root),e=$("#ebE",root);const fmt=m=>m>=1440?(m/1440).toFixed(1)+" days":m>=60?(m/60).toFixed(1)+" hours":m.toFixed(1)+" minutes";
+const draw=()=>{const slo=+s.value,days=+w.value,err=+e.value;$("#ebEv",root).textContent=err+"%";const budget=(100-slo)/100;const mins=days*1440*budget;const burn=(err/100)/budget;const exhaust=days*1440/burn;
+$("#ebOut",root).innerHTML=`Error budget: <b>${(budget*100).toFixed(2)}%</b> of requests ≈ <b>${fmt(mins)}</b> of full downtime per ${days} days.<br>Burn rate at ${err}% errors: <b>${burn.toFixed(1)}×</b> → whole budget gone in <b>${fmt(exhaust)}</b>.<br>`+
+(burn>=14.4?'<span class="pill bad">Page now</span> (fast burn: ≥14.4× uses 2% of a 30-day budget in an hour)':burn>=6?'<span class="pill bad">Page</span> (≥6× over 6 hours uses 5% of budget)':burn>=1?'<span class="pill">Ticket</span> slow burn: fix during working hours':'<span class="pill ok">Within budget</span>');};
+[s,w,e].forEach(x=>x.addEventListener("input",draw));draw();}}},
+{fig:{t:"From SLI to error budget policy",sub:"Checkout API, 30-day window",steps:["SLI: proportion of checkout requests that succeed (non-5xx) AND complete in under 400 ms, measured at the load balancer.","SLO: 99.9% of requests are good over a rolling 30 days. The SLA (contract with customers) is looser, say 99.5%, with credits.","Error budget: 0.1% of requests may be bad. With 10M requests a month, that's 10,000 bad requests.","Burn-down: a bad deploy causes 6,000 bad requests; 60% of the budget is gone in one afternoon.","Policy: above 100% burnt, freeze feature launches, prioritise reliability work and require extra review; restore normal pace when the budget recovers."],
+svg:S=>S.svg(820,300,
+S.box(20,30,240,80,"SLI","good / valid requests\n(non-5xx AND < 400 ms)","node-blue","1")+
+S.box(290,30,240,80,"SLO 99.9% / 30 days","SLA 99.5% (looser)","node-acc","2")+
+S.box(560,30,240,80,"Error budget 0.1%","≈ 10,000 bad req / month","node-teal","3")+
+S.raw(`<rect x="60" y="160" width="700" height="34" rx="8" fill="var(--surface-2)" stroke="var(--line)"/>`,"4")+S.raw(`<rect x="60" y="160" width="420" height="34" rx="8" fill="var(--red)" opacity=".75"/>`,"4")+S.raw(S.txt(270,182,"60% burnt by one bad deploy","t-s","middle"),"4")+S.raw(S.txt(620,182,"40% left","t-s t-mut","middle"),"4")+
+S.box(160,225,500,60,"Policy: >100% burnt → freeze launches, reliability work first","","node-red","5")+
+S.line([[260,70],[288,70]],"flow","2")+S.line([[530,70],[558,70]],"flow","3")+S.line("M680,110 L680,155","wire","4"),
+"SLI defined from user requests, SLO target and looser SLA, error budget, budget burn bar and policy")}},
+{table:{head:["SLO","Allowed downtime / 30 days","Allowed / year"],rows:[["99%","7.2 hours","3.65 days"],["99.5%","3.6 hours","1.8 days"],["99.9%","43.2 minutes","8.8 hours"],["99.95%","21.6 minutes","4.4 hours"],["99.99%","4.3 minutes","52.6 minutes"]]}},
+{cards:[{h:"Good SLIs",c:"blue",li:["Availability: successful / valid requests","Latency: % of requests under a threshold (not averages)","Freshness: data updated within N minutes","Correctness: % of correct outputs (pipelines, ML)"]},{h:"Choosing targets",c:"teal",li:["Start from user journeys (login, search, checkout)","Look at current performance and user complaints","Dependencies cap you: you can't beat your critical dependency's reliability without redundancy"]},{h:"SLA vs SLO",c:"gold",p:"SLAs are contracts with penalties, so they're set looser than internal SLOs. The SLO gives you warning before you breach the SLA."}]}
+],
+remember:["SLI = what you measure; SLO = target; error budget = 100% − SLO.","Latency SLIs use percentiles/thresholds, never averages.","An error budget policy decides what happens when it's spent."],
+traps:["SLOs on CPU or memory instead of user experience.","Setting 99.99% because it sounds good."],
+qc:[{q:"A 99.9% monthly SLO allows about how much full downtime?",o:["4 minutes","43 minutes","7 hours","3 days"],a:1,e:"0.1% of 30 days ≈ 43.2 minutes."},{q:"The error budget is exhausted. Typical policy?",o:["Ship more features","Pause risky launches and prioritise reliability work","Raise the SLO","Disable monitoring"],a:1,e:"Budget policy balances velocity and reliability."}]},
+
+{id:"metrics",title:"Metrics with Prometheus and Grafana",short:"Metrics",blurb:"Golden signals, RED/USE, PromQL, histograms, cardinality.",
+lede:"Metrics are cheap numeric time series: perfect for dashboards and alerts. Start with the four golden signals, use histograms for latency, and keep label cardinality under control.",
+tags:["Prometheus","PromQL","golden signals","RED","USE","histogram","cardinality"],
+analogy:{icon:"🚗",t:"A car dashboard",p:"Speed, fuel, temperature and warning lights tell you a lot at a glance (metrics). When a light comes on, you open the bonnet (logs and traces) to find out why."},
+blocks:[
+{fig:{t:"How Prometheus collects and uses metrics",sub:"Pull model on Kubernetes",steps:["Apps expose /metrics (counters, gauges, histograms) via client libraries or OpenTelemetry; exporters cover systems you can't change (node, Postgres).","Prometheus discovers targets via Kubernetes service discovery and scrapes them every 15–30 s.","Time series are stored locally; recording rules precompute expensive queries; remote write ships data to long-term storage (Thanos, Mimir, managed Prometheus).","Grafana dashboards query with PromQL: rates, error ratios, latency percentiles.","Alerting rules evaluate continuously and send firing alerts to Alertmanager, which groups, silences and routes them to Slack or the pager."],
+svg:S=>S.svg(820,300,
+S.zone(20,20,200,260,"Targets","zn-gray","1")+S.box(35,50,170,50,"checkout pods","/metrics","node","1")+S.box(35,120,170,50,"node-exporter","CPU · disk","node","1")+S.box(35,190,170,50,"postgres-exporter","","node","1")+
+S.box(270,100,160,90,"Prometheus","scrape 15s\nrules · TSDB","node-red","2 3")+
+S.box(480,30,150,60,"Long-term","Thanos / Mimir","node-blue","3")+
+S.box(480,120,150,60,"Grafana","PromQL dashboards","node-gold","4")+
+S.box(480,210,150,60,"Alertmanager","group · route","node-vio","5")+
+S.box(670,210,130,60,"Pager / Slack","","node-acc","5")+
+S.line("M268,130 C240,90 230,80 207,75","flow flow-red","2")+S.line([[268,145],[207,145]],"flow flow-red","2")+S.line("M268,160 C240,200 230,210 207,215","flow flow-red","2")+
+S.line("M430,120 C450,80 460,65 478,60","flow flow-blue","3")+S.line([[430,148],[478,150]],"flow flow-gold","4")+S.line("M430,170 C450,210 460,235 478,240","flow flow-vio","5")+S.line([[630,240],[668,240]],"flow","5"),
+"Prometheus scrapes app and exporter metrics, stores and remote-writes them, feeds Grafana and sends alerts to Alertmanager")}},
+{code:{t:"PromQL you'll use every day",lang:"promql",src:"# Requests per second by service (counter → rate)\nsum by (service) (rate(http_requests_total[5m]))\n\n# Error ratio (5xx / all)\nsum(rate(http_requests_total{code=~\"5..\"}[5m]))\n  / sum(rate(http_requests_total[5m]))\n\n# p95 latency from a histogram\nhistogram_quantile(0.95,\n  sum by (le) (rate(http_request_duration_seconds_bucket[5m])))\n\n# Pods restarting\nincrease(kube_pod_container_status_restarts_total[1h]) > 3"}},
+{table:{head:["Method","Signals","Use for"],rows:[["Golden signals (Google)","Latency, traffic, errors, saturation","Any user-facing service"],["RED","Rate, errors, duration","Request-driven microservices"],["USE (Brendan Gregg)","Utilisation, saturation, errors","Resources: CPU, disk, network, pools"]]}},
+{cards:[{h:"Metric types",c:"blue",li:["Counter: only goes up (requests_total) — always use rate()","Gauge: up and down (queue_depth, memory)","Histogram: buckets for percentiles, aggregatable","Summary: client-side quantiles, not aggregatable"]},{h:"Cardinality danger",c:"red",li:["Each unique label combination is a new series","Never use user_id, request_id or full URLs as labels","Watch series count per job","Put high-cardinality detail in logs/traces instead"]},{h:"Dashboards that help",c:"teal",p:"One overview per service: golden signals on top, dependencies below, SLO and budget burn in the corner. Link to logs and traces from each panel."}]}
+],
+remember:["rate() on counters; histogram_quantile on histogram buckets.","Golden signals / RED for services, USE for resources.","Control label cardinality."],
+traps:["Averaging latency (hides the slow tail).","Labelling metrics with user IDs and melting Prometheus."],
+qc:[{q:"Requests per second from a counter http_requests_total:",o:["http_requests_total","rate(http_requests_total[5m])","avg(http_requests_total)","max()"],a:1,e:"Counters need rate()."},{q:"Why avoid user_id as a metric label?",o:["Privacy only","It creates a time series per user, exploding cardinality","Labels can't be strings","Grafana can't show it"],a:1,e:"Use logs/traces for per-user detail."}]},
+
+{id:"logstraces",title:"Logs, traces and OpenTelemetry",short:"Logs & traces",blurb:"Structured logs, distributed tracing, correlation, sampling.",
+lede:"Metrics tell you something is wrong; logs and traces tell you where and why. Structured logs with trace IDs, plus distributed traces across services, turn hours of guessing into minutes.",
+tags:["structured logging","trace","span","context propagation","OpenTelemetry","sampling"],
+analogy:{icon:"📦",t:"Parcel tracking",p:"A trace is the tracking history of one parcel through every depot (service), with timestamps. The trace ID is the tracking number; logs at each depot mention it, so you can pull the whole story."},
+blocks:[
+{fig:{t:"A distributed trace of one slow request",sub:"GET /checkout took 1.9 s — where did the time go?",steps:["The gateway starts a trace (trace ID abc123) and passes it to downstream services in the traceparent header (W3C Trace Context).","Each service creates spans for its work: checkout (root), cart, pricing, payment, database calls.","Spans show timing: payment → fraud-check took 1.4 s of the 1.9 s total.","Logs from fraud-check carry trace_id=abc123, so one click shows the error: \"model endpoint timeout, retrying\".","OpenTelemetry SDKs/agents produce traces, metrics and logs; the Collector samples, enriches and exports them to backends (Tempo, Jaeger, X-Ray, Datadog, Honeycomb)."],
+svg:S=>{let o="";const sp=[["gateway GET /checkout",0,1900,"node-ghost","1"],["checkout",30,1850,"node-acc","2"],["cart",60,180,"node-blue","2"],["pricing",250,200,"node-teal","2"],["payment",460,1500,"node-vio","2 3"],["fraud-check",480,1400,"node-red","3 4"],["db UPDATE orders",1960-200,90,"node-gold","2"]];
+const X=t=>40+t*0.36;sp.forEach((s,i)=>{o+=S.box(X(s[1]),25+i*34,Math.max(60,s[2]*0.36),26,s[0]+"  "+s[2]+"ms","",s[3],s[4],{rx:5});});
+o+=S.box(40,270,480,30,"log  trace_id=abc123 svc=fraud-check \"model endpoint timeout, retrying\"","","node-red","4",{rx:6});
+o+=S.box(560,262,240,46,"OTel Collector → backend","sample · enrich · export","node-teal","5");
+return S.svg(820,320,o,"Trace waterfall showing payment and fraud-check dominating latency, a correlated log line, and the OpenTelemetry collector");}}},
+{code:{t:"Structured log line (JSON)",lang:"json",src:"{\"ts\":\"2026-12-17T10:42:07.512Z\",\"level\":\"error\",\"service\":\"fraud-check\",\n \"trace_id\":\"abc123\",\"span_id\":\"9f2e\",\"user_tier\":\"gold\",\n \"msg\":\"model endpoint timeout, retrying\",\"attempt\":2,\"timeout_ms\":1200}",note:"Key-value fields are searchable; free-text logs aren't. Never log secrets or full card numbers."}},
+{cards:[{h:"Sampling",c:"blue",li:["Head sampling: decide at the start (e.g. 10%) — cheap, may miss rare errors","Tail sampling in the Collector: keep all errors and slow traces, sample the rest","Always keep exemplars linking metrics to traces"]},{h:"Logging hygiene",c:"red",li:["JSON with consistent field names","Include trace_id and request context","Levels mean something: ERROR = needs attention","Redact PII and secrets","Set retention by value; logs get expensive"]},{h:"Observability vs monitoring",c:"teal",p:"Monitoring answers known questions (is error rate high?). Observability lets you ask new questions about unknown failures by slicing rich, high-cardinality events."}]}
+],
+remember:["Propagate trace context across every hop.","Structured JSON logs with trace_id correlate everything.","Tail sampling keeps errors and slow traces."],
+traps:["Free-text logs with no request IDs.","Logging full request bodies containing PII."],
+qc:[{q:"Which header carries trace context between services in the W3C standard?",o:["X-Trace","traceparent","Authorization","Cookie"],a:1,e:"W3C Trace Context."},{q:"Keep every error trace while sampling normal traffic at 5%:",o:["Head sampling","Tail sampling in the collector","No sampling","Drop errors"],a:1,e:"Tail sampling decides after seeing the whole trace."}]},
+
+{id:"alerting",title:"Alerting and on-call",short:"Alerting",blurb:"Symptom-based paging, burn-rate alerts, runbooks, rotation health.",
+lede:"Every page should be urgent, actionable and about user impact. Burn-rate alerts on SLOs page for real problems early, and route the rest to tickets. Look after the people on call.",
+tags:["burn rate","multi-window","runbook","pager fatigue","severity"],
+analogy:{icon:"🔥",t:"Smoke alarms",p:"A good smoke alarm goes off for fire, not for toast. If it beeps every time you cook, you'll pull the battery — and miss the real fire."},
+blocks:[
+{fig:{t:"Multi-window burn-rate alerting",sub:"Page fast for big burns, ticket slow burns",steps:["Measure the error ratio over several windows and compare it to the error budget (burn rate = error ratio ÷ budget).","Fast burn: if the 1-hour AND 5-minute burn rates exceed 14.4×, page — 2% of the monthly budget is going every hour.","Medium burn: 6-hour AND 30-minute burn > 6× also pages.","Slow burn: 3-day burn > 1× opens a ticket for working hours.","The short window makes alerts reset quickly after recovery; the long window prevents flapping on brief spikes."],
+svg:S=>S.svg(820,300,
+S.box(20,110,160,70,"Error ratio\nover windows","5m · 30m · 1h · 6h · 3d","node-blue","1")+
+S.box(230,30,250,70,"1h AND 5m burn > 14.4×","→ PAGE (fast burn)","node-red","2 5")+
+S.box(230,120,250,70,"6h AND 30m burn > 6×","→ PAGE","node-red","3 5")+
+S.box(230,210,250,70,"3d burn > 1×","→ TICKET","node-gold","4")+
+S.box(540,30,260,70,"On-call engineer","runbook link · dashboard","node-acc","2 3")+
+S.box(540,210,260,70,"Team backlog","next business day","node-teal","4")+
+S.box(540,120,260,70,"Why two windows?","long = significant\nshort = resets fast","node-vio","5")+
+S.line("M180,130 C200,90 210,70 228,65","flow","2")+S.line([[180,150],[228,155]],"flow","3")+S.line("M180,165 C200,210 210,240 228,245","flow","4")+
+S.line([[480,65],[538,65]],"flow flow-red","2")+S.line("M480,155 C510,155 520,80 538,75","flow flow-red","3")+S.line([[480,245],[538,245]],"flow flow-gold","4"),
+"Burn-rate alerts across long and short windows: fast and medium burns page, slow burns open tickets")}},
+{table:{head:["Page for","Don't page for (ticket or dashboard)"],rows:[["SLO burn rate high (users affected)","CPU at 85% with no user impact"],["Checkout error rate spike","One pod restarted and recovered"],["Data pipeline freshness SLO breached","Disk at 70% (ticket with forecast)"],["Security: root login, CloudTrail disabled","Expected batch job warnings"]]}},
+{cards:[{h:"Every alert needs",c:"teal",li:["A clear title with service and symptom","Severity and impact","A runbook link with first steps","A dashboard link","An owner who reviews it"]},{h:"Healthy on-call",c:"blue",li:["Rotations of 6–8 engineers","Primary + secondary; clear escalation","Aim for ≤2 incidents per shift","Compensation and time off after bad nights","Review every page weekly: delete or fix noisy ones"]},{h:"Severity levels",c:"red",li:["SEV1: major outage, all hands, exec comms","SEV2: significant degradation","SEV3: minor, contained","Define by user impact, not by component"]}]}
+],
+remember:["Page on user-facing symptoms and SLO burn, ticket the rest.","Multi-window burn-rate alerts: fast and accurate.","Every alert has a runbook and an owner."],
+traps:["Alerting on every cause metric (CPU, memory) and ignoring symptoms.","Never pruning noisy alerts."],
+qc:[{q:"Which should page someone at 3 a.m.?",o:["CPU 80% on one node","SLO fast burn: checkout errors consuming budget at 15×","Disk 60%","A completed backup"],a:1,e:"User impact and urgency."},{q:"Why combine a long and short window in burn-rate alerts?",o:["To save storage","Long window ensures significance; short window lets the alert clear quickly after recovery","Required by Prometheus","For colours"],a:1,e:"Precise and fast-resetting."}]},
+
+{id:"incidents",title:"Incident response and postmortems",short:"Incidents",blurb:"Roles, communication, mitigation first, blameless reviews.",
+lede:"During an incident, restore service first and find root causes later. Clear roles and communication prevent chaos; blameless postmortems turn outages into lasting improvements.",
+tags:["incident commander","mitigation","status page","postmortem","blameless","MTTR"],
+analogy:{icon:"🚒",t:"A fire crew",p:"One commander directs, others fight the fire, someone talks to the residents. Nobody stops to investigate who left the cooker on until the fire is out."},
+blocks:[
+{fig:{t:"Anatomy of an incident",sub:"Checkout errors after a deploy",steps:["Detect: burn-rate alert pages the on-call at 14:02; they acknowledge and declare SEV2 in the incident channel.","Roles: Incident Commander coordinates, Ops lead investigates and acts, Comms lead updates the status page and stakeholders every 30 minutes.","Mitigate first: the timeline shows a deploy at 13:58, so roll it back (or flip the feature flag) — errors drop at 14:11. Don't debug while users suffer.","Resolve and monitor: confirm SLIs are healthy, keep watching, then close the incident.","Postmortem within days: timeline, impact, contributing factors, what went well, and owned action items (e.g. canary analysis would have caught it)."],
+svg:S=>{let o="";const T=[["14:02","Detect","page · SEV2","node-red","1"],["14:04","Roles","IC · ops · comms","node-vio","2"],["14:08","Mitigate","rollback deploy","node-gold","3"],["14:11","Recover","SLIs healthy","node-teal","4"],["+3 days","Postmortem","blameless · actions","node-acc","5"]];
+o+=S.line("M30,150 L790,150","wire","1");T.forEach((t,i)=>{const x=30+i*155;o+=S.box(x,95,140,110,t[1],t[2],t[3],t[4])+S.raw(S.txt(x+70,80,t[0],"t-s t-mut","middle"),t[4]);});
+o+=S.raw(S.txt(410,245,"Time to mitigate: 9 minutes. Root cause analysed AFTER recovery.","t-s","middle"),"4");
+return S.svg(820,270,o,"Incident timeline: detect, assign roles, mitigate by rollback, recover, then postmortem");}}},
+{table:{head:["Postmortem section","Contents"],rows:[["Summary & impact","What happened, who was affected, how long, how badly (SLO budget used)"],["Timeline","Timestamped events from detection to resolution"],["Contributing factors","Technical and process causes (rarely one \"root cause\")"],["What went well / poorly","Detection, tooling, communication"],["Action items","Specific, owned, prioritised, tracked to completion"]]}},
+{cards:[{h:"Fast mitigations",c:"gold",li:["Roll back the last change","Disable a feature flag","Shift traffic to another region/AZ","Scale up or shed load","Fail over the database"]},{h:"Blameless culture",c:"teal",li:["Ask \"how did the system allow this?\" not \"who did it?\"","People share more when they aren't punished","Fix guardrails, tooling, and docs"]},{h:"Metrics",c:"blue",li:["MTTD: mean time to detect","MTTA: to acknowledge","MTTR: to restore","Count of repeat incidents (action items working?)"]}]}
+],
+remember:["Mitigate first, investigate later.","IC, ops and comms roles; regular status updates.","Blameless postmortems with owned action items."],
+traps:["Debugging root cause for an hour before rolling back.","Postmortem action items that nobody owns."],
+qc:[{q:"Errors spiked right after a deploy. Best first action?",o:["Find root cause in the code","Roll back the deploy (or disable its flag), then investigate","Wait","Add logs"],a:1,e:"Restore service first."},{q:"A blameless postmortem focuses on:",o:["Who to discipline","Systemic contributing factors and improvements","Hiding the incident","Only the timeline"],a:1,e:"Learning, not blame."}]},
+
+{id:"resilience",title:"Resilience patterns and chaos engineering",short:"Resilience",blurb:"Timeouts, retries, circuit breakers, load shedding, game days.",
+lede:"Failures are normal in distributed systems. Design so one slow dependency doesn't take everything down, then prove it with controlled experiments.",
+tags:["timeout","retry with backoff","circuit breaker","bulkhead","load shedding","chaos engineering"],
+analogy:{icon:"⚡",t:"Fuses in a house",p:"A faulty kettle trips its own fuse instead of plunging the whole house into darkness. Circuit breakers and bulkheads do the same for services."},
+blocks:[
+{fig:{t:"Stopping a cascading failure",sub:"The recommendations service becomes slow",steps:["Without protection: product pages wait on slow recommendations, threads pile up, the web tier runs out of workers, and the whole site goes down.","Timeouts: calls to recommendations give up after 200 ms instead of 30 s.","Retries with exponential backoff and jitter, capped, only for safe (idempotent) calls — otherwise retries multiply the load.","Circuit breaker: after repeated failures it opens and fails fast for a cool-down, then half-opens to test recovery. Pages render with a fallback (popular items).","Bulkheads and load shedding: separate pools per dependency, and reject low-priority traffic when saturated so the core (checkout) survives."],
+svg:S=>S.svg(820,300,
+S.box(20,110,130,70,"Users","","node-ghost","1")+
+S.box(190,100,150,90,"Web / product page","pool per dependency\n(bulkheads)","node-acc","1 5")+
+S.box(390,20,190,70,"Timeout 200 ms","+ backoff & jitter","node-gold","2 3")+
+S.box(390,115,190,70,"Circuit breaker","closed → open →\nhalf-open","node-vio","4")+
+S.box(390,210,190,70,"Fallback","popular items","node-teal","4")+
+S.box(630,60,170,80,"Recommendations","SLOW ⚠","node-red","1 2 4")+
+S.box(630,190,170,80,"Checkout","protected core","node-blue","5")+
+S.line([[150,145],[188,145]],"flow","1")+S.line("M340,120 C360,80 370,60 388,55","flow flow-gold","2")+S.line([[580,55],[628,85]],"flow flow-red","2")+
+S.line([[340,150],[388,150]],"flow flow-vio","4")+S.line("M485,185 L485,208","flow flow-teal","4")+S.line("M340,175 C480,300 600,260 628,235","flow flow-blue","5"),
+"Timeouts, retries with backoff, a circuit breaker with fallback and bulkheads keep a slow dependency from taking down the site")}},
+{table:{head:["Chaos experiment","Hypothesis","Tool"],rows:[["Kill random pods","Service stays within SLO; replicas absorb it","Chaos Mesh, Litmus"],["Add 300 ms latency to a dependency","Timeouts and fallbacks keep p95 under target","Toxiproxy, service mesh fault injection"],["Lose an Availability Zone","Traffic shifts; no data loss","AWS Fault Injection Service"],["Fill a disk","Alerts fire before impact; service degrades gracefully","Custom scripts"]]}},
+{cards:[{h:"Chaos engineering method",c:"violet",li:["Define steady state with SLIs","Hypothesise it holds under a fault","Start small (staging, one pod), limit blast radius","Run, observe, have an abort button","Fix weaknesses, automate the experiment"]},{h:"Retry rules",c:"gold",li:["Only idempotent operations","Exponential backoff + jitter","Cap attempts and total time","Retry budgets per client","Never retry at every layer (multiplication)"]},{h:"Graceful degradation",c:"teal",p:"Decide in advance what to switch off under stress: recommendations, reviews, analytics. Keep login, browse and checkout alive."}]}
+],
+remember:["Timeouts on every remote call; retries with backoff + jitter.","Circuit breakers fail fast and recover; bulkheads isolate.","Chaos experiments test hypotheses with limited blast radius."],
+traps:["Retrying non-idempotent payments.","Default infinite timeouts in HTTP clients."],
+qc:[{q:"Why add jitter to retries?",o:["Make them slower","Prevent synchronised retry storms from many clients","Improve logging","It's required by HTTP"],a:1,e:"Spreads retries out."},{q:"A circuit breaker in the open state:",o:["Sends all requests","Fails fast without calling the dependency for a cool-down period","Restarts servers","Adds capacity"],a:1,e:"Then half-opens to probe."}]},
+
+{id:"capacity",title:"Capacity, toil and safe releases",short:"Capacity & toil",blurb:"Forecasting, load testing, toil budgets, progressive delivery.",
+lede:"Plan capacity before demand arrives, automate the repetitive work that eats engineers' time, and make releases boring with progressive delivery and automatic rollback.",
+tags:["capacity planning","load testing","toil","progressive delivery","feature flags","DORA"],
+analogy:{icon:"🏟️",t:"Planning a stadium event",p:"You forecast attendance, test the turnstiles with a rehearsal, open gates gradually, and keep stewards for what can't be automated — but you don't hand-count every ticket."},
+blocks:[
+{fig:{t:"Progressive delivery with automatic analysis",sub:"Argo Rollouts / Flagger style",steps:["CI builds and tests; the new version is deployed alongside the stable one.","Traffic shifts in steps: 5% → 25% → 50% → 100%, pausing between steps.","At each step, automated analysis compares the canary's SLIs (error rate, p95 latency) with the stable version using Prometheus queries.","If metrics degrade, traffic returns to stable automatically and the team is notified — no human needed at 2 a.m.","Feature flags decouple deploy from release: code ships dark and is enabled per cohort, with an instant kill switch."],
+svg:S=>{let o="";const st=[5,25,50,100];o+=S.box(20,110,120,70,"CI build","tests pass","node-blue","1");
+st.forEach((p,i)=>{const x=180+i*130;o+=S.box(x,110,110,70,p+"%","canary","node-gold","2")+S.line([[x-20,145],[x-2,145]],"flow","2");o+=S.box(x,30,110,50,"analysis","","node-vio","3");o+=S.line([[x+55,108],[x+55,82]],"wire","3");});
+o+=S.box(180,220,240,60,"✕ degrade → auto rollback","","node-red","4")+S.box(450,220,350,60,"Feature flags: deploy ≠ release","kill switch","node-teal","5");
+o+=S.line("M255,180 C250,200 260,210 270,218","flow flow-red","4");
+return S.svg(820,300,o,"Progressive delivery: traffic steps with automated metric analysis and automatic rollback, feature flags separate release");}}},
+{table:{head:["DORA metric","Elite-ish target","Why it matters"],rows:[["Deployment frequency","On demand, many per day","Small changes are less risky"],["Lead time for changes","< 1 day","Fast feedback"],["Change failure rate","Low (e.g. < 15%)","Quality of releases"],["Time to restore service","< 1 hour","Resilience and response"]]}},
+{cards:[{h:"What counts as toil",c:"red",li:["Manual, repetitive, automatable","Grows linearly with service size","No lasting value","Examples: manual cert renewals, restarting stuck jobs, hand-run deploys","Google's guideline: keep toil under 50% of SRE time"]},{h:"Capacity planning",c:"blue",li:["Forecast from organic growth + launches + seasonality","Load test to find the breaking point per instance","Keep headroom (N+1 / N+2, AZ loss)","Autoscaling handles minutes; planning handles months"]},{h:"Load testing tools",c:"teal",p:"k6, Locust, Gatling, JMeter. Test realistic journeys with production-like data, and watch saturation signals, not just response times."}]}
+],
+remember:["Progressive delivery with automated analysis and rollback.","Feature flags separate deploy from release.","Measure and reduce toil; plan capacity with headroom."],
+traps:["Load testing only the homepage.","Accepting manual toil as \"just part of the job\"."],
+qc:[{q:"Which is toil?",o:["Designing a new architecture","Manually restarting the same stuck job every morning","Writing a postmortem","Mentoring"],a:1,e:"Manual, repetitive, automatable."},{q:"What do feature flags give you?",o:["Faster CPUs","Release features independently of deploys, with a kill switch","Lower storage","Encryption"],a:1,e:"Deploy dark, release gradually."}]}
+],
+
+conceptCats:{slo:"SLOs",met:"Metrics",obs:"Logs & traces",alert:"Alerting",inc:"Incidents",res:"Resilience",cap:"Capacity & delivery"},
+concepts:[
+["SLI","slo","A measured indicator of service level.","good requests / valid requests"],
+["SLO","slo","Target for an SLI over a window.","99.9% over 30 days"],
+["SLA","slo","Contract with penalties; looser than SLO.",""],
+["Error budget","slo","Allowed unreliability: 100% − SLO.",""],
+["Error budget policy","slo","Agreed actions when the budget is spent.",""],
+["Burn rate","slo","How fast the budget is consumed relative to plan.","error ratio ÷ (1 − SLO)"],
+["Golden signals","met","Latency, traffic, errors, saturation.",""],
+["RED / USE","met","Rate-errors-duration / utilisation-saturation-errors.",""],
+["Prometheus","met","Pull-based metrics system with PromQL.",""],
+["Counter / gauge / histogram","met","Metric types.",""],
+["rate()","met","Per-second increase of a counter.","rate(x_total[5m])"],
+["histogram_quantile","met","Percentiles from histogram buckets.",""],
+["Cardinality","met","Number of unique time series.",""],
+["Recording rule","met","Precomputed query stored as a new series.",""],
+["Grafana","met","Dashboards over many data sources.",""],
+["Structured logging","obs","Logs as key-value JSON.",""],
+["Distributed trace / span","obs","Request path across services / one unit of work.",""],
+["Context propagation","obs","Passing trace IDs between services.","traceparent"],
+["OpenTelemetry","obs","Vendor-neutral telemetry SDKs and Collector.",""],
+["Tail sampling","obs","Choose traces to keep after they complete.",""],
+["Exemplar","obs","Link from a metric sample to a trace.",""],
+["Observability","obs","Ability to ask new questions of system behaviour.",""],
+["Symptom-based alerting","alert","Page on user impact, not causes.",""],
+["Multi-window burn-rate alert","alert","Long + short windows for SLO alerts.",""],
+["Alertmanager","alert","Groups, silences and routes Prometheus alerts.",""],
+["Runbook","alert","Step-by-step response guide for an alert.",""],
+["Pager fatigue","alert","Burnout from noisy, unactionable pages.",""],
+["Incident commander","inc","Coordinates response; doesn't debug.",""],
+["Severity (SEV1–3)","inc","Impact-based incident levels.",""],
+["Mitigation","inc","Restoring service before root cause.","rollback, flag off"],
+["Postmortem","inc","Blameless written review with actions.",""],
+["MTTD / MTTR","inc","Mean time to detect / restore.",""],
+["Status page","inc","Public incident communication.",""],
+["Timeout","res","Bound on waiting for a dependency.",""],
+["Exponential backoff + jitter","res","Increasing randomised retry delays.",""],
+["Circuit breaker","res","Fail fast when a dependency is unhealthy.",""],
+["Bulkhead","res","Isolated resource pools per dependency.",""],
+["Load shedding","res","Reject low-priority work under overload.",""],
+["Graceful degradation","res","Reduced functionality instead of outage.",""],
+["Chaos engineering","res","Controlled fault experiments.","Chaos Mesh, AWS FIS"],
+["Toil","cap","Manual, repetitive, automatable operational work.",""],
+["Capacity planning","cap","Forecasting resources for demand.",""],
+["Load testing","cap","Simulated traffic to find limits.","k6, Locust"],
+["Progressive delivery","cap","Gradual rollouts with automated analysis.","Argo Rollouts, Flagger"],
+["Feature flag","cap","Toggle features at runtime.",""],
+["DORA metrics","cap","Deploy frequency, lead time, change failure rate, time to restore.",""]
+],
+
+bank:[
+{d:"slo",q:"Error budget for a 99.95% SLO:",o:["0.5%","0.05%","5%","0.005%"],a:1,e:"100 − 99.95."},
+{d:"slo",q:"Best latency SLI:",o:["Average response time","% of requests faster than 300 ms","Max CPU","Number of servers"],a:1,e:"Threshold-based, user-centred."},
+{d:"slo",q:"Your SLA promises 99.5%. Internal SLO should be:",o:["99%","Tighter, e.g. 99.9%","Equal","None"],a:1,e:"Warning before breaching the contract."},
+{d:"slo",q:"Errors are 1% with a 99.9% SLO. Burn rate?",o:["1×","10×","0.1×","100×"],a:1,e:"1% ÷ 0.1% = 10×."},
+{d:"slo",q:"The budget is healthy late in the month. Reasonable decision?",o:["Freeze all changes","Ship riskier features or experiments","Lower the SLO","Disable alerts"],a:1,e:"Budgets enable velocity."},
+{d:"slo",q:"A service depends on a database with 99.9% availability and no redundancy. A 99.99% SLO is:",o:["Easy","Unrealistic without redundancy","Guaranteed","Irrelevant"],a:1,e:"Critical dependencies cap reliability."},
+{d:"slo",q:"Which is a good SLI for a data pipeline?",o:["CPU","Freshness: % of time data is under 1 hour old","Number of DAGs","Disk"],a:1,e:"Users care about freshness."},
+{d:"obs",q:"Correct PromQL for request rate:",o:["http_requests_total","rate(http_requests_total[5m])","sum(http_requests_total)","avg()"],a:1,e:"Counters need rate."},
+{d:"obs",q:"Prometheus memory explodes after adding a label. Likely label?",o:["method","status_code","request_id","service"],a:2,e:"Unique per request: unbounded cardinality."},
+{d:"obs",q:"Which metric type supports aggregatable percentiles?",o:["Counter","Gauge","Histogram","Summary"],a:2,e:"Summaries can't be aggregated across instances."},
+{d:"obs",q:"USE method applies best to:",o:["User journeys","Resources like CPU, disks, pools","Business KPIs","Logs"],a:1,e:"Utilisation, saturation, errors."},
+{d:"obs",q:"What connects a log line to the request's full path?",o:["Timestamp","trace_id field","Hostname","Log level"],a:1,e:"Correlation via trace context."},
+{d:"obs",q:"OpenTelemetry Collector's role:",o:["Database","Receive, process (sample, enrich) and export telemetry","Dashboard","Pager"],a:1,e:"Vendor-neutral pipeline."},
+{d:"obs",q:"Which TWO improve log usefulness? Choose 2.",o:["Structured JSON fields","Including trace IDs","Logging passwords for debugging","Free-text only"],a:[0,1],e:"Searchable and correlated."},
+{d:"obs",q:"A request is slow across 6 services. Fastest way to find the culprit?",o:["Read every log","Look at the distributed trace waterfall","Restart everything","Add CPU"],a:1,e:"Traces show where time went."},
+{d:"alert",q:"Which alert should page?",o:["CPU 90% with healthy SLIs","SLO fast burn on login","One pod restart","Successful deploy"],a:1,e:"User-impacting and urgent."},
+{d:"alert",q:"Fast-burn page threshold commonly used for a 30-day SLO:",o:["1×","2×","14.4× over 1h (with 5m confirm)","100×"],a:2,e:"2% of budget per hour."},
+{d:"alert",q:"An alert fires nightly and is always ignored. Action?",o:["Keep it","Fix the cause, retune it or delete it","Add more recipients","Mute forever silently"],a:1,e:"Every page must be actionable."},
+{d:"alert",q:"Every paging alert should include:",o:["A joke","Runbook and dashboard links","No context","Only a number"],a:1,e:"Speeds response."},
+{d:"alert",q:"Alertmanager is used to:",o:["Store metrics","Group, deduplicate, silence and route alerts","Draw graphs","Run chaos"],a:1,e:"Alert routing."},
+{d:"inc",q:"First priority during an outage:",o:["Root cause","Mitigate user impact","Write postmortem","Blame"],a:1,e:"Restore service first."},
+{d:"inc",q:"The incident commander's main job:",o:["Write the fix","Coordinate roles, decisions and communication","Deploy code","Leave"],a:1,e:"Keeps the response organised."},
+{d:"inc",q:"Which is a good postmortem action item?",o:["Be more careful","Add automated canary analysis to the checkout deploy pipeline (owner: Priya, due 2027-01-15)","Try harder","Nothing"],a:1,e:"Specific, owned, dated."},
+{d:"inc",q:"MTTR measures:",o:["Time to detect","Time to restore service","Time between failures","Time to write postmortems"],a:1,e:"Mean time to restore/recover."},
+{d:"inc",q:"Why blameless postmortems?",o:["To avoid accountability","People share honestly, revealing systemic fixes","Legal requirement","Faster"],a:1,e:"Learning culture."},
+{d:"inc",q:"A slow dependency is exhausting your web workers. Pattern to isolate it?",o:["Bigger servers only","Bulkheads (separate pools) and timeouts","More retries","Remove monitoring"],a:1,e:"Contain the failure."},
+{d:"inc",q:"Retries should be applied to:",o:["All calls","Idempotent operations with backoff, jitter and caps","Payments without keys","Nothing"],a:1,e:"Safe retries."},
+{d:"inc",q:"Chaos engineering experiments should start:",o:["In production with full blast radius","Small, with a hypothesis, limited blast radius and an abort plan","Without monitoring","Randomly"],a:1,e:"Controlled experiments."},
+{d:"cap",q:"Which is toil?",o:["Building automation","Manually rotating certificates every month","Designing SLOs","Incident review"],a:1,e:"Repetitive manual work."},
+{d:"cap",q:"Progressive delivery automatically rolls back when:",o:["Tests are slow","Canary SLIs degrade versus stable during analysis","It's Friday","Never"],a:1,e:"Metric-driven analysis."},
+{d:"cap",q:"Feature flags allow you to:",o:["Skip testing","Deploy code dark and release to cohorts with a kill switch","Remove monitoring","Encrypt data"],a:1,e:"Decouple deploy from release."},
+{d:"cap",q:"Which TWO are DORA metrics? Choose 2.",o:["Deployment frequency","Change failure rate","Lines of code","Number of meetings"],a:[0,1],e:"Plus lead time and time to restore."},
+{d:"cap",q:"Capacity should include headroom for:",o:["Nothing","Losing an AZ or node plus growth and spikes","Only average load","Office Wi-Fi"],a:1,e:"N+1 and forecasts."},
+{d:"cap",q:"A realistic load test should:",o:["Hit only the homepage","Simulate real user journeys with production-like data and watch saturation","Run once a decade","Skip databases"],a:1,e:"Find real bottlenecks."},
+{d:"cap",q:"Google's guideline for SRE toil:",o:["100% is fine","Keep it below about 50% of time","0% always","Not measured"],a:1,e:"Leave time for engineering."},
+{d:"cap",q:"Autoscaling vs capacity planning:",o:["Same thing","Autoscaling reacts in minutes; planning ensures quotas, budgets and architecture for months ahead","Planning is obsolete","Autoscaling handles everything"],a:1,e:"Both are needed."}
+]
+};
+
+;(G=>{
+G.modules.push({id:"sreinternals",title:"Under the hood: TSDBs, histograms, burn-rate maths and queueing",short:"SRE internals",blurb:"Prometheus storage and cardinality, histogram_quantile, multiwindow burn rates, trace context, Little's law.",
+lede:"Good SREs can say why a dashboard query is slow, why p99 from averaged percentiles is wrong, exactly which burn rate should page, and why latency explodes at 85% utilisation. These are mechanics, not opinions.",
+tags:["TSDB head block","WAL","cardinality","histogram buckets","histogram_quantile","burn rate 14.4×","traceparent","tail sampling","Little's law","utilisation knee"],
+analogy:{icon:"🚦",t:"A motorway at rush hour",p:"At 50% capacity cars flow freely; at 90% one tap on the brakes causes a jam miles long. Queues behave the same: latency grows non-linearly as utilisation approaches 100%."},
+blocks:[
+{fig:{t:"How Prometheus stores a metric",sub:"http_requests_total{service=\"checkout\",code=\"500\",pod=\"…\"}",steps:["Each unique combination of metric name + labels is a separate time series. Add a pod label with 300 pods × 20 endpoints × 5 codes and you have 30,000 series — that's cardinality.","Scrapes append samples to the in-memory head block and the write-ahead log (for crash recovery).","Samples are compressed into chunks (delta-of-delta timestamps, XOR floats: ~1–2 bytes per sample).","Every 2 hours the head is cut into an immutable block on disk with an inverted index (label → series); blocks are compacted into larger ones over time.","Queries look up series via the index, then decompress chunks. High cardinality = more memory and slower queries; long-term storage goes to Thanos/Mimir/managed services."],
+svg:S=>S.svg(820,300,
+S.box(20,30,190,80,"scrape /metrics","every 15–30 s","node-ghost","2")+
+S.box(240,30,190,80,"head block (RAM)","+ WAL on disk","node-acc","2 3")+
+S.box(460,30,160,80,"chunks","Δ-of-Δ · XOR\n~1–2 B/sample","node-gold","3")+
+S.box(650,30,150,80,"2 h blocks","index · compaction","node-blue","4")+
+S.box(20,150,400,80,"series = name + unique label set\n300 pods × 20 routes × 5 codes = 30,000","","node-red","1")+
+S.box(450,150,350,80,"query: index lookup → decompress chunks","cardinality drives RAM + latency","node-vio","5")+
+S.line([[210,70],[238,70]],"flow","2")+S.line([[430,70],[458,70]],"flow flow-gold","3")+S.line([[620,70],[648,70]],"flow","4")+S.line("M725,110 L725,148","flow flow-vio","5"),
+"Prometheus scrapes into a head block with WAL, compresses chunks, cuts 2-hour blocks with an index; cardinality drives cost")}},
+{table:{head:["Burn-rate alert (30-day, 99.9% SLO)","Long window","Short window","Budget spent when it fires","Action"],rows:[["14.4×","1 h","5 m","2%","Page"],["6×","6 h","30 m","5%","Page"],["3×","1 d","2 h","10%","Ticket"],["1×","3 d","6 h","10%","Ticket"]]}},
+{table:{head:["Mechanic","Detail","Gotcha"],rows:[["Histogram","Cumulative bucket counters (le=\"0.1\", \"0.25\"…) aggregatable across pods","Quantiles are interpolated within buckets — choose buckets around your SLO threshold"],["Summary","Client-computed quantiles","Cannot be aggregated across instances (averaging p99s is wrong)"],["Native/exponential histograms","Prometheus native histograms, OTel exponential buckets: automatic high-resolution buckets","Far better accuracy for the cost"],["rate()","Per-second average over a window; handles counter resets","Window ≥ 4× scrape interval"],["traceparent","W3C header 00-<32-hex trace id>-<16-hex span id>-<flags>","Every hop must propagate it or traces break"],["Head vs tail sampling","Head: decide at the start (cheap). Tail: decide after the trace completes (keep errors/slow)","Tail sampling needs a collector that buffers whole traces"]]}},
+{code:{t:"PromQL you should be able to write",lang:"promql",src:"# p99 latency across all pods (aggregate buckets first, then quantile)\nhistogram_quantile(0.99, sum by (le) (rate(http_request_duration_seconds_bucket{service=\"checkout\"}[5m])))\n\n# error ratio SLI\nsum(rate(http_requests_total{service=\"checkout\",code=~\"5..\"}[5m]))\n  / sum(rate(http_requests_total{service=\"checkout\"}[5m]))\n\n# fast-burn page: 14.4x over 1h AND 5m for a 99.9% SLO\n(  job:slo_errors:ratio_rate1h > (14.4 * 0.001)\n and job:slo_errors:ratio_rate5m > (14.4 * 0.001) )\n\n# find cardinality offenders\ntopk(10, count by (__name__) ({__name__=~\".+\"}))"}},
+{fig:{t:"Queueing: why latency explodes near 100%",sub:"M/M/1 intuition: wait ∝ ρ / (1 − ρ)",steps:["Little's law: items in system L = arrival rate λ × time in system W. 200 req/s × 0.25 s = 50 requests in flight — size pools and limits from this.","At utilisation ρ = 50%, queueing roughly doubles service time; at 80% it's ~5×; at 90% ~10×; at 95% ~20×.","Variance makes it worse: bursty arrivals and variable service times push the knee lower.","So target 60–75% utilisation for latency-sensitive tiers, and shed or queue load explicitly beyond that."],
+svg:S=>{let p="M60,250";for(let i=0;i<=19;i++){const r=i*0.05;const y=250-Math.min(200,10*(1/(1-r)));p+=` L${60+r*600},${y.toFixed(1)}`;}
+return S.svg(820,290,S.box(20,20,300,60,"L = λ × W","200/s × 0.25 s = 50 in flight","node-blue","1")+S.raw(`<path d="${p}" fill="none" stroke="var(--accent)" stroke-width="3"/>`,"2 3")+S.line("M60,250 L700,250","wire","2",true)+S.txt(380,275,"utilisation ρ → 95%","t-s t-mut","middle")+S.box(560,60,240,60,"knee ≈ 80–90%","target 60–75%","node-red","3 4"),"Little's law and a latency curve rising sharply as utilisation approaches 100%");}}}
+],
+remember:["Cardinality = unique label combinations; it drives Prometheus memory and cost.","Aggregate histogram buckets, then histogram_quantile; never average percentiles.","Multiwindow burn rates: 14.4× (1h/5m) and 6× (6h/30m) page; latency explodes past ~80% utilisation."],
+traps:["Adding user_id or request_id as a metric label.","Alerting on raw error rate thresholds instead of SLO burn."],
+qc:[{q:"Why is avg(p99 per pod) not the service's p99?",o:["Rounding","Percentiles don't average; aggregate histogram buckets then compute the quantile","Scrape interval","It is the same"],a:1,e:"Use histograms."},{q:"A 14.4× burn rate on a 30-day budget sustained for 1 hour consumes:",o:["0.1%","2%","14.4%","50%"],a:1,e:"14.4 × 1/720 of the window ≈ 2%."}]});
+G.concepts.push(
+["Cardinality","met","Number of unique label combinations (series).",""],
+["Head block / WAL","met","In-memory recent data plus write-ahead log.",""],
+["Gorilla compression","met","Delta-of-delta timestamps and XOR values.",""],
+["Histogram buckets","met","Cumulative counters per latency bound.",""],
+["histogram_quantile","met","Estimates quantiles from bucket rates.",""],
+["Native histograms","met","Automatic exponential buckets.",""],
+["Recording rules","met","Precomputed PromQL series for speed.",""],
+["Multiwindow burn rate","alert","Long and short windows must both exceed the threshold.",""],
+["W3C traceparent","obs","Header carrying trace and span IDs.",""],
+["Tail sampling","obs","Keep traces after seeing their outcome.",""],
+["Exemplars","obs","Trace IDs attached to metric samples.",""],
+["Little's law","cap","L = λW.",""],
+["Utilisation knee","cap","Latency rises sharply near full utilisation.",""],
+["Load shedding","res","Rejecting excess work early to stay healthy.",""],
+["Retry budget","res","Cap retries as a % of requests to avoid storms.",""]
+);
+G.domains.internals="Under the hood";
+G.bank.push(
+{d:"internals",q:"Adding a customer_id label to a request counter with 2M customers will mainly:",o:["Improve dashboards","Explode cardinality and memory usage","Reduce scrape time","Nothing"],a:1,e:"Put high-cardinality data in logs/traces."},
+{d:"internals",q:"Which is aggregatable across 50 pods to compute a fleet p99?",o:["Summary quantiles","Histogram buckets","Gauge averages","Log lines"],a:1,e:"Sum bucket rates, then histogram_quantile."},
+{d:"internals",q:"Why require both a 1h and 5m window for a fast-burn alert?",o:["Cost","Long window gives significance; short window makes it reset quickly once fixed","PromQL rule","Compliance"],a:1,e:"Precision plus fast reset."},
+{d:"internals",q:"At 200 req/s and 0.5 s mean latency, how many requests are in flight?",o:["40","100","400","200"],a:1,e:"Little's law: 200 × 0.5."},
+{d:"internals",q:"Tail-based sampling lets you:",o:["Sample before a request starts","Keep all error and slow traces while dropping most normal ones","Avoid collectors","Skip propagation"],a:1,e:"Decision happens after the trace completes."},
+{d:"internals",q:"Why do latency-sensitive services target ~60–75% CPU rather than 95%?",o:["Licensing","Queueing delay grows non-linearly near saturation","Electricity","Kubernetes limits"],a:1,e:"The utilisation knee."}
+);
+})(window.GUIDE);
+
+;// Beginner layer helpers. build.js puts this in front of content/basics/<name>.js.
+// fig(title, sub, text): diagram from text. Lines:
+//   id col,row[,span][:steps] Title | sub | colour      box (colour: b t v g r a x, empty = plain)
+//   a>b steps label | colour                            arrow (a-b: line without arrow)
+//   [c0,r0,c1,r1][:steps] Label | colour                zone around cells
+//   1. text                                             explanation of step 1
+// sq(title, sub, text): sequence diagram. First line: "Name|sub ; Name|sub". Then "0>1 step text | colour" or "0! step note".
+// words("Term: meaning\n…"): plain-words list.   Problems go to window.__W and fail the build.
+window.__B=(G=>{
+const W=window.__W=window.__W||[],warn=(t,m)=>W.push(`"${t}": ${m}`);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const CL={b:"node-blue",t:"node-teal",v:"node-vio",g:"node-gold",r:"node-red",a:"node-acc",x:"node-ghost"},FL={b:"flow flow-blue",t:"flow flow-teal",v:"flow flow-vio",g:"flow flow-gold",r:"flow flow-red",w:"wire"},ZN={b:"zn-blue",t:"zn-teal",v:"zn-vio",g:"zn-gold",r:"zn-red",x:"zn-gray"};
+const wrap=(t,n)=>{const o=[];String(t).split(/\s+/).forEach(w=>{const l=o[o.length-1];if(l!==undefined&&(l+" "+w).length<=n)o[o.length-1]=l+" "+w;else o.push(w);});return o;};
+const lines=s=>s.split("\n").map(x=>x.trim()).filter(Boolean);
+const stepsOf=L=>L.filter(x=>/^\d+\.\s/.test(x)).map(x=>x.replace(/^\d+\.\s+/,""));
+const bits=s=>s.split("|").map(x=>x.trim());
+const fig=(t,sub,src)=>{const L=lines(src),steps=stepsOf(L),N={},E=[],Z=[];
+for(const l of L){let m;if(/^\d+\.\s/.test(l))continue;
+if(m=l.match(/^(\w+)([>-])(\w+)(?:\s+([\d,]+))?(?:\s+(.*))?$/)){const p=bits(m[5]||"");let lb=p[0],c=p[1];if(/^\|/.test(lb)){c=lb.slice(1).trim();lb="";}E.push({a:m[1],b:m[3],arrow:m[2]===">",s:m[4]?m[4].split(","):[],label:lb,c:c||""});continue;}
+if(m=l.match(/^\[(\d+),(\d+),(\d+),(\d+)\](?::([\d,]+))?\s*(.*)$/)){const p=bits(m[6]);Z.push({c0:+m[1],r0:+m[2],c1:+m[3],r1:+m[4],s:m[5]?m[5].split(","):null,label:p[0],c:p[1]||"b"});continue;}
+if(m=l.match(/^(\w+)\s+(\d+),(\d+)(?:,(\d+))?(?::([\d,]+))?\s+(.*)$/)){const p=bits(m[6]);N[m[1]]={id:m[1],c:+m[2],r:+m[3],n:+(m[4]||1),s:m[5]?m[5].split(","):[],t:p[0],sub:p[1]||"",k:p[2]||""};continue;}
+warn(t,"can't read line: "+l);}
+E.forEach(e=>{if(!N[e.a]||!N[e.b])warn(t,`unknown box in ${e.a}>${e.b}`);});
+return{fig:{t,sub,steps,svg:S=>{const V=Object.values(N),all=steps.map((_,i)=>String(i+1)),cols=Math.max(...V.map(n=>n.c+n.n)),rows=Math.max(...V.map(n=>n.r))+1;
+const tag=s=>{const u=[...new Set(s)];return(u.length?u:all).join(" ");};
+V.forEach(n=>{n.st=tag([...n.s,...E.filter(e=>e.a===n.id||e.b===n.id).flatMap(e=>e.s)]);});
+// column gap: wide enough for the longest word in a side-by-side label
+const lw=ls=>Math.max(...ls.map(x=>x.length))*6.1+12;
+const hor=E.filter(e=>N[e.a].r===N[e.b].r&&(N[e.a].c+N[e.a].n===N[e.b].c||N[e.b].c+N[e.b].n===N[e.a].c));
+let gx=Z.length?40:34;const minW=cols>5?88:100,maxG=cols>1?(790-cols*minW)/(cols-1):0;
+for(const e of hor){if(!e.label)continue;let n=Math.max(...e.label.split(/\s+/).map(w=>w.length)),best=null;for(let k=n;k<=26;k++){const ls=wrap(e.label,k),g=lw(ls)+(e.s.length===1?18:0)+16;if(g<=maxG&&(!best||ls.length<best.ls.length))best={ls,g};}
+if(!best){const ls=wrap(e.label,n);best={ls,g:lw(ls)+16};if(best.g>maxG+6)warn(t,`label "${e.label}" too wide for the gap`);}e.ls=best.ls;gx=Math.max(gx,Math.min(best.g,maxG));}
+let w=cols>1?(790-(cols-1)*gx)/cols:360;if(cols>1&&w>250){w=250;gx=(790-cols*w)/(cols-1);}const x0=cols>1?15:(820-w)/2;
+V.forEach(n=>{n.w=w*n.n+gx*(n.n-1);n.x=x0+n.c*(w+gx);n.tl=wrap(n.t,Math.floor((n.w-12)/8));n.sl=n.sub?wrap(n.sub,Math.floor((n.w-12)/6.2)):[];n.h0=n.tl.length*16+n.sl.length*14.5+20;if(n.tl.some(l=>l.length*7.9>n.w-4)||n.sl.some(l=>l.length*6.1>n.w-4))warn(t,`text too wide in box "${n.t}"`);});
+const rh=[],gy=[];for(let r=0;r<rows;r++)rh[r]=Math.max(54,...V.filter(n=>n.r===r).map(n=>n.h0));
+E.forEach(e=>{const A=N[e.a],B=N[e.b];e.same=A.r===B.r;e.adj=hor.includes(e);if(!e.adj)e.ls=e.label?wrap(e.label,26):[];});
+for(let r=0;r<rows;r++){let g=Z.length?46:34;E.forEach(e=>{const A=N[e.a],B=N[e.b],lo=Math.min(A.r,B.r);if(!e.same&&lo===r)g=Math.max(g,e.ls.length?e.ls.length*14+34:38);if(e.same&&!e.adj&&A.r===r)g=Math.max(g,e.ls.length*14+36);});if(Z.some(z=>z.r1===r)&&Z.some(z=>z.r0===r+1))g=Math.max(g,62);gy[r]=g;}
+const top=Z.some(z=>z.r0===0)?34:14,ys=[];let y=top;for(let r=0;r<rows;r++){ys[r]=y;y+=rh[r]+gy[r];}
+const lastArc=E.some(e=>e.same&&!e.adj&&N[e.a].r===rows-1),H=y-gy[rows-1]+(lastArc?gy[rows-1]:Z.some(z=>z.r1===rows-1)?22:14);
+V.forEach(n=>{n.h=rh[n.r];n.y=ys[n.r];});
+// spread arrows along each box side
+const side={};const put=(n,sd,e,end,key)=>{(side[n.id+sd]=side[n.id+sd]||[]).push({e,end,key});};
+E.forEach((e,i)=>{const A=N[e.a],B=N[e.b];if(e.same){if(e.adj){const r=A.c<B.c;put(A,r?"R":"L",e,"p",B.y*1e3+i);put(B,r?"L":"R",e,"q",A.y*1e3+i);}else{put(A,"B",e,"p",B.x*1e3+i);put(B,"B",e,"q",A.x*1e3+i);}}
+else if(A.c===B.c&&A.n===B.n&&Math.abs(A.r-B.r)>1&&V.some(n=>n.c<=A.c&&n.c+n.n>A.c&&n.r>Math.min(A.r,B.r)&&n.r<Math.max(A.r,B.r))){e.loop=1;const sd=A.c+A.n===cols&&cols>1?"L":"R";e.sd=sd;put(A,sd,e,"p",B.y*1e3+i);put(B,sd,e,"q",A.y*1e3+i);}
+else{const d=B.r>A.r;put(A,d?"B":"T",e,"p",(B.x+B.w/2)*1e3+i);put(B,d?"T":"B",e,"q",(A.x+A.w/2)*1e3+i);}});
+Object.entries(side).forEach(([k,l])=>{const n=N[k.slice(0,-1)],sd=k.slice(-1);l.sort((a,b)=>a.key-b.key).forEach((o,i)=>{const f=(i+1)/(l.length+1);let px,py;if(sd==="R"||sd==="L"){px=sd==="R"?n.x+n.w:n.x;py=n.y+n.h*f;}else{px=n.x+n.w*f;py=sd==="B"?n.y+n.h:n.y;
+if(l.length===1){const m=N[o.e.a===n.id?o.e.b:o.e.a];const lo=Math.max(n.x+14,m.x+14),hi=Math.min(n.x+n.w-14,m.x+m.w-14);if(n.n!==m.n&&lo<hi)px=Math.max(lo,Math.min(hi,m.n<n.n?m.x+m.w/2:px));}}
+o.e[o.end]=[px,py,sd];});});
+const labs=[];let o="",lab="";
+Z.forEach(z=>{const a=x0+z.c0*(w+gx)-11,b=x0+z.c1*(w+gx)+w+11,yy=ys[z.r0]-19,hh=ys[z.r1]+rh[z.r1]+11-yy;const ins=V.filter(n=>n.c>=z.c0&&n.c<=z.c1&&n.r>=z.r0&&n.r<=z.r1);o+=S.zone(Math.max(3,a),yy,Math.min(817,b)-Math.max(3,a),hh,z.label,ZN[z.c]||"zn-blue",tag(z.s||ins.flatMap(n=>n.st.split(" "))));});
+let arrows="";
+E.forEach(e=>{const[p,q]=[e.p,e.q],g=3;let d,at;const st=tag(e.s);
+if(e.same&&!e.adj){const by=p[1]+gy[N[e.a].r]-12;d=`M${p[0]},${p[1]} C${p[0]},${by+6} ${q[0]},${by+6} ${q[0]},${q[1]+g}`;at=f=>[(1-f)**3*p[0]+3*(1-f)**2*f*p[0]+3*(1-f)*f*f*q[0]+f**3*q[0],(1-f)**3*p[1]+3*(1-f)**2*f*(by+6)+3*(1-f)*f*f*(by+6)+f**3*q[1]];}
+else if(e.loop){const k=(e.sd==="R"?1:-1)*Math.min(gx*1.1,60);d=`M${p[0]},${p[1]} C${p[0]+k},${p[1]} ${q[0]+k},${q[1]} ${q[0]+(k>0?g:-g)},${q[1]}`;at=f=>[(1-f)**3*p[0]+3*(1-f)**2*f*(p[0]+k)+3*(1-f)*f*f*(q[0]+k)+f**3*q[0],(1-f)**3*p[1]+3*(1-f)**2*f*p[1]+3*(1-f)*f*f*q[1]+f**3*q[1]];}
+else{const D=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/D,(q[1]-p[1])/D];d=[[p[0],p[1]],[q[0]-u[0]*g,q[1]-u[1]*g]];at=f=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];}
+arrows+=S.line(d,FL[e.c]||"flow",st,!e.arrow);
+for(let f=.04;f<.97;f+=.04){const[x,yy]=at(f),hit=V.find(n=>n.id!==e.a&&n.id!==e.b&&x>n.x-1&&x<n.x+n.w+1&&yy>n.y-1&&yy<n.y+n.h+1);if(hit){warn(t,`arrow ${e.a}>${e.b} crosses box ${hit.id}`);break;}}
+const num=e.s.length===1?e.s[0]:"";if(!e.ls)e.ls=[];if(!e.ls.length&&!num)return;
+const bw=(e.ls.length?lw(e.ls):0)+(num?18:0),bh=Math.max(17,e.ls.length*14+4);let pos=null,bad=1e9;
+for(const f of[.5,.42,.58,.34,.66,.26,.74,.2,.8]){const c=at(f);const r=[c[0]-bw/2,c[1]-bh/2,bw,bh];const ov=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));const z=labs.reduce((s,l)=>s+ov(r,l)*3,0)+V.reduce((s,n)=>s+ov(r,[n.x,n.y,n.w,n.h]),0)+(r[0]<2||r[0]+bw>818?500:0);if(z<bad){bad=z;pos=r;}if(!z)break;}
+if(bad>60&&e.ls.length)warn(t,`label "${e.label}" overlaps (${Math.round(bad)})`);labs.push(pos);
+const lx=pos[0]+(num?18:0),lwid=lw(e.ls.length?e.ls:[""]);
+lab+=S.raw((num?`<circle cx="${pos[0]+8.5}" cy="${pos[1]+bh/2}" r="8.5" class="nbadge"/><text x="${pos[0]+8.5}" y="${pos[1]+bh/2+3.7}" text-anchor="middle" class="nbt">${num}</text>`:"")+(e.ls.length?`<rect x="${lx}" y="${pos[1]}" width="${lwid}" height="${bh}" rx="5" class="lchip"/>`+e.ls.map((x,i)=>`<text x="${lx+lwid/2}" y="${pos[1]+13+i*14}" text-anchor="middle" class="ltxt" style="font-size:11.5px">${esc(x)}</text>`).join(""):""),st);});
+o+=arrows;V.forEach(n=>{const tot=n.tl.length*16+n.sl.length*14.5;let ty=n.y+n.h/2-tot/2+12.5;const cx=n.x+n.w/2;o+=S.raw(`<rect x="${n.x.toFixed(1)}" y="${n.y}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9" class="${CL[n.k]||"node"}"/>`+n.tl.map(l=>{const r=`<text x="${cx.toFixed(1)}" y="${ty}" text-anchor="middle" class="t-m">${esc(l)}</text>`;ty+=16;return r;}).join("")+n.sl.map(l=>{const r=`<text x="${cx.toFixed(1)}" y="${ty-.5}" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">${esc(l)}</text>`;ty+=14.5;return r;}).join(""),n.st);});
+return S.svg(820,Math.ceil(H),o+lab,t+". "+sub);}}};};
+const sq=(t,sub,src)=>{const L=lines(src),steps=stepsOf(L),act=L[0].split(" ; "),ms=[];
+for(const l of L.slice(1)){let m;if(/^\d+\.\s/.test(l))continue;if(m=l.match(/^(\d)(?:>(\d)|!)\s+(\d+)\s+(.*)$/)){const p=bits(m[4]);ms.push({a:+m[1],b:m[2]===undefined?+m[1]:+m[2],s:m[3],t:p[0],c:p[1]||""});}else warn(t,"can't read line: "+l);}
+if(!ms.length||!steps.length)warn(t,"sequence diagram has no messages or steps");
+return{fig:{t,sub,steps,svg:S=>{const n=act.length,X=i=>820/n*(i+.5),bw=Math.min(190,820/n-12),H=82+ms.length*44,st=i=>[...new Set(ms.filter(m=>m.a===i||m.b===i).map(m=>m.s))].join(" ")||steps.map((_,k)=>k+1).join(" ");
+return S.svg(820,H,act.map((_,i)=>S.line([[X(i),56],[X(i),H-8]],"wire",st(i),true)).join("")+act.map((a,i)=>{const p=a.split("|");if(p[0].length*7.9>bw||(p[1]||"").length*6.1>bw)warn(t,"actor too wide: "+a);return S.raw(`<rect x="${X(i)-bw/2}" y="8" width="${bw}" height="48" rx="9" class="${["node-blue","node-acc","node-teal","node-vio","node-gold"][i%5]}"/><text x="${X(i)}" y="${p[1]?28:37}" text-anchor="middle" class="t-m">${esc(p[0])}</text>`+(p[1]?`<text x="${X(i)}" y="45" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">${esc(p[1])}</text>`:""),st(i));}).join("")+
+ms.map((m,k)=>{const y=100+k*44,tw=m.t.length*6.5;if(m.a===m.b){const w=tw+22,cx=Math.max(w/2+4,Math.min(816-w/2,X(m.a)));if(w>810)warn(t,"note too long: "+m.t);return S.raw(`<rect x="${cx-w/2}" y="${y-18}" width="${w}" height="26" rx="7" class="node-gold"/><text x="${cx}" y="${y}" class="t-xs" text-anchor="middle" style="font-size:12.5px">${esc(m.t)}</text>`,m.s);}
+const d=m.b>m.a?1:-1,x1=X(m.a),x2=X(m.b);if(tw>Math.abs(x2-x1)-26)warn(t,`message too long: ${m.t}`);return S.line([[x1+d*3,y],[x2-d*3,y]],FL[m.c]||(d<0?"flow flow-teal":"flow"),m.s)+S.raw(`<text x="${(x1+x2)/2+d*6}" y="${y-7}" class="t-xs" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round;font-size:12.5px">${esc(m.t)}</text>`,m.s)+S.num(x1+d*3,y,m.s,m.s);}).join(""),t+". "+sub);}}};};
+const known=new Set(G.concepts.map(c=>c[0].toLowerCase().replace(/ \(.*/,"")));
+const words=(cat,src)=>{const d=lines(src).map(l=>{const i=l.indexOf(": ");if(i<0)warn("words","no colon: "+l);return[l.slice(0,i),l.slice(i+2)];});d.forEach(([a,b])=>{const k=a.toLowerCase();if(!known.has(k)){known.add(k);G.concepts.push([a,cat,b,""]);}});return[{h:"In plain words"},{decoder:d}];};
+const M=id=>{const m=G.modules.find(x=>x.id===id);if(!m)throw Error("no module "+id);return m;};
+return{fig,sq,words,M,
+ // mod(after, cat, module, words, ...blocks): a whole new module behind module `after`
+ mod:(after,cat,m,w,...blocks)=>{const a=G.modules,i=a.findIndex(x=>x.id===after);if(i<0)throw Error("no module "+after);if(a.some(x=>x.id===m.id))throw Error("module exists "+m.id);a.splice(i+1,0,{...m,blocks:[...words(cat,w),...blocks]});},
+ // terms(cat, text): glossary entries only
+ terms:(cat,src)=>{words(cat,src);},
+ // lab(module, rows, ...blocks): hands-on lab, the last module. Rows: [do, see, understand]
+ lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],analogy:{icon:"🛠️",t:"Learning to swim",p:"You can read every book about swimming and still go under. This lab is the pool: small steps, shallow water first."},...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
+ table:(head,...rows)=>({table:{head,rows}}),code:(t,lang,src)=>({code:{t,lang,src}}),cards:(...c)=>({cards:c.map(([h,c,...li])=>({h,c,li}))}),
+ // zero(cat, module, words, ...blocks): the "Start from zero" module, placed right after the overview
+ zero:(cat,m,w,...blocks)=>{G.modules.splice(1,0,{id:"zero",short:"Start from zero",...m,blocks:[...words(cat,w),...blocks]});},
+ // add(id, cat, words, ...blocks): plain words and beginner diagrams at the start of an existing module
+ add:(id,cat,w,...blocks)=>{M(id).blocks.unshift(...words(cat,w),...blocks);},
+ // map(...blocks): big picture on the overview, plus the "New to this?" card
+ map:(...blocks)=>{const b=G.modules[0].blocks,i=b.findIndex(x=>x.facts)+1;b.splice(i,0,...blocks,{cards:[{h:"New to this?",c:"accent",li:["Begin with <b>Start from zero</b>. It needs no background","Each module opens with <b>In plain words</b>: read that list first","On a diagram, press <b>Next ›</b> and follow the numbers","Skip the internals modules on your first read"]}]});},
+ ask:(d,q,o,a,e)=>G.bank.push({d,q,o,a,e})};
+})(window.GUIDE);
+
+;(B=>{const{fig,sq,words,table,code,cards,zero,add,map,ask}=B;
+map(fig("The whole map on one page","How a service stays reliable, as a circle",`
+u 0,0 Users | open the shop | b
+s 1,0 Service | app, database … | t
+m 2,0 Metrics, logs, traces | what's happening inside? | v
+g 3,0 Goal (SLO) | 99.9% of requests are fine | g
+a 3,1 Alert | only if users notice it | r
+i 2,1 Incident | repair first, then explain | r
+p 1,1 Review | what do we learn? | a
+f 0,1 Improve | automate, test, plan ahead | t
+u>s 1
+s>m 2 | v
+m>g 3 | g
+g>a 4 | r
+a>i 4 | r
+i>p 5
+p>f 5
+f>s 6 | t
+1. Users want to buy something. Nothing else matters to them.
+2. The service reports all the time how it's doing.
+3. You compare that with a <b>goal</b> that you agreed on before.
+4. If the goal is in danger, someone is woken up. Otherwise nobody is.
+5. After the repair, the team looks at the causes without blaming anyone.
+6. The result is a service that's a bit better than before. Then it starts again.`));
+zero("slo",{title:"Start from zero: what does \"reliable\" mean?",blurb:"Running software, measuring it, and why 100% is the wrong goal.",
+lede:"Writing a program is one thing. Keeping it running day and night for a million people is another. Here you'll learn what can go wrong, how to measure whether things are going well, and what the nines in \"99.9%\" mean.",
+tags:["availability","monitoring","on call","nines"],
+analogy:{icon:"🚆",t:"A railway",p:"Nobody expects every train to be on time. But \"95 of 100 are on time\" is a clear goal. The railway measures it (<b>SLI</b>), sets a goal (<b>SLO</b>) and knows how many delays are still all right this month (<b>error budget</b>). If too many are used up, the new timetable waits and the tracks get repaired."},
+remember:["Measure what the user notices, not what the machine feels.","100% is the wrong goal. It's too expensive, and then nothing may ever change.","Repair first, look for the cause afterwards."],
+traps:["An alert for every little thing. Soon nobody looks any more.","Believing that all is well because the server is running. Perhaps nobody can pay."],
+qc:[{q:"The processor is at 90%, but all pages are fast. Should someone be woken up?",o:["Yes, always","No, users don't notice anything. It can wait until morning","Yes, and switch off the server","Only on weekends"],a:1,e:"Wake people only for what hurts users or soon will."},{q:"About how long may a service with 99.9% be down in 30 days?",o:["43 seconds","43 minutes","7 hours","3 days"],a:1,e:"30 × 24 × 60 = 43,200 minutes, and 0.1% of that is 43.2."}]},`
+Service: A program that runs all the time and that others rely on.
+Production: The real thing, with real users.
+Availability: The share of the time, or of requests, in which it works.
+Monitoring: Measuring all the time how the service is doing.
+Incident: Something is broken and users notice it.
+On call: You're the one who's called when something happens.
+SRE: Site reliability engineering: running services with the tools of software development.`,
+fig("What do the nines mean?","How long may it be down?",`
+a 0,0:1 99% | two nines | g
+b 1,0:2 99.9% | three nines | b
+c 2,0:3 99.99% | four nines | v
+d 3,0:4 99.999% | five nines | r
+a1 0,1:1 7.2 hours a month | a small internal tool | g
+b1 1,1:2 43 minutes a month | a normal online shop | b
+c1 2,1:3 4.3 minutes a month | payments | v
+d1 3,1:4 26 seconds a month | emergency calls | r
+a2 0,2:1 One server | | x
+b2 1,2:2 Two or more, automatic switch | | x
+c2 2,2:3 Several data centres | no human is fast enough | x
+d2 3,2:4 Several regions | very expensive | x
+a-a1 1 | w
+a1-a2 1 | w
+b-b1 2 | w
+b1-b2 2 | w
+c-c1 3 | w
+c1-c2 3 | w
+d-d1 4 | w
+d1-d2 4 | w
+1. 99% sounds good, but it's a whole working day per month.
+2. 99.9% is a common goal. You have time to get up and repair something.
+3. In 4 minutes nobody has even opened a laptop. The system must help itself.
+4. Each further nine costs far more than the one before. So choose the goal that your users really need.`),
+fig("From failure to quiet","A night at a shop",`
+a 0,0 3:02 Payments fail | 1 in 10 | r
+b 1,0 3:05 Alert | wakes the one on call | g
+c 2,0 3:12 Look | what changed? | b
+d 3,0 3:15 Found | an update at 3:00 | v
+e 3,1 3:17 Roll back | to the old version | a
+f 2,1 3:20 Works again | users can pay | t
+g 1,1 Next day: review | why did no test notice it? | v
+h 0,1 New test | doesn't happen again | t
+a>b 1 | r
+b>c 2
+c>d 3
+d>e 4
+e>f 4 | t
+f>g 5
+g>h 5 | t
+1. The alert comes from the <b>user's point of view</b>: payments are failing.
+2. The person on call opens the dashboards.
+3. The first question is always: <b>what has changed?</b> Very often it was an update.
+4. They don't search for the mistake now. They go back to the old version, and it works again after 18 minutes.
+5. The next day, rested, the team looks at how that could happen. Not \"who was it?\", but \"how did the system let it through?\"`),
+table(["Number","How to work it out"],["Availability","good requests ÷ all requests"],["Example","999,100 ÷ 1,000,000 = 99.91%"],["Error budget","100% − goal, so 0.1% at 99.9%"],["Budget in requests","0.1% of 1,000,000 = 1,000 may fail"],["Already used","900 of 1,000 = 90%. Now be careful!"]),
+code("Measure something yourself","bash",`# Ask a page 20 times: status and duration
+for i in $(seq 20); do
+  curl -s -o /dev/null -w "%{http_code} %{time_total}\\n" https://example.com
+done | tee times.txt
+
+# How many were fine?
+grep -c '^200' times.txt
+
+# Sorted by duration. The 10th of 20 is about the middle (p50), the 19th is p95
+sort -k2 -n times.txt | awk 'NR==10 || NR==19'`));
+add("slo","slo",`
+SLI: The measured value, such as the share of good requests.
+SLO: The goal for it, such as 99.9% in 30 days.
+SLA: A contract with customers. If it's broken, it costs money.
+Error budget: How many failures are still allowed.
+Window: The period that counts, often the last 30 days.`,
+fig("The error budget decides","Publish something new, or repair?",`
+m 0,0 1,000,000 requests | in 30 days | b
+g 1,0 Goal 99.9% | 1,000 may fail | g
+a 2,0 200 have failed | 80% left | t
+a2 3,0 Go ahead | publish, try things | t
+b 2,1 1,100 have failed | nothing left | r
+b2 3,1 Stop new features | make it more stable first | r
+m>g 1
+g>a 2 | t
+a>a2 2 | t
+g>b 3 | r
+b>b2 3 | r
+1. From the goal follows a number: so many may fail.
+2. If there's a lot left, the team may take risks. Someone who never uses up any budget is too careful.
+3. If it's used up, stability comes first. So developers and operators don't argue. They look at the same number.`));
+add("metrics","met",`
+Metric: A number measured again and again, such as requests per second.
+Counter: Only goes up, like a car's mileage.
+Gauge: Goes up and down, like a thermometer.
+Histogram: Counts how many fell into which range, such as 100 to 200 ms.
+p99: 99% were faster than this, 1% slower.
+Label: A tag on a number, such as country=DE.`,
+fig("Why the average lies","100 requests",`
+a 0,0 98 requests | 100 ms each | t
+b 0,1 2 requests | 5,000 ms each | r
+m 1,0 Average: 198 ms | "looks good" | g
+p 1,1 p50 = 100, p99 = 5,000 | the whole truth | v
+u 2,1 2 in 100 wait 5 seconds | and leave | r
+s 3,1 20 requests per visit | 33% meet a slow one | a
+a>m 1
+b>m 1
+a>p 2
+b>p 2
+p>u 3 | r
+u>s 4
+1. (98 × 100 + 2 × 5,000) ÷ 100 = 198. The average hides the slow ones.
+2. Percentiles show them. p50 is the middle, p99 nearly the slowest.
+3. Behind the 2% are real people.
+4. And a visit has many requests. The chance that all 20 are fast is 0.98²⁰ = 67%. So a third of all visits get a slow one.`));
+add("logstraces","obs",`
+Log: A line of text about one event, with the time.
+Structured log: The same as JSON, so that a computer can search it.
+Trace: The way of one request through all services.
+Span: One part of it, with start and duration.
+Trace ID: The number that holds everything together.`,
+fig("Three tools, three questions","The checkout is slow",`
+m 0,0 Metric | p99 of checkout: 4 s | v
+m2 1,0 "Something is wrong" | since 14:05 | x
+t 0,1 Trace | one slow request | b
+t1 1,1 shop 4,000 ms | the whole | b
+t2 2,1 stock 3,800 ms | here! | r
+t3 3,1 database 3,700 ms | one query | r
+l 0,2 Log | with the same trace ID | g
+l2 1,2,3 14:05:12 trace=7f3a "full scan of table stock, index missing" | | g
+m>m2 1 | v
+t>t1 2 | b
+t1>t2 2
+t2>t3 2
+l>l2 3 | g
+t3-l2 3 | w
+1. The <b>metric</b> tells you <b>that</b> something is wrong, and since when.
+2. The <b>trace</b> tells you <b>where</b>. Most of the time is spent in one query.
+3. The <b>log</b> with the same ID tells you <b>why</b>: an index is missing. The trace ID connects all three.`));
+add("alerting","alert",`
+Alert: A message that something needs attention.
+Page: An alert that wakes someone up.
+Ticket: Can wait until working hours.
+Runbook: A short guide: what to do for this alert.
+Burn rate: How fast the error budget is being used up.
+Alert fatigue: So many alerts that nobody takes them seriously.`,
+fig("Wake someone or not?","Three questions for each alert",`
+a 0,0 Something is unusual | | b
+q1 1,0 Do users notice it? | now or soon | g
+q2 2,0 Must it be now? | not at 9 a.m.? | g
+q3 3,0 Can someone do something? | | g
+n1 1,1 Only a dashboard | | x
+n2 2,1 Ticket | for tomorrow | b
+n3 3,1 Wake someone | with a runbook | r
+n4 0,1 Delete the alert | if nobody ever reacted | x
+a>q1 1
+q1>q2 2 yes
+q2>q3 3 yes
+q3>n3 4 yes | r
+q1>n1 2 no
+q2>n2 3 no | b
+n1-n4 5 | w
+1. Something is different from usual. That alone isn't a reason yet.
+2. If users notice nothing, a chart is enough.
+3. If it can wait, it's a ticket.
+4. Only what's urgent, hurts users and can be changed by a human wakes someone. The alert includes a link to the <b>runbook</b>.
+5. Regularly throw out alerts to which nobody has reacted.`));
+add("incidents","inc",`
+Severity: How bad it is, such as SEV1 for a complete failure.
+Incident commander: Leads, but doesn't repair anything.
+Mitigation: Stop the damage now, even without knowing the cause.
+Rollback: Going back to the last good version.
+Postmortem: The written review afterwards, without blame.
+MTTR: The average time until it works again.`,
+fig("Who does what in an emergency?","Three roles, so that nobody does everything",`
+i 1,0 Incident commander | leads and decides | r
+o 0,1 Operations | looks and repairs | a
+k 1,1 Communication | informs everyone | b
+s 2,1 Scribe | notes time and steps | x
+c 1,2 Status page, customers, boss | every 30 minutes | b
+m 0,2 Mitigate first | roll back, switch off | t
+p 2,2 Timeline | for the review | v
+i>o 1
+i>k 1
+i>s 1
+o>m 2 | t
+k>c 3 | b
+s>p 4 | v
+1. One person leads. They keep the overview and don't touch the keyboard.
+2. Those who repair aren't interrupted with questions. First goal: stop the damage.
+3. Someone regularly says what's known, even if it's "we don't know yet".
+4. Someone writes down what happened and when. The next day nobody remembers exactly. In a small team, one person has several roles.`));
+add("resilience","res",`
+Timeout: Give up waiting after a certain time.
+Retry with backoff: Try again with longer and longer pauses.
+Jitter: A bit of chance in the pauses, so that not everyone comes at once.
+Load shedding: Turn some away so that the rest is served.
+Chaos engineering: Break something on purpose, to see whether it holds.`,
+fig("How retries make everything worse","A service falters for a second",`
+a 0,0 1,000 requests | fail | b
+b 1,0 All try again at once | 1,000 + 1,000 new ones | g
+c 2,0 Overloaded | even more fail | r
+d 3,0 Up to 4 times the load | it can't recover | r
+e 1,1 Wait 1, 2, 4 seconds | backoff | t
+f 2,1 + chance (jitter) | not all at the same time | t
+g 3,1 It recovers | | t
+a>b 1 | r
+b>c 2 | r
+c>d 2 | r
+d>b 2 | r
+a>e 3 | t
+e>f 4 | t
+f>g 5 | t
+1. Trying again at once seems helpful.
+2. But if everyone does it three times, the load becomes four times as large, just when the service is weak.
+3. Better to wait longer after each try.
+4. And a bit of chance in it, or else everyone comes back in the same second.
+5. Also limit the total: for example, at most 10% of requests may be retries.`));
+add("capacity","cap",`
+Capacity: How much the system can take.
+Headroom: The reserve that stays free.
+Load test: Artificial visitors show where the limit is.
+Toil: Work by hand that comes back again and again.
+Canary: The new version first gets only a few users.
+Feature flag: A switch for a function, without a new version.`,
+fig("Publishing without stress","From 1% to everyone",`
+a 0,0 Version 2 is ready | tests are green | b
+b 1,0 1% of users | 10 minutes | g
+c 2,0 10% | 30 minutes | g
+d 3,0 100% | done | t
+q 1,1 More errors than version 1? | a machine compares | v
+r 2,1 Back automatically | 99% noticed nothing | r
+a>b 1
+b>c 3 good | t
+c>d 3 good | t
+b>q 2
+q>r 4 yes | r
+1. The new version first gets only a few users: the <b>canary</b>.
+2. A program compares errors and speed with the old one.
+3. If all is well, it goes on step by step.
+4. If not, it goes back by itself. One in a hundred had a problem for a few minutes, not everyone for an hour.`));
+add("sreinternals","met",`
+Time series: One number with many points in time.
+Scrape: Prometheus fetches the numbers, for example every 15 seconds.
+Cardinality: How many different time series there are.
+Queueing: The fuller a system is, the longer everyone waits.
+Sampling: Keep only some of the traces.`,
+fig("Why does it get slow at 80%?","A checkout in the supermarket",`
+a 0,0:1 50% busy | waiting time × 1 | t
+b 1,0:2 80% busy | × 4 | g
+c 2,0:3 90% busy | × 9 | r
+d 3,0:3 95% busy | × 19 | r
+f 0,1,2:4 Formula: busy ÷ (1 − busy) | 0.8 ÷ 0.2 = 4 | v
+g 2,1,2:5 So plan for 60 to 70% | the rest is your reserve for the evening | a
+a>b 2
+b>c 3 | r
+c>d 3 | r
+f>g 5
+1. Half full: you wait on average as long as one customer takes.
+2. At 80% it's already four times as long.
+3. Then it explodes. From 90 to 95%, the waiting time doubles again.
+4. The reason: customers don't arrive evenly. If there's no free time left, a queue never gets shorter. The formula is for one checkout with random arrivals.
+5. So a server at 95% isn't \"well used\", but nearly broken.`));
+ask("slo","2,000,000 requests, goal 99.9%. 1,500 have failed. How much error budget is left?",["Nothing","25%","50%","75%"],1,"2,000 are allowed. 500 of 2,000 = 25% are left.");
+ask("inc","An update 10 minutes ago was followed by errors. What first?",["Read the code until you find the mistake","Roll back, then look for the cause","Write to all customers","Wait for an hour"],1,"Stop the damage first. The cause can wait.");
+ask("obs","You know that the checkout is slow, but not which of 12 services causes it. What helps most?",["A trace","The average processor load","A phone call","More logs of all kinds"],0,"A trace shows how long each service took for one request.");
+
+})(window.__B);
+;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;
+mod("logstraces","obs",{id:"deepobs",title:"Profiling, eBPF, synthetic checks and log stores",short:"Profiles & probes",blurb:"The fourth signal, looking into the kernel, testing from outside and Loki.",
+lede:"Metrics say <b>that</b> something is slow. Traces say <b>where</b>. A profile says <b>which line of code</b>. And a synthetic check tells you about it before the first customer calls.",
+tags:["profiling","flame graph","eBPF","synthetic","RUM","Loki"],
+analogy:{icon:"🚗",t:"The car in the workshop",p:"The warning light is the <b>metric</b>. The route on the map is the <b>trace</b>: the jolt always comes on the motorway. The mechanic with the stethoscope on the engine is the <b>profile</b>. And the monthly test drive, although nobody complained, is the <b>synthetic check</b>."},
+remember:["Metric → trace → profile: from the symptom to the line.","Synthetic: a robot tests. RUM: real users measure. You need both.","Loki indexes only labels, not the text. Keep labels few."],
+traps:["User IDs as labels in Loki or Prometheus. That creates millions of series.","A check that only looks at the home page. Test the login and the order."],
+qc:[{q:"CPU is at 90%, and the trace shows only \"calculate 800 ms\". What helps now?",o:["A CPU profile as a flame graph","More logs","A longer retention time","A new dashboard"],a:0,e:"It shows which functions the time goes into."},{q:"At 3 a.m. there are no users, and the login is broken. Who notices?",o:["Real user monitoring","A synthetic check","Nobody can","The profile"],a:1,e:"Without users, there are no measurements from users. The robot checks every minute."}]},`
+Profile: A measurement of where the program spends time or memory.
+Flame graph: A picture of it. The wider the bar, the more time.
+Continuous profiling: Always on, with about 1% extra load.
+eBPF: Small, checked programs inside the Linux kernel. They watch without changing the app.
+Synthetic check: A robot that plays user, every minute, from several places.
+RUM: Real user monitoring: measurements from the browsers of real users.
+Loki: A log store from Grafana that indexes only labels and is therefore cheap.`,
+fig("From the alarm to the line of code","The order page is slow",`
+a 0,0 Metric | p99: 0.3 s → 2.1 s | r
+b 1,0 Exemplar | one slow example | g
+c 2,0 Trace | 1.7 s in "calculate price" | b
+d 3,0 Profile | 80% in parse_json() | a
+e 4,0 Line 214 | reads the file each time | t
+f 3,1 Logs of this trace | same trace_id | x
+a>b 1
+b>c 2
+c>d 3
+d>e 4 | t
+c-f 5 | w
+1. The alarm comes from the SLO.
+2. A point in the chart leads directly to an example request: that's an <b>exemplar</b>.
+3. The trace shows the slow section.
+4. The profile from the same period shows the function. The remedy is one line: read the file once.
+5. The same <code>trace_id</code> in logs, traces and profiles makes these jumps possible. Without it, you search by hand.`),
+fig("How to read a flame graph","Width = time, height = who calls whom",`
+a 0,0,4:1 main() | 100% | x
+b 0,1,3:2 handle_order() | 80% | g
+c 3,1:2 health() | 20% | x
+d 0,2,2:3 parse_json() | 55%: here! | r
+e 2,2:3 save() | 25% | b
+f 0,3,2:4 read_file() | 50%: the cause | r
+a-b 2 | w
+a-c 2 | w
+b-d 3 | w
+b-e 3 | w
+d-f 4 | w
+1. At the bottom (here at the top) is the beginning of the program.
+2. Each layer shows what the one before called.
+3. Look for <b>wide</b> blocks, not for deep ones. The order from left to right means nothing.
+4. Here, 50% of the time goes into reading a file that never changes. The colours have no meaning in most tools.`),
+fig("Where does eBPF sit?","Watching without touching the app",`
+a 0,0 App in any language | unchanged | b
+k 1,0 Linux kernel | files, network, processes | v
+e 2,0 eBPF program | checked before loading | a
+m 3,0 Map | counter in memory | g
+t 4,0 Tool | shows it | t
+v 2,1 Verifier | ends for certain? Harmless? | r
+x 4,1 Examples | Cilium, Parca, Beyla, bpftrace | x
+a>k 1
+k>e 2
+v>e 3 | r
+e>m 4 | g
+m>t 4 | t
+t-x 5 | w
+1. Whatever an app does, at some point it asks the kernel.
+2. An eBPF program is called at exactly this point.
+3. The kernel checks it first, so that it can't crash the system.
+4. It counts directly in the kernel. That's why it costs so little.
+5. This way, you get metrics, traces and profiles even for programs you can't change.`),
+code("Try it","bash",`# Profile a running Python program without changing it
+py-spy record -o flame.svg --pid 1234 --duration 30
+
+# Go has it built in
+go tool pprof -http=:8081 http://localhost:6060/debug/pprof/profile?seconds=30
+
+# Which processes open which files? (eBPF)
+sudo bpftrace -e 'tracepoint:syscalls:sys_enter_openat { printf("%s %s\\n", comm, str(args.filename)); }'
+
+# Loki: labels first, then search the text, then calculate
+#   {app="shop", level="error"} |= "timeout" | json | duration > 2s
+#   sum by (path) (rate({app="shop"} | json | status >= 500 [5m]))
+
+# Synthetic check with the Prometheus blackbox exporter
+curl 'http://localhost:9115/probe?target=https://shop.example/login&module=http_2xx' \\
+  | grep -E 'probe_success|probe_duration_seconds|ssl_earliest_cert_expiry'`),
+table(["Question","Synthetic check","Real user monitoring"],["Who measures?","A robot, always the same","Real browsers and phones"],["At night without users?","Yes","No"],["Old phone, bad network?","No","Yes"],["Good for","Availability, certificates, important paths","How fast it feels: LCP, INP, CLS"])
+);
+mod("resilience","res",{id:"metastable",title:"When the system doesn't recover, and readiness",short:"Metastable failures",blurb:"Retry storms, metastable states, thundering herd, recovery targets and readiness reviews.",
+lede:"The cause was repaired long ago, but the system stays down. Why? Because it's now keeping <b>itself</b> down. These are the longest and most expensive outages, and you can prevent them by design.",
+tags:["metastable","retry storm","load shedding","RTO","RPO","readiness review"],
+analogy:{icon:"🚦",t:"The traffic jam without a cause",p:"A car brakes briefly. An hour later, there's still a jam, although the car has long gone: new cars arrive as quickly as others drive off. Only when fewer cars come does it break up. That's why ramp meters exist: they're <b>load shedding</b> for motorways."},
+remember:["The cause that triggers it isn't the one that keeps it going. You must break the loop.","A retry budget (for example 10% extra) instead of three attempts at every level.","RTO: how long may it take? RPO: how much may be lost? The business decides both."],
+traps:["Restarting everything at once: all caches are empty, and the herd comes back.","Three retries at each of four levels: 4 × 4 × 4 × 4 = 256 requests from one."],
+qc:[{q:"After a short database fault, the system stays overloaded for an hour, although the database is healthy. What helps?",o:["More retries","Reducing load: reject some requests, switch off retries, then open up slowly","Waiting","A larger log store"],a:1,e:"The retries keep the overload alive. Only less load breaks the loop."},{q:"The last backup is from 2 a.m. The database breaks at 10 a.m. What RPO have you reached?",o:["2 hours","8 hours","10 hours","0"],a:1,e:"Everything since the last backup is gone: 8 hours."}]},`
+Metastable failure: The system stays broken although the cause has gone, because something keeps it there.
+Retry storm: Everyone tries again, and that's exactly what keeps the server overloaded.
+Thundering herd: Everyone comes at the same moment, for example when a cache entry expires.
+Load shedding: Rejecting some requests on purpose so that the rest work.
+RTO: Recovery time objective: how long until it's running again?
+RPO: Recovery point objective: how much data may be lost, in time?
+Production readiness review: A checklist before a service goes live.`,
+fig("How a system holds itself under water","Capacity 1,000 requests per second",`
+a 0,0 Normal | 800/s | t
+b 1,0 10 s disturbance | database stutters | g
+c 2,0 Timeouts | everyone tries 3× more | r
+d 3,0 Up to 3,200/s | capacity 1,000 | r
+e 2,1 Work for nobody | user has gone, still calculating | r
+f 1,1 Database healthy | still everything slow! | g
+g 3,2 Throttle to 500/s | no retries | b
+h 2,2 Queues empty | open slowly | t
+a>b 1
+b>c 2 | r
+c>d 3 | r
+d>e 4 | r
+e>c 4 | r
+b>f 5
+d>g 6 | b
+g>h 7 | t
+1. At 80% load, everything is fine.
+2. A short disturbance: requests run into timeouts.
+3. Each is repeated three times: 800 + 3 × 800 = <b>3,200 per second</b>.
+4. The server now works mainly on requests nobody is waiting for any more. So the next ones are late too. The loop keeps itself going.
+5. The cause was over after 10 seconds. The outage isn't.
+6. Throttle clearly below capacity, and switch off retries.
+7. When the queues are empty, open up in steps. Build these switches <b>before</b> you need them.`),
+table(["Protection","What it does","A good starting value"],["Retry budget","Retries may make up only a small share","10% of requests"],["Backoff with jitter","Longer and random waiting","0.1 s, 0.2 s, 0.4 s … random, at most 20 s"],["Passing on the deadline","Each service knows how much time is left","Total 2 s, minus what's been used"],["Newest first (LIFO) under overload","The newest request still has a waiting user","Only when overloaded"],["Adaptive concurrency","Accepts only as many as can be done in time","Measured, not guessed"],["Request coalescing","100 equal requests become one","For popular cache keys"]),
+fig("RTO and RPO","The database breaks at 10:00",`
+a 0,0 Last good copy | 9:45 | t
+b 1,0 Failure | 10:00 | r
+c 2,0 Noticed | 10:04 | g
+d 3,0 Works again | 10:30 | t
+e 0,1,2:1 RPO reached: 15 min of data lost | better: copy more often | v
+f 2,1,2:2 RTO reached: 30 min of standstill | better: alarm, practise, automate | b
+a>b 1 | r
+b>c 2
+c>d 2 | t
+a-e 1 | w
+d-f 2 | w
+1. <b>RPO</b> looks back: what was written between 9:45 and 10:00 is lost.
+2. <b>RTO</b> looks forward: from 10:00 to 10:30. Four minutes of it were simply noticing. Set targets for each service, and test them with a real restore.`),
+table(["Readiness review: is there …","Question to the team"],["An SLO with an owner","How do users notice that it's broken?"],["Dashboards and alarms with a runbook","Who gets up at night, and what do they do first?"],["A way back","How long does a rollback take? When was it last tried?"],["Limits","What happens with ten times the load? What's the first thing to break?"],["Dependencies","What if the payment provider is gone for an hour?"],["Backup and restore","When did you last restore something?"],["Security","Who has access, and where are the secrets?"],["Costs","What does one order cost in the cloud?"]),
+fig("The platform: a paved road for teams","Internal developer platform",`
+t 0,0 Team | wants a new service | b
+p 1,0 Portal | template, form, 5 minutes | a
+g 2,0 Golden path | repository, pipeline, dashboard | t
+s 3,0 Runs in production | with SLO, alarms, rights | t
+r 1,1 Platform team | builds it like a product | v
+w 2,1 Special needs? | allowed, but on your own | x
+t>p 1
+p>g 2
+g>s 3 | t
+r>p 4 | v
+g-w 5 | w
+1. Without a platform, every team invents pipeline, monitoring and rights anew.
+2. A portal such as Backstage offers ready-made templates.
+3. Everything a readiness review asks for is already there.
+4. The platform team treats developers as customers: measures satisfaction, not the number of tickets.
+5. The paved road is the easiest way, not a compulsion. Otherwise people drive around it.`)
+);
+terms("cap",`
+Platform engineering: Building an internal platform so that teams can deliver by themselves.
+Golden path: The recommended, ready-made way from idea to production.
+Cascading failure: One part fails, its load falls on the others, and they fail too.`);
+ask("obs","Memory grows by 50 MB an hour until the app is killed. Which tool shows the cause?",["A heap profile, two snapshots compared","A synthetic check","RUM","A status page"],0,"The difference between the two snapshots shows which objects are never released.");
+ask("cap","Four services in a row each try up to 4 times. The last one is overloaded. How many requests can one click cause there?",["4","16","64, if only the three in front of it repeat","1"],2,"Three callers with 4 attempts each: 4 × 4 × 4 = 64. Repeat only at one level, or use a budget.");
+ask("inc","The management wants an RPO of 0 for payments. What does that mean technically?",["A backup every night","Every write is confirmed only once a second place has it","Faster servers","More alarms"],1,"Synchronous replication. It costs time for every write, so use it only where it's needed.");
+lab({title:"Hands-on lab: monitor, break, recover",blurb:"Prometheus, Grafana, load, a retry storm and your own postmortem.",lede:"You need Docker. You'll build a small service, give it an SLO, and then deliberately bring it down.",
+remember:["An alarm you've never seen go off doesn't exist."],traps:["Running chaos experiments in production before you've tried them on your laptop."],
+qc:[{q:"In the lab, your alarm goes off at every small peak. What do you change?",o:["Turn off the alarm","Alarm on the burn rate over two windows instead of one value","Raise the threshold to 100%","Delete the metric"],a:1,e:"A long and a short window together: important, and still happening."}]},
+[["Write a small web service with /metrics, and start Prometheus and Grafana in Docker","Your service under Targets: UP","Metrics"],["Draw rate, error share and p99 from the histogram","Three charts","RED"],["Set an SLO of 99% and an alarm for a burn rate of 14.4","Inactive","SLO, error budget"],["Produce load with <code>hey</code> or <code>k6</code>, let 5% of requests fail","Burn rate 5: no quick alarm","5% ÷ 1% = 5"],["Let 20% fail","Burn rate 20: the alarm goes off","The alarm works"],["Build in a slow function, and make a flame graph with py-spy","A wide block with its name","Profiling"],["Let a client retry 5 times without waiting, and slow the server down for 10 s","The overload stays after the 10 s","Metastable state"],["Add backoff, jitter and a budget, and repeat","It recovers by itself","Protection"],["Delete the database and restore it from a backup, with a stopwatch","Your real RTO","You only know it once you've measured it"],["Write a one-page postmortem, without naming anyone as guilty","Timeline, causes, 3 tasks with owners","Learning from it"]]);
+
+})(window.__B);
+;(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);
+</script>
+<script>
+(function(){
+"use strict";
+const G=window.GUIDE;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEY=G.id;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(KEY+"-"+k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(KEY+"-"+k,JSON.stringify(v));}catch(e){}}};
+let learned=store.get("learned",[]);
+const MODS=G.modules;
+
+/* motion */
+let paused=!!reduce;
+function applyMotion(){document.body.classList.toggle("paused",paused);$("#motionBtn").setAttribute("aria-pressed",String(paused));$("#motionBtn").textContent=paused?"Play animations":"Pause animations";$$("svg").forEach(s=>{try{paused?s.pauseAnimations():s.unpauseAnimations();}catch(e){}});}
+$("#motionBtn").addEventListener("click",()=>{paused=!paused;applyMotion();});
+
+/* code highlighting (comments, prompts, strings) */
+function hl(src,lang){
+  return src.split("\n").map(line=>{
+    let e=esc(line);
+    if(/^\s*(\$|#&gt;|&gt;&gt;&gt;|\.\.\.|PS&gt;) /.test(e)&&lang!=="python-src"){e=e.replace(/^(\s*)(\$|#&gt;|&gt;&gt;&gt;|\.\.\.|PS&gt;) /,'$1<span class="p">$2 </span>');}
+    if(lang!=="none"){const m=e.match(/(^|\s)(#(?!!).*|\/\/.*)$/);if(m){const before=e.slice(0,m.index);const odd=c=>(before.split(c).length-1)%2;if(!odd('"')&&!odd("'")&&!/<span class="p">#&gt; <\/span>$/.test(before+m[1])){e=before+m[1]+'<span class="c">'+m[2]+"</span>";}}}
+    return e;
+  }).join("\n");
+}
+function codeBox(c){
+  return `<div class="codebox"><div class="code-h"><b>${c.t}</b><span>${c.lang||""}</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="code"><code>${hl(c.src,c.lang)}</code></pre>${c.note?`<div class="code-note">${c.note}</div>`:""}</div>`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const txt=b.closest(".codebox").querySelector("pre").innerText;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});
+
+/* quick check */
+function qcHTML(q,i){return `<div class="qc" data-qc="${i}"><div class="qc-h">Quick check</div><div class="qc-q">${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" type="button" data-j="${j}"><span class="k">${"ABCDE"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="explain" hidden></div></div>`;}
+function wireQC(root,list){$$(".qc",root).forEach(box=>{const q=list[+box.dataset.qc];$$(".opt",box).forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;$$(".opt",box).forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add("right");else if(k===j)x.classList.add("wrong");});const ex=$(".explain",box);ex.hidden=false;ex.classList.toggle("bad",j!==q.a);ex.innerHTML=(j===q.a?"<b>Correct.</b> ":"<b>Not quite.</b> ")+q.e;}));});}
+
+/* figures with optional step walkthrough */
+function figHTML(f,mi,fi){
+  const svg=typeof f.svg==="function"?f.svg(SV):f.svg;
+  return `<section class="figure" data-fig="${mi}-${fi}"><div class="fig-head"><div><h3>${f.t}</h3>${f.sub?`<div class="fig-sub">${f.sub}</div>`:""}</div>${f.steps?`<div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div>`:""}</div><div class="fig-body">${svg}</div>${f.steps?`<div class="stepper"><ol class="steps">${f.steps.map((s,k)=>`<li><button type="button" data-k="${k+1}"><span class="sn">${k+1}</span><span>${s}</span></button></li>`).join("")}</ol></div>`:""}${f.cap?`<div class="fig-cap">${f.cap}</div>`:""}</section>`;
+}
+let figTimers=[];
+function wireFig(sec){
+  const svg=$(".fig-body svg",sec),n=$$(".steps button",sec).length;if(!n||!svg)return;let cur=0,timer=null;
+  const set=k=>{cur=k;svg.classList.toggle("focus",k>0);$$("[data-s]",svg).forEach(el=>el.classList.toggle("on",k>0&&el.getAttribute("data-s").split(" ").includes(String(k))));$$(".steps button",sec).forEach(b=>b.classList.toggle("cur",+b.dataset.k===k));$("[data-sa]",sec).setAttribute("aria-pressed",String(k===0));};
+  const stop=()=>{clearInterval(timer);timer=null;$("[data-play]",sec).textContent="▶ Play steps";};
+  $("[data-play]",sec).addEventListener("click",()=>{if(timer){stop();return;}let k=cur>=n?0:cur;const tick=()=>{k++;if(k>n){stop();set(0);return;}set(k);};tick();timer=setInterval(tick,3800);figTimers.push(()=>clearInterval(timer));$("[data-play]",sec).textContent="❚❚ Pause";});
+  $("[data-sp]",sec).addEventListener("click",()=>{stop();set(Math.max(1,cur-1));});
+  $("[data-sn]",sec).addEventListener("click",()=>{stop();set(Math.min(n,cur+1));});
+  $("[data-sa]",sec).addEventListener("click",()=>{stop();set(0);});
+  $$(".steps button",sec).forEach(b=>b.addEventListener("click",()=>{stop();set(+b.dataset.k);}));
+}
+
+/* SVG helpers used by content */
+/*SV-START*/
+const SV=(()=>{
+  const E=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const S=s=>s?` data-s="${s}"`:"";
+  const MK={flow:"m-a","flow flow-teal":"m-t","flow flow-blue":"m-b","flow flow-vio":"m-v","flow flow-red":"m-r","flow flow-gold":"m-g",wire:"m-m"};
+  const api={
+    svg:(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(label||"")}">${inner}</svg>`,
+    box:(x,y,w,h,t,sub,cls,s,o)=>{o=o||{};const lines=String(t).split("\n"),subs=sub?String(sub).split("\n"):[];const lh=14,sh=12,tot=lines.length*lh+subs.length*sh;let ty=y+h/2-tot/2+11;const cx=x+w/2;let out=`<g${S(s)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??9}" class="${cls||"node"}"/>`;lines.forEach(l=>{out+=`<text x="${cx}" y="${ty}" text-anchor="middle" class="t-m${o.mono?" t-mono":""}">${E(l)}</text>`;ty+=lh;});subs.forEach(l=>{out+=`<text x="${cx}" y="${ty-1}" text-anchor="middle" class="t-xs t-mut${o.mono?" t-mono":""}">${E(l)}</text>`;ty+=sh;});return out+"</g>";},
+    zone:(x,y,w,h,t,cls,s)=>{const cw=String(t).length*6+16;return `<g${S(s)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" class="zn ${cls||"zn-blue"}"/><rect x="${x+10}" y="${y-8}" width="${cw}" height="16" rx="8" class="zchip ${cls||"zn-blue"}" style="fill:var(--surface);fill-opacity:1"/><text x="${x+10+cw/2}" y="${y+3.8}" text-anchor="middle" class="zt">${E(t)}</text></g>`;},
+    line:(d,cls,s,noArrow)=>{cls=cls||"flow";const mk=noArrow?"":` marker-end="url(#${MK[cls]||"m-a"})"`;return `<path d="${Array.isArray(d)?"M"+d.map(p=>p.join(",")).join(" L"):d}" class="${cls}"${mk}${S(s)}/>`;},
+    lab:(x,y,t,s,n)=>{const w=String(t).length*5.4+12,nw=n?18:0,x0=x-(w+nw)/2;return `<g${S(s)}>${n?`<circle cx="${x0+8}" cy="${y}" r="8" class="nbadge"/><text x="${x0+8}" y="${y+3.5}" text-anchor="middle" class="nbt">${n}</text>`:""}${t?`<rect x="${x0+nw}" y="${y-7.5}" width="${w}" height="15" rx="5" class="lchip"/><text x="${x0+nw+w/2}" y="${y+3.5}" text-anchor="middle" class="ltxt">${E(t)}</text>`:""}</g>`;},
+    num:(x,y,n,s)=>`<g${S(s)}><circle cx="${x}" cy="${y}" r="9" class="nbadge"/><text x="${x}" y="${y+3.6}" text-anchor="middle" class="nbt">${n}</text></g>`,
+    pk:(d,dur,cls,s,begin)=>`<circle r="5" class="${cls||"pkt"}"${S(s)}><animateMotion dur="${dur||2}s" begin="${begin||0}s" repeatCount="indefinite" path="${Array.isArray(d)?"M"+d.map(p=>p.join(",")).join(" L"):d}"/></circle>`,
+    txt:(x,y,t,cls,anchor,s)=>`<text x="${x}" y="${y}" text-anchor="${anchor||"middle"}" class="${cls||"t-s"}"${S(s)}>${E(t)}</text>`,
+    raw:(t,s)=>s?`<g${S(s)}>${t}</g>`:t
+  };
+  return api;
+})();
+/*SV-END*/
+
+/* rail + routing */
+function railHTML(cur){return `<div class="rail-h">${G.railTitle||"Modules"}</div>`+MODS.map((m,i)=>`${m.level&&m.level!==(MODS[i-1]||{}).level?`<div class="rail-l">${m.level}</div>`:""}<a href="#m-${m.id}" class="${learned.includes(m.id)?"done":""}" ${m.id===cur?'aria-current="true"':""}><span class="num">${i===0?"★":i}</span>${m.short||m.title}</a>`).join("");}
+function updProg(){const n=MODS.length-1,d=MODS.slice(1).filter(m=>learned.includes(m.id)).length;$("#progTxt").textContent=`${d}/${n} learned`;$("#progBar").style.width=(n?d/n*100:0)+"%";}
+
+function modHTML(m,i){
+  let h=`<div class="mod-head"><div class="eyebrow">${i===0?"Start here":`Module ${i} of ${MODS.length-1}`}</div><h2>${m.title}</h2>${m.lede?`<p class="lede">${m.lede}</p>`:""}${m.tags?`<div class="tags">${m.tags.map(t=>`<span class="dtag">${t}</span>`).join("")}</div>`:""}</div>`;
+  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
+  (m.blocks||[]).forEach((b,bi)=>{
+    if(b.fig)h+=figHTML(b.fig,i,bi);
+    else if(b.h)h+=`<h3 class="sec-h">${b.h}</h3>${b.p?`<p class="muted" style="margin-top:4px">${b.p}</p>`:""}`;
+    else if(b.cards)h+=`<div class="cols">${b.cards.map(c=>`<div class="card" style="--c:var(--${c.c||"line"})"><h4>${c.h}</h4>${c.p?`<p>${c.p}</p>`:""}${c.li?`<ul>${c.li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`).join("")}</div>`;
+    else if(b.code)h+=codeBox(b.code);
+    else if(b.table)h+=`<div class="tbl-wrap"><table><thead><tr>${b.table.head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${b.table.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    else if(b.widget)h+=`<section class="figure" data-widget="${bi}"><div class="fig-head"><div><h3>${b.widget.t}</h3>${b.widget.sub?`<div class="fig-sub">${b.widget.sub}</div>`:""}</div></div><div class="wg">${b.widget.html}</div></section>`;
+    else if(b.facts)h+=`<div class="facts">${b.facts.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>`;
+    else if(b.decoder)h+=`<div class="decoder">${b.decoder.map(d=>`<div class="dec"><q>${d[0]}</q><span><span style="color:var(--accent);font-weight:800">→</span> ${d[1]}</span></div>`).join("")}</div>`;
+    else if(b.roadmap)h+=`<div class="roadmap">${MODS.slice(1).map((mm,k)=>`${mm.level&&mm.level!==MODS[k].level?`<h4 class="road-l">${mm.level}</h4>`:""}<a href="#m-${mm.id}"><i>MODULE ${k+1}</i><b>${mm.title}</b><span>${mm.blurb||""}</span></a>`).join("")}</div>`;
+    else if(b.html)h+=b.html;
+  });
+  if(m.remember||m.traps)h+=`<div class="remember">${m.remember?`<div class="box-rem"><h4>Remember</h4><ul>${m.remember.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${m.traps?`<div class="box-trap"><h4>Common traps</h4><ul>${m.traps.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div>`;
+  if(m.qc)h+=m.qc.map(qcHTML).join("");
+  const prev=MODS[i-1],next=MODS[i+1];
+  h+=`<div class="mod-foot">${i>0?`<label class="learned"><input type="checkbox" id="lrn" ${learned.includes(m.id)?"checked":""}> I've learned this module</label>`:"<span></span>"}<div class="controls">${prev?`<a class="btn ghost" href="#m-${prev.id}">‹ ${prev.short||prev.title}</a>`:""}${next?`<a class="btn" href="#m-${next.id}">${next.short||next.title} ›</a>`:`<a class="btn" href="#practice">Take the practice test ›</a>`}</div></div>`;
+  return h;
+}
+function showModule(id){
+  figTimers.forEach(f=>f());figTimers=[];
+  let i=MODS.findIndex(m=>m.id===id);if(i<0)i=0;const m=MODS[i];
+  $("#rail").innerHTML=railHTML(m.id);
+  const root=$("#mod");root.innerHTML=modHTML(m,i);
+  $$("[data-fig]",root).forEach(wireFig);
+  (m.blocks||[]).forEach((b,bi)=>{if(b.widget&&b.widget.init){const sec=$(`[data-widget="${bi}"]`,root);try{b.widget.init(sec,{$,$$,esc,SV,reduce});}catch(e){console.error(e);}}});
+  if(m.qc)wireQC(root,m.qc);
+  const l=$("#lrn",root);if(l)l.addEventListener("change",()=>{learned=l.checked?[...new Set([...learned,m.id])]:learned.filter(x=>x!==m.id);store.set("learned",learned);updProg();$("#rail").innerHTML=railHTML(m.id);});
+  applyMotion();
+}
+function route(){
+  const h=(location.hash||"#m-overview").slice(1);
+  const view=h==="practice"?"Practice":h==="concepts"?"Gloss":"Learn";
+  ["Learn","Gloss","Practice"].forEach(v=>{$("#view"+v).hidden=v!==view;$("#tab"+v).setAttribute("aria-current",String(v===view));});
+  if(view==="Learn"){showModule(h.startsWith("m-")?h.slice(2):"overview");}
+  if(view==="Practice"&&!prState.started)renderSetup();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* concepts A-Z */
+let glCat="all";
+const GL=G.concepts||[];const GCATS=G.conceptCats||{};
+$("#glTitle").textContent=G.conceptsTitle||"Every concept in one place";$("#glLede").innerHTML=G.conceptsLede||"";
+function glCats(){const cnt={all:GL.length};GL.forEach(c=>cnt[c[1]]=(cnt[c[1]]||0)+1);$("#glCats").innerHTML=[["all","All"],...Object.entries(GCATS)].map(([k,v])=>`<button type="button" data-c="${k}" aria-pressed="${glCat===k}">${v} <span class="small" style="opacity:.6">${cnt[k]||0}</span></button>`).join("");$$("#glCats button").forEach(b=>b.addEventListener("click",()=>{glCat=b.dataset.c;glCats();renderGl();}));}
+function renderGl(){
+  const w=$("#glQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list=GL.filter(c=>(glCat==="all"||c[1]===glCat)&&w.every(x=>c.join(" ").toLowerCase().includes(x)));
+  $("#glCount").textContent=`Showing ${list.length} of ${GL.length} concepts`;
+  if(!list.length){$("#glList").innerHTML=`<div class="gl-empty">Nothing matches that. Try a shorter word, or clear the filter.</div>`;return;}
+  $("#glList").innerHTML=Object.keys(GCATS).map(k=>{const g=list.filter(c=>c[1]===k).sort((a,b)=>a[0].localeCompare(b[0]));return g.length?`<section class="stack"><h3>${GCATS[k]} <span class="small muted">${g.length}</span></h3><div class="gl-grid">${g.map(c=>`<article class="gl"><div class="gl-top"><h4>${c[0]}</h4><span class="badge">${GCATS[c[1]]}</span></div><p>${c[2]}</p>${c[3]?`<pre>${esc(c[3])}</pre>`:""}${c[4]?`<p class="tip">${c[4]}</p>`:""}</article>`).join("")}</div></section>`:"";}).join("");
+}
+$("#glQ").addEventListener("input",renderGl);glCats();renderGl();
+
+/* practice */
+const BANK=G.bank,DOM=G.domains;
+let prState={started:false};
+let setup={n:Math.min(20,BANK.length),mode:"practice",dom:"all"};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const isMulti=q=>Array.isArray(q.a);
+function renderSetup(){
+  prState={started:false};const best=store.get("best",null);
+  const pool=BANK.filter(q=>setup.dom==="all"||q.d===setup.dom).length;
+  const counts=[10,20,BANK.length].filter((v,i,a)=>a.indexOf(v)===i&&v<=BANK.length);
+  $("#practiceRoot").innerHTML=`<div class="setup"><div class="eyebrow">Practice test</div><h2>${G.practiceTitle||"Test yourself"}</h2><p class="muted">${G.practiceLede||""} ${best!==null?`Your best score so far: <b>${best}%</b>.`:""}</p>
+  <div class="field"><div class="lab">Mode</div><div class="seg" id="sMode"><button type="button" data-v="practice" aria-pressed="${setup.mode==="practice"}">Practice<small>See the answer after each question</small></button><button type="button" data-v="exam" aria-pressed="${setup.mode==="exam"}">Exam<small>Timed, answers at the end</small></button></div></div>
+  <div class="field"><div class="lab">Topic</div><div class="seg" id="sDom"><button type="button" data-v="all" aria-pressed="${setup.dom==="all"}">All topics<small>${BANK.length} questions</small></button>${Object.entries(DOM).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${setup.dom===k}">${v}<small>${BANK.filter(q=>q.d===k).length} questions</small></button>`).join("")}</div></div>
+  <div class="field"><div class="lab">Questions</div><div class="seg" id="sN">${counts.map(c=>`<button type="button" data-v="${c}" aria-pressed="${setup.n===c}">${c===BANK.length?"All":c}</button>`).join("")}</div></div>
+  <div><button class="btn" id="startBtn" type="button">Start ${Math.min(setup.n,pool)} questions ›</button></div></div>`;
+  const seg=(id,key,num)=>$$(`#${id} button`).forEach(b=>b.addEventListener("click",()=>{setup[key]=num?+b.dataset.v:b.dataset.v;renderSetup();}));
+  seg("sMode","mode");seg("sDom","dom");seg("sN","n",true);
+  $("#startBtn").addEventListener("click",start);
+}
+function start(){
+  const pool=shuffle(BANK.filter(q=>setup.dom==="all"||q.d===setup.dom)).slice(0,setup.n);
+  prState={started:true,qs:pool.map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return{...q,o:idx.map(i=>q.o[i]),a:isMulti(q)?q.a.map(a=>idx.indexOf(a)).sort():idx.indexOf(q.a)};}),i:0,ans:[],checked:[],mode:setup.mode,left:pool.length*90};
+  if(prState.mode==="exam"){clearInterval(prState.t);prState.t=setInterval(()=>{prState.left--;const t=$("#timer");if(t){t.textContent=fmt(prState.left);t.classList.toggle("low",prState.left<60);}if(prState.left<=0)finish();},1000);}
+  renderQ();
+}
+const fmt=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.max(0,s)%60).padStart(2,"0")}`;
+const same=(a,b)=>isMulti({a:b})?Array.isArray(a)&&a.length===b.length&&a.slice().sort().every((x,i)=>x===b[i]):a===b;
+function renderQ(){
+  const P=prState,q=P.qs[P.i],multi=isMulti(q),sel=P.ans[P.i]??(multi?[]:null),chk=P.checked[P.i];
+  $("#practiceRoot").innerHTML=`<div class="qhead"><span class="pill info">${DOM[q.d]||q.d}</span><span class="small muted">Question ${P.i+1} of ${P.qs.length}</span>${P.mode==="exam"?`<span class="timer" id="timer">${fmt(P.left)}</span>`:""}</div><div class="qprog"><i style="width:${(P.i)/P.qs.length*100}%"></i></div>
+  <div class="qcard"><div class="qtext">${q.q}${multi?` <span class="pill warn">Choose ${q.a.length}</span>`:""}</div><div class="opts">${q.o.map((o,j)=>{let c="";if(chk){if(multi?q.a.includes(j):q.a===j)c="right";else if(multi?sel.includes(j):sel===j)c="wrong";}else if(multi?sel.includes(j):sel===j)c="picked";return `<button class="opt ${c}" type="button" data-j="${j}" ${chk?"disabled":""}><span class="k">${"ABCDEF"[j]}</span><span>${o}</span></button>`;}).join("")}</div>
+  ${chk?`<div class="explain ${same(sel,q.a)?"":"bad"}"><b>${same(sel,q.a)?"Correct.":"Not quite."}</b> ${q.e}</div>`:""}
+  <div class="qnav"><button class="btn ghost" type="button" id="qPrev" ${P.i===0?"disabled":""}>‹ Back</button><div class="controls">${P.mode==="practice"&&!chk?`<button class="btn" type="button" id="qCheck" ${(multi?sel.length!==q.a.length:sel===null)?"disabled":""}>Check answer</button>`:`<button class="btn" type="button" id="qNext">${P.i===P.qs.length-1?"See results":"Next ›"}</button>`}</div></div></div>`;
+  $$(".opt").forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;if(multi){let s=(P.ans[P.i]||[]).slice();s=s.includes(j)?s.filter(x=>x!==j):[...s,j];if(s.length>q.a.length)s.shift();P.ans[P.i]=s;}else P.ans[P.i]=j;renderQ();}));
+  const ck=$("#qCheck");if(ck)ck.addEventListener("click",()=>{P.checked[P.i]=true;renderQ();});
+  const nx=$("#qNext");if(nx)nx.addEventListener("click",()=>{if(P.i<P.qs.length-1){P.i++;renderQ();}else finish();});
+  $("#qPrev").addEventListener("click",()=>{P.i--;renderQ();});
+}
+function finish(){
+  const P=prState;clearInterval(P.t);
+  const ok=P.qs.map((q,i)=>same(P.ans[i]??(isMulti(q)?[]:null),q.a));const sc=Math.round(ok.filter(Boolean).length/P.qs.length*100);
+  const best=store.get("best",null);if(best===null||sc>best)store.set("best",sc);
+  const byD={};P.qs.forEach((q,i)=>{byD[q.d]=byD[q.d]||[0,0];byD[q.d][1]++;if(ok[i])byD[q.d][0]++;});
+  const C=2*Math.PI*60;
+  $("#practiceRoot").innerHTML=`<div class="setup"><div class="score-hero"><div class="ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="60" fill="none" stroke="var(--surface-2)" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="${sc>=72?"var(--teal)":"var(--accent)"}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:800 30px var(--font-display)">${sc}%</text></svg></div><div class="stack"><h2>${sc>=85?"Excellent work":sc>=72?"Solid, you're getting there":"Good start, keep going"}</h2><p class="muted">${ok.filter(Boolean).length} of ${P.qs.length} correct. ${sc>=72?"Aim to stay above 80% across a few different sets.":"Review the explanations below, revisit the weaker topics, then try a fresh set."}</p></div></div>
+  <div class="stack">${Object.entries(byD).map(([d,[a,b]])=>`<div class="dbar"><span>${DOM[d]||d}</span><div class="bar"><i style="width:${a/b*100}%"></i></div><span class="v">${a}/${b}</span></div>`).join("")}</div>
+  <div class="controls"><button class="btn" id="again" type="button">New set ›</button><a class="btn ghost" href="#m-overview">Back to modules</a></div></div>
+  <h3>Review your answers</h3><div class="stack">${P.qs.map((q,i)=>{const a=P.ans[i];const txt=v=>v===null||v===undefined||(Array.isArray(v)&&!v.length)?"(no answer)":(Array.isArray(v)?v:[v]).map(j=>q.o[j]).join(" + ");return `<details class="rev"><summary><span class="mark ${ok[i]?"ok":"no"}">${ok[i]?"✓":"✕"}</span><span>${q.q}</span></summary><div class="rev-body"><div><b>Your answer:</b> ${txt(a)}</div><div><b>Correct:</b> ${txt(q.a)}</div><div class="explain">${q.e}</div></div></details>`;}).join("")}</div>`;
+  $("#again").addEventListener("click",()=>{prState={started:false};renderSetup();});
+  P.started=false;
+}
+
+addEventListener("claude:export",e=>{if(e.detail&&e.detail.setRows)e.detail.setRows("#glList",GL.map(c=>({Concept:c[0],Category:GCATS[c[1]],Meaning:c[2],Example:c[3]||"","Tip":c[4]||""})));});
+updProg();route();applyMotion();
+})();
+</script>
+</body>
+</html>

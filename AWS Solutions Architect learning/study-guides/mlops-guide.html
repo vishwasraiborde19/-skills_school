@@ -1,0 +1,1502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MLOps &amp; LLM Platforms Visual Study Guide</title>
+<meta name="claude:search" content="A visual study guide to MLOps and LLM platforms. Learners follow animated diagrams of the ML lifecycle, experiment tracking and model registries, training pipelines, model serving and GPU inference on Kubernetes, LLM gateways, fine-tuning versus RAG, evaluation in CI, monitoring for drift and cost, and running agents and MCP servers in production. They use a GPU memory and throughput estimator, browse a searchable glossary and take practice tests in the style of ML engineering interviews and the AWS ML Engineer certification.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Same field-guide workbench as the SAA study kit: sticky top bar, module rail on the left, one module at a time. */
+:root{
+  --bg:#f2f5f8; --surface:#ffffff; --surface-2:#e8edf3; --ink:#15233b; --muted:#5b6981; --line:#cbd5e1;
+  --accent:#dd6a14; --accent-soft:#fde5d0; --on-accent:#ffffff;
+  --teal:#0f7f6e; --teal-soft:#d3efe8; --blue:#2a5db0; --blue-soft:#dde8f8;
+  --violet:#7346c0; --violet-soft:#ebe3f8; --red:#c23a3a; --red-soft:#f8dddd; --gold:#a87a00; --gold-soft:#f8ecc8;
+  --code-bg:#101a2b; --code-ink:#dfe7f3; --code-c:#8b9bb4; --code-k:#ffb27a; --code-s:#7fdcc8;
+  --font-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", Consolas, "Courier New", monospace;
+  --r:14px; --shadow:0 1px 2px rgba(21,35,59,.06), 0 6px 20px rgba(21,35,59,.06);
+  padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0e1522; --surface:#162033; --surface-2:#1d2a41; --ink:#e7edf6; --muted:#9aa7bd; --line:#2e3c55;
+  --accent:#f28c3d; --accent-soft:#3c2817; --on-accent:#1b1006;
+  --teal:#3fc4ab; --teal-soft:#14322d; --blue:#7ea7ee; --blue-soft:#1b2b49;
+  --violet:#b595ef; --violet-soft:#2a2143; --red:#f07575; --red-soft:#3b1d22; --gold:#e6bd4d; --gold-soft:#352b12;
+  --code-bg:#0a111c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e1522; --surface:#162033; --surface-2:#1d2a41; --ink:#e7edf6; --muted:#9aa7bd; --line:#2e3c55;
+  --accent:#f28c3d; --accent-soft:#3c2817; --on-accent:#1b1006;
+  --teal:#3fc4ab; --teal-soft:#14322d; --blue:#7ea7ee; --blue-soft:#1b2b49;
+  --violet:#b595ef; --violet-soft:#2a2143; --red:#f07575; --red-soft:#3b1d22; --gold:#e6bd4d; --gold-soft:#352b12;
+  --code-bg:#0a111c;
+  --shadow:0 1px 2px rgba(0,0,0,.3), 0 6px 20px rgba(0,0,0,.25); color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:80px}
+body{margin:0;overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.6}
+[hidden]{display:none!important}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+p{margin:0}
+a{color:var(--blue)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px}
+code,.mono{font-family:var(--font-mono);font-size:.86em}
+:not(pre)>code{background:var(--surface-2);padding:1px 6px;border-radius:6px}
+
+.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top-in{max-width:1240px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:10px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:800;font-size:1.15rem;letter-spacing:-.01em;color:var(--ink);text-decoration:none}
+.brand-mark{width:34px;height:34px;flex:none;border-radius:9px;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-family:var(--font-mono);font-weight:600;font-size:.82rem;letter-spacing:-.04em}
+.tabs{display:flex;gap:4px;background:var(--surface-2);padding:4px;border-radius:999px;overflow-x:auto;max-width:100%}
+.tab{border:0;background:transparent;padding:6px 16px;border-radius:999px;font-weight:700;cursor:pointer;text-decoration:none;color:var(--muted);white-space:nowrap}
+.tab[aria-current="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.prog{display:flex;align-items:center;gap:8px;font-size:.85rem;color:var(--muted);font-weight:700}
+.prog-bar{width:90px;height:8px;background:var(--surface-2);border-radius:99px;overflow:hidden}
+.prog-bar i{display:block;height:100%;background:var(--teal);width:0;transition:width .5s}
+.chip-btn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.82rem;font-weight:700;cursor:pointer}
+.chip-btn:hover{border-color:var(--accent)}
+a.chip-btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;min-height:32px}
+@media(max-width:640px){.home-link{font-size:0;padding:5px 10px}.home-link::before{content:"← Guides";font-size:.82rem}}
+@media (max-width:620px){.prog{display:none}}
+
+.shell{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 64px}
+.learn{display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.rail{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px}
+.rail-h{font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:800;padding:0 10px 8px}
+.rail a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600;font-size:.93rem}
+.rail a:hover{background:var(--surface-2)}
+.rail a[aria-current="true"]{background:var(--surface);box-shadow:var(--shadow)}
+.rail .num{width:24px;height:24px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:800;background:var(--surface-2);color:var(--muted);font-family:var(--font-mono)}
+.rail a.done .num{background:var(--teal);color:var(--surface)}
+.rail a[aria-current="true"] .num{background:var(--accent);color:var(--on-accent)}
+@media (max-width:880px){
+  .learn{grid-template-columns:minmax(0,1fr);gap:16px}
+  .rail{position:static;flex-direction:row;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .rail-h{display:none}
+  .rail a{flex:none;white-space:nowrap;background:var(--surface);border:1px solid var(--line)}
+}
+
+.module{display:flex;flex-direction:column;gap:28px;min-width:0}
+.mod-head{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:800;color:var(--accent)}
+.mod-head h2{font-size:clamp(1.8rem,3.6vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+.lede{font-size:1.12rem;color:var(--muted);max-width:68ch}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.dtag{font-size:.72rem;font-weight:800;padding:3px 10px;border-radius:99px;background:var(--blue-soft);color:var(--blue)}
+.sec-h{font-size:1.3rem;margin-bottom:-12px}
+
+.analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
+.analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
+.analogy h3{font-size:1.05rem;margin-bottom:4px}
+.analogy p{max-width:70ch}
+
+.figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.fig-head h3{font-size:1.05rem}
+.fig-sub{font-size:.85rem;color:var(--muted)}
+.fig-body{padding:16px 18px;overflow-x:auto}
+.fig-body svg{display:block;width:100%;min-width:640px;height:auto}
+.fig-cap{padding:12px 18px 16px;font-size:.92rem;color:var(--muted);border-top:1px dashed var(--line)}
+.fig-cap b{color:var(--ink)}
+.controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:0;background:var(--accent);color:var(--on-accent);font-weight:800;padding:9px 16px;border-radius:10px;cursor:pointer;font-size:.92rem;min-height:40px}
+.btn:hover{filter:brightness(1.05)}
+.btn.ghost{background:var(--surface-2);color:var(--ink)}
+.btn.sel,.btn[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+.stepper{border-top:1px solid var(--line);padding:12px 18px 16px;display:flex;flex-direction:column;gap:10px}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.steps button{display:flex;gap:10px;align-items:flex-start;width:100%;height:100%;text-align:left;font-size:.92rem;background:var(--surface);border:1.5px solid var(--line);border-radius:12px;padding:9px 12px;cursor:pointer}
+.steps button.cur{border-color:var(--accent);background:var(--accent-soft)}
+.steps .sn{flex:none;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-weight:800;font-size:.8rem}
+svg [data-s]{transition:opacity .25s}
+svg.focus [data-s]{opacity:.14}
+svg.focus [data-s].on{opacity:1}
+
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;display:flex;flex-direction:column;gap:6px;min-width:0;border-top:4px solid var(--c,var(--line))}
+.card h4{font-size:1.02rem}
+.card p,.card li{font-size:.93rem;color:var(--muted)}
+.card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.remember{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px}
+.box-rem,.box-trap{border-radius:var(--r);padding:16px 20px}
+.box-rem{background:var(--teal-soft)} .box-trap{background:var(--red-soft)}
+.box-rem h4,.box-trap h4{font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}
+.box-rem h4{color:var(--teal)} .box-trap h4{color:var(--red)}
+.box-rem ul,.box-trap ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px}
+.box-rem li,.box-trap li{font-size:.95rem}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:.92rem}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--surface-2)}
+tr:last-child td{border-bottom:0}
+
+.codebox{border-radius:var(--r);overflow:hidden;border:1px solid var(--line);background:var(--code-bg)}
+.code-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 14px;background:var(--surface);border-bottom:1px solid var(--line)}
+.code-h b{font-size:.9rem}
+.code-h span{font-family:var(--font-mono);font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.copy{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:800;cursor:pointer}
+pre.code{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.65;tab-size:4}
+pre.code .c{color:var(--code-c);font-style:italic} pre.code .p{color:var(--code-k);user-select:none} pre.code .s{color:var(--code-s)}
+.code-note{padding:10px 16px;font-size:.88rem;background:var(--surface);border-top:1px solid var(--line);color:var(--muted)}
+.code-note b{color:var(--ink)}
+
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.fact{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px}
+.fact b{display:block;font-family:var(--font-display);font-size:1.7rem;font-weight:800;line-height:1.1}
+.fact span{font-size:.88rem;color:var(--muted)}
+.decoder{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+.dec{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.dec q{font-weight:800}
+.dec span{font-size:.9rem;color:var(--muted)}
+.roadmap{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;counter-reset:rm}
+.roadmap a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border-radius:var(--r);background:var(--surface);border:1px solid var(--line);text-decoration:none;color:var(--ink)}
+.roadmap a:hover{border-color:var(--accent)}
+.roadmap a b{font-family:var(--font-display);font-size:1rem}
+.roadmap a span{font-size:.86rem;color:var(--muted)}
+.roadmap a i{font-style:normal;font-family:var(--font-mono);font-size:.75rem;color:var(--accent);font-weight:600}
+
+.qc{background:var(--surface);border:2px dashed var(--line);border-radius:var(--r);padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.qc-h{font-weight:800;font-size:.8rem;letter-spacing:.1em;text-transform:uppercase;color:var(--violet)}
+.qc-q{font-weight:700;font-size:1.02rem}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;border:1.5px solid var(--line);background:var(--surface);border-radius:12px;padding:11px 14px;cursor:pointer;font-size:.97rem;line-height:1.45}
+.opt:hover:not(:disabled){border-color:var(--blue)}
+.opt .k{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:var(--surface-2);font-weight:800;font-size:.8rem;font-family:var(--font-mono)}
+.opt.picked{border-color:var(--blue);background:var(--blue-soft)} .opt.picked .k{background:var(--blue);color:var(--surface)}
+.opt.right{border-color:var(--teal);background:var(--teal-soft)} .opt.right .k{background:var(--teal);color:var(--surface)}
+.opt.wrong{border-color:var(--red);background:var(--red-soft)} .opt.wrong .k{background:var(--red);color:var(--surface)}
+.opt:disabled{cursor:default}
+.explain{border-left:4px solid var(--teal);background:var(--surface-2);padding:12px 16px;border-radius:0 10px 10px 0;font-size:.95rem}
+.explain.bad{border-color:var(--red)}
+.mod-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding-top:8px;border-top:1px solid var(--line)}
+.learned{display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer}
+.learned input{width:20px;height:20px;accent-color:var(--teal)}
+
+/* widget kit */
+.wg{padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.wg-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.wg label{font-weight:700;font-size:.9rem}
+.wg input[type=range]{accent-color:var(--accent);width:min(320px,100%)}
+.wg select,.wg input[type=text],.wg input[type=number]{font:inherit;font-size:16px;padding:7px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.out{background:var(--surface-2);border-radius:12px;padding:12px 14px;font-size:.94rem}
+.meter{height:12px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent);transition:width .4s}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-weight:800;font-size:.8rem;background:var(--surface-2)}
+.pill.ok{background:var(--teal-soft);color:var(--teal)} .pill.bad{background:var(--red-soft);color:var(--red)} .pill.warn{background:var(--gold-soft);color:var(--gold)} .pill.info{background:var(--blue-soft);color:var(--blue)}
+.term{background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;border-radius:12px;padding:12px 14px;white-space:pre-wrap;min-height:60px;line-height:1.6;overflow-x:auto}
+.term .c{color:var(--code-c)} .term .g{color:var(--code-s)} .term .r{color:#ff8f8f} .term .y{color:#f5cf6a} .term .k{color:var(--code-k)}
+
+/* animation player (content/anim) */
+.an{display:flex;flex-direction:column;gap:12px}
+.an-stage{overflow-x:auto;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.an-stage:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.an-stage svg{display:block;width:100%;min-width:640px;height:auto}
+.an-t{font-size:13px;font-weight:800} .an-s{font-size:11.5px;fill:var(--muted)} .an-l{font-size:11.5px;font-weight:700}
+.an-note{fill:var(--surface);stroke-width:1.5;stroke-dasharray:5 4}
+.an-bar{fill:var(--line)} .an-wire{stroke-width:1.6;stroke-dasharray:3 5;opacity:.75} .an-path{fill:none;stroke-width:2.4;opacity:.65} .an-dot{stroke:var(--surface);stroke-width:2}
+.an-seg{display:flex;gap:5px}
+.an-seg button{flex:1;height:24px;padding:8px 0;background:none;border:0;cursor:pointer;min-width:0}
+.an-seg button::before{content:none}
+.an-seg button{background:linear-gradient(var(--line),var(--line)) center/100% 8px no-repeat;border-radius:6px}
+.an-seg i{display:block;height:8px;width:0;background:var(--accent);border-radius:4px}
+.an-ctl{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.an-cnt{font-weight:800;font-size:.85rem;color:var(--muted);margin-left:auto}
+.an-cap{font-size:1.02rem;line-height:1.55;min-height:5.2em;max-width:78ch}
+.an-cap code,.an-all code{font-family:var(--font-mono);font-size:.88em}
+.an-term{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.6;border-radius:12px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.an-pr{color:var(--code-k)} .an-out{color:var(--code-c)}
+.an-all summary{cursor:pointer;font-weight:700;font-size:.9rem;color:var(--muted)} .an-all ol{margin:10px 0 0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:.94rem}
+.an-idx{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:20px}
+.an-idx h4{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:8px} .an-n{font:700 .78rem var(--font-body);color:var(--muted)}
+.an-links{display:flex;flex-direction:column}
+.an-links button{font:inherit;font-size:.92rem;text-align:left;background:none;border:0;border-top:1px solid var(--line);color:var(--ink);padding:8px 4px 8px 24px;cursor:pointer;position:relative;min-height:38px}
+.an-links button::before{content:"▷";position:absolute;left:3px;color:var(--accent)} .an-links button.seen::before{content:"✓";color:var(--teal);font-weight:800} .an-links button:hover{background:var(--surface-2)}
+.rail-l{font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted);padding:12px 10px 2px}
+@media(max-width:880px){.rail-l{flex:none;align-self:center;padding:0 4px}}
+.road-l{grid-column:1/-1;font-size:1.05rem;margin-top:8px}
+
+/* SVG language */
+svg text{font-family:var(--font-body);fill:var(--ink)}
+.t-s{font-size:12px} .t-xs{font-size:10.5px} .t-m{font-size:13.5px;font-weight:800} .t-l{font-size:16px;font-weight:800;font-family:var(--font-display)}
+.t-mut{fill:var(--muted)} .t-acc{fill:var(--accent)} .t-teal{fill:var(--teal)} .t-red{fill:var(--red)} .t-blue{fill:var(--blue)} .t-vio{fill:var(--violet)} .t-mono{font-family:var(--font-mono)}
+.node{fill:var(--surface);stroke:var(--ink);stroke-width:1.5}
+.node-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.node-teal{fill:var(--teal-soft);stroke:var(--teal);stroke-width:2}
+.node-vio{fill:var(--violet-soft);stroke:var(--violet);stroke-width:2}
+.node-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-width:2}
+.node-gold{fill:var(--gold-soft);stroke:var(--gold);stroke-width:2}
+.node-red{fill:var(--red-soft);stroke:var(--red);stroke-width:2}
+.node-ghost{fill:var(--surface);stroke:var(--muted);stroke-width:1.5;stroke-dasharray:4 3}
+.zn{stroke-width:1.6;fill-opacity:.45}
+.zn-blue{fill:var(--blue-soft);stroke:var(--blue);stroke-dasharray:8 5}
+.zn-vio{fill:var(--violet-soft);stroke:var(--violet)}
+.zn-teal{fill:var(--teal-soft);stroke:var(--teal)}
+.zn-acc{fill:var(--accent-soft);stroke:var(--accent);stroke-dasharray:6 4}
+.zn-gold{fill:var(--gold-soft);stroke:var(--gold);stroke-dasharray:5 4}
+.zn-gray{fill:var(--surface-2);stroke:var(--muted);stroke-dasharray:3 4}
+.zn-red{fill:var(--red-soft);stroke:var(--red);stroke-dasharray:8 5}
+.zchip{fill:var(--surface);stroke-width:1.2}
+.zt{font:800 10.5px var(--font-body)}
+.wire{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:3 4}
+.flow{fill:none;stroke:var(--accent);stroke-width:2.4;stroke-dasharray:7 7;animation:flow .9s linear infinite}
+.flow-teal{stroke:var(--teal)} .flow-blue{stroke:var(--blue)} .flow-vio{stroke:var(--violet)} .flow-red{stroke:var(--red);animation:none;stroke-dasharray:none} .flow-gold{stroke:var(--gold)}
+.pkt{fill:var(--accent)} .pkt-teal{fill:var(--teal)} .pkt-blue{fill:var(--blue)} .pkt-vio{fill:var(--violet)} .pkt-gold{fill:var(--gold)}
+.lchip{fill:var(--surface);stroke:var(--line)} .ltxt{font:700 10px var(--font-body)}
+.nbadge{fill:var(--accent)} .nbt{font:800 10px var(--font-body);fill:var(--on-accent)}
+.mk-a{fill:var(--accent)} .mk-t{fill:var(--teal)} .mk-b{fill:var(--blue)} .mk-v{fill:var(--violet)} .mk-r{fill:var(--red)} .mk-m{fill:var(--muted)} .mk-g{fill:var(--gold)}
+@keyframes flow{to{stroke-dashoffset:-14}}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.blink{animation:pulse 1.6s ease-in-out infinite}
+body.paused *{animation-play-state:paused!important}
+@media (prefers-reduced-motion: reduce){*{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}}
+
+/* concepts A-Z */
+.gl-wrap{display:flex;flex-direction:column;gap:18px}
+.gl-tools{position:sticky;top:58px;z-index:5;background:var(--bg);padding-block:10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line)}
+.gl-search{font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%}
+.gl-search:focus{border-color:var(--accent);outline:none}
+.cats{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.cats button{flex:none;border:1.5px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.cats button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.gl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px}
+.gl{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.gl-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.gl h4{font-size:1.05rem}
+.gl .badge{flex:none;font-size:.7rem;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.gl p{font-size:.93rem}
+.gl pre{margin:0;background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.8rem;padding:9px 12px;border-radius:10px;overflow-x:auto;white-space:pre}
+.gl .tip{font-size:.86rem;color:var(--muted);border-left:3px solid var(--teal);padding-left:10px}
+.gl-empty{padding:30px;text-align:center;color:var(--muted);background:var(--surface);border-radius:var(--r);border:1px dashed var(--line)}
+@media (max-width:880px){.gl-tools{position:static}}
+
+/* practice */
+.practice{max-width:880px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+.setup{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:24px;display:flex;flex-direction:column;gap:18px;box-shadow:var(--shadow)}
+.setup h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800}
+.field{display:flex;flex-direction:column;gap:8px}
+.field .lab{font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;font-weight:800;color:var(--muted)}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{border:1.5px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;font-size:.92rem;text-align:left}
+.seg button[aria-pressed="true"]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.seg button small{display:block;font-weight:600;font-size:.76rem;opacity:.75}
+.qhead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.qprog{height:8px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.qprog i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.qcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:16px;box-shadow:var(--shadow)}
+.qtext{font-size:1.08rem;font-weight:700;line-height:1.5}
+.qtext pre,.rev-body pre{background:var(--code-bg);color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;font-weight:400;padding:10px 12px;border-radius:10px;overflow-x:auto;margin:8px 0 0;white-space:pre}
+.timer{font-family:var(--font-mono);font-weight:600;background:var(--surface-2);padding:4px 10px;border-radius:8px;font-variant-numeric:tabular-nums}
+.timer.low{background:var(--red-soft);color:var(--red)}
+.qnav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.score-hero{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media (max-width:560px){.score-hero{grid-template-columns:minmax(0,1fr)}}
+.ring svg{width:150px;height:150px;min-width:0}
+.dbar{display:grid;grid-template-columns:200px minmax(0,1fr) 60px;gap:10px;align-items:center;font-size:.9rem;font-weight:700}
+.dbar .bar{height:12px;background:var(--surface-2);border-radius:8px;overflow:hidden}
+.dbar .bar i{display:block;height:100%;background:var(--accent)}
+.dbar .v{font-family:var(--font-mono);text-align:right;font-size:.82rem}
+@media (max-width:560px){.dbar{grid-template-columns:minmax(0,1fr) 60px}.dbar .bar{grid-column:1/-1;order:3}}
+details.rev{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 14px}
+details.rev summary{cursor:pointer;font-weight:700;display:flex;gap:10px;align-items:flex-start;list-style:none}
+details.rev summary::-webkit-details-marker{display:none}
+.mark{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:.75rem;font-weight:800;color:var(--surface)}
+.mark.ok{background:var(--teal)} .mark.no{background:var(--red)}
+.rev-body{padding-top:10px;display:flex;flex-direction:column;gap:8px;font-size:.93rem}
+.muted{color:var(--muted)} .small{font-size:.88rem}
+.stack{display:flex;flex-direction:column;gap:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-a"/></marker>
+<marker id="m-t" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-t"/></marker>
+<marker id="m-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-b"/></marker>
+<marker id="m-v" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-v"/></marker>
+<marker id="m-r" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-r"/></marker>
+<marker id="m-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-m"/></marker>
+<marker id="m-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-g"/></marker>
+</defs></svg>
+
+<header class="top"><div class="top-in">
+  <a class="brand" href="#m-overview"><span class="brand-mark" aria-hidden="true">MLOps</span><span>MLOps Study Kit</span></a>
+  <nav class="tabs" aria-label="Sections">
+    <a class="tab" href="#m-overview" id="tabLearn">Learn</a>
+    <a class="tab" href="#concepts" id="tabGloss">Concepts A–Z</a>
+    <a class="tab" href="#practice" id="tabPractice">Practice test</a>
+  </nav>
+  <div class="top-right">
+    <a class="chip-btn home-link" href="index.html" title="Back to the study library">← All guides</a>
+    <div class="prog" aria-label="Modules marked as learned"><span id="progTxt"></span><div class="prog-bar"><i id="progBar"></i></div></div>
+    <button class="chip-btn" id="motionBtn" type="button" aria-pressed="false">Pause animations</button>
+  </div>
+</div></header>
+
+<main class="shell">
+  <div id="viewLearn" class="learn"><nav class="rail" id="rail" aria-label="Modules"></nav><article class="module" id="mod" aria-live="polite"></article></div>
+  <div id="viewGloss" hidden><div class="gl-wrap">
+    <div class="mod-head"><div class="eyebrow">Concepts A–Z</div><h2 id="glTitle">Every concept in one place</h2><p class="lede" id="glLede"></p></div>
+    <div class="gl-tools"><input class="gl-search" id="glQ" type="search" placeholder="Search concepts, commands, keywords…" aria-label="Search concepts"><div class="cats" id="glCats" role="group" aria-label="Filter by category"></div><div class="small muted" id="glCount" aria-live="polite"></div></div>
+    <div id="glList" class="stack"></div>
+  </div></div>
+  <div id="viewPractice" hidden><div class="practice" id="practiceRoot"></div></div>
+</main>
+
+<script>
+window.GUIDE={
+id:"mlops-guide",title:"MLOps & LLM Platforms Visual Study Guide",brand:"MLOps Study Kit",mark:"MLOps",
+search:"A visual study guide to MLOps and LLM platforms. Learners follow animated diagrams of the ML lifecycle, experiment tracking and model registries, training pipelines, model serving and GPU inference on Kubernetes, LLM gateways, fine-tuning versus RAG, evaluation in CI, monitoring for drift and cost, and running agents and MCP servers in production. They use a GPU memory and throughput estimator, browse a searchable glossary and take practice tests in the style of ML engineering interviews and the AWS ML Engineer certification.",
+railTitle:"MLOps modules",
+conceptsTitle:"MLOps & LLM platform concepts A–Z",
+conceptsLede:"Lifecycle, serving, evaluation and LLM infrastructure. Search by problem, for example <b>drift</b>, <b>GPU memory</b> or <b>rollback</b>.",
+practiceTitle:"MLOps practice test",
+practiceLede:"Scenario questions in the style of ML platform interviews and the AWS Certified Machine Learning Engineer – Associate.",
+domains:{life:"Lifecycle & tracking",train:"Training & data",serve:"Serving & infrastructure",llm:"LLM platforms",ops:"Monitoring & governance"},
+modules:[
+{id:"overview",title:"MLOps: get models from notebook to production, and keep them good",short:"Overview",
+lede:"Training a model is maybe 10% of the work. The rest is data pipelines, reproducibility, deployment, monitoring and safe updates. MLOps applies DevOps discipline to models; LLM platforms add gateways, evals and agent infrastructure.",
+blocks:[
+{facts:[["~10%","of ML system code is the model itself"],["4","things to version: code, data, model, config"],["7","modules with animated diagrams"],["36","practice questions"]]},
+{h:"Big ideas"},
+{decoder:[["Reproducibility","Anyone should be able to rebuild a model from versioned code, data, config and environment."],["Automate the path to production","Pipelines train, evaluate, register and deploy models with gates, not by hand."],["Models decay","The world changes; data drift and concept drift degrade quality silently. Monitor and retrain."],["Evaluation is the contract","No model or prompt ships without passing an eval set that reflects real use."],["Serving is an engineering problem","Latency, throughput, GPU memory and cost dominate once a model is live."],["Platforms, not projects","Shared gateways, registries and tooling let many teams ship safely."]]},
+{h:"Your route"},{roadmap:true},
+{cards:[{h:"Builds on",c:"accent",p:"Python, Containers, Kubernetes, Data Engineering and the AI FDE guide. This guide is the infrastructure side of what the FDE guide uses."},{h:"Certifications",c:"teal",li:["AWS Certified Machine Learning Engineer – Associate","Google Professional ML Engineer","Databricks ML Associate","CKA/CKAD for the Kubernetes side"]},{h:"Practise",c:"blue",li:["Track experiments with MLflow on a small model","Serve a model with FastAPI + Docker, then on Kubernetes","Run vLLM with an open model and load-test it","Add an eval step to a CI pipeline"]}]}
+]},
+
+{id:"lifecycle",title:"The ML lifecycle and maturity levels",short:"Lifecycle",blurb:"From problem framing to monitoring; MLOps levels 0–2.",
+lede:"ML projects loop: frame the problem, get data, train, evaluate, deploy, monitor, and go round again. Maturity is how much of that loop is automated.",
+tags:["ML lifecycle","CI/CD/CT","MLOps maturity","training-serving skew"],
+analogy:{icon:"🌱",t:"Running a garden, not planting once",p:"Planting (training) is quick. Watering, weeding, checking for pests and replanting each season (monitoring and retraining) is the real job."},
+blocks:[
+{fig:{t:"The ML lifecycle loop",sub:"Each arrow is a place to automate",steps:["Frame the problem: business metric, ML metric, baseline, and whether ML is even needed.","Data: collect, label, validate and version training data; build features with the same code used in serving.","Train and evaluate: experiments are tracked; the best candidate must beat the current model on a held-out and slice-based eval.","Deploy: register the model, package it, roll out gradually (shadow, canary) with rollback.","Monitor: latency, errors, prediction and data drift, business KPIs. Drift or new data triggers retraining (continuous training)."],
+svg:S=>{const N=[["Frame","metric · baseline",410,40,"node-acc","1"],["Data","validate · version",640,110,"node-blue","2"],["Train + eval","tracked runs",600,240,"node-vio","3"],["Deploy","registry · canary",220,240,"node-teal","4"],["Monitor","drift · KPIs",180,110,"node-red","5"]];let o="";
+N.forEach(n=>o+=S.box(n[2]-75,n[3],150,60,n[0],n[1],n[4],n[5]));
+o+=S.line("M485,70 C560,70 610,90 640,108","flow","2")+S.line("M700,170 C700,200 690,220 675,238","flow","3")+S.line("M525,270 L372,270","flow","4")+S.line("M200,238 C190,210 185,190 185,172","flow","5")+S.line("M200,108 C250,70 300,70 333,70","flow flow-red","5");
+o+=S.raw(S.txt(410,160,"retrain when drift or new data","t-xs t-red","middle"),"5");
+return S.svg(820,320,o,"ML lifecycle loop: frame, data, train and evaluate, deploy, monitor, retrain");}}},
+{table:{head:["Maturity level","What it looks like","Pain"],rows:[["0 – Manual","Notebooks, hand-copied model files, manual deploys","Not reproducible; slow, risky updates"],["1 – Pipeline automation","Training pipeline runs automatically; continuous training on new data","Pipeline changes still manual"],["2 – CI/CD for pipelines","Pipeline code is tested and deployed by CI/CD; models promoted via registry with gates","Needs platform investment"]]}},
+{cards:[{h:"CI / CD / CT",c:"blue",li:["CI: test code, data schemas and pipelines","CD: deploy pipelines and model services","CT: continuously retrain on schedule or trigger"]},{h:"Training-serving skew",c:"red",p:"Features computed differently in training (SQL in a notebook) and serving (Java in the app) give silently wrong predictions. Share feature code or use a feature store."},{h:"Start with a baseline",c:"teal",p:"A simple rule or logistic regression sets the bar. Many problems never need more — and for language tasks, an LLM call with a good prompt may be the baseline to beat."}]}
+],
+remember:["Lifecycle: frame → data → train/eval → deploy → monitor → retrain.","Automate progressively: pipelines, then CI/CD for pipelines.","Prevent training-serving skew by sharing feature logic."],
+traps:["Skipping the baseline and over-engineering.","Treating deployment as the finish line."],
+qc:[{q:"What is continuous training (CT)?",o:["Training forever without stopping","Automatically retraining models on new data or triggers","Manual retraining","GPU overclocking"],a:1,e:"CT is the ML-specific addition to CI/CD."},{q:"Features computed differently in training and serving cause:",o:["Overfitting","Training-serving skew","Faster inference","Data lineage"],a:1,e:"Share feature code to avoid it."}]},
+
+{id:"tracking",title:"Experiment tracking, versioning and the model registry",short:"Tracking & registry",blurb:"MLflow, data/model versioning, lineage, promotion.",
+lede:"If you can't say which data, code and settings produced a model, you can't debug or audit it. Track every run, version datasets, and promote models through a registry with clear stages.",
+tags:["MLflow","experiment","artifact","model registry","lineage","DVC"],
+analogy:{icon:"📓",t:"A lab notebook",p:"Scientists record every experiment: ingredients, quantities, conditions, results. The model registry is the shelf of approved recipes, each linked back to its notebook page."},
+blocks:[
+{fig:{t:"From experiment to registered model",sub:"MLflow-style tracking and promotion",steps:["Each training run logs parameters (learning rate, depth), metrics (AUC, F1), the code commit, and a dataset version/hash.","Artifacts are saved: the model file, plots, the environment (requirements, container image).","Compare runs in the UI to pick the best candidate on validation metrics and slice metrics (by region, device, customer tier).","Register the candidate as a new version in the model registry with lineage back to its run.","Promotion: alias or stage (candidate → champion) after automated checks and approval; serving loads \"champion\", so rollback is just moving the alias back."],
+svg:S=>S.svg(820,300,
+S.zone(20,20,360,260,"Experiment tracking","zn-blue","1 2 3")+
+["run 41  lr=0.1  AUC 0.861","run 42  lr=0.05 AUC 0.874","run 43  lr=0.01 AUC 0.869"].map((t,i)=>S.box(40,55+i*52,320,40,t,"",i===1?"node-acc":"node","1 3",{rx:6})).join("")+
+S.box(40,215,320,50,"artifacts: model · env · plots\n+ git sha + data hash","","node-gold","2")+
+S.zone(430,20,370,260,"Model registry: churn-model","zn-teal","4 5")+
+S.box(450,60,150,56,"v7","run 42","node-teal","4")+S.box(630,60,150,56,"v6","current","node","4 5")+
+S.box(450,170,150,60,"@candidate","→ v7","node-gold","5")+S.box(630,170,150,60,"@champion","→ v6 (serving)","node-acc","5")+
+S.line("M360,77 C400,77 420,88 448,88","flow","4")+S.line("M525,116 L525,168","wire","5")+S.line("M705,116 L705,168","wire","5")+S.line("M600,200 L628,200","flow flow-teal","5")+S.lab(615,250,"promote after gates",5,5),
+"Tracked runs with parameters, metrics and artifacts; best run registered as a new version and promoted via aliases")}},
+{code:{t:"Logging a run with MLflow",lang:"python",src:"import mlflow, mlflow.sklearn\nfrom sklearn.ensemble import GradientBoostingClassifier\nfrom sklearn.metrics import roc_auc_score\n\nmlflow.set_experiment(\"churn\")\nwith mlflow.start_run():\n    params = {\"learning_rate\": 0.05, \"max_depth\": 4}\n    mlflow.log_params(params)\n    mlflow.log_param(\"data_version\", \"s3://ml/churn/2026-12-01\")\n    model = GradientBoostingClassifier(**params).fit(X_train, y_train)\n    auc = roc_auc_score(y_val, model.predict_proba(X_val)[:, 1])\n    mlflow.log_metric(\"val_auc\", auc)\n    mlflow.sklearn.log_model(model, \"model\",\n                             registered_model_name=\"churn-model\")"}},
+{cards:[{h:"Version all four",c:"accent",li:["Code: git commit","Data: snapshot path, DVC, Iceberg time travel","Config: params and feature lists","Environment: container image digest"]},{h:"Registries",c:"teal",li:["MLflow Model Registry","SageMaker Model Registry","Vertex AI Model Registry","Hugging Face Hub (private) for weights"]},{h:"For LLM apps too",c:"violet",p:"Version prompts, model IDs, retrieval settings and tool definitions together. A prompt change is a deployment and deserves the same tracking and rollback."}]}
+],
+remember:["Log params, metrics, code commit, data version and artifacts per run.","Registry versions + aliases (champion/candidate) make promotion and rollback easy.","Version prompts and model IDs for LLM apps."],
+traps:["Model files named final_v2_really_final.pkl in a shared drive.","Not recording which dataset a model was trained on."],
+qc:[{q:"Fastest rollback when a new model version misbehaves:",o:["Retrain the old model","Point the serving alias back to the previous registry version","Delete the registry","Edit weights by hand"],a:1,e:"Aliases make rollback a pointer change."},{q:"Which is NOT needed to reproduce a model?",o:["Code version","Data version","Environment","The laptop's wallpaper"],a:3,e:"Code, data, config and environment."}]},
+
+{id:"serving",title:"Model serving and deployment strategies",short:"Serving",blurb:"Batch vs online, endpoints, autoscaling, canary and shadow.",
+lede:"Pick the serving pattern by latency need: batch scoring for overnight lists, online endpoints for real-time requests, streaming for events. Roll out new models gradually and be ready to roll back.",
+tags:["batch inference","online endpoint","shadow","canary","A/B test","autoscaling"],
+analogy:{icon:"🍽️",t:"Catering vs à la carte",p:"Batch inference is catering: cook everything tonight for tomorrow. Online serving is à la carte: cook each order fast when it arrives. Shadow mode is a new chef cooking alongside, but their plates aren't served yet."},
+blocks:[
+{fig:{t:"Rolling out a new model safely",sub:"Shadow, then canary, then full",steps:["v6 (champion) serves 100% of traffic behind an endpoint with autoscaling.","Shadow: v7 receives a copy of live requests; its predictions are logged but not returned. Compare latency, errors and prediction distribution.","Canary: route 5% of real traffic to v7. Watch technical metrics and business KPIs against v6.","Promote gradually (25% → 50% → 100%) if guardrail metrics hold; otherwise shift traffic back instantly.","For business impact questions, run a proper A/B test with a pre-registered metric and enough sample size."],
+svg:S=>S.svg(820,300,
+S.box(20,120,120,60,"Requests","","node-ghost","1")+
+S.box(180,110,140,80,"Endpoint /\nrouter","traffic split","node-acc","1 3 4")+
+S.box(380,30,170,70,"v6 champion","95% → 100%","node-teal","1 3 4")+
+S.box(380,130,170,70,"v7 canary","5% live","node-gold","3 4")+
+S.box(380,225,170,60,"v7 shadow","copy · not returned","node-ghost","2")+
+S.box(600,90,200,110,"Compare","latency · errors ·\nprediction dist ·\nbusiness KPI","node-vio","2 3 4 5")+
+S.line([[140,150],[178,150]],"flow","1")+S.line("M320,135 C350,100 360,70 378,65","flow flow-teal","1")+S.line([[320,155],[378,165]],"flow flow-gold","3")+S.line("M320,175 C350,220 360,250 378,255","flow","2")+
+S.line([[550,65],[598,110]],"wire","3")+S.line([[550,165],[598,150]],"wire","3")+S.line([[550,255],[598,185]],"wire","2"),
+"Router sends traffic to champion, a small canary share to the new model, and a shadow copy; metrics compared before promotion")}},
+{table:{head:["Pattern","Latency","Example","AWS option"],rows:[["Batch","Hours","Nightly churn scores to CRM","SageMaker Batch Transform, Spark"],["Online real-time","< 100 ms – seconds","Fraud check at checkout","SageMaker endpoint, KServe, BentoML"],["Asynchronous","Seconds – minutes","Large document processing","SageMaker async inference, queue + workers"],["Streaming","Sub-second per event","Anomaly scoring on Kafka","Flink + model, Kinesis"],["Edge","On-device","Phone keyboard suggestions","Core ML, TFLite, Greengrass"]]}},
+{cards:[{h:"Packaging",c:"blue",li:["Containerise model + server (FastAPI, Triton, TorchServe)","Pin dependencies; health and readiness endpoints","Warm up models on start; load from registry"]},{h:"Scaling",c:"teal",li:["Autoscale on concurrency/queue depth, not just CPU","Batch requests for GPU efficiency","Scale to zero for rare workloads (serverless inference)"]},{h:"Guardrail metrics",c:"red",p:"Define automatic rollback triggers before the rollout: p95 latency, error rate, prediction null rate, a key business metric."}]}
+],
+remember:["Choose batch, online, async or streaming by latency need.","Shadow → canary → gradual rollout, with automatic rollback triggers.","Autoscale on concurrency or queue depth."],
+traps:["Big-bang replacement of a model with no shadow or canary.","Scaling GPU services on CPU utilisation."],
+qc:[{q:"Test a new model on live traffic without affecting users:",o:["Canary","Shadow deployment","Blue/green switch","Delete old model"],a:1,e:"Shadow predictions are logged, not returned."},{q:"Scores are needed once a day for 10 million customers. Best pattern?",o:["Real-time endpoint","Batch inference","Edge","WebSockets"],a:1,e:"Cheaper and simpler."}]},
+
+{id:"gpu",title:"GPU inference and serving LLMs",short:"GPU & LLM serving",blurb:"VRAM, KV cache, batching, quantisation, vLLM on Kubernetes.",
+lede:"Serving open models is mostly a memory problem: weights plus the KV cache must fit in GPU memory. Continuous batching, quantisation and the right GPU choice decide your cost per token.",
+tags:["VRAM","KV cache","continuous batching","quantisation","vLLM","tensor parallelism"],
+analogy:{icon:"🚌",t:"A bus with limited seats",p:"The GPU is a bus. The model's weights take most seats permanently. Each passenger (request) needs seats for their luggage (KV cache) that grows the longer they ride. Continuous batching lets new passengers board at every stop."},
+blocks:[
+{widget:{t:"GPU memory estimator",sub:"Will the model fit? Rough rule: weights = parameters × bytes per parameter; KV cache grows with context × concurrent requests.",
+html:`<div class="wg-row"><label>Model size (billion params) <input type="range" id="gpP" min="1" max="120" value="8"></label><b id="gpPv"></b></div>
+<div class="wg-row"><label>Precision <select id="gpQ"><option value="2">FP16 / BF16 (2 bytes)</option><option value="1">INT8 / FP8 (1 byte)</option><option value="0.5">4-bit (0.5 bytes)</option></select></label></div>
+<div class="wg-row"><label>Concurrent requests <input type="range" id="gpC" min="1" max="64" value="16"></label><b id="gpCv"></b></div>
+<div class="wg-row"><label>Context per request (k tokens) <input type="range" id="gpK" min="1" max="128" value="8"></label><b id="gpKv"></b></div>
+<div class="out" id="gpOut"></div>`,
+init(root,{$}){const g=["gpP","gpQ","gpC","gpK"].map(i=>$("#"+i,root));const draw=()=>{const P=+g[0].value,B=+g[1].value,C=+g[2].value,K=+g[3].value;
+$("#gpPv",root).textContent=P+"B";$("#gpCv",root).textContent=C;$("#gpKv",root).textContent=K+"k";
+const w=P*B;const mbPerTok=0.125*Math.pow(P/8,0.6);// ~0.125 MB/token for an 8B GQA model with an FP16 KV cache
+const kv=mbPerTok*K*1000*C/1024;const tot=(w+kv)*1.1;
+const gpus=[["L4 24 GB",24],["A10G 24 GB",24],["L40S 48 GB",48],["A100 80 GB",80],["H100 80 GB",80],["H200 141 GB",141]];
+const fit=gpus.find(x=>x[1]>=tot);const n=fit?1:[2,4,8,16].find(k=>k>=Math.ceil(tot/80))||Math.ceil(tot/80);
+$("#gpOut",root).innerHTML=`Weights ≈ <b>${w.toFixed(1)} GB</b> · KV cache ≈ <b>${kv.toFixed(1)} GB</b> · with ~10% overhead ≈ <b>${tot.toFixed(1)} GB</b><br>`+
+(fit?`Fits on one <b>${fit[0]}</b>.`:`Needs about <b>${n} × 80 GB GPUs</b> with tensor parallelism, or quantise / cut concurrency or context.`)+
+`<br><span style="color:var(--muted)">Estimates only: KV size depends on layers, heads and attention type (GQA shrinks it a lot). Measure with your serving engine.</span>`;};
+g.forEach(x=>x.addEventListener("input",draw));draw();}}},
+{fig:{t:"vLLM on Kubernetes behind an LLM gateway",sub:"Self-hosted open model serving",steps:["The gateway authenticates the app, applies rate limits and routes to a model (self-hosted or a provider API).","vLLM pods run on a GPU node pool (one or more GPUs per pod); weights load from a model cache volume or object storage.","Continuous batching: new requests join the running batch at each step, and PagedAttention packs KV cache memory, raising throughput many times over naive serving.","Autoscaling on queue depth / pending requests (KEDA) adds pods; the cluster autoscaler or Karpenter adds GPU nodes, which take minutes, so keep warm capacity.","Metrics: time to first token, tokens per second, GPU utilisation and memory, queue time, cost per 1M tokens."],
+svg:S=>S.svg(820,300,
+S.box(20,110,120,70,"Apps","","node-ghost","1")+S.box(170,100,140,90,"LLM gateway","auth · limits ·\nrouting","node-acc","1")+
+S.zone(350,20,300,260,"GPU node pool (K8s)","zn-vio","2 4")+S.box(370,55,120,90,"vLLM pod","1×H100\ncontinuous batch","node-vio","2 3")+S.box(510,55,120,90,"vLLM pod","1×H100","node-vio","2 4")+S.box(370,170,260,50,"Model cache volume / S3 weights","","node-gold","2")+S.box(370,232,260,36,"KEDA: scale on queue depth","","node-teal","4")+
+S.box(690,40,110,60,"Provider API","fallback","node-blue","1")+S.box(690,150,110,110,"Metrics","TTFT · tok/s ·\nGPU mem ·\n$/1M tok","node-red","5")+
+S.line([[140,145],[168,145]],"flow","1")+S.line("M310,130 C340,110 350,100 368,100","flow flow-vio","2")+S.line("M310,120 C500,0 650,30 688,62","flow flow-blue","1")+S.line([[650,200],[688,200]],"wire","5"),
+"Gateway routes to vLLM pods on a GPU node pool with model cache and queue-based autoscaling, or to a provider API; metrics collected")}},
+{cards:[{h:"Throughput levers",c:"teal",li:["Continuous batching (vLLM, TGI, TensorRT-LLM, SGLang)","Prefix caching for shared system prompts","Quantisation (FP8, INT4 AWQ/GPTQ) with eval checks","Speculative decoding"]},{h:"Big models",c:"blue",li:["Tensor parallelism splits layers across GPUs in a node","Pipeline parallelism across nodes","MoE models need all experts in memory"]},{h:"Self-host or API?",c:"gold",p:"Self-host for data residency, custom/fine-tuned open models or very high steady volume. Provider APIs win on frontier quality, zero ops and spiky traffic. Many teams run both behind a gateway."}]}
+],
+remember:["Memory ≈ weights (params × bytes) + KV cache (context × concurrency).","Continuous batching + PagedAttention drive throughput.","Autoscale on queue depth; GPU nodes are slow to add."],
+traps:["Sizing GPUs only for weights and running out of KV cache under load.","Quantising without re-running evals."],
+qc:[{q:"A 70B model in BF16 needs roughly how much memory just for weights?",o:["14 GB","70 GB","140 GB","700 GB"],a:2,e:"70B × 2 bytes ≈ 140 GB: at least 2 × 80 GB GPUs."},{q:"What most improves throughput for many concurrent LLM requests?",o:["Bigger CPU","Continuous batching in the serving engine","Lower temperature","Longer prompts"],a:1,e:"Keeps the GPU busy across requests."}]},
+
+{id:"llmplatform",title:"LLM platforms: gateways, fine-tuning vs RAG, and evals in CI",short:"LLM platform",blurb:"Gateway features, adaptation choices, evaluation pipelines.",
+lede:"An LLM platform gives every team a safe, observable, cost-controlled way to use models. Choose prompting, RAG or fine-tuning by what you need to change, and gate every change with evals.",
+tags:["LLM gateway","fine-tuning","LoRA","RAG","eval pipeline","LLM-as-judge"],
+analogy:{icon:"🔌",t:"A power distribution board",p:"Teams plug into the board (gateway), not straight into the grid. The board meters usage, trips breakers on overload, switches supply if one fails and records everything."},
+blocks:[
+{fig:{t:"A shared LLM platform",sub:"What sits between apps and models",steps:["Apps call one internal API. The gateway handles auth, per-team quotas and budgets, and model routing (provider APIs or self-hosted).","Policies: PII redaction, prompt-injection and content filters, allowed-model lists per data classification.","Caching (exact and provider prompt caching) and retries/fallbacks across models or regions.","Observability: every call traced with prompt/version, tokens, latency, cost and user feedback.","Eval service: offline eval suites run in CI on every prompt, model or retrieval change; online sampling scores live traffic."],
+svg:S=>S.svg(820,300,
+S.zone(20,20,140,260,"Teams","zn-gray","1")+["Support bot","Search","Agents"].map((t,i)=>S.box(35,50+i*75,110,55,t,"","node","1")).join("")+
+S.zone(200,20,330,260,"LLM gateway","zn-blue","1 2 3")+S.box(220,50,140,60,"Auth · quotas\n· budgets","","node-acc","1")+S.box(370,50,140,60,"Router","model choice","node-acc","1")+S.box(220,130,290,50,"Policies: PII redaction · filters · allow-lists","","node-red","2")+S.box(220,200,290,56,"Cache · retries · fallbacks","","node-teal","3")+
+S.box(570,30,230,60,"Models","provider APIs · vLLM","node-vio","1")+
+S.box(570,120,230,60,"Tracing & cost","prompt ver · tokens · $","node-gold","4")+
+S.box(570,210,230,60,"Eval service","CI suites · online sampling","node-teal","5")+
+S.line([[160,150],[198,150]],"flow","1")+S.line([[530,60],[568,60]],"flow flow-vio","1")+S.line([[530,150],[568,150]],"wire","4")+S.line([[530,235],[568,240]],"wire","5"),
+"Apps call a gateway with auth, quotas, routing, policies, caching and fallbacks; tracing, cost and eval services around it")}},
+{table:{head:["You need the model to…","Best tool","Why"],rows:[["Follow your format, tone, steps","Prompting + examples + structured output","Cheap, instant to change"],["Know your private or fresh facts","RAG","Update data without retraining; cite sources"],["Use your systems","Tool use / agents / MCP","Act on live data"],["Learn a narrow style or task at lower cost/latency","Fine-tuning (LoRA / provider fine-tune)","Bakes behaviour into a smaller model"],["Reason better generally","Use a stronger model","Fine-tuning rarely adds reasoning"]]}},
+{code:{t:"An eval gate in CI (sketch)",lang:"python",src:"# ci/eval_gate.py — fail the build if quality drops\nimport json, statistics, sys\nfrom app.pipeline import answer          # the prompt + retrieval + model under test\nfrom evals.graders import grade          # code checks + rubric-based LLM judge\n\ncases = [json.loads(l) for l in open(\"evals/support_v3.jsonl\")]\nscores = [grade(c, answer(c[\"input\"])) for c in cases]\nmean = statistics.mean(scores)\nbaseline = json.load(open(\"evals/baseline.json\"))[\"mean\"]\nprint(f\"eval mean {mean:.3f} vs baseline {baseline:.3f}\")\nif mean < baseline - 0.02:\n    sys.exit(\"Quality regression: blocking merge\")"}},
+{cards:[{h:"Fine-tuning checklist",c:"violet",li:["Have you exhausted prompting and RAG?","Hundreds to thousands of high-quality examples","Hold-out eval set before you start","LoRA/QLoRA for open models; provider fine-tunes otherwise","Plan to re-tune when base models update"]},{h:"Eval types",c:"teal",li:["Code-graded: exact match, JSON schema, unit tests","Model-graded with rubrics (check judge agreement with humans)","Human review on samples","Online: thumbs, task success, escalation rate"]},{h:"Cost levers",c:"gold",li:["Route easy requests to smaller models","Prompt caching for long shared prefixes","Batch APIs for offline jobs","Trim context; cap output tokens"]}]}
+],
+remember:["Gateway = auth, quotas, routing, policies, caching, tracing.","Prompt → RAG → tools → fine-tune, in that order of reach.","Every prompt/model/retrieval change passes an eval gate."],
+traps:["Fine-tuning to add facts that change weekly (use RAG).","Shipping prompt changes with no eval run."],
+qc:[{q:"The assistant must answer from a policy library updated daily. Best approach?",o:["Fine-tune weekly","RAG over the policy library","Longer system prompt with all policies","Bigger model only"],a:1,e:"RAG keeps knowledge fresh without retraining."},{q:"Why centralise LLM access in a gateway?",o:["Fashion","Consistent auth, budgets, policies, routing and observability across teams","To slow teams down","Required by law"],a:1,e:"Platform guardrails and visibility."}]},
+
+{id:"agentsprod",title:"Running agents and MCP servers in production",short:"Agents in production",blurb:"Agent runtimes, tool servers, sandboxes, tracing, limits.",
+lede:"Agents call models in loops and take actions through tools. In production they need isolated execution, scoped credentials, step and cost limits, full tracing and evals on whole tasks, not single responses.",
+tags:["agent loop","MCP","sandbox","tracing","step limit","task eval"],
+analogy:{icon:"🧑‍🔧",t:"A contractor with a toolbox",p:"You give a contractor only the tools and keys for this job, a budget, a deadline, and you check the work log. You don't hand over the master key to the building."},
+blocks:[
+{fig:{t:"Production agent architecture",sub:"Managed or self-hosted, the same pieces appear",steps:["A task arrives (user request, ticket, schedule) and starts an agent session with a task ID and budget.","The agent loop calls the model, which requests tools. Tools are exposed through MCP servers or custom tool code.","Code and file tools run in an isolated sandbox (container per session) with no ambient credentials; tool servers hold scoped secrets.","Limits: max steps, max tokens/cost, timeouts; human approval for consequential actions.","Every step is traced (model call, tool input/output, decisions). Task-level evals measure success rate, cost and time per task."],
+svg:S=>S.svg(820,310,
+S.box(20,120,130,70,"Task","ticket · schedule\nbudget · task id","node-ghost","1")+
+S.box(190,100,170,110,"Agent loop","model ↔ tools\nmax steps · cost cap\ntimeouts","node-acc","2 4")+
+S.box(410,20,180,70,"MCP servers","CRM · docs · tickets\nscoped secrets","node-teal","2 3")+
+S.box(410,120,180,70,"Sandbox","container per session\nno ambient creds","node-vio","3")+
+S.box(410,220,180,70,"Approval queue","refunds · writes","node-gold","4")+
+S.box(640,60,160,90,"Tracing","each step:\ninputs · outputs","node-blue","5")+S.box(640,180,160,90,"Task evals","success · $ · time\nper task","node-red","5")+
+S.line([[150,155],[188,155]],"flow","1")+S.line("M360,125 C380,90 390,60 408,55","flow flow-teal","2")+S.line([[360,155],[408,155]],"flow flow-vio","3")+S.line("M360,185 C380,220 390,250 408,255","flow flow-gold","4")+
+S.line([[590,100],[638,105]],"wire","5")+S.line([[590,200],[638,220]],"wire","5"),
+"Agent loop with budgets calls MCP tool servers and a sandbox, routes consequential actions to approval, and is traced and evaluated per task")}},
+{table:{head:["Concern","Production practice"],rows:[["Runaway loops","Step, token and wall-clock limits; detect repeated tool calls"],["Credentials","Tools hold secrets; the model never sees them; per-session scoped tokens"],["Untrusted code","Run in disposable sandboxes with network egress controls"],["Debuggability","Structured traces per step (OpenTelemetry GenAI conventions)"],["Quality","Task-level eval suites with realistic environments"],["Cost","Per-task budgets, cheaper models for sub-steps, prompt caching"],["Hosting","Managed agent platforms (provider-hosted loop + sandbox) vs your own runtime on K8s"]]}},
+{cards:[{h:"MCP in production",c:"teal",li:["Run remote MCP servers behind auth (OAuth)","Version and pin server tool schemas","Least-privilege scopes per server","Log every tool call with user and session"]},{h:"Measure agents properly",c:"red",li:["Task success rate, not response quality alone","Cost and steps per successful task","Intervention/approval rate","Failure taxonomy from traces"]},{h:"Start narrow",c:"accent",p:"Ship an agent for one well-defined workflow with clear success criteria before generalising. Workflows with fixed steps are often enough."}]}
+],
+remember:["Budgets: steps, tokens, time; approval for consequential actions.","Sandboxes and scoped tool credentials contain damage.","Trace every step; evaluate whole tasks."],
+traps:["Giving an agent a broad admin token \"for now\".","Judging agents on single-turn answer quality."],
+qc:[{q:"An agent keeps calling the same failing tool. Platform safeguard?",o:["More GPUs","Step/cost limits and repeated-call detection that stop the loop","Higher temperature","Remove tracing"],a:1,e:"Bound loops and detect thrashing."},{q:"Where should credentials for an agent's CRM tool live?",o:["System prompt","In the tool server's secret store, scoped per session","In user messages","Model weights"],a:1,e:"The model only sees tool results."}]},
+
+{id:"monitoring",title:"Monitoring, drift, governance and cost",short:"Monitoring & governance",blurb:"Data/concept drift, feedback loops, model cards, FinOps.",
+lede:"Models fail quietly: no exceptions, just worse predictions. Monitor inputs, outputs and outcomes, trigger retraining on drift, document models for governance, and track cost per prediction or task.",
+tags:["data drift","concept drift","PSI","model card","responsible AI","FinOps"],
+analogy:{icon:"🧭",t:"A compass near a magnet",p:"The compass (model) worked when calibrated. Move near a magnet (the world changes) and it still points confidently, just wrongly. You need landmarks (ground truth) to notice."},
+blocks:[
+{fig:{t:"What to monitor, and when you find out",sub:"Fast signals now, true quality later",steps:["System health (immediate): latency, errors, throughput, GPU and memory.","Data drift (minutes–hours): input feature distributions vs training (PSI, KS test); missing or out-of-range values.","Prediction drift (hours): output distribution shifts, e.g. fraud rate jumps from 1% to 6%.","Quality / concept drift (days–weeks): once labels arrive, compare accuracy against the eval baseline; for LLMs, sample and grade outputs continuously.","Actions: alert owners, fall back to the previous model or a rule, and trigger retraining with fresh data through the pipeline."],
+svg:S=>{const R=[["System health","latency · errors · GPU","node-blue","1","now"],["Data drift","PSI · nulls · ranges","node-gold","2","hours"],["Prediction drift","output distribution","node-vio","3","hours"],["Quality drift","labels · graded samples","node-red","4","days"]];let o="";
+o+=S.line("M40,60 L780,60","wire","1")+S.raw(S.txt(40,45,"time until you know →","t-xs t-mut","start"),"1");
+R.forEach((r,i)=>{const x=30+i*195;o+=S.box(x,80,175,80,r[0],r[1],r[2],r[3])+S.raw(S.txt(x+88,180,r[4],"t-xs t-mut","middle"),r[3]);});
+o+=S.box(180,215,460,70,"Alert owner → fallback / rollback → retrain via pipeline","","node-teal","5");
+return S.svg(820,300,o,"Monitoring layers from system health to data drift, prediction drift and quality drift, leading to alerts, rollback and retraining");}}},
+{table:{head:["Governance artefact","Contents"],rows:[["Model card","Purpose, training data, metrics by slice, limitations, owners"],["Datasheet for datasets","Source, collection, consent, known biases"],["Risk assessment","Use-case risk tier (e.g. EU AI Act categories), mitigations, human oversight"],["Audit trail","Which model/prompt version made which decision, with inputs"],["Approval record","Who signed off promotion and on what evidence"]]}},
+{cards:[{h:"Fairness and slices",c:"violet",li:["Report metrics by segment (region, age band, device)","Watch for performance gaps between groups","Document known limitations"]},{h:"FinOps for ML",c:"gold",li:["Cost per 1k predictions / per task","GPU utilisation (idle GPUs are expensive)","Spot instances for training with checkpoints","Right-size models: smaller where quality holds"]},{h:"Feedback loops",c:"red",p:"A recommender that only learns from what it showed can narrow itself. Keep exploration and log what was shown, not just what was clicked."}]}
+],
+remember:["Monitor system, data, prediction and quality signals.","Drift → alert → fallback → retrain through the pipeline.","Model cards and audit trails for governance; track cost per prediction/task."],
+traps:["Only monitoring latency and errors for an ML model.","No fallback plan when a model degrades."],
+qc:[{q:"Labels arrive 30 days later. What can you monitor now?",o:["Nothing","Input data drift and prediction distribution","Only accuracy","Only cost"],a:1,e:"Proxy signals until ground truth arrives."},{q:"A model card documents:",o:["GPU prices","Intended use, data, metrics by slice, limitations and owners","Office locations","Passwords"],a:1,e:"Transparency for users and auditors."}]}
+],
+
+conceptCats:{life:"Lifecycle",track:"Tracking",serve:"Serving",gpu:"GPU & LLM serving",plat:"LLM platform",agent:"Agents",mon:"Monitoring & governance"},
+concepts:[
+["MLOps","life","Practices to build, deploy and maintain ML reliably.",""],
+["CI/CD/CT","life","Integration, delivery and continuous training.",""],
+["Training-serving skew","life","Features computed differently in training vs serving.",""],
+["Baseline model","life","Simple benchmark to beat.",""],
+["Feature store","life","Shared features for training and serving.","Feast, SageMaker Feature Store"],
+["Experiment tracking","track","Logging params, metrics, artifacts per run.","MLflow, Weights & Biases"],
+["Model registry","track","Versioned models with stages/aliases.","mlflow models"],
+["Model alias / stage","track","Pointer like champion/candidate for promotion.",""],
+["Data versioning","track","Snapshotting datasets for reproducibility.","DVC, Iceberg time travel"],
+["Lineage","track","Links from model to code, data and run.",""],
+["Batch inference","serve","Scoring large datasets offline.",""],
+["Online endpoint","serve","Real-time prediction API.",""],
+["Async inference","serve","Queued, long-running predictions.",""],
+["Shadow deployment","serve","New model gets copied traffic; output not used.",""],
+["Canary release","serve","Small share of real traffic to the new model.",""],
+["A/B test","serve","Controlled experiment on business metrics.",""],
+["KServe / Triton / BentoML","serve","Model serving frameworks.",""],
+["VRAM","gpu","GPU memory holding weights and KV cache.",""],
+["KV cache","gpu","Stored attention keys/values per token of context.",""],
+["Continuous batching","gpu","Adding requests to a running batch each step.",""],
+["PagedAttention","gpu","Paged KV cache memory management (vLLM).",""],
+["Quantisation","gpu","Lower-precision weights (FP8, INT4) to save memory.","AWQ, GPTQ"],
+["Tensor parallelism","gpu","Splitting a model's layers across GPUs.",""],
+["vLLM / TGI / SGLang","gpu","High-throughput LLM serving engines.","vllm serve <model>"],
+["TTFT / tokens per second","gpu","Latency to first token / generation speed.",""],
+["Speculative decoding","gpu","Draft model proposes tokens, big model verifies.",""],
+["LLM gateway","plat","Central proxy for auth, routing, limits, logging.",""],
+["Model routing","plat","Choosing a model per request by difficulty/cost.",""],
+["Prompt caching","plat","Reusing processed prompt prefixes to cut cost/latency.",""],
+["Fine-tuning / LoRA","plat","Adapting weights; LoRA trains small adapters.",""],
+["RAG","plat","Retrieve documents into context at query time.",""],
+["Eval suite","plat","Versioned test cases with graders.",""],
+["LLM-as-judge","plat","Model grading outputs against a rubric.",""],
+["Prompt versioning","plat","Tracking prompt changes like code.",""],
+["Agent loop","agent","Model calls tools repeatedly until done.",""],
+["MCP","agent","Model Context Protocol for exposing tools/data.",""],
+["Sandbox","agent","Isolated environment for executing agent actions.",""],
+["Step / cost budget","agent","Limits on agent iterations and spend.",""],
+["Trace / span","agent","Record of each step for debugging.","OpenTelemetry"],
+["Task-level eval","agent","Measuring whole-task success, cost, time.",""],
+["Data drift","mon","Input distribution changes.","PSI, KS test"],
+["Concept drift","mon","Relationship between inputs and target changes.",""],
+["Prediction drift","mon","Output distribution changes.",""],
+["Model card","mon","Documentation of a model's use and limits.",""],
+["Responsible AI","mon","Fairness, transparency, oversight, safety.",""],
+["ML FinOps","mon","Managing cost of training and inference.",""]
+],
+
+bank:[
+{d:"life",q:"Which maturity level has automated training pipelines but manual pipeline deployment?",o:["Level 0","Level 1","Level 2","Level 3"],a:1,e:"Level 2 adds CI/CD for pipelines."},
+{d:"life",q:"Online predictions are worse than offline validation. First suspect?",o:["GPU type","Training-serving skew in feature computation","Too many tests","Model registry"],a:1,e:"Compare features logged at serving time with training features."},
+{d:"life",q:"Before building a deep model, you should:",o:["Buy GPUs","Establish a simple baseline and success metric","Fine-tune an LLM","Skip evaluation"],a:1,e:"Know what to beat."},
+{d:"life",q:"Continuous training is triggered by:",o:["Random times only","Schedules, new data or drift alerts","Developers' moods","Never"],a:1,e:"CT reacts to data and drift."},
+{d:"life",q:"Which TWO help reproducibility? Choose 2.",o:["Logging data version per run","Container image digests","Overwriting the training set","Unpinned dependencies"],a:[0,1],e:"Version data and environment."},
+{d:"life",q:"Best way to roll back a bad model fast:",o:["Retrain","Move the champion alias to the previous version","Delete logs","Change the dataset"],a:1,e:"Registry aliases."},
+{d:"life",q:"What should a training run log at minimum?",o:["Only accuracy","Params, metrics, code commit, data version, artifacts","Nothing","Screenshots"],a:1,e:"Full lineage."},
+{d:"train",q:"Training data leakage example:",o:["Using a validation set","Including a feature computed after the prediction time","Normalising features","Shuffling"],a:1,e:"Future information inflates metrics."},
+{d:"train",q:"Spot instances for training are safe when:",o:["Never","Jobs checkpoint regularly and resume","Jobs are short only","Using CPUs only"],a:1,e:"Interruptions are survivable with checkpoints."},
+{d:"train",q:"When is fine-tuning the right choice?",o:["Adding daily-changing facts","Teaching a consistent narrow behaviour/format at lower latency after prompting falls short","Fixing reasoning","Avoiding evals"],a:1,e:"RAG for facts; stronger models for reasoning."},
+{d:"train",q:"LoRA fine-tuning:",o:["Retrains all weights","Trains small low-rank adapter matrices, saving memory","Is a serving engine","Is quantisation"],a:1,e:"Parameter-efficient fine-tuning."},
+{d:"train",q:"An eval set should be:",o:["The training set","Held out, representative of real use, versioned","Changed every run","Tiny and random"],a:1,e:"Stable and realistic."},
+{d:"serve",q:"Nightly scores for 20M users:",o:["Real-time endpoint","Batch inference","Edge","Shadow"],a:1,e:"Batch is cheapest."},
+{d:"serve",q:"Validate a new model on live inputs without affecting users:",o:["Canary","Shadow","A/B","Big bang"],a:1,e:"Shadow traffic."},
+{d:"serve",q:"A canary shows higher p95 latency than the threshold. Action?",o:["Promote anyway","Automatically shift traffic back to the champion","Ignore","Double traffic"],a:1,e:"Pre-defined rollback triggers."},
+{d:"serve",q:"Best autoscaling signal for a GPU inference service:",o:["CPU %","Queue depth / concurrent requests","Disk","Time of day only"],a:1,e:"Reflects GPU-bound load."},
+{d:"serve",q:"Requests take 3 minutes to process large documents. Use:",o:["Synchronous API with long timeout","Asynchronous inference with a queue and callbacks","Edge","Batch yearly"],a:1,e:"Async decouples clients."},
+{d:"serve",q:"A 13B model in FP16 needs about how much memory for weights?",o:["6.5 GB","13 GB","26 GB","52 GB"],a:2,e:"13B × 2 bytes."},
+{d:"serve",q:"Under load, an LLM server runs out of memory though weights fit. Cause?",o:["Disk","KV cache growth with context × concurrency","Tokenizer","Network"],a:1,e:"Budget KV cache memory."},
+{d:"serve",q:"Quantising a model to 4-bit requires:",o:["Nothing","Re-running evals to confirm acceptable quality","New GPUs","Retraining from scratch"],a:1,e:"Quality can drop."},
+{d:"serve",q:"Why are GPU node scale-ups a concern for spiky traffic?",o:["They're instant","New GPU nodes and model loading can take minutes; keep warm capacity","GPUs can't scale","Licensing"],a:1,e:"Plan headroom."},
+{d:"llm",q:"Main purpose of an LLM gateway:",o:["Train models","Centralised auth, quotas, routing, policies, caching and observability","Store documents","Replace evals"],a:1,e:"Platform control point."},
+{d:"llm",q:"A prompt change should ship only after:",o:["A quick manual test","Passing the eval suite against the baseline in CI","Approval from marketing","Nothing"],a:1,e:"Prompts are code."},
+{d:"llm",q:"Reduce cost of a long, identical system prompt sent on every call:",o:["Remove it","Prompt caching","Raise max tokens","Use streaming"],a:1,e:"Cached prefixes are much cheaper."},
+{d:"llm",q:"LLM-as-judge results should be:",o:["Trusted blindly","Calibrated against human labels on a sample","Ignored","Used only once"],a:1,e:"Validate the judge."},
+{d:"llm",q:"Route simple classification requests to a small model and complex ones to a large model. This is:",o:["Sharding","Model routing / cascading","Quantisation","RAG"],a:1,e:"Cost optimisation."},
+{d:"llm",q:"An agent platform should enforce which TWO? Choose 2.",o:["Step and cost limits","Unlimited admin credentials","Human approval for consequential actions","No logging"],a:[0,2],e:"Bound and gate actions."},
+{d:"llm",q:"Agents should be evaluated primarily on:",o:["Single responses","Whole-task success rate, cost and time","Token count only","Font"],a:1,e:"Tasks are the unit of value."},
+{d:"llm",q:"Where should agent code execution happen?",o:["On the API server","In an isolated, disposable sandbox with egress controls","On developers' laptops","In the database"],a:1,e:"Contain untrusted actions."},
+{d:"ops",q:"Fraud predictions jump from 1% to 7% overnight. This is:",o:["Concept drift confirmed","Prediction drift worth investigating","Normal","A GPU fault"],a:1,e:"Investigate inputs and upstream changes."},
+{d:"ops",q:"Labels arrive after 60 days. Early warning comes from:",o:["Accuracy","Input data drift and prediction distribution monitoring","Unit tests","Billing"],a:1,e:"Proxies until labels."},
+{d:"ops",q:"PSI is used to:",o:["Encrypt data","Measure distribution shift between training and live features","Speed GPUs","Version models"],a:1,e:"Population Stability Index."},
+{d:"ops",q:"A model card should include:",o:["Only accuracy","Intended use, data, slice metrics, limitations, owners","Source code","Credentials"],a:1,e:"Transparency."},
+{d:"ops",q:"Best metric for ML cost management:",o:["Total cloud bill only","Cost per prediction or per task, plus GPU utilisation","Number of models","Lines of code"],a:1,e:"Unit economics."},
+{d:"ops",q:"When a model degrades badly in production, a good design:",o:["Waits for retraining","Falls back to the previous model or a rule-based path automatically","Shuts the business","Ignores alerts"],a:1,e:"Graceful degradation."},
+{d:"ops",q:"Monitoring only latency and errors for a model misses:",o:["Nothing","Silent quality degradation from drift","Outages","Deploys"],a:1,e:"ML fails quietly."}
+]
+};
+
+;(G=>{
+G.modules.push({id:"gpuinternals",title:"Under the hood: GPU inference engines",short:"Inference internals",blurb:"HBM vs compute, arithmetic intensity, continuous batching, PagedAttention, quantization, parallelism, speculative decoding.",
+lede:"An inference server is a scheduler fighting two limits: GPU memory (weights + KV cache) and memory bandwidth (every decode step reads all the weights). vLLM, TensorRT-LLM and SGLang win by packing more requests into each step. These mechanics drive your cost per million tokens.",
+tags:["HBM","arithmetic intensity","roofline","continuous batching","PagedAttention","prefix caching","FP8/INT4","tensor parallel","pipeline parallel","NVLink","speculative decoding"],
+analogy:{icon:"🚌",t:"A bus that never stops at the depot",p:"Static batching waits for every passenger to finish before boarding new ones. Continuous batching lets people hop on and off at every stop (decode step), so the bus is always full. PagedAttention gives each passenger seat blocks wherever free, instead of a reserved row."},
+blocks:[
+{fig:{t:"Why decode is memory-bound and batching fixes it",sub:"70B model in FP16 on H100 80 GB GPUs",steps:["Weights: 70B params × 2 bytes = 140 GB → at least 2 GPUs (tensor parallel 2), split per layer across GPUs connected by NVLink.","Every decode step must stream all weights from HBM (H100 SXM ~3.35 TB/s). With one request, each step does very little maths per byte read — arithmetic intensity is low, so the GPU sits mostly idle waiting on memory.","Batching 64 requests reuses the same weight read for 64 tokens: throughput rises almost linearly until compute or KV-cache memory runs out.","Continuous (in-flight) batching adds new requests and retires finished ones at every step instead of waiting for the whole batch.","The KV cache becomes the limit: each token of context stores keys and values for every layer. More context per user = fewer concurrent users per GPU."],
+svg:S=>S.svg(820,310,
+S.zone(20,20,380,170,"GPU 0 + GPU 1 (TP=2, NVLink)","zn-blue","1")+S.box(40,55,160,60,"weights 70 GB","layers ½","node-blue","1 2")+S.box(220,55,160,60,"weights 70 GB","layers ½","node-blue","1 2")+S.box(40,130,340,45,"HBM ~3.35 TB/s per GPU","","node-gold","2")+
+S.box(440,20,360,80,"1 request: read 140 GB → 1 token","memory-bound, compute idle","node-red","2")+
+S.box(440,115,360,80,"batch 64: read 140 GB → 64 tokens","continuous batching every step","node-teal","3 4")+
+S.box(20,215,780,80,"KV cache per token ≈ 2 × layers × kv_heads × head_dim × bytes\n→ long contexts × many users = the real memory ceiling","","node-vio","5")+
+S.line([[400,60],[438,60]],"flow flow-red","2")+S.line([[400,150],[438,150]],"flow flow-teal","3"),
+"70B model split across two GPUs; one request is memory-bound, batching many requests reuses each weight read; the KV cache limits concurrency")}},
+{table:{head:["Technique","Mechanism","Effect"],rows:[["PagedAttention (vLLM)","KV cache stored in fixed blocks (e.g. 16 tokens) mapped by a block table, like OS virtual memory","Near-zero fragmentation → 2–4× more concurrent sequences"],["Prefix caching","Reuse KV blocks for identical prompt prefixes (system prompt, few-shot)","Lower TTFT and compute for shared prefixes"],["Chunked prefill","Split long prompts into chunks interleaved with decode steps","Stops one long prompt stalling everyone's tokens"],["Quantization","FP8 (H100+), INT8, INT4 weight-only (AWQ, GPTQ); KV cache in FP8","½–¼ memory, faster decode; validate quality"],["Tensor parallelism","Split each layer's matrices across GPUs; all-reduce every layer","Needs fast NVLink; use within a node (2/4/8 GPUs)"],["Pipeline parallelism","Different layers on different GPUs/nodes","Crosses nodes; adds bubbles/latency"],["Speculative decoding","A small draft model proposes k tokens; the big model verifies them in one pass","1.5–3× faster decode with identical output distribution"],["Disaggregated prefill/decode","Prefill and decode run on separate GPU pools","Tunes TTFT and TPOT independently at scale"]]}},
+{code:{t:"Serve and inspect with vLLM",lang:"bash",src:"vllm serve meta-llama/Llama-3.3-70B-Instruct \\\n  --tensor-parallel-size 2 --gpu-memory-utilization 0.90 \\\n  --max-model-len 32768 --enable-prefix-caching \\\n  --kv-cache-dtype fp8 --max-num-seqs 128\n# Startup log: \"# GPU blocks: N\" → KV capacity = N × 16 tokens\ncurl -s localhost:8000/metrics | grep -E 'num_requests_(running|waiting)|gpu_cache_usage_perc|time_to_first_token|time_per_output_token'\nnvidia-smi --query-gpu=utilization.gpu,memory.used,memory.total --format=csv -l 2\nnvidia-smi topo -m        # NVLink vs PCIe between GPUs"}},
+{cards:[{h:"Metrics that predict pain",c:"red",li:["Requests waiting > 0 for long = add replicas","KV cache usage near 100% → preemption/recompute","TTFT p95 (prefill + queue) and TPOT p95 (decode)","Goodput: requests meeting both SLOs per second"]},{h:"Sizing rule of thumb",c:"blue",li:["Memory = weights + KV cache + ~10–20% activations/overhead","Weights: params × bytes (FP16 2, FP8 1, INT4 0.5)","Tensor parallel sizes: 1, 2, 4, 8 (must divide attention heads)","Throughput tests with realistic prompt/output lengths"]},{h:"Training memory, briefly",c:"violet",li:["Adam full fine-tune ≈ 16–18 bytes/param (weights, grads, optimizer states)","LoRA/QLoRA trains small adapters on a frozen (quantized) base","FSDP/ZeRO shard states across GPUs","Activation checkpointing trades compute for memory"]}]}
+],
+remember:["Decode reads all weights per step → batching is the main throughput lever.","PagedAttention + prefix caching + chunked prefill manage the KV cache.","Tensor parallel inside a node (2/4/8 GPUs over NVLink); quantize to fit and speed up."],
+traps:["Sizing GPUs from weights alone and forgetting the KV cache for long contexts.","Measuring throughput with 100-token prompts when production sends 20k-token prompts."],
+qc:[{q:"Why does throughput rise when batch size goes from 1 to 32 on the same GPU?",o:["GPUs get faster","Each weight read from HBM is reused for 32 tokens instead of 1","Less memory used","Quantization"],a:1,e:"Decode is memory-bandwidth-bound."},{q:"What does speculative decoding change about the output distribution?",o:["Makes it random","Nothing, if verification is exact — it only speeds decoding","Lowers quality always","Removes stop tokens"],a:1,e:"The target model accepts or rejects draft tokens."}]});
+G.concepts.push(
+["HBM bandwidth","gpu","GPU memory bandwidth; limits decode speed.",""],
+["Arithmetic intensity","gpu","FLOPs per byte moved; low = memory-bound.",""],
+["Continuous batching","gpu","Add/remove requests at every decode step.",""],
+["PagedAttention","gpu","Block-based KV cache management (vLLM).",""],
+["Prefix caching","gpu","Reuse KV blocks for shared prompt prefixes.",""],
+["Chunked prefill","gpu","Interleave long prefills with decode steps.",""],
+["FP8 / INT4 quantization","gpu","Lower-precision weights/KV to save memory.",""],
+["AWQ / GPTQ","gpu","Weight-only INT4 quantization methods.",""],
+["Tensor parallelism","gpu","Split layer matrices across GPUs.",""],
+["Pipeline parallelism","gpu","Split layers across GPUs or nodes.",""],
+["NVLink","gpu","High-bandwidth GPU-to-GPU interconnect.",""],
+["Speculative decoding","gpu","Draft model proposes, target verifies.",""],
+["Disaggregated serving","serve","Separate prefill and decode pools.",""],
+["Goodput","mon","Throughput of requests meeting latency SLOs.",""],
+["LoRA / QLoRA","life","Low-rank adapters on a frozen (quantized) base.",""],
+["FSDP / ZeRO","life","Sharding parameters, gradients and optimizer states.",""]
+);
+G.domains.internals="Inference internals";
+G.bank.push(
+{d:"internals",q:"Main reason single-request LLM decoding underuses an H100?",o:["Too much compute","Memory-bandwidth bound: all weights are read for one token","PCIe","Python overhead only"],a:1,e:"Batch to raise arithmetic intensity."},
+{d:"internals",q:"What does PagedAttention mainly reduce?",o:["Model size","KV cache fragmentation, allowing more concurrent sequences","Network latency","Training time"],a:1,e:"Blocks allocated on demand."},
+{d:"internals",q:"A 70B model in FP16 needs at least how many 80 GB GPUs for weights alone?",o:["1","2","3","8"],a:1,e:"140 GB → TP=2 (more for KV cache headroom)."},
+{d:"internals",q:"Long 50k-token prompts make other users' streams stutter. Which feature helps?",o:["Speculative decoding","Chunked prefill","Larger vocab","INT4 only"],a:1,e:"Prefill is split and interleaved."},
+{d:"internals",q:"Tensor parallelism is usually kept inside one node because:",o:["Licensing","It needs an all-reduce every layer over very fast links (NVLink)","It uses CPU","It needs disks"],a:1,e:"Pipeline parallelism crosses nodes."},
+{d:"internals",q:"Roughly how much memory does full fine-tuning with Adam need per parameter (mixed precision)?",o:["2 bytes","4 bytes","~16 bytes","100 bytes"],a:2,e:"Weights + grads + two optimizer moments + master copy."}
+);
+})(window.GUIDE);
+
+;// Beginner layer helpers. build.js puts this in front of content/basics/<name>.js.
+// fig(title, sub, text): diagram from text. Lines:
+//   id col,row[,span][:steps] Title | sub | colour      box (colour: b t v g r a x, empty = plain)
+//   a>b steps label | colour                            arrow (a-b: line without arrow)
+//   [c0,r0,c1,r1][:steps] Label | colour                zone around cells
+//   1. text                                             explanation of step 1
+// sq(title, sub, text): sequence diagram. First line: "Name|sub ; Name|sub". Then "0>1 step text | colour" or "0! step note".
+// words("Term: meaning\n…"): plain-words list.   Problems go to window.__W and fail the build.
+window.__B=(G=>{
+const W=window.__W=window.__W||[],warn=(t,m)=>W.push(`"${t}": ${m}`);
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const CL={b:"node-blue",t:"node-teal",v:"node-vio",g:"node-gold",r:"node-red",a:"node-acc",x:"node-ghost"},FL={b:"flow flow-blue",t:"flow flow-teal",v:"flow flow-vio",g:"flow flow-gold",r:"flow flow-red",w:"wire"},ZN={b:"zn-blue",t:"zn-teal",v:"zn-vio",g:"zn-gold",r:"zn-red",x:"zn-gray"};
+const wrap=(t,n)=>{const o=[];String(t).split(/\s+/).forEach(w=>{const l=o[o.length-1];if(l!==undefined&&(l+" "+w).length<=n)o[o.length-1]=l+" "+w;else o.push(w);});return o;};
+const lines=s=>s.split("\n").map(x=>x.trim()).filter(Boolean);
+const stepsOf=L=>L.filter(x=>/^\d+\.\s/.test(x)).map(x=>x.replace(/^\d+\.\s+/,""));
+const bits=s=>s.split("|").map(x=>x.trim());
+const fig=(t,sub,src)=>{const L=lines(src),steps=stepsOf(L),N={},E=[],Z=[];
+for(const l of L){let m;if(/^\d+\.\s/.test(l))continue;
+if(m=l.match(/^(\w+)([>-])(\w+)(?:\s+([\d,]+))?(?:\s+(.*))?$/)){const p=bits(m[5]||"");let lb=p[0],c=p[1];if(/^\|/.test(lb)){c=lb.slice(1).trim();lb="";}E.push({a:m[1],b:m[3],arrow:m[2]===">",s:m[4]?m[4].split(","):[],label:lb,c:c||""});continue;}
+if(m=l.match(/^\[(\d+),(\d+),(\d+),(\d+)\](?::([\d,]+))?\s*(.*)$/)){const p=bits(m[6]);Z.push({c0:+m[1],r0:+m[2],c1:+m[3],r1:+m[4],s:m[5]?m[5].split(","):null,label:p[0],c:p[1]||"b"});continue;}
+if(m=l.match(/^(\w+)\s+(\d+),(\d+)(?:,(\d+))?(?::([\d,]+))?\s+(.*)$/)){const p=bits(m[6]);N[m[1]]={id:m[1],c:+m[2],r:+m[3],n:+(m[4]||1),s:m[5]?m[5].split(","):[],t:p[0],sub:p[1]||"",k:p[2]||""};continue;}
+warn(t,"can't read line: "+l);}
+E.forEach(e=>{if(!N[e.a]||!N[e.b])warn(t,`unknown box in ${e.a}>${e.b}`);});
+return{fig:{t,sub,steps,svg:S=>{const V=Object.values(N),all=steps.map((_,i)=>String(i+1)),cols=Math.max(...V.map(n=>n.c+n.n)),rows=Math.max(...V.map(n=>n.r))+1;
+const tag=s=>{const u=[...new Set(s)];return(u.length?u:all).join(" ");};
+V.forEach(n=>{n.st=tag([...n.s,...E.filter(e=>e.a===n.id||e.b===n.id).flatMap(e=>e.s)]);});
+// column gap: wide enough for the longest word in a side-by-side label
+const lw=ls=>Math.max(...ls.map(x=>x.length))*6.1+12;
+const hor=E.filter(e=>N[e.a].r===N[e.b].r&&(N[e.a].c+N[e.a].n===N[e.b].c||N[e.b].c+N[e.b].n===N[e.a].c));
+let gx=Z.length?40:34;const minW=cols>5?88:100,maxG=cols>1?(790-cols*minW)/(cols-1):0;
+for(const e of hor){if(!e.label)continue;let n=Math.max(...e.label.split(/\s+/).map(w=>w.length)),best=null;for(let k=n;k<=26;k++){const ls=wrap(e.label,k),g=lw(ls)+(e.s.length===1?18:0)+16;if(g<=maxG&&(!best||ls.length<best.ls.length))best={ls,g};}
+if(!best){const ls=wrap(e.label,n);best={ls,g:lw(ls)+16};if(best.g>maxG+6)warn(t,`label "${e.label}" too wide for the gap`);}e.ls=best.ls;gx=Math.max(gx,Math.min(best.g,maxG));}
+let w=cols>1?(790-(cols-1)*gx)/cols:360;if(cols>1&&w>250){w=250;gx=(790-cols*w)/(cols-1);}const x0=cols>1?15:(820-w)/2;
+V.forEach(n=>{n.w=w*n.n+gx*(n.n-1);n.x=x0+n.c*(w+gx);n.tl=wrap(n.t,Math.floor((n.w-12)/8));n.sl=n.sub?wrap(n.sub,Math.floor((n.w-12)/6.2)):[];n.h0=n.tl.length*16+n.sl.length*14.5+20;if(n.tl.some(l=>l.length*7.9>n.w-4)||n.sl.some(l=>l.length*6.1>n.w-4))warn(t,`text too wide in box "${n.t}"`);});
+const rh=[],gy=[];for(let r=0;r<rows;r++)rh[r]=Math.max(54,...V.filter(n=>n.r===r).map(n=>n.h0));
+E.forEach(e=>{const A=N[e.a],B=N[e.b];e.same=A.r===B.r;e.adj=hor.includes(e);if(!e.adj)e.ls=e.label?wrap(e.label,26):[];});
+for(let r=0;r<rows;r++){let g=Z.length?46:34;E.forEach(e=>{const A=N[e.a],B=N[e.b],lo=Math.min(A.r,B.r);if(!e.same&&lo===r)g=Math.max(g,e.ls.length?e.ls.length*14+34:38);if(e.same&&!e.adj&&A.r===r)g=Math.max(g,e.ls.length*14+36);});if(Z.some(z=>z.r1===r)&&Z.some(z=>z.r0===r+1))g=Math.max(g,62);gy[r]=g;}
+const top=Z.some(z=>z.r0===0)?34:14,ys=[];let y=top;for(let r=0;r<rows;r++){ys[r]=y;y+=rh[r]+gy[r];}
+const lastArc=E.some(e=>e.same&&!e.adj&&N[e.a].r===rows-1),H=y-gy[rows-1]+(lastArc?gy[rows-1]:Z.some(z=>z.r1===rows-1)?22:14);
+V.forEach(n=>{n.h=rh[n.r];n.y=ys[n.r];});
+// spread arrows along each box side
+const side={};const put=(n,sd,e,end,key)=>{(side[n.id+sd]=side[n.id+sd]||[]).push({e,end,key});};
+E.forEach((e,i)=>{const A=N[e.a],B=N[e.b];if(e.same){if(e.adj){const r=A.c<B.c;put(A,r?"R":"L",e,"p",B.y*1e3+i);put(B,r?"L":"R",e,"q",A.y*1e3+i);}else{put(A,"B",e,"p",B.x*1e3+i);put(B,"B",e,"q",A.x*1e3+i);}}
+else if(A.c===B.c&&A.n===B.n&&Math.abs(A.r-B.r)>1&&V.some(n=>n.c<=A.c&&n.c+n.n>A.c&&n.r>Math.min(A.r,B.r)&&n.r<Math.max(A.r,B.r))){e.loop=1;const sd=A.c+A.n===cols&&cols>1?"L":"R";e.sd=sd;put(A,sd,e,"p",B.y*1e3+i);put(B,sd,e,"q",A.y*1e3+i);}
+else{const d=B.r>A.r;put(A,d?"B":"T",e,"p",(B.x+B.w/2)*1e3+i);put(B,d?"T":"B",e,"q",(A.x+A.w/2)*1e3+i);}});
+Object.entries(side).forEach(([k,l])=>{const n=N[k.slice(0,-1)],sd=k.slice(-1);l.sort((a,b)=>a.key-b.key).forEach((o,i)=>{const f=(i+1)/(l.length+1);let px,py;if(sd==="R"||sd==="L"){px=sd==="R"?n.x+n.w:n.x;py=n.y+n.h*f;}else{px=n.x+n.w*f;py=sd==="B"?n.y+n.h:n.y;
+if(l.length===1){const m=N[o.e.a===n.id?o.e.b:o.e.a];const lo=Math.max(n.x+14,m.x+14),hi=Math.min(n.x+n.w-14,m.x+m.w-14);if(n.n!==m.n&&lo<hi)px=Math.max(lo,Math.min(hi,m.n<n.n?m.x+m.w/2:px));}}
+o.e[o.end]=[px,py,sd];});});
+const labs=[];let o="",lab="";
+Z.forEach(z=>{const a=x0+z.c0*(w+gx)-11,b=x0+z.c1*(w+gx)+w+11,yy=ys[z.r0]-19,hh=ys[z.r1]+rh[z.r1]+11-yy;const ins=V.filter(n=>n.c>=z.c0&&n.c<=z.c1&&n.r>=z.r0&&n.r<=z.r1);o+=S.zone(Math.max(3,a),yy,Math.min(817,b)-Math.max(3,a),hh,z.label,ZN[z.c]||"zn-blue",tag(z.s||ins.flatMap(n=>n.st.split(" "))));});
+let arrows="";
+E.forEach(e=>{const[p,q]=[e.p,e.q],g=3;let d,at;const st=tag(e.s);
+if(e.same&&!e.adj){const by=p[1]+gy[N[e.a].r]-12;d=`M${p[0]},${p[1]} C${p[0]},${by+6} ${q[0]},${by+6} ${q[0]},${q[1]+g}`;at=f=>[(1-f)**3*p[0]+3*(1-f)**2*f*p[0]+3*(1-f)*f*f*q[0]+f**3*q[0],(1-f)**3*p[1]+3*(1-f)**2*f*(by+6)+3*(1-f)*f*f*(by+6)+f**3*q[1]];}
+else if(e.loop){const k=(e.sd==="R"?1:-1)*Math.min(gx*1.1,60);d=`M${p[0]},${p[1]} C${p[0]+k},${p[1]} ${q[0]+k},${q[1]} ${q[0]+(k>0?g:-g)},${q[1]}`;at=f=>[(1-f)**3*p[0]+3*(1-f)**2*f*(p[0]+k)+3*(1-f)*f*f*(q[0]+k)+f**3*q[0],(1-f)**3*p[1]+3*(1-f)**2*f*p[1]+3*(1-f)*f*f*q[1]+f**3*q[1]];}
+else{const D=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/D,(q[1]-p[1])/D];d=[[p[0],p[1]],[q[0]-u[0]*g,q[1]-u[1]*g]];at=f=>[p[0]+(q[0]-p[0])*f,p[1]+(q[1]-p[1])*f];}
+arrows+=S.line(d,FL[e.c]||"flow",st,!e.arrow);
+for(let f=.04;f<.97;f+=.04){const[x,yy]=at(f),hit=V.find(n=>n.id!==e.a&&n.id!==e.b&&x>n.x-1&&x<n.x+n.w+1&&yy>n.y-1&&yy<n.y+n.h+1);if(hit){warn(t,`arrow ${e.a}>${e.b} crosses box ${hit.id}`);break;}}
+const num=e.s.length===1?e.s[0]:"";if(!e.ls)e.ls=[];if(!e.ls.length&&!num)return;
+const bw=(e.ls.length?lw(e.ls):0)+(num?18:0),bh=Math.max(17,e.ls.length*14+4);let pos=null,bad=1e9;
+for(const f of[.5,.42,.58,.34,.66,.26,.74,.2,.8]){const c=at(f);const r=[c[0]-bw/2,c[1]-bh/2,bw,bh];const ov=(a,b)=>Math.max(0,Math.min(a[0]+a[2],b[0]+b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[1]+a[3],b[1]+b[3])-Math.max(a[1],b[1]));const z=labs.reduce((s,l)=>s+ov(r,l)*3,0)+V.reduce((s,n)=>s+ov(r,[n.x,n.y,n.w,n.h]),0)+(r[0]<2||r[0]+bw>818?500:0);if(z<bad){bad=z;pos=r;}if(!z)break;}
+if(bad>60&&e.ls.length)warn(t,`label "${e.label}" overlaps (${Math.round(bad)})`);labs.push(pos);
+const lx=pos[0]+(num?18:0),lwid=lw(e.ls.length?e.ls:[""]);
+lab+=S.raw((num?`<circle cx="${pos[0]+8.5}" cy="${pos[1]+bh/2}" r="8.5" class="nbadge"/><text x="${pos[0]+8.5}" y="${pos[1]+bh/2+3.7}" text-anchor="middle" class="nbt">${num}</text>`:"")+(e.ls.length?`<rect x="${lx}" y="${pos[1]}" width="${lwid}" height="${bh}" rx="5" class="lchip"/>`+e.ls.map((x,i)=>`<text x="${lx+lwid/2}" y="${pos[1]+13+i*14}" text-anchor="middle" class="ltxt" style="font-size:11.5px">${esc(x)}</text>`).join(""):""),st);});
+o+=arrows;V.forEach(n=>{const tot=n.tl.length*16+n.sl.length*14.5;let ty=n.y+n.h/2-tot/2+12.5;const cx=n.x+n.w/2;o+=S.raw(`<rect x="${n.x.toFixed(1)}" y="${n.y}" width="${n.w.toFixed(1)}" height="${n.h}" rx="9" class="${CL[n.k]||"node"}"/>`+n.tl.map(l=>{const r=`<text x="${cx.toFixed(1)}" y="${ty}" text-anchor="middle" class="t-m">${esc(l)}</text>`;ty+=16;return r;}).join("")+n.sl.map(l=>{const r=`<text x="${cx.toFixed(1)}" y="${ty-.5}" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">${esc(l)}</text>`;ty+=14.5;return r;}).join(""),n.st);});
+return S.svg(820,Math.ceil(H),o+lab,t+". "+sub);}}};};
+const sq=(t,sub,src)=>{const L=lines(src),steps=stepsOf(L),act=L[0].split(" ; "),ms=[];
+for(const l of L.slice(1)){let m;if(/^\d+\.\s/.test(l))continue;if(m=l.match(/^(\d)(?:>(\d)|!)\s+(\d+)\s+(.*)$/)){const p=bits(m[4]);ms.push({a:+m[1],b:m[2]===undefined?+m[1]:+m[2],s:m[3],t:p[0],c:p[1]||""});}else warn(t,"can't read line: "+l);}
+if(!ms.length||!steps.length)warn(t,"sequence diagram has no messages or steps");
+return{fig:{t,sub,steps,svg:S=>{const n=act.length,X=i=>820/n*(i+.5),bw=Math.min(190,820/n-12),H=82+ms.length*44,st=i=>[...new Set(ms.filter(m=>m.a===i||m.b===i).map(m=>m.s))].join(" ")||steps.map((_,k)=>k+1).join(" ");
+return S.svg(820,H,act.map((_,i)=>S.line([[X(i),56],[X(i),H-8]],"wire",st(i),true)).join("")+act.map((a,i)=>{const p=a.split("|");if(p[0].length*7.9>bw||(p[1]||"").length*6.1>bw)warn(t,"actor too wide: "+a);return S.raw(`<rect x="${X(i)-bw/2}" y="8" width="${bw}" height="48" rx="9" class="${["node-blue","node-acc","node-teal","node-vio","node-gold"][i%5]}"/><text x="${X(i)}" y="${p[1]?28:37}" text-anchor="middle" class="t-m">${esc(p[0])}</text>`+(p[1]?`<text x="${X(i)}" y="45" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">${esc(p[1])}</text>`:""),st(i));}).join("")+
+ms.map((m,k)=>{const y=100+k*44,tw=m.t.length*6.5;if(m.a===m.b){const w=tw+22,cx=Math.max(w/2+4,Math.min(816-w/2,X(m.a)));if(w>810)warn(t,"note too long: "+m.t);return S.raw(`<rect x="${cx-w/2}" y="${y-18}" width="${w}" height="26" rx="7" class="node-gold"/><text x="${cx}" y="${y}" class="t-xs" text-anchor="middle" style="font-size:12.5px">${esc(m.t)}</text>`,m.s);}
+const d=m.b>m.a?1:-1,x1=X(m.a),x2=X(m.b);if(tw>Math.abs(x2-x1)-26)warn(t,`message too long: ${m.t}`);return S.line([[x1+d*3,y],[x2-d*3,y]],FL[m.c]||(d<0?"flow flow-teal":"flow"),m.s)+S.raw(`<text x="${(x1+x2)/2+d*6}" y="${y-7}" class="t-xs" text-anchor="middle" style="paint-order:stroke;stroke:var(--surface);stroke-width:5px;stroke-linejoin:round;font-size:12.5px">${esc(m.t)}</text>`,m.s)+S.num(x1+d*3,y,m.s,m.s);}).join(""),t+". "+sub);}}};};
+const known=new Set(G.concepts.map(c=>c[0].toLowerCase().replace(/ \(.*/,"")));
+const words=(cat,src)=>{const d=lines(src).map(l=>{const i=l.indexOf(": ");if(i<0)warn("words","no colon: "+l);return[l.slice(0,i),l.slice(i+2)];});d.forEach(([a,b])=>{const k=a.toLowerCase();if(!known.has(k)){known.add(k);G.concepts.push([a,cat,b,""]);}});return[{h:"In plain words"},{decoder:d}];};
+const M=id=>{const m=G.modules.find(x=>x.id===id);if(!m)throw Error("no module "+id);return m;};
+return{fig,sq,words,M,
+ // mod(after, cat, module, words, ...blocks): a whole new module behind module `after`
+ mod:(after,cat,m,w,...blocks)=>{const a=G.modules,i=a.findIndex(x=>x.id===after);if(i<0)throw Error("no module "+after);if(a.some(x=>x.id===m.id))throw Error("module exists "+m.id);a.splice(i+1,0,{...m,blocks:[...words(cat,w),...blocks]});},
+ // terms(cat, text): glossary entries only
+ terms:(cat,src)=>{words(cat,src);},
+ // lab(module, rows, ...blocks): hands-on lab, the last module. Rows: [do, see, understand]
+ lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],analogy:{icon:"🛠️",t:"Learning to swim",p:"You can read every book about swimming and still go under. This lab is the pool: small steps, shallow water first."},...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
+ table:(head,...rows)=>({table:{head,rows}}),code:(t,lang,src)=>({code:{t,lang,src}}),cards:(...c)=>({cards:c.map(([h,c,...li])=>({h,c,li}))}),
+ // zero(cat, module, words, ...blocks): the "Start from zero" module, placed right after the overview
+ zero:(cat,m,w,...blocks)=>{G.modules.splice(1,0,{id:"zero",short:"Start from zero",...m,blocks:[...words(cat,w),...blocks]});},
+ // add(id, cat, words, ...blocks): plain words and beginner diagrams at the start of an existing module
+ add:(id,cat,w,...blocks)=>{M(id).blocks.unshift(...words(cat,w),...blocks);},
+ // map(...blocks): big picture on the overview, plus the "New to this?" card
+ map:(...blocks)=>{const b=G.modules[0].blocks,i=b.findIndex(x=>x.facts)+1;b.splice(i,0,...blocks,{cards:[{h:"New to this?",c:"accent",li:["Begin with <b>Start from zero</b>. It needs no background","Each module opens with <b>In plain words</b>: read that list first","On a diagram, press <b>Next ›</b> and follow the numbers","Skip the internals modules on your first read"]}]});},
+ ask:(d,q,o,a,e)=>G.bank.push({d,q,o,a,e})};
+})(window.GUIDE);
+
+;(B=>{const{fig,sq,words,table,code,cards,zero,add,map,ask}=B;
+map(fig("The whole map on one page","The life of a model, as a circle",`
+d 0,0 Data | examples from the past | b
+t 1,0 Training | learns a pattern | v
+e 2,0 Check | good enough? | g
+r 3,0 Registry | version 7, approved | x
+s 3,1 Serving | answers requests | t
+m 2,1 Monitoring | still right? | r
+n 1,1 New data | the world has changed | b
+g 0,1 GPU, platform | what it all runs on | a
+d>t 1
+t>e 2
+e>r 2 | g
+r>s 3 | t
+s>m 4
+m>n 5 | r
+n>d 5 | b
+g-t 6 | w
+1. Everything begins with data: many examples with the right answer.
+2. A model learns from them. Then it's tested with examples it has never seen.
+3. If it's good enough, it gets a version number and goes live.
+4. It answers requests, and you watch whether it's still right.
+5. The world changes, so the model gets worse. It's trained again with new data.
+6. Underneath is the technology: graphics cards, clusters and tools. <b>MLOps</b> means running this circle reliably and automatically.`));
+zero("life",{title:"Start from zero: what is a model?",blurb:"Learning from examples, training and use, and why running it is work.",
+lede:"You don't need maths for this. You'll see what \"learning\" means for a computer, what a model is as a file, and why the interesting work begins only after training. After that, words such as <b>inference</b>, <b>feature</b> and <b>GPU</b> won't scare you.",
+tags:["model","training","inference","feature","GPU"],
+analogy:{icon:"🥖",t:"A baker",p:"A baker learns by baking a thousand loaves (<b>training</b>). The experience in their head is the <b>model</b>. Every morning they bake with it (<b>inference</b>). If there's suddenly different flour, the bread turns out worse although they do nothing differently (<b>drift</b>). And somebody has to look after the oven, the deliveries and the taste test. That's <b>MLOps</b>."},
+remember:["Training: learn from examples, rarely and expensively. Inference: use it, all the time.","A model isn't a program with rules. It's a file full of numbers.","Models don't crash. They quietly become worse."],
+traps:["Testing with the same examples used for training. Then every model looks brilliant.","Believing that the work is done when the model is trained."],
+qc:[{q:"What is inference?",o:["Collecting data","Using a trained model to get an answer","Deleting a model","Writing code"],a:1,e:"Training happens now and then, inference with each request."},{q:"Why do you test with data the model has never seen?",o:["It's faster","Otherwise you only measure how well it has memorised","The law requires it","To save memory"],a:1,e:"Like an exam with the same questions as in the exercise book."}]},`
+Model: A file with numbers (weights) that turns an input into an answer.
+Training: Adjusting the numbers until the answers fit the examples.
+Inference: Using the finished model.
+Feature: One property that the model looks at, such as the size of a flat.
+Label: The right answer in an example.
+GPU: A graphics card. It does thousands of small calculations at once.
+LLM: A large language model. It predicts the next piece of text.`,
+fig("How does a computer learn?","What does a flat cost?",`
+a 0,1 1,000 examples | 50 m² → 200,000 € … | b
+b 1,0 Guess | 50 m² × 1,000 = 50,000 | g
+c 2,0 How wrong? | 150,000 too low | r
+d 2,1 Change the number a little | 1,000 → 1,300 | v
+e 3,0 After many rounds | m² × 4,000 | t
+f 3,1 New flat: 70 m² | 280,000 € | a
+a>b 1
+b>c 2
+c>d 3 | r
+d>b 3 again | v
+c>e 4 wrong by little | t
+e>f 5
+1. You give it examples with the right answer.
+2. It begins with a random number and guesses. Of course it's wrong.
+3. The mistake tells it in which direction to change the number. This is repeated thousands of times.
+4. When the mistake hardly gets smaller, it's finished. The number 4,000 <b>is</b> the model.
+5. Now it can estimate flats that it has never seen. Large models work the same way, only with billions of numbers instead of one.`),
+fig("Three piles of data","Why you don't use everything for training",`
+a 0,1 1,000 examples | | b
+t 1,0 Training: 800 | it learns from these | v
+v 1,1 Validation: 100 | which settings are best? | g
+x 1,2 Test: 100 | looked at only once, at the end | r
+r 2,0 98% right | means little | x
+r2 2,1 91% right | you choose by this | x
+r3 2,2 90% right | this is the honest number | t
+a>t 1 | v
+a>v 2 | g
+a>x 3 | r
+t>r 1
+v>r2 2
+x>r3 3 | t
+1. The model sees the largest pile. On these, it's always good, because it knows them.
+2. With the second pile you compare several models and settings.
+3. The third is the final exam. If 98% becomes only 60%, the model has learned by heart. That's called <b>overfitting</b>.`),
+fig("The model is only a small part","What a real system needs",`
+a 0,0 Collect data | | b
+b 1,0 Clean data | | b
+c 2,0 Prepare features | | b
+d 3,0 Train | the famous part | a
+h 0,1 Update | without a break | t
+g 1,1 Watch | quality, costs | r
+f 2,1 Answer requests | in 50 ms | t
+e 3,1 Test, approve | | g
+a>b 1
+b>c 1
+c>d 1
+d>e 2
+e>f 3
+f>g 3
+g>h 4 | r
+h>a 4
+1. Before training comes the data. That usually takes the most time.
+2. The training itself is often a few lines of code.
+3. After that it must be checked, deployed and watched.
+4. And then everything again from the start, as automatically as possible. All the boxes except one are the subject of this guide.`),
+code("Train your first model","python",`# pip install scikit-learn joblib
+from sklearn.datasets import load_iris
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.model_selection import train_test_split
+import joblib
+
+X, y = load_iris(return_X_y=True)        # 150 flowers: 4 measurements, 3 kinds
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=1)
+
+model = RandomForestClassifier(random_state=1)
+model.fit(X_train, y_train)              # training
+print(model.score(X_test, y_test))       # share of right answers on unseen flowers
+
+joblib.dump(model, "model.joblib")       # the model is just a file
+again = joblib.load("model.joblib")
+print(again.predict([[5.1, 3.5, 1.4, 0.2]]))   # inference`),
+table(["Classic program","Machine learning"],["A human writes the rules","The computer finds them in examples"],["Wrong? Change the code","Wrong? Often: better data"],["Same input, same result","Right in 94% of cases, for example"],["Changes when someone changes it","Gets worse by itself when the world changes"]));
+add("lifecycle","life",`
+Pipeline: Steps that run automatically one after the other.
+Baseline: The simplest solution you compare with.
+Experiment: One try with certain data and settings.
+Maturity: How much of the circle runs without manual work.`,
+fig("From laptop to automatic","Three stages",`
+a 0,0 Stage 0: by hand | a file is sent by email | r
+a1 1,0 Once a quarter | nobody can repeat it | x
+b 0,1 Stage 1: pipeline | training runs automatically | g
+b1 1,1 Once a week | new data, same steps | x
+c 0,2 Stage 2: everything | tests and publishing too | t
+c1 1,2 When needed | drift starts the training | x
+q 2,1 How far do you need to go? | depends on how fast your world changes | a
+a-a1 1 | w
+b-b1 2 | w
+c-c1 3 | w
+a>b 2
+b>c 3
+b1>q 4
+1. Nearly everyone starts this way. That's fine for a first test.
+2. The most valuable step: the training can be repeated at the push of a button.
+3. At the top, the system notices by itself that the model is getting worse.
+4. A model for spam needs daily updates, one for flat prices perhaps monthly. More automation isn't always better.`));
+add("tracking","track",`
+Run: One training, with everything that belongs to it.
+Parameter: A setting you choose before the training.
+Metric: A result, such as 91% right.
+Artifact: A file that is created, such as the model.
+Registry: The list of all models, with versions and status.
+Reproducible: Anyone can do it again and gets the same result.`,
+fig("What must you write down?","So that you can still explain it in a year",`
+c 0,0 Code | commit 4f2a | b
+d 0,1 Data | version 2026-12-01 | g
+p 0,2 Settings | depth 8, seed 1 | v
+r 1,1 Run 118 | | a
+m 2,0 Result | 91% right | t
+a 2,2 Model file | 40 MB | t
+g 3,1 Registry | version 7, in use | x
+c>r 1
+d>r 1
+p>r 1
+r>m 2 | t
+r>a 2 | t
+a>g 3
+m>g 3
+1. Three things make a model: code, data and settings. If one is missing, you can't rebuild it.
+2. Results and files are stored with them.
+3. The best one goes into the registry. If someone asks in a year why the model made this decision, you can answer.`));
+add("serving","serve",`
+Batch: Answer many at once, for example every night.
+Online: Answer each request immediately.
+Endpoint: The address at which the model answers.
+Shadow: The new model runs along, but nobody sees its answers.
+Canary: The new model first gets a small share of the requests.`,
+fig("Changing models without a risk","From version 6 to version 7",`
+u 0,0 Requests | | b
+o 1,0 Version 6 | everyone gets its answer | t
+n 1,1 Version 7, shadow | calculates along, secretly | x
+c 2,1 Compare | 1 week | g
+k 3,1 5% real users | canary | v
+a 3,0 100% | version 6 stays ready | t
+u>o 1
+u>n 2 copy | w
+n>c 3
+c>k 4 good | v
+k>a 5 good | t
+1. Version 6 does its work.
+2. The new one gets a copy of the same requests. Its answers are only stored.
+3. You compare: is it better, fast enough, without strange results?
+4. Then a few real users get its answer.
+5. Only then everyone. Keep the old one ready, so you can go back in seconds.`));
+add("gpu","gpu",`
+Weights: The numbers that make up the model.
+Parameter count: How many there are. "8B" means 8 billion.
+VRAM: The memory on the graphics card.
+Token: A piece of text, often a short word or part of one.
+KV cache: The model's notes about the text so far.
+Quantisation: Storing the numbers less precisely, so they need less space.`,
+fig("Does the model fit on the card?","A model with 8 billion parameters, card with 24 GB",`
+[0,0,3,0]:1,2 16 bits per number | g
+[0,1,3,1]:3,4 4 bits per number | t
+a 0,0 8 billion × 2 bytes | | b
+b 1,0 16 GB weights | | g
+c 2,0 about 1 GB notes | per 8,000 tokens | v
+d 3,0 5 to 7 long chats | then it's full | r
+e 0,1 8 billion × ½ byte | | b
+f 1,1 4 GB weights | + a little | g
+g 2,1 about 1 GB notes | per 8,000 tokens | v
+h 3,1 about 18 long chats | slightly less precise | t
+a>b 1
+b>c 2
+c>d 2 | r
+e>f 3 | t
+f>g 4
+g>h 4 | t
+1. At 16 bits, every parameter needs 2 bytes.
+2. For each conversation there are also the notes, the <b>KV cache</b>. The longer the text, the larger they are.
+3. With 4 bits, the model is only a quarter of the size.
+4. So there's more space for conversations. Test whether the answers are still good enough. The notes' size depends on the model; here it's a typical one.`));
+add("llmplatform","plat",`
+Gateway: The one entrance through which all teams use models.
+RAG: Looking up the right documents first, then answering.
+Fine-tuning: Training a finished model a little further with your own examples.
+Evaluation: A fixed set of questions with which you test every change.
+Guardrail: Checks what goes in and what comes out.`,
+fig("Prompt, RAG or fine-tuning?","What's missing?",`
+q 0,1 The answers aren't good enough | what's the reason? | b
+a 1,0 It doesn't know what I want | | g
+b 1,1 It doesn't know our facts | | g
+c 1,2 Knows it all, but the style is never right | | g
+a1 2,0 Better prompt | hours | t
+b1 2,1 RAG | days to weeks | v
+c1 2,2 Fine-tuning | weeks, and again for each new model | r
+m 3,1 Measure again | with the same questions | a
+q>a 1
+q>b 2
+q>c 3
+a>a1 1 | t
+b>b1 2 | v
+c>c1 3 | r
+a1>m 4
+b1>m 4
+c1>m 4
+1. Most of the time the task isn't described clearly enough. Start here. It's cheapest.
+2. If it lacks knowledge from your company, give it the right documents along with the question.
+3. Only if a certain manner never works in spite of many examples is further training worth it. It's a bad way to teach facts.
+4. Without measuring, you won't know whether anything has improved.`));
+add("agentsprod","agent",`
+Agent: A model that works in a loop and uses tools until the task is done.
+Tool: A function the model may call, such as a search.
+Sandbox: A closed area where nothing can be broken.
+Trace: The record of all steps.
+Budget: A limit for steps, time and money.`,
+fig("An agent on a leash","Find out why order 77 is late",`
+t 0,0 Task | + limit: 10 steps, 0.50 € | b
+m 1,0 Model thinks | what next? | v
+g 2,0 Is it allowed? | list of tools, rights | r
+w 3,0 Tool | read order 77 | a
+r 2,1 Result | "stuck at customs" | g
+e 1,1 Answer | or limit reached | t
+l 3,1 Trace | every step is recorded | x
+t>m 1
+m>g 2
+g>w 3 yes
+w>r 4
+r>m 4 | g
+m>e 5 | t
+w-l 6 | w
+1. The agent gets a task and firm limits.
+2. The model decides which step comes next.
+3. Code, not the model, checks whether it may do that.
+4. The result goes back to the model, and the circle begins again.
+5. It ends when the task is done or a limit is reached. Without limits, an agent can go round in circles all night.
+6. With the trace, you can see later why it did what.`));
+add("monitoring","mon",`
+Drift: The data or the world changes, and the model no longer fits.
+Data drift: The questions change, such as new kinds of customers.
+Concept drift: The right answers change, such as new tricks by fraudsters.
+Ground truth: What was really right. Often known only weeks later.
+Bias: The model is systematically worse or unfair for some groups.`,
+fig("Everything green, and still wrong","A fraud model over six months",`
+a 0,0 January | 94% found | t
+b 1,0 March | 85%: new tricks | g
+c 2,0 June | 60% | r
+s 0,1,3 Server: fast, no errors, all lights green | the usual monitoring sees nothing | t
+i 3,0 Look at the inputs | amounts differ from training | v
+o 3,1 Look at the results | compare with real cases | a
+a>b 1
+b>c 1 | r
+a-s 2 | w
+c>i 3 | v
+c>o 4
+1. The model is the same, but the world isn't. Fraudsters have learned.
+2. The server has no problem at all. It quickly gives wrong answers.
+3. Compare the inputs with those from training. This is possible immediately.
+4. And compare the answers with the truth, as soon as you know it. If it falls below a limit, train again.`));
+add("gpuinternals","gpu",`
+Prefill: Reading the question. It happens in one go.
+Decode: Writing the answer, token by token.
+Batching: Working on several requests together.
+Bandwidth: How much data per second gets from memory to the processor.
+TTFT: Time to first token: how long until the first word appears.`,
+fig("Why does an answer come word by word?","A model with 16 GB of weights, card with 2 TB/s",`
+q 0,0 Question | 2,000 tokens | b
+p 1,0 Prefill | all at once: 0.3 s | v
+f 2,0 First token | "Your" | t
+d 2,1 Decode | reads all 16 GB for every token | r
+n 3,1 2,000 ÷ 16 = 125 per second | at most, for one chat | g
+b 3,0 Batch of 20 chats | reads them once for all | a
+q>p 1
+p>f 2 | t
+f>d 3
+d>n 4 | g
+n>b 5 | a
+1. The card reads the whole question at the same time. (The 0.3 s is only an example.)
+2. Then the first word appears.
+3. For each further token, all the weights must be read from memory again.
+4. So the memory's speed is the limit, not the calculating power.
+5. The trick: if 20 people are served together, the weights are read only once per step. So nearly 20 times as much comes out. That's <b>continuous batching</b>.`));
+ask("life","A model gets 99% on the training data and 62% on new data. What's the problem?",["Too fast","Overfitting: it has learned by heart","The GPU is too small","Nothing"],1,"The number on unseen data counts.");
+ask("serve","A model has 7 billion parameters with 2 bytes each. How much memory do the weights need?",["3.5 GB","7 GB","14 GB","28 GB"],2,"7 × 2 = 14 GB, plus space for the KV cache.");
+ask("ops","The server is fast and shows no errors, but customers complain about bad recommendations. What do you check first?",["The cables","Whether inputs and results have changed compared with training (drift)","The login","The colour of the website"],1,"Models become worse without an error message.");
+
+})(window.__B);
+;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;
+mod("lifecycle","life",{id:"mlbasics",title:"Judging a model: metrics, validation and explanations",short:"Judging models",blurb:"Precision, recall, AUC, cross-validation, leakage, tuning, SHAP and fairness.",
+lede:"You can only operate what you can judge. Is a model with 99% accuracy good? Not necessarily: if only 1% of payments are fraud, a model that always says \"no fraud\" is also 99% right.",
+tags:["precision","recall","AUC","cross-validation","leakage","hyperparameters","SHAP"],
+analogy:{icon:"🎣",t:"Fishing with a net",p:"<b>Recall</b>: how many of the fish in the lake did you catch? <b>Precision</b>: how much of what's in the net is really fish, and not old boots? A huge net catches all the fish and many boots. A small one has only fish, but misses most of them. You have to decide what's worse."},
+remember:["Accuracy deceives when one class is rare.","Split by time or by customer, not at random, if reality works like that.","Too good to be true? Look for leakage first."],
+traps:["Scaling or filling in gaps before splitting the data. The test data has then already been seen.","Trying 200 settings on the test set. Then it's no longer a test."],
+qc:[{q:"A model for cancer screening: what must be high?",o:["Recall: don't miss any sick person","Only precision","Only speed","Accuracy"],a:0,e:"A false alarm leads to a second test. A missed case can cost a life."},{q:"The model reaches 99.9% in testing and 60% in real life. What do you suspect first?",o:["Data leakage or a different distribution of data","Too little GPU memory","The wrong container","Too many labels"],a:0,e:"A field probably gave away the answer, for example \"date of cancellation\"."}]},`
+Label: The right answer for an example: fraud or not.
+Feature: An input for the model, such as amount or time.
+Precision: Of everything reported, how much was right?
+Recall: Of everything there was, how much was found?
+Cross-validation: Testing several times, each time with a different part of the data.
+Hyperparameter: A setting you choose before training, such as the depth of a tree.
+Data leakage: The model gets to see something it won't know in real life.
+SHAP: Shows how much each feature contributed to a single decision.`,
+fig("The confusion matrix","10,000 payments, 100 of them fraud",`
+a 1,0 Model says: fraud | 200 | v
+b 2,0 Model says: OK | 9,800 | v
+c 0,1 Really fraud | 100 | r
+d 0,2 Really OK | 9,900 | t
+tp 1,1:1,2 80 found | true positive | t
+fn 2,1:2 20 missed | false negative | r
+fp 1,2:1 120 false alarms | false positive | g
+tn 2,2:3 9,780 correct | true negative | t
+p 3,1:1 Precision 40% | 80 ÷ 200 | b
+r 3,2:2 Recall 80% | 80 ÷ 100 | b
+a-tp 1 | w
+b-fn 2 | w
+c-tp 2 | w
+d-fp 1 | w
+fn-p 1 | w
+tn-r 2 | w
+1. 200 payments were reported, and 80 of them were really fraud: precision = 80 ÷ 200 = <b>40%</b>.
+2. There were 100 frauds, and 80 were found: recall = 80 ÷ 100 = <b>80%</b>. F1 combines both: 2 × 0.4 × 0.8 ÷ 1.2 = <b>53%</b>.
+3. Accuracy = (80 + 9,780) ÷ 10,000 = <b>98.6%</b>. Sounds great, but always saying "OK" would give 99%. That's why accuracy is the wrong measure here.`),
+{widget:{t:"Move the threshold",sub:"The model gives each payment a score from 0 to 100. From which score do you raise the alarm?",
+html:`<div class="wg-row"><label>Threshold <input type="range" id="mlT" min="5" max="95" step="5" value="50"></label><b id="mlTv"></b></div><div class="wg-row"><label>Missed fraud costs € <input type="number" id="mlF" value="200" min="0" style="width:90px"></label><label>Checking an alarm costs € <input type="number" id="mlA" value="5" min="0" style="width:80px"></label></div><div class="out" id="mlO" aria-live="polite"></div>`,
+init(root,{$}){const phi=z=>{const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2),p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p;};
+const at=(t,F,A)=>{const tp=Math.round(100*(1-phi((t-65)/15))),fp=Math.round(9900*(1-phi((t-25)/13)));return{tp,fp,fn:100-tp,c:(100-tp)*F+(tp+fp)*A};};
+const draw=()=>{const v=i=>Math.max(0,+$("#"+i,root).value||0),t=v("mlT"),F=v("mlF"),A=v("mlA"),m=at(t,F,A);let b=5;for(let k=5;k<=95;k+=5)if(at(k,F,A).c<at(b,F,A).c)b=k;$("#mlTv",root).textContent=t;const n=x=>x.toLocaleString("en-US");
+$("#mlO",root).innerHTML=`Alarms: <b>${n(m.tp+m.fp)}</b>, of which ${m.tp} real. Missed: <b>${m.fn}</b> of 100.<br>Precision <b>${m.tp+m.fp?Math.round(100*m.tp/(m.tp+m.fp)):0}%</b> · Recall <b>${m.tp}%</b><br>Total cost: <b>€${n(m.c)}</b>. ${t===b?'<span class="pill ok">cheapest threshold</span>':`<span class="pill warn">cheapest would be ${b}</span>`}`;};root.querySelectorAll("input").forEach(i=>i.addEventListener("input",draw));draw();}}},
+fig("Testing five times instead of once","5-fold cross-validation",`
+a 0,0:1 Round 1 | TEST · 2 · 3 · 4 · 5 | b
+b 1,0:2 Round 2 | 1 · TEST · 3 · 4 · 5 | b
+c 2,0:2 Round 3, 4, 5 | the same again | b
+d 3,0:3 Average ± spread | 0.81 ± 0.02 | t
+e 0,1,2:4 Time series: train only on the past | Jan–Mar → Apr, then Jan–Apr → May | g
+f 3,1:5 Test set in the safe | once, at the very end | r
+a>b 1
+b>c 2
+c>d 3 | t
+e-f 5 | w
+1. Divide the data into five parts. Train on four and test on the fifth.
+2. Each part is the test once.
+3. You get not only a value but also how much it varies. ± 0.02 is stable, ± 0.15 is luck.
+4. With data over time, never look into the future. With several rows per customer, keep each customer in only one part.
+5. You set one part aside and open it only once, at the end.`),
+table(["Task","Measure","In plain words"],["Yes/no, balanced","ROC AUC","Chance that a real case gets a higher score than a false one. 0.5 = guessing"],["Yes/no, rare","Precision–recall AUC, F1","Looks only at the rare class"],["Numbers","MAE, RMSE","Average deviation. RMSE punishes large errors more"],["Ranking, search","Recall@k, nDCG","Is the right one among the first k, and how far up?"],["Probabilities","Calibration, Brier score","Does it really rain in 70% of cases when it says 70%?"]),
+code("Clean validation, tuning and explanation","python",`from sklearn.pipeline import make_pipeline
+from sklearn.impute import SimpleImputer
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import cross_val_score, TimeSeriesSplit
+import optuna
+
+# The pipeline learns mean and scale only from the training part: no leakage
+def make(c): return make_pipeline(SimpleImputer(), StandardScaler(),
+                                  LogisticRegression(C=c, class_weight="balanced"))
+cv = TimeSeriesSplit(5)
+
+def trial(t):                                         # Optuna suggests clever values
+    c = t.suggest_float("C", 1e-3, 1e2, log=True)
+    return cross_val_score(make(c), X, y, cv=cv, scoring="average_precision").mean()
+
+study = optuna.create_study(direction="maximize")
+study.optimize(trial, n_trials=50)
+
+import shap                                           # why this decision?
+model = make(**{"c": study.best_params["C"]}).fit(X, y)
+ex = shap.Explainer(model.predict_proba, X.sample(100))
+shap.plots.waterfall(ex(X.iloc[:1])[0, :, 1])         # amount +0.31, country +0.12, age −0.05`),
+cards(["Fairness","violet","Compare recall and false alarms per group, not only overall","Leaving out gender isn't enough: postcode or job can give it away","Write down the limits in a <b>model card</b>"],["What SHAP can and can't do","gold","Shows what the model relied on","Doesn't show what causes what in reality","Slow with large models: calculate for a sample"],["Overfitting","red","Very good in training, bad in testing: learned by heart","Remedies: more data, a simpler model, regularisation, stopping early"])
+);
+mod("gpu","gpu",{id:"bigtrain",title:"Training on many GPUs, and sharing one",short:"Distributed training",blurb:"Data, tensor and pipeline parallelism, FSDP, mixed precision, MIG, Kubeflow and ONNX.",
+lede:"A large model doesn't fit on one GPU, and training on one would take years. So you divide it up. The other way round, a small model is far too small for an expensive GPU. Then you divide the GPU.",
+tags:["data parallel","FSDP","mixed precision","checkpoint","MIG","Kubeflow","ONNX"],
+analogy:{icon:"📖",t:"Translating a thick book",p:"<b>Data parallel</b>: eight translators each get other chapters and agree on the vocabulary every evening. <b>Pipeline parallel</b>: the first translates, the second corrects, the third typesets. <b>Tensor parallel</b>: two work on the same sentence at the same time. This needs the fastest connection of all."},
+remember:["First one GPU, then several in one machine, and only then several machines.","Checkpoints: with 1,000 GPUs, something fails every few hours to days.","Below 50% GPU utilisation, the problem is usually loading the data."],
+traps:["More GPUs without adjusting the batch size and learning rate.","Keeping checkpoints on the local disk of a Spot machine."],
+qc:[{q:"The model fits on one GPU, but training takes too long. Which method is the simplest?",o:["Data parallel (DDP)","Tensor parallel","Pipeline parallel","MIG"],a:0,e:"Every GPU has the whole model and works on different data."},{q:"Seven small models each need 8 GB. You have one H100 with 80 GB. What fits?",o:["Seven H100s","MIG: divide the card into up to seven fixed parts","FSDP","A larger batch"],a:1,e:"Each part has its own memory and its own computing units."}]},`
+Gradient: The direction in which the weights must change.
+Data parallel: Every GPU has the whole model and sees different data.
+Tensor parallel: One layer is divided over several GPUs.
+Pipeline parallel: Each GPU has other layers, like an assembly line.
+FSDP / ZeRO: Weights and optimizer state are divided up too, and fetched when needed.
+Mixed precision: Calculating with 16 instead of 32 bits. Faster, and half the memory.
+Checkpoint: A saved state from which training can go on.
+MIG: Divides one NVIDIA GPU into up to seven separate parts.`,
+fig("Three ways of dividing","A model with 4 layers on GPUs",`
+[0,0,3,0]:1 Data parallel: same model, different data | t
+[0,1,3,1]:2 Pipeline parallel: different layers | b
+[0,2,3,2]:3 Tensor parallel: each layer divided | v
+a 0,0 GPU 0 | layers 1–4, data A | t
+b 1,0 GPU 1 | layers 1–4, data B | t
+c 2,0,2 All-reduce: average the gradients | after each step | g
+d 0,1 GPU 0 | layers 1–2 | b
+e 1,1 GPU 1 | layers 3–4 | b
+f 2,1,2 Only activations travel on | but GPUs wait for each other | g
+g 0,2 GPU 0 | left half | v
+h 1,2 GPU 1 | right half | v
+i 2,2,2 Exchange in every layer | only with NVLink in one machine | g
+a-b 1 | w
+b>c 1
+d>e 2
+e>f 2
+g-h 3 | w
+h>i 3
+1. The simplest way. Each GPU calculates with its own data, then all agree on a common average. The model must fit on one GPU, or you use <b>FSDP</b>, which divides up the weights as well.
+2. Like an assembly line. You need little connection, but must avoid idle time with small packages.
+3. For very large layers. An enormous amount of exchange, so only within one machine. Really large models combine all three.`),
+table(["Numbers for a model with 7 billion parameters","Memory"],["Weights in 32 bits (4 bytes)","28 GB"],["Weights in 16 bits (2 bytes)","14 GB"],["Full training with Adam in 32 bits: weights + gradients + 2 optimizer values (16 bytes)","112 GB, plus activations"],["LoRA in 16 bits: 14 GB + small adapters","about 16 to 24 GB"],["QLoRA: weights in 4 bits","about 4 GB + adapters + activations"]),
+code("Distributed training with PyTorch","python",`# start: torchrun --nproc-per-node=4 train.py
+import os, torch, torch.distributed as dist
+from torch.nn.parallel import DistributedDataParallel as DDP
+from torch.utils.data import DataLoader, DistributedSampler
+
+dist.init_process_group("nccl")
+rank = int(os.environ["LOCAL_RANK"]); torch.cuda.set_device(rank)
+model = DDP(Net().cuda(), device_ids=[rank])
+opt = torch.optim.AdamW(model.parameters(), lr=3e-4)
+sampler = DistributedSampler(data)                      # each GPU gets different examples
+loader = DataLoader(data, batch_size=64, sampler=sampler, num_workers=8, pin_memory=True)
+
+for epoch in range(10):
+    sampler.set_epoch(epoch)                            # otherwise the same order every time
+    for x, y in loader:
+        with torch.autocast("cuda", dtype=torch.bfloat16):   # mixed precision
+            loss = loss_fn(model(x.cuda()), y.cuda())
+        loss.backward()                                 # DDP averages the gradients here
+        opt.step(); opt.zero_grad()
+    if dist.get_rank() == 0:                            # only one process writes
+        torch.save({"model": model.module.state_dict(), "opt": opt.state_dict(),
+                    "epoch": epoch}, f"/shared/ckpt-{epoch}.pt")
+dist.destroy_process_group()`),
+fig("One GPU for many","Three ways of sharing",`
+g 0,1 One GPU | 80 GB | a
+a 1,0:1 MIG | fixed walls | t
+a1 2,0,2:1 Up to 7 parts with their own memory | safe for different customers | x
+b 1,1:2 Time slicing | taking turns | g
+b1 2,1,2:2 Simple, but no separate memory | good for development | x
+c 1,2:3 MPS | at the same time | b
+c1 2,2,2:3 Good utilisation, little separation | for your own small models | x
+g>a 1 | t
+g>b 2 | g
+g>c 3 | b
+a-a1 1 | w
+b-b1 2 | w
+c-c1 3 | w
+1. <b>MIG</b> divides the hardware itself. Nobody can disturb the neighbour. Only with certain data centre GPUs.
+2. <b>Time slicing</b>: the programs take turns. If one fills the memory, all crash.
+3. <b>MPS</b>: several programs calculate at the same time. In Kubernetes, you set all three through NVIDIA's device plugin or GPU operator.`),
+table(["Tool","What for","Compare with"],["Kubeflow","ML on Kubernetes: pipelines, notebooks, training (Trainer), tuning (Katib)","SageMaker, Vertex AI"],["KServe","Serving models on Kubernetes, down to zero","SageMaker endpoints"],["Ray","Distributing Python over many machines","Spark, for ML"],["DeepSpeed, Megatron","Very large models","FSDP in PyTorch"],["ONNX","A common file format: train in PyTorch, run in ONNX Runtime, also without Python","TorchScript"],["TensorRT","Makes models faster for NVIDIA GPUs","vLLM for language models"],["Slurm, Kueue","Queues for GPU jobs","Kubernetes scheduler"])
+);
+mod("llmplatform","agent",{id:"vectors",title:"Embeddings and vector search in production",short:"Vector search",blurb:"From text to vector, HNSW, filters, measuring recall and changing the model.",
+lede:"Almost every AI application today contains a search by meaning. It works surprisingly well at first, and quietly gets worse later if nobody measures it.",
+tags:["embedding","HNSW","recall@k","re-index","drift"],
+analogy:{icon:"🗺️",t:"A map of meanings",p:"Every text gets a place on a map. \"Dog\" is next to \"puppy\", and \"invoice\" is far away. A question gets a place too, and you look at what's nearby. But beware: each embedding model draws <b>its own map</b>. Places from map A mean nothing on map B."},
+remember:["Question and documents must come from the same model, in the same version.","Measure recall@k with 50 to 100 real questions before you change anything.","Store the text, the source, the version and the rights along with the vector."],
+traps:["Changing the embedding model without calculating all vectors again.","Checking rights only after the search. Filter during the search."],
+qc:[{q:"You switch to a newer embedding model only for new documents. What happens?",o:["Everything gets better","Old and new vectors can't be compared, and the results become nonsense","Nothing","The database gets faster"],a:1,e:"Calculate everything again into a second index, compare, then switch over."},{q:"What does HNSW trade for speed?",o:["A little accuracy: it may miss a few neighbours","Security","The source texts","Nothing"],a:0,e:"It's an approximate search. ef_search controls how thorough it is."}]},`
+Embedding: A text as a list of numbers, such as 1,024 of them. Similar meaning, similar numbers.
+Cosine similarity: Measures whether two vectors point in the same direction.
+HNSW: A net with fast roads and small paths, for finding neighbours quickly.
+Recall@k: In how many questions is the right place among the first k?
+Re-indexing: Calculating all vectors again.
+Embedding drift: Questions or documents change, and the search slowly gets worse.`,
+fig("Changing the model without a break","Blue–green for vectors",`
+d 0,0 Documents | 2 million pieces | b
+v1 1,0 Index v1 | old model, live | t
+v2 1,1 Index v2 | new model, being built | g
+m 2,1 Measure | 100 questions: 0.82 → 0.89 | v
+s 2,0 Alias "search" | points to one of them | a
+a 3,0 App | knows only the alias | b
+r 3,1 Keep v1 for a week | way back | x
+d>v1 1
+d>v2 2 | g
+v2>m 3 | v
+m>s 4 | t
+s>a 4
+v1>s 1
+r-a 5 | w
+1. The app searches through an alias, not directly.
+2. In the background, you calculate everything again with the new model. New documents go into both indexes meanwhile.
+3. You compare with fixed questions whose right answer you know.
+4. Better? Move the alias. That takes one moment.
+5. Keep the old one for a while. The way back is then just as quick.`),
+table(["Store","Good when","Note"],["pgvector in PostgreSQL","You already have PostgreSQL, up to a few million vectors","Filters and joins in SQL"],["OpenSearch, Elasticsearch","You need words and vectors together","Hybrid search built in"],["Qdrant, Weaviate, Milvus, Pinecone","Many millions, many queries","Another system to look after, or to pay for"],["S3 Vectors","Very many, rarely asked","Cheap, slower"]),
+code("Measure, don't feel: recall@5","python",`questions = [("How do I cancel?", {"doc-12"}), ("Delivery time to Italy?", {"doc-40", "doc-41"})]  # 50 to 100 of them
+
+def recall_at(k, search):
+    hits = 0
+    for q, right in questions:
+        found = {r.doc_id for r in search(q, k)}
+        hits += bool(found & right)
+    return hits / len(questions)
+
+print("old", recall_at(5, search_v1), "new", recall_at(5, search_v2))
+
+# And in production, once a day:
+#   share of searches with no hit above the threshold      rising? Content is missing
+#   average distance of the best hit                       rising? Questions are drifting
+#   thumbs down per source document                        one document stands out? Read it`),
+cards(["Size and memory","teal","1 million vectors × 1,024 numbers × 4 bytes = about 4 GB, plus the net","8 bits instead of 32: a quarter, with little loss","Binary: 1/32. Then re-rank the best with the exact vectors"],["What else belongs to it","gold","Cut documents sensibly: by headings, with a little overlap","Delete vectors when the document is deleted (GDPR)","Filters by customer and language <b>inside</b> the search"])
+);
+terms("mon",`
+Embedding drift: The distribution of questions or texts shifts, so the search gets worse without any error message.`);
+ask("train","You scale all data first and then split it into training and test. What's wrong?",["Nothing","The test set has influenced the mean: a small data leakage","Scaling is forbidden","The split must be 50:50"],1,"Split first, then learn the scaling only from the training part. A pipeline does that for you.");
+ask("train","With 8 GPUs, training is only 3 times as fast. nvidia-smi shows 30% utilisation. What do you check first?",["Whether loading the data is too slow","The colour of the charts","The number of labels","The model card"],0,"The GPUs are waiting. More loader processes, faster storage or prepared data often help.");
+ask("llm","The quality of your document search should be measured. What do you need first?",["A larger model","A list of real questions with the right places","A second GPU","More vectors"],1,"Without known right answers, you can't calculate recall.");
+lab({title:"Hands-on lab: one model from training to alarm",blurb:"Train, track, serve, watch, let it drift and roll it back, without a GPU.",lede:"You need Python and Docker, no GPU. The data set is small on purpose: this is about the process.",
+remember:["The model is the smallest part. The path around it is your job."],traps:["Polishing the model for days before the first version is running at all."],
+qc:[{q:"In the lab, you raise all amounts by 50%. The model reports no error, but decides badly. What's that called?",o:["Data drift","Overfitting","Deadlock","Leakage"],a:0,e:"That's why you monitor the distribution of inputs, not only errors."}]},
+[["<code>pip install mlflow scikit-learn</code>, then <code>mlflow server</code>","A page at localhost:5000","Experiment tracking"],["Train a classifier with 5 settings, log parameters and average precision","5 runs to compare side by side","Reproducibility"],["Always predict \"no\", and look at accuracy and recall","High accuracy, recall 0","Why accuracy deceives"],["Deliberately add the target as a feature","Almost 100%","That's what leakage looks like"],["Register the best model, give it the alias <code>champion</code>","A version in the registry","Registry"],["Serve it with FastAPI, with the model version in each answer","<code>{\"fraud\": 0.83, \"model\": \"3\"}</code>","Traceability"],["Pack it into a container and run a test that compares 10 known answers","Green in CI","Tests for models"],["Send 1,000 requests, and then 1,000 with amounts raised by 50%","The distribution moves visibly","Drift"],["Calculate the PSI and raise an alarm above 0.2","An alarm","Monitoring"],["Move the alias back to the previous version","Old answers, without a new deployment","Rollback"]]);
+
+})(window.__B);
+;(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);
+</script>
+<script>
+(function(){
+"use strict";
+const G=window.GUIDE;
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+const reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+const KEY=G.id;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(KEY+"-"+k))??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(KEY+"-"+k,JSON.stringify(v));}catch(e){}}};
+let learned=store.get("learned",[]);
+const MODS=G.modules;
+
+/* motion */
+let paused=!!reduce;
+function applyMotion(){document.body.classList.toggle("paused",paused);$("#motionBtn").setAttribute("aria-pressed",String(paused));$("#motionBtn").textContent=paused?"Play animations":"Pause animations";$$("svg").forEach(s=>{try{paused?s.pauseAnimations():s.unpauseAnimations();}catch(e){}});}
+$("#motionBtn").addEventListener("click",()=>{paused=!paused;applyMotion();});
+
+/* code highlighting (comments, prompts, strings) */
+function hl(src,lang){
+  return src.split("\n").map(line=>{
+    let e=esc(line);
+    if(/^\s*(\$|#&gt;|&gt;&gt;&gt;|\.\.\.|PS&gt;) /.test(e)&&lang!=="python-src"){e=e.replace(/^(\s*)(\$|#&gt;|&gt;&gt;&gt;|\.\.\.|PS&gt;) /,'$1<span class="p">$2 </span>');}
+    if(lang!=="none"){const m=e.match(/(^|\s)(#(?!!).*|\/\/.*)$/);if(m){const before=e.slice(0,m.index);const odd=c=>(before.split(c).length-1)%2;if(!odd('"')&&!odd("'")&&!/<span class="p">#&gt; <\/span>$/.test(before+m[1])){e=before+m[1]+'<span class="c">'+m[2]+"</span>";}}}
+    return e;
+  }).join("\n");
+}
+function codeBox(c){
+  return `<div class="codebox"><div class="code-h"><b>${c.t}</b><span>${c.lang||""}</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="code"><code>${hl(c.src,c.lang)}</code></pre>${c.note?`<div class="code-note">${c.note}</div>`:""}</div>`;
+}
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const txt=b.closest(".codebox").querySelector("pre").innerText;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});
+
+/* quick check */
+function qcHTML(q,i){return `<div class="qc" data-qc="${i}"><div class="qc-h">Quick check</div><div class="qc-q">${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" type="button" data-j="${j}"><span class="k">${"ABCDE"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="explain" hidden></div></div>`;}
+function wireQC(root,list){$$(".qc",root).forEach(box=>{const q=list[+box.dataset.qc];$$(".opt",box).forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;$$(".opt",box).forEach((x,k)=>{x.disabled=true;if(k===q.a)x.classList.add("right");else if(k===j)x.classList.add("wrong");});const ex=$(".explain",box);ex.hidden=false;ex.classList.toggle("bad",j!==q.a);ex.innerHTML=(j===q.a?"<b>Correct.</b> ":"<b>Not quite.</b> ")+q.e;}));});}
+
+/* figures with optional step walkthrough */
+function figHTML(f,mi,fi){
+  const svg=typeof f.svg==="function"?f.svg(SV):f.svg;
+  return `<section class="figure" data-fig="${mi}-${fi}"><div class="fig-head"><div><h3>${f.t}</h3>${f.sub?`<div class="fig-sub">${f.sub}</div>`:""}</div>${f.steps?`<div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div>`:""}</div><div class="fig-body">${svg}</div>${f.steps?`<div class="stepper"><ol class="steps">${f.steps.map((s,k)=>`<li><button type="button" data-k="${k+1}"><span class="sn">${k+1}</span><span>${s}</span></button></li>`).join("")}</ol></div>`:""}${f.cap?`<div class="fig-cap">${f.cap}</div>`:""}</section>`;
+}
+let figTimers=[];
+function wireFig(sec){
+  const svg=$(".fig-body svg",sec),n=$$(".steps button",sec).length;if(!n||!svg)return;let cur=0,timer=null;
+  const set=k=>{cur=k;svg.classList.toggle("focus",k>0);$$("[data-s]",svg).forEach(el=>el.classList.toggle("on",k>0&&el.getAttribute("data-s").split(" ").includes(String(k))));$$(".steps button",sec).forEach(b=>b.classList.toggle("cur",+b.dataset.k===k));$("[data-sa]",sec).setAttribute("aria-pressed",String(k===0));};
+  const stop=()=>{clearInterval(timer);timer=null;$("[data-play]",sec).textContent="▶ Play steps";};
+  $("[data-play]",sec).addEventListener("click",()=>{if(timer){stop();return;}let k=cur>=n?0:cur;const tick=()=>{k++;if(k>n){stop();set(0);return;}set(k);};tick();timer=setInterval(tick,3800);figTimers.push(()=>clearInterval(timer));$("[data-play]",sec).textContent="❚❚ Pause";});
+  $("[data-sp]",sec).addEventListener("click",()=>{stop();set(Math.max(1,cur-1));});
+  $("[data-sn]",sec).addEventListener("click",()=>{stop();set(Math.min(n,cur+1));});
+  $("[data-sa]",sec).addEventListener("click",()=>{stop();set(0);});
+  $$(".steps button",sec).forEach(b=>b.addEventListener("click",()=>{stop();set(+b.dataset.k);}));
+}
+
+/* SVG helpers used by content */
+/*SV-START*/
+const SV=(()=>{
+  const E=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const S=s=>s?` data-s="${s}"`:"";
+  const MK={flow:"m-a","flow flow-teal":"m-t","flow flow-blue":"m-b","flow flow-vio":"m-v","flow flow-red":"m-r","flow flow-gold":"m-g",wire:"m-m"};
+  const api={
+    svg:(w,h,inner,label)=>`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${E(label||"")}">${inner}</svg>`,
+    box:(x,y,w,h,t,sub,cls,s,o)=>{o=o||{};const lines=String(t).split("\n"),subs=sub?String(sub).split("\n"):[];const lh=14,sh=12,tot=lines.length*lh+subs.length*sh;let ty=y+h/2-tot/2+11;const cx=x+w/2;let out=`<g${S(s)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${o.rx??9}" class="${cls||"node"}"/>`;lines.forEach(l=>{out+=`<text x="${cx}" y="${ty}" text-anchor="middle" class="t-m${o.mono?" t-mono":""}">${E(l)}</text>`;ty+=lh;});subs.forEach(l=>{out+=`<text x="${cx}" y="${ty-1}" text-anchor="middle" class="t-xs t-mut${o.mono?" t-mono":""}">${E(l)}</text>`;ty+=sh;});return out+"</g>";},
+    zone:(x,y,w,h,t,cls,s)=>{const cw=String(t).length*6+16;return `<g${S(s)}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" class="zn ${cls||"zn-blue"}"/><rect x="${x+10}" y="${y-8}" width="${cw}" height="16" rx="8" class="zchip ${cls||"zn-blue"}" style="fill:var(--surface);fill-opacity:1"/><text x="${x+10+cw/2}" y="${y+3.8}" text-anchor="middle" class="zt">${E(t)}</text></g>`;},
+    line:(d,cls,s,noArrow)=>{cls=cls||"flow";const mk=noArrow?"":` marker-end="url(#${MK[cls]||"m-a"})"`;return `<path d="${Array.isArray(d)?"M"+d.map(p=>p.join(",")).join(" L"):d}" class="${cls}"${mk}${S(s)}/>`;},
+    lab:(x,y,t,s,n)=>{const w=String(t).length*5.4+12,nw=n?18:0,x0=x-(w+nw)/2;return `<g${S(s)}>${n?`<circle cx="${x0+8}" cy="${y}" r="8" class="nbadge"/><text x="${x0+8}" y="${y+3.5}" text-anchor="middle" class="nbt">${n}</text>`:""}${t?`<rect x="${x0+nw}" y="${y-7.5}" width="${w}" height="15" rx="5" class="lchip"/><text x="${x0+nw+w/2}" y="${y+3.5}" text-anchor="middle" class="ltxt">${E(t)}</text>`:""}</g>`;},
+    num:(x,y,n,s)=>`<g${S(s)}><circle cx="${x}" cy="${y}" r="9" class="nbadge"/><text x="${x}" y="${y+3.6}" text-anchor="middle" class="nbt">${n}</text></g>`,
+    pk:(d,dur,cls,s,begin)=>`<circle r="5" class="${cls||"pkt"}"${S(s)}><animateMotion dur="${dur||2}s" begin="${begin||0}s" repeatCount="indefinite" path="${Array.isArray(d)?"M"+d.map(p=>p.join(",")).join(" L"):d}"/></circle>`,
+    txt:(x,y,t,cls,anchor,s)=>`<text x="${x}" y="${y}" text-anchor="${anchor||"middle"}" class="${cls||"t-s"}"${S(s)}>${E(t)}</text>`,
+    raw:(t,s)=>s?`<g${S(s)}>${t}</g>`:t
+  };
+  return api;
+})();
+/*SV-END*/
+
+/* rail + routing */
+function railHTML(cur){return `<div class="rail-h">${G.railTitle||"Modules"}</div>`+MODS.map((m,i)=>`${m.level&&m.level!==(MODS[i-1]||{}).level?`<div class="rail-l">${m.level}</div>`:""}<a href="#m-${m.id}" class="${learned.includes(m.id)?"done":""}" ${m.id===cur?'aria-current="true"':""}><span class="num">${i===0?"★":i}</span>${m.short||m.title}</a>`).join("");}
+function updProg(){const n=MODS.length-1,d=MODS.slice(1).filter(m=>learned.includes(m.id)).length;$("#progTxt").textContent=`${d}/${n} learned`;$("#progBar").style.width=(n?d/n*100:0)+"%";}
+
+function modHTML(m,i){
+  let h=`<div class="mod-head"><div class="eyebrow">${i===0?"Start here":`Module ${i} of ${MODS.length-1}`}</div><h2>${m.title}</h2>${m.lede?`<p class="lede">${m.lede}</p>`:""}${m.tags?`<div class="tags">${m.tags.map(t=>`<span class="dtag">${t}</span>`).join("")}</div>`:""}</div>`;
+  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
+  (m.blocks||[]).forEach((b,bi)=>{
+    if(b.fig)h+=figHTML(b.fig,i,bi);
+    else if(b.h)h+=`<h3 class="sec-h">${b.h}</h3>${b.p?`<p class="muted" style="margin-top:4px">${b.p}</p>`:""}`;
+    else if(b.cards)h+=`<div class="cols">${b.cards.map(c=>`<div class="card" style="--c:var(--${c.c||"line"})"><h4>${c.h}</h4>${c.p?`<p>${c.p}</p>`:""}${c.li?`<ul>${c.li.map(x=>`<li>${x}</li>`).join("")}</ul>`:""}</div>`).join("")}</div>`;
+    else if(b.code)h+=codeBox(b.code);
+    else if(b.table)h+=`<div class="tbl-wrap"><table><thead><tr>${b.table.head.map(x=>`<th>${x}</th>`).join("")}</tr></thead><tbody>${b.table.rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+    else if(b.widget)h+=`<section class="figure" data-widget="${bi}"><div class="fig-head"><div><h3>${b.widget.t}</h3>${b.widget.sub?`<div class="fig-sub">${b.widget.sub}</div>`:""}</div></div><div class="wg">${b.widget.html}</div></section>`;
+    else if(b.facts)h+=`<div class="facts">${b.facts.map(f=>`<div class="fact"><b>${f[0]}</b><span>${f[1]}</span></div>`).join("")}</div>`;
+    else if(b.decoder)h+=`<div class="decoder">${b.decoder.map(d=>`<div class="dec"><q>${d[0]}</q><span><span style="color:var(--accent);font-weight:800">→</span> ${d[1]}</span></div>`).join("")}</div>`;
+    else if(b.roadmap)h+=`<div class="roadmap">${MODS.slice(1).map((mm,k)=>`${mm.level&&mm.level!==MODS[k].level?`<h4 class="road-l">${mm.level}</h4>`:""}<a href="#m-${mm.id}"><i>MODULE ${k+1}</i><b>${mm.title}</b><span>${mm.blurb||""}</span></a>`).join("")}</div>`;
+    else if(b.html)h+=b.html;
+  });
+  if(m.remember||m.traps)h+=`<div class="remember">${m.remember?`<div class="box-rem"><h4>Remember</h4><ul>${m.remember.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}${m.traps?`<div class="box-trap"><h4>Common traps</h4><ul>${m.traps.map(x=>`<li>${x}</li>`).join("")}</ul></div>`:""}</div>`;
+  if(m.qc)h+=m.qc.map(qcHTML).join("");
+  const prev=MODS[i-1],next=MODS[i+1];
+  h+=`<div class="mod-foot">${i>0?`<label class="learned"><input type="checkbox" id="lrn" ${learned.includes(m.id)?"checked":""}> I've learned this module</label>`:"<span></span>"}<div class="controls">${prev?`<a class="btn ghost" href="#m-${prev.id}">‹ ${prev.short||prev.title}</a>`:""}${next?`<a class="btn" href="#m-${next.id}">${next.short||next.title} ›</a>`:`<a class="btn" href="#practice">Take the practice test ›</a>`}</div></div>`;
+  return h;
+}
+function showModule(id){
+  figTimers.forEach(f=>f());figTimers=[];
+  let i=MODS.findIndex(m=>m.id===id);if(i<0)i=0;const m=MODS[i];
+  $("#rail").innerHTML=railHTML(m.id);
+  const root=$("#mod");root.innerHTML=modHTML(m,i);
+  $$("[data-fig]",root).forEach(wireFig);
+  (m.blocks||[]).forEach((b,bi)=>{if(b.widget&&b.widget.init){const sec=$(`[data-widget="${bi}"]`,root);try{b.widget.init(sec,{$,$$,esc,SV,reduce});}catch(e){console.error(e);}}});
+  if(m.qc)wireQC(root,m.qc);
+  const l=$("#lrn",root);if(l)l.addEventListener("change",()=>{learned=l.checked?[...new Set([...learned,m.id])]:learned.filter(x=>x!==m.id);store.set("learned",learned);updProg();$("#rail").innerHTML=railHTML(m.id);});
+  applyMotion();
+}
+function route(){
+  const h=(location.hash||"#m-overview").slice(1);
+  const view=h==="practice"?"Practice":h==="concepts"?"Gloss":"Learn";
+  ["Learn","Gloss","Practice"].forEach(v=>{$("#view"+v).hidden=v!==view;$("#tab"+v).setAttribute("aria-current",String(v===view));});
+  if(view==="Learn"){showModule(h.startsWith("m-")?h.slice(2):"overview");}
+  if(view==="Practice"&&!prState.started)renderSetup();
+  window.scrollTo(0,0);
+}
+addEventListener("hashchange",route);
+
+/* concepts A-Z */
+let glCat="all";
+const GL=G.concepts||[];const GCATS=G.conceptCats||{};
+$("#glTitle").textContent=G.conceptsTitle||"Every concept in one place";$("#glLede").innerHTML=G.conceptsLede||"";
+function glCats(){const cnt={all:GL.length};GL.forEach(c=>cnt[c[1]]=(cnt[c[1]]||0)+1);$("#glCats").innerHTML=[["all","All"],...Object.entries(GCATS)].map(([k,v])=>`<button type="button" data-c="${k}" aria-pressed="${glCat===k}">${v} <span class="small" style="opacity:.6">${cnt[k]||0}</span></button>`).join("");$$("#glCats button").forEach(b=>b.addEventListener("click",()=>{glCat=b.dataset.c;glCats();renderGl();}));}
+function renderGl(){
+  const w=$("#glQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const list=GL.filter(c=>(glCat==="all"||c[1]===glCat)&&w.every(x=>c.join(" ").toLowerCase().includes(x)));
+  $("#glCount").textContent=`Showing ${list.length} of ${GL.length} concepts`;
+  if(!list.length){$("#glList").innerHTML=`<div class="gl-empty">Nothing matches that. Try a shorter word, or clear the filter.</div>`;return;}
+  $("#glList").innerHTML=Object.keys(GCATS).map(k=>{const g=list.filter(c=>c[1]===k).sort((a,b)=>a[0].localeCompare(b[0]));return g.length?`<section class="stack"><h3>${GCATS[k]} <span class="small muted">${g.length}</span></h3><div class="gl-grid">${g.map(c=>`<article class="gl"><div class="gl-top"><h4>${c[0]}</h4><span class="badge">${GCATS[c[1]]}</span></div><p>${c[2]}</p>${c[3]?`<pre>${esc(c[3])}</pre>`:""}${c[4]?`<p class="tip">${c[4]}</p>`:""}</article>`).join("")}</div></section>`:"";}).join("");
+}
+$("#glQ").addEventListener("input",renderGl);glCats();renderGl();
+
+/* practice */
+const BANK=G.bank,DOM=G.domains;
+let prState={started:false};
+let setup={n:Math.min(20,BANK.length),mode:"practice",dom:"all"};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const isMulti=q=>Array.isArray(q.a);
+function renderSetup(){
+  prState={started:false};const best=store.get("best",null);
+  const pool=BANK.filter(q=>setup.dom==="all"||q.d===setup.dom).length;
+  const counts=[10,20,BANK.length].filter((v,i,a)=>a.indexOf(v)===i&&v<=BANK.length);
+  $("#practiceRoot").innerHTML=`<div class="setup"><div class="eyebrow">Practice test</div><h2>${G.practiceTitle||"Test yourself"}</h2><p class="muted">${G.practiceLede||""} ${best!==null?`Your best score so far: <b>${best}%</b>.`:""}</p>
+  <div class="field"><div class="lab">Mode</div><div class="seg" id="sMode"><button type="button" data-v="practice" aria-pressed="${setup.mode==="practice"}">Practice<small>See the answer after each question</small></button><button type="button" data-v="exam" aria-pressed="${setup.mode==="exam"}">Exam<small>Timed, answers at the end</small></button></div></div>
+  <div class="field"><div class="lab">Topic</div><div class="seg" id="sDom"><button type="button" data-v="all" aria-pressed="${setup.dom==="all"}">All topics<small>${BANK.length} questions</small></button>${Object.entries(DOM).map(([k,v])=>`<button type="button" data-v="${k}" aria-pressed="${setup.dom===k}">${v}<small>${BANK.filter(q=>q.d===k).length} questions</small></button>`).join("")}</div></div>
+  <div class="field"><div class="lab">Questions</div><div class="seg" id="sN">${counts.map(c=>`<button type="button" data-v="${c}" aria-pressed="${setup.n===c}">${c===BANK.length?"All":c}</button>`).join("")}</div></div>
+  <div><button class="btn" id="startBtn" type="button">Start ${Math.min(setup.n,pool)} questions ›</button></div></div>`;
+  const seg=(id,key,num)=>$$(`#${id} button`).forEach(b=>b.addEventListener("click",()=>{setup[key]=num?+b.dataset.v:b.dataset.v;renderSetup();}));
+  seg("sMode","mode");seg("sDom","dom");seg("sN","n",true);
+  $("#startBtn").addEventListener("click",start);
+}
+function start(){
+  const pool=shuffle(BANK.filter(q=>setup.dom==="all"||q.d===setup.dom)).slice(0,setup.n);
+  prState={started:true,qs:pool.map(q=>{const idx=shuffle(q.o.map((_,i)=>i));return{...q,o:idx.map(i=>q.o[i]),a:isMulti(q)?q.a.map(a=>idx.indexOf(a)).sort():idx.indexOf(q.a)};}),i:0,ans:[],checked:[],mode:setup.mode,left:pool.length*90};
+  if(prState.mode==="exam"){clearInterval(prState.t);prState.t=setInterval(()=>{prState.left--;const t=$("#timer");if(t){t.textContent=fmt(prState.left);t.classList.toggle("low",prState.left<60);}if(prState.left<=0)finish();},1000);}
+  renderQ();
+}
+const fmt=s=>`${Math.floor(Math.max(0,s)/60)}:${String(Math.max(0,s)%60).padStart(2,"0")}`;
+const same=(a,b)=>isMulti({a:b})?Array.isArray(a)&&a.length===b.length&&a.slice().sort().every((x,i)=>x===b[i]):a===b;
+function renderQ(){
+  const P=prState,q=P.qs[P.i],multi=isMulti(q),sel=P.ans[P.i]??(multi?[]:null),chk=P.checked[P.i];
+  $("#practiceRoot").innerHTML=`<div class="qhead"><span class="pill info">${DOM[q.d]||q.d}</span><span class="small muted">Question ${P.i+1} of ${P.qs.length}</span>${P.mode==="exam"?`<span class="timer" id="timer">${fmt(P.left)}</span>`:""}</div><div class="qprog"><i style="width:${(P.i)/P.qs.length*100}%"></i></div>
+  <div class="qcard"><div class="qtext">${q.q}${multi?` <span class="pill warn">Choose ${q.a.length}</span>`:""}</div><div class="opts">${q.o.map((o,j)=>{let c="";if(chk){if(multi?q.a.includes(j):q.a===j)c="right";else if(multi?sel.includes(j):sel===j)c="wrong";}else if(multi?sel.includes(j):sel===j)c="picked";return `<button class="opt ${c}" type="button" data-j="${j}" ${chk?"disabled":""}><span class="k">${"ABCDEF"[j]}</span><span>${o}</span></button>`;}).join("")}</div>
+  ${chk?`<div class="explain ${same(sel,q.a)?"":"bad"}"><b>${same(sel,q.a)?"Correct.":"Not quite."}</b> ${q.e}</div>`:""}
+  <div class="qnav"><button class="btn ghost" type="button" id="qPrev" ${P.i===0?"disabled":""}>‹ Back</button><div class="controls">${P.mode==="practice"&&!chk?`<button class="btn" type="button" id="qCheck" ${(multi?sel.length!==q.a.length:sel===null)?"disabled":""}>Check answer</button>`:`<button class="btn" type="button" id="qNext">${P.i===P.qs.length-1?"See results":"Next ›"}</button>`}</div></div></div>`;
+  $$(".opt").forEach(b=>b.addEventListener("click",()=>{const j=+b.dataset.j;if(multi){let s=(P.ans[P.i]||[]).slice();s=s.includes(j)?s.filter(x=>x!==j):[...s,j];if(s.length>q.a.length)s.shift();P.ans[P.i]=s;}else P.ans[P.i]=j;renderQ();}));
+  const ck=$("#qCheck");if(ck)ck.addEventListener("click",()=>{P.checked[P.i]=true;renderQ();});
+  const nx=$("#qNext");if(nx)nx.addEventListener("click",()=>{if(P.i<P.qs.length-1){P.i++;renderQ();}else finish();});
+  $("#qPrev").addEventListener("click",()=>{P.i--;renderQ();});
+}
+function finish(){
+  const P=prState;clearInterval(P.t);
+  const ok=P.qs.map((q,i)=>same(P.ans[i]??(isMulti(q)?[]:null),q.a));const sc=Math.round(ok.filter(Boolean).length/P.qs.length*100);
+  const best=store.get("best",null);if(best===null||sc>best)store.set("best",sc);
+  const byD={};P.qs.forEach((q,i)=>{byD[q.d]=byD[q.d]||[0,0];byD[q.d][1]++;if(ok[i])byD[q.d][0]++;});
+  const C=2*Math.PI*60;
+  $("#practiceRoot").innerHTML=`<div class="setup"><div class="score-hero"><div class="ring"><svg viewBox="0 0 150 150" aria-hidden="true"><circle cx="75" cy="75" r="60" fill="none" stroke="var(--surface-2)" stroke-width="16"/><circle cx="75" cy="75" r="60" fill="none" stroke="${sc>=72?"var(--teal)":"var(--accent)"}" stroke-width="16" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}" transform="rotate(-90 75 75)"/><text x="75" y="84" text-anchor="middle" style="font:800 30px var(--font-display)">${sc}%</text></svg></div><div class="stack"><h2>${sc>=85?"Excellent work":sc>=72?"Solid, you're getting there":"Good start, keep going"}</h2><p class="muted">${ok.filter(Boolean).length} of ${P.qs.length} correct. ${sc>=72?"Aim to stay above 80% across a few different sets.":"Review the explanations below, revisit the weaker topics, then try a fresh set."}</p></div></div>
+  <div class="stack">${Object.entries(byD).map(([d,[a,b]])=>`<div class="dbar"><span>${DOM[d]||d}</span><div class="bar"><i style="width:${a/b*100}%"></i></div><span class="v">${a}/${b}</span></div>`).join("")}</div>
+  <div class="controls"><button class="btn" id="again" type="button">New set ›</button><a class="btn ghost" href="#m-overview">Back to modules</a></div></div>
+  <h3>Review your answers</h3><div class="stack">${P.qs.map((q,i)=>{const a=P.ans[i];const txt=v=>v===null||v===undefined||(Array.isArray(v)&&!v.length)?"(no answer)":(Array.isArray(v)?v:[v]).map(j=>q.o[j]).join(" + ");return `<details class="rev"><summary><span class="mark ${ok[i]?"ok":"no"}">${ok[i]?"✓":"✕"}</span><span>${q.q}</span></summary><div class="rev-body"><div><b>Your answer:</b> ${txt(a)}</div><div><b>Correct:</b> ${txt(q.a)}</div><div class="explain">${q.e}</div></div></details>`;}).join("")}</div>`;
+  $("#again").addEventListener("click",()=>{prState={started:false};renderSetup();});
+  P.started=false;
+}
+
+addEventListener("claude:export",e=>{if(e.detail&&e.detail.setRows)e.detail.setRows("#glList",GL.map(c=>({Concept:c[0],Category:GCATS[c[1]],Meaning:c[2],Example:c[3]||"","Tip":c[4]||""})));});
+updProg();route();applyMotion();
+})();
+</script>
+</body>
+</html>
