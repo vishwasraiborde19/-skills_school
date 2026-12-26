@@ -126,6 +126,7 @@ a: working | t
 b: working | t
 n: | t | | Nothing is stored in between
 # Put together | Each piece is a generator and knows nothing about the others.
+n: | t | | Only the last piece, sum, sets everything going
 b>c | t
 c: 2 | t
 >>> import io
@@ -243,6 +244,7 @@ y: False | r
 x: <P object at 0x7f…> | r
 n: | r | | Two equal points that aren't equal. And when printing, you see nothing
 # With a decorator | You name the fields, and Python writes the rest.
+n: | t | | __init__, __repr__ and __eq__: written for you
 >>> from dataclasses import dataclass, field, replace
 >>> @dataclass
 ... class Point:
@@ -294,6 +296,7 @@ f>b | t
 ~ 'hello'
 n: | t | | No inheritance, no registration. It fits if it fits
 # And if it doesn't fit? | Then you only notice when it's running.
+n: | r | | The error comes late, and somewhere inside save
 f>c | r
 c: no write | r
 r: no | r
@@ -321,6 +324,7 @@ g>v | r
 v: -500 | r
 n: | r | | The coldest possible is -273.15. The error only shows up much later
 # With a guard | Reading and writing go through a method. From outside, it still looks like a field.
+n: | t | | The wrong value never gets in
 g: property | t
 >>> class Temp:
 ...     def __init__(self, c): self.celsius = c
@@ -450,6 +454,7 @@ d: closed | t
 c: 0 | t
 n: | t | | With return, break and errors too
 # Behind it | Two methods: one for going in, one for going out.
+n: | b | | You can write your own for anything that has to be tidied up
 >>> class Door:
 ...     def __enter__(self): print("open"); return self
 ...     def __exit__(self, kind, err, tb): print("closed, because of", kind and kind.__name__)
@@ -493,6 +498,7 @@ b: 200 lines, new | t
 r: . | x
 n: | t | | If it crashes now, the old one is still whole
 # Then swap | <b>replace</b> exchanges the name in one step. Nobody ever sees half a file.
+n: | t | | os.replace: all or nothing
 b>a replace | t
 a: 200 lines, new | t
 -b
@@ -530,13 +536,14 @@ g: pandas 3 | r
 a: broken | r
 n: | r | | Nothing was changed in A, and it doesn't run any more
 # Each its own | A folder with its own packages. That's all there is to it.
+n: | t | | In front of the prompt you then see (.venv)
 g: . | x
 +ea eb
 a: needs pandas 2 | b
 a>ea | b
 &b>eb | v
 $ python -m venv .venv
-$ source .venv/bin/activate       # Windows: .venv\\\\Scripts\\\\activate
+$ source .venv/bin/activate       # Windows: .venv\\Scripts\\activate
 $ python -m pip install "pandas<3"
 # How do I know where I am? | Ask Python.
 >>> import sys
@@ -561,11 +568,13 @@ b: 2.32.5 | g
 c: 2.34.0, breaks | r
 n: | r | | "It works on my computer"
 # Work it out and write it down | The tool looks for versions that fit together, and writes down <b>all</b> of them, with a checksum.
+n: | b | | The wish is in pyproject, the exact result in the lock file
 t>l lock | b
 l: 23 packages, exact | t
 $ uv init shop
 $ uv add requests          # changes both files
 # Everyone installs from it | The same versions, down to the last digit.
+n: | t | | --locked: if the two files don't match, it stops
 l>a | t
 &l>b | t
 &l>c | t
@@ -625,6 +634,7 @@ b>a Order? | r
 a: no Order yet | r
 n: | r | | ImportError: cannot import name 'Order' from partially initialized module
 # Cure 1: take the shared part out | Both fetch it from a third one. Nobody needs the other one any more.
+n: | t | | The arrows now only go in one direction
 c: Order, User | t
 c>a | t
 &c>b | t
@@ -647,6 +657,7 @@ note n 0,3.3,11.8 A function calculates the price with a discount. Is it right? 
 ...     return total * 0.9 if total > 100 else total
 n: | b | | Try it out by hand each time? That gets boring by the third time
 # A test | Three parts, and at the end an <b>assert</b>: that's how it must be.
+n: | t | | No news is good news
 a: total = 200 | b
 b: price(200) | a
 c: == 180 | t
@@ -718,6 +729,7 @@ t>o | b
 o>p 30 $ | r
 n: | r | | Not for every test run
 # With a double | It has the same methods, but only remembers what it was asked.
+n: | t | | No network, no money, a few milliseconds
 +m
 p: not involved | x
 t>o | b
@@ -805,6 +817,7 @@ w: 9 - 2 = 7 | a
 m: 2 is at place 0 | g
 n: | g | | Don't search: ask the memory
 # On to the next one | 11: I'd need a -2. No. Remember.
+n: | g | | Every number is looked at only once
 a: . | x
 b: now | a
 w: 9 - 11 = -2 | a
@@ -834,9 +847,8 @@ box e 8,0.3,1.8 12 | | b
 box l 0,1.6,1.8 left | | g
 box r 8,1.6,1.8 right | | v
 box s 10.1,0.3,1.8 Sum | | x
-note n 0,3,11.9 Sorted numbers. Which two make 13? | | x
-# One at the beginning, one at the end | 1 + 12 = 13? Let's say we're looking for 15.
-n: | x | | Which two make 15?
+note n 0,3,11.9 Sorted numbers. Which two make 15? | | x
+# One at the beginning, one at the end | 1 + 12 = 13. We need 15.
 s: 13 | g
 n: | g | | Too little. Moving right to the left would make it even less
 # Too small: left one further | That's the only way to get more.
@@ -844,6 +856,7 @@ l @2,1.6
 s: 16 | r
 n: | r | | 4 + 12 = 16: too much
 # Too large: right one back | Now it can only become less.
+n: | g | | The 12 is out for good: it's too much even with the 4
 r @6,1.6
 s: 13 | g
 # And again | 6 + 9 = 15.
@@ -882,6 +895,7 @@ d: again! | r
 w: abca | r
 n: | r | | Start again from the beginning? Not necessary
 # Shrink at the back | Until it's right again. The first a goes out.
+n: | t | | The rest of the window stays. Nothing is calculated twice
 a: out | x
 d: in | t
 w: bca | t
@@ -1005,6 +1019,7 @@ e: 2 | v
 q: Tom, Mia | g
 n: | v | | Everyone at distance 1 is finished before distance 2 comes
 # Found | The first time you reach Zoe, it's by the shortest way.
+n: | t | | A longer way can never arrive first
 d>z | t
 z: 3 | t
 q: found at distance 3 | t
@@ -1060,6 +1075,7 @@ q: GET /weather?city=Lisbon | b
 p>s | b
 n: | b | | GET: read. POST: create. PUT and PATCH: change. DELETE: delete
 # The answer | First a number, then headers, then the text.
+n: | t | | 200: everything all right
 a: 200 OK, {"temp": 19} | t
 s>p | t
 >>> import json, threading, urllib.request
@@ -1074,6 +1090,7 @@ s>p | t
 >>> threading.Thread(target=srv.serve_forever, daemon=True).start()
 >>> base = f"http://127.0.0.1:{srv.server_port}"
 # JSON becomes a dict | From text to data, with one call.
+n: | t | | From here on, it's normal Python
 >>> with urllib.request.urlopen(base + "/weather?city=Lisbon", timeout=5) as r:
 ...     print(r.status, json.load(r)["temp"] + 1)
 ~ 200 20
@@ -1153,12 +1170,14 @@ p: 100 | g
 b: 100 of 250 | g | 40
 n: | r | | A report that has been wrong for months, and nobody has noticed
 # There's a bookmark with it | "next": from here, it goes on.
+n: | v | | Ask again, and hand the bookmark back
 c: next = "x7" | v
 p>s after x7 | v
 s>p 100 | t
 p: 200 | g
 b: 200 of 250 | g | 80
 # Until there's no bookmark any more | Then you have everything.
+n: | t | | Three requests, everything complete
 c: next = "k2" | v
 p>s after k2 | v
 s>p 50 | t
@@ -1193,6 +1212,7 @@ g: in there forever | r
 w: found in minutes | r
 n: | r | | There are programs that do nothing but search for keys. Deleting it doesn't help: Git remembers
 # From outside | The code only knows the name.
+n: | t | | Now anyone may read the code
 c: os.environ["API_KEY"] | t
 g: only the name | t
 w: . | x

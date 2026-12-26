@@ -55,7 +55,7 @@ b>g | t
 r: 20 x 0.1 s waiting: 2.0 s becomes 0.1 s | t
 n: | t | | So for waiting, threads are excellent
 # Why does it exist at all? | It protects Python's inner bookkeeping. There's a build without it, too: python3.14t, 3.15t.
->>> sys._is_gil_enabled()
+>>> sys._is_gil_enabled()      # since 3.13
 ~ True
 n: | v | | Free-threaded: several cores at once. About 1 to 8% slower with a single thread (python.org)
 `),
@@ -116,10 +116,12 @@ b>n2 request | v
 b: sleeping at await | x
 n: | a | | await means: I'm waiting here, do something else in the meantime
 # Whoever's ready first gets served first | Answer 2 arrives. Task 2 carries on exactly where it was.
+n: | t | | Not in the order of asking, but in the order of the answers
 n2>b answer | t
 w>b go on | t
 b: finished | t
 # A thousand at once | Each one waits 0.1 s. Together: 0.11 s (measured).
+n: | t | | One by one, that would be 100 seconds
 n1>a answer | t
 a: finished | t
 >>> import asyncio, time
@@ -158,6 +160,7 @@ b>c 11 | r
 c: 11 instead of 12 | r
 n: | r | | Happens once in a million times. And then always with the customer
 # One at a time | Whoever has the lock may read <b>and</b> write. The other one waits at the door.
+n: | b | | Reading and writing belong together, so both behind the same door
 c: 10 | t
 a>l take | b
 l: thread 1 | b
@@ -166,6 +169,7 @@ b: waiting | g
 a>c 11 | t
 c: 11 | t
 # Then the next one | It reads the 11, and everything's right.
+n: | t | | with lock: gives it back even if there's an error
 a: done | t
 l: thread 2 | v
 b>c 12 | t
@@ -197,6 +201,7 @@ t>v*8 1,000 | r
 v: 429, 503, errors | r
 n: | r | | An attack on your own partner, by accident
 # With a door | Only ten are ever inside. Whoever comes out lets the next one in.
+n: | t | | 200 tasks started, but never more than 10 inside
 v: can do 10 | t
 t>s*6 | b
 s: 10 of 10 inside | g
@@ -217,6 +222,7 @@ v: calm | t
 >>> asyncio.run(main()); peak
 ~ 10
 # And a time limit | If one hangs, it doesn't block its place forever.
+n: | g | | Everything that goes outside gets a time limit
 s: + timeout(5) | t
 >>> async def slow():
 ...     async with asyncio.timeout(0.01):
@@ -333,6 +339,7 @@ note n 0,2.9,11.8 A whole database in one file, and it's already part of Python 
 >>> db = sqlite3.connect(":memory:")
 >>> _ = db.execute("CREATE TABLE users(name TEXT, admin INT)")
 >>> _ = db.executemany("INSERT INTO users VALUES (?, ?)", [("ana", 1), ("ben", 0)])
+>>> db.commit()
 p>d | b
 # Glued together | The name comes from outside. And contains a quotation mark.
 q: … name = 'x' OR '1'='1' | r
@@ -344,6 +351,7 @@ d: gives out everyone | r
 ~ [('ana',), ('ben',)]
 n: | r | | SQL injection. One of the oldest attacks, and still one of the most common
 # With a gap | A question mark in the SQL, and the value next to it. It can never become a command.
+n: | t | | Nobody is called x' OR '1'='1. So: nobody found
 q: … name = ? | t
 d: 2 users | t
 p>q | t
@@ -426,6 +434,7 @@ p>d*8 customer? | r
 q: 51 | r | 100
 n: | r | | At 2 ms each: 100 ms. With 1,000 orders, 2 seconds. On your test data with 3, you notice nothing
 # Fetch everything at once | Tell the ORM beforehand that you need the customers as well.
+n: | t | | The number of queries no longer depends on the number of orders
 q: 0 | x | 0
 p>d orders + customers | t
 d>p 50 | t
@@ -510,6 +519,7 @@ a: calculating, 40 s | r
 a/c 504
 n: | r | | The person clicks again. Now it's calculating twice
 # Accept it, and answer at once | Write down the job, put it in the queue, and 202: "accepted".
+n: | t | | The person gets an answer in a few milliseconds
 c>a report! | b
 a: accepts | t
 a>d | g
@@ -518,6 +528,7 @@ a>q | g
 q: 1 | g
 a>c 202, job 88 | t
 # Somebody else does it | Another process, perhaps on another computer.
+n: | v | | If it falls over, the job is still in the queue
 q>w | g
 q: 0 | x
 w: calculating | v
@@ -677,6 +688,7 @@ o3: gone | r
 r: 2 rows | g
 n: | g | | Without a message. Perhaps that's right, perhaps turnover is missing
 # left: keep all orders | C stays, with an empty name.
+n: | t | | Now you can see that something's missing
 o3: name: NA | g
 r: 3 rows | t
 $ orders.merge(customers, on="cust_id", how="left")
@@ -709,6 +721,7 @@ $ pd.read_csv(f, sep=";", decimal=",", thousands=".", dtype={"zip": str})
 $ pd.to_datetime(df["date"], format="%d/%m/%y")
 n: | g | | 3 April or 4 March? Only the sender knows. Ask!
 # Make it the same | " Rome ", "rome" and "ROME" would be three cities.
+n: | t | | Remove spaces, and write everything small
 c: "rome" | t
 $ df["city"] = df["city"].str.strip().str.casefold()
 # Missing isn't zero | Leave it out, fill it, or mark it? That's a decision about the subject, not about technology.
@@ -808,6 +821,7 @@ $ pyright
 ~ error: "name" is not a known attribute of "None"
 n: | t | | Found in two seconds, without running anything
 # Deal with it | After the if, the checker knows that it's a user.
+n: | t | | The checker follows your ifs
 u: if user is None: … | t
 t: OK | t
 >>> def greet(name: str | None) -> str:
@@ -835,6 +849,8 @@ o>m send | r
 t: sends real mails! | r
 n: | r | | To test it, you have to wait 14 days, and the customers get test mails
 # Pull it out | Both come in as a parameter.
+t: . | x
+n: | t | | The function no longer knows which clock and which mail server it has
 c: hand in | t
 m: hand in | t
 c>o today | t
@@ -846,6 +862,7 @@ o: only decides | t
 ...         if today - due > timedelta(days=14):
 ...             send(who)
 # In the test | A fixed day, and a list as a "mail server".
+n: | t | | No waiting, no mails, and always the same result
 t>o 20 Jan, sent.append | t
 t: finished in 1 ms | t
 >>> sent = []
@@ -876,6 +893,7 @@ i>k data | b
 k>o decision | g
 n: | t | | The same input always gives the same output
 # The core is easy | No preparation, no double, hundreds of tests a second.
+n: | t | | Five years as a customer: 10%. From 10,000 on: 5%
 >>> def discount(total, years):
 ...     rate = 10 if years >= 5 else 5 if total >= 10_000 else 0
 ...     return total * rate // 100
@@ -901,6 +919,7 @@ a: takes anything | r
 r: never found again | r
 n: | r | | if status == "paid" is simply False. Silence
 # As an Enum | There are exactly three. Anything else is an error straight away.
+n: | t | | Your editor now also suggests the three names
 a: takes three values | t | | status: Status
 v/a
 r: error at once | t
@@ -914,6 +933,7 @@ r: error at once | t
 >>> Status("paid") is Status.PAID
 ~ True
 # Impossible combinations | Four fields that may each be empty: 16 combinations, of which 3 make sense.
+n: | r | | paid = True, date = None: allowed, but nonsense
 b: paid: bool, date: None … | r
 s>b | r
 q: paid when? | r
@@ -938,20 +958,23 @@ box c 5,2.4,3 write() | | x
 box t 9.2,1.2,2.6 Tests | none | r
 note n 0,3.9,11.8 A function that nobody dares to touch | | x
 # First a photo | What comes out today? Save that as a test, whether it's beautiful or not.
-f>t today's output | g
+!f
 t: 5 photos | g
 n: | g | | It's called a characterisation test. It doesn't say "right", only "unchanged"
 # Pull one piece out | Only move it, don't improve anything along the way. Tests green? Commit.
+n: | b | | Your editor can do that: "Extract method"
 f: 220 lines | g
 a: 80 lines | t
 f>a | t
 t: green | t
 # The next one | Again: a small step, test, commit.
+n: | b | | Every step is so small that it's hardly worth mentioning
 f: 90 lines | g
 b: 130 lines | t
 f>b | t
 t: green | t
 # And the next | If it's red: go back one step. You lose five minutes, not two days.
+n: | t | | report() now reads like a table of contents
 f: 10 lines | t
 c: 80 lines | t
 f>c | t

@@ -166,7 +166,7 @@ st.forEach((p,i)=>{const x=180+i*130;o+=S.box(x,110,110,70,p+"%","canary","node-
 o+=S.box(180,220,240,60,"✕ degrade → auto rollback","","node-red","4")+S.box(450,220,350,60,"Feature flags: deploy ≠ release","kill switch","node-teal","5");
 o+=S.line("M255,180 C250,200 260,210 270,218","flow flow-red","4");
 return S.svg(820,300,o,"Progressive delivery: traffic steps with automated metric analysis and automatic rollback, feature flags separate release");}}},
-{table:{head:["DORA metric","Elite-ish target","Why it matters"],rows:[["Deployment frequency","On demand, many per day","Small changes are less risky"],["Lead time for changes","< 1 day","Fast feedback"],["Change failure rate","Low (e.g. < 15%)","Quality of releases"],["Time to restore service","< 1 hour","Resilience and response"]]}},
+{table:{head:["DORA metric","Elite-ish target","Why it matters"],rows:[["Deployment frequency","On demand, many per day","Small changes are less risky"],["Change lead time","< 1 day","Fast feedback"],["Failed deployment recovery time","< 1 hour","Resilience and response"],["Change fail rate","Low (e.g. < 15%)","Quality of releases"],["Deployment rework rate","Low","Share of deployments that only repair an earlier one"]]}},
 {cards:[{h:"What counts as toil",c:"red",li:["Manual, repetitive, automatable","Grows linearly with service size","No lasting value","Examples: manual cert renewals, restarting stuck jobs, hand-run deploys","Google's guideline: keep toil under 50% of SRE time"]},{h:"Capacity planning",c:"blue",li:["Forecast from organic growth + launches + seasonality","Load test to find the breaking point per instance","Keep headroom (N+1 / N+2, AZ loss)","Autoscaling handles minutes; planning handles months"]},{h:"Load testing tools",c:"teal",p:"k6, Locust, Gatling, JMeter. Test realistic journeys with production-like data, and watch saturation signals, not just response times."}]}
 ],
 remember:["Progressive delivery with automated analysis and rollback.","Feature flags separate deploy from release.","Measure and reduce toil; plan capacity with headroom."],
@@ -221,7 +221,7 @@ concepts:[
 ["Load testing","cap","Simulated traffic to find limits.","k6, Locust"],
 ["Progressive delivery","cap","Gradual rollouts with automated analysis.","Argo Rollouts, Flagger"],
 ["Feature flag","cap","Toggle features at runtime.",""],
-["DORA metrics","cap","Deploy frequency, lead time, change failure rate, time to restore.",""]
+["DORA metrics","cap","Five delivery metrics: change lead time, deployment frequency, failed deployment recovery time, change fail rate, deployment rework rate.",""]
 ],
 
 bank:[
@@ -256,7 +256,7 @@ bank:[
 {d:"cap",q:"Which is toil?",o:["Building automation","Manually rotating certificates every month","Designing SLOs","Incident review"],a:1,e:"Repetitive manual work."},
 {d:"cap",q:"Progressive delivery automatically rolls back when:",o:["Tests are slow","Canary SLIs degrade versus stable during analysis","It's Friday","Never"],a:1,e:"Metric-driven analysis."},
 {d:"cap",q:"Feature flags allow you to:",o:["Skip testing","Deploy code dark and release to cohorts with a kill switch","Remove monitoring","Encrypt data"],a:1,e:"Decouple deploy from release."},
-{d:"cap",q:"Which TWO are DORA metrics? Choose 2.",o:["Deployment frequency","Change failure rate","Lines of code","Number of meetings"],a:[0,1],e:"Plus lead time and time to restore."},
+{d:"cap",q:"Which TWO are DORA metrics? Choose 2.",o:["Deployment frequency","Change failure rate","Lines of code","Number of meetings"],a:[0,1],e:"Plus change lead time, failed deployment recovery time and deployment rework rate."},
 {d:"cap",q:"Capacity should include headroom for:",o:["Nothing","Losing an AZ or node plus growth and spikes","Only average load","Office Wi-Fi"],a:1,e:"N+1 and forecasts."},
 {d:"cap",q:"A realistic load test should:",o:["Hit only the homepage","Simulate real user journeys with production-like data and watch saturation","Run once a decade","Skip databases"],a:1,e:"Find real bottlenecks."},
 {d:"cap",q:"Google's guideline for SRE toil:",o:["100% is fine","Keep it below about 50% of time","0% always","Not measured"],a:1,e:"Leave time for engineering."},

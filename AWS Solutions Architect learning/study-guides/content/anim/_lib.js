@@ -4,6 +4,8 @@
 //     box|pod|disk|zone|note id x,y[,w[,h]] Title | sub | colour | bar      "box?" = hidden at first. Colours: b t v g r a x
 //     id=id | colour                                                         a wire from the start
 //   Scenes:  # Title | Explanation
+//     redis> mongo> es> kafka$ lines are run by content/anim/dbtest.js
+//     sql> A> B> lines, continued with ->, are run by content/anim/sqltest.js (A and B: two people at the same time)
 //     $ command          ~ output line                                       terminal under the stage
 //     >>> python code    ... continued line                                  Python prompt under the stage (pytest.py runs these lines)
 //     +a b   -a b        show / hide                a @x,y                   move
@@ -11,13 +13,15 @@
 //     a>b label | colour        a request travels.  a>b*4 = four dots.  a/b = it is blocked at b.  & in front = together with the previous one
 //     a=b | colour   a%b        add / remove a wire       !a  flash        ...  wait a moment
 window.__A=(G=>{
-const W=window.__W=window.__W||[],UX=68,UY=60;
+const PR=/^(>>>|\.\.\.|redis>|mongo>|es>|kafka\$|sql>|A>|B>|->) /,W=window.__W=window.__W||[],UX=68,UY=60;
 const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 const COL={b:"node-blue",t:"node-teal",v:"node-vio",g:"node-gold",r:"node-red",a:"node-acc",x:"node-ghost","":"node"},ZC={b:"zn-blue",t:"zn-teal",v:"zn-vio",g:"zn-gold",r:"zn-red",x:"zn-gray",a:"zn-gold","":"zn-gray"},VC={b:"--blue",t:"--teal",v:"--violet",g:"--gold",r:"--red",a:"--accent",x:"--muted","":"--accent"};
 const DW={box:2,pod:1.6,disk:1.8,zone:4,note:3};
 const wrap=(t,n)=>{const o=[];String(t).split(/\s+/).filter(Boolean).forEach(w=>{const l=o[o.length-1];if(l!==undefined&&(l+" "+w).length<=n)o[o.length-1]=l+" "+w;else o.push(w);});return o;};
 const bits=s=>s.split("|").map(x=>x.trim());
-const rect=(e,s)=>e.kind==="zone"?{x:s.x*UX+3,y:s.y*UY+12,w:e.w*UX-6,h:e.h*UY-8}:{x:s.x*UX+6,y:s.y*UY+12,w:e.w*UX-12,h:e.h*UY-14};
+// a row with pictures is EX higher: e.Y turns a row number into pixels
+const EX=44,OBJ=window.__OBJ,pic=(e,s)=>e.kind==="box"||e.kind==="pod"||e.kind==="disk"?OBJ.find(s.t,e.kind)||e.pic||"":"";
+const rect=(e,s)=>{const y=e.Y(s.y),h=e.Y(s.y+e.h)-y;return e.kind==="zone"?{x:s.x*UX+3,y:y+12,w:e.w*UX-6,h:h-8}:{x:s.x*UX+6,y:y+12,w:e.w*UX-12,h:h-14};};
 const ov=(a,b,p=0)=>Math.max(0,Math.min(a.x+a.w,b.x+b.w+p)-Math.max(a.x,b.x-p))*Math.max(0,Math.min(a.y+a.h,b.y+b.h+p)-Math.max(a.y,b.y-p));
 const ease=k=>k<=0?0:k>=1?1:k<.5?2*k*k:1-2*(1-k)*(1-k);
 const clone=o=>{const r={};for(const k in o)r[k]={...o[k]};return r;};
@@ -30,7 +34,7 @@ function compile(T,src){
       if(m=l.match(/^(box|pod|disk|zone|note)(\?)?\s+(\w+)\s+([\d.]+),([\d.]+)(?:,([\d.]+))?(?:,([\d.]+))?\s+(.*)$/)){const p=bits(m[8]);if(E[m[3]])bad("twice "+m[3]);E[m[3]]={id:m[3],kind:m[1],w:+(m[6]||DW[m[1]]),h:+(m[7]||(m[1]==="zone"?2:1)),i:{x:+m[4],y:+m[5],o:m[2]?0:1,t:p[0],s:p[1]||"",c:p[2]||"",b:p[3]?+p[3]:-1}};continue;}
       if(m=l.match(/^(\w+)=(\w+)(?:\s*\|\s*(\w))?$/)){need(m[1]);need(m[2]);wires0.push({a:m[1],b:m[2],c:m[3]||"x"});continue;}
       bad("can't read: "+l);continue;}
-    if(l.startsWith("$ ")||l.startsWith("~")||/^(>>>|\.\.\.) /.test(l)){sc.cmd.push(l);continue;}
+    if(l.startsWith("$ ")||l.startsWith("~")||PR.test(l)){sc.cmd.push(l);continue;}
     const flush=()=>{cur+=pend;pend=0;};
     const set=(id,p,d)=>{if(need(id)){sc.ev.push({k:"set",id,p,t0:cur,d:d||500});pend=Math.max(pend,(d||500)+150);}};
     if(l==="..."){flush();cur+=700;continue;}
@@ -41,10 +45,13 @@ function compile(T,src){
     if(m=l.match(/^(\w+)\s+@([\d.]+),([\d.]+)$/)){set(m[1],{x:+m[2],y:+m[3]},900);continue;}
     if(m=l.match(/^(\w+):\s*(.*)$/)){const p=bits(m[2]),o={};if(p[0])o.s=p[0]==="."?"":p[0];if(p[1])o.c=p[1]==="."?"":p[1];if(p[2])o.b=p[2]==="."?-1:+p[2];if(p[3])o.t=p[3];set(m[1],o,o.b!==undefined?900:500);continue;}
     bad("can't read: "+l);}
+  const hi=new Set();for(const k in E){const e=E[k],ts=[e.i.t],ys=[e.i.y];scenes.forEach(s=>s.ev.forEach(v=>{if(v.k==="set"&&v.id===k){if(v.p.t)ts.push(v.p.t);if(v.p.y!==undefined)ys.push(v.p.y);}}));e.pic=e.kind==="zone"||e.kind==="note"?"":ts.map(t=>OBJ.find(t,e.kind)).find(Boolean)||"";
+    if(e.pic&&e.h<1.7)ys.forEach(y=>{for(let r=Math.floor(y);r<y+e.h-.01;r++)hi.add(r);});}
+  const Y=v=>{let o=v*UY;hi.forEach(r=>o+=EX*Math.max(0,Math.min(1,v-r)));return o;};for(const k in E)E[k].Y=Y;
   // base state per scene
   let st={};for(const k in E)st[k]={...E[k].i};let wi=wires0.slice();
   const apply=(S,ev,t)=>{ev.forEach(e=>{if(e.k!=="set"||t<e.t0||!S[e.id])return;const k=ease((t-e.t0)/e.d),s=S[e.id];for(const p in e.p){const v=e.p[p];if(typeof v==="number"&&!(p==="b"&&(v<0||s.b<0)))s[p]=s[p]+(v-s[p])*k;else s[p]=v;}const g=(t-e.t0)/900;if(g<1&&e.p.o!==0)s.g=Math.max(s.g||0,1-g);});return S;};
-  const H=Math.ceil(Math.max(...Object.values(E).map(e=>{const ys=[e.i.y];scenes.forEach(s=>s.ev.forEach(v=>{if(v.k==="set"&&v.id===e.id&&v.p.y!==undefined)ys.push(v.p.y);}));return(Math.max(...ys)+e.h)*UY+12;})));
+  const H=Math.ceil(Math.max(...Object.values(E).map(e=>{const ys=[e.i.y];scenes.forEach(s=>s.ev.forEach(v=>{if(v.k==="set"&&v.id===e.id&&v.p.y!==undefined)ys.push(v.p.y);}));return Y(Math.max(...ys)+e.h)+12;})));
   scenes.forEach((s,si)=>{s.base=st;s.wires=wi.slice();s.ev.forEach(e=>{if(e.k==="wire")wi=e.on?[...wi,{a:e.a,b:e.b,c:e.c}]:wi.filter(w=>!(w.a===e.a&&w.b===e.b));});
     const end=apply(clone(st),s.ev,1e9);s.len=s.ev.reduce((m,e)=>Math.max(m,e.t0+(e.d||300)),250);
     // routes for the moving requests
@@ -83,24 +90,25 @@ function compile(T,src){
 function fit(e,s){const w=e.w*UX-12-(e.kind==="pod"?18:8),warn=[],tl=e.kind==="note"?wrap(s.t,Math.floor(w/6.5)):[s.t],sl=s.s?wrap(s.s,Math.floor(w/5.9)):[];
   if(e.kind!=="note"&&s.t.length*7.1>w+2)warn.push(`title too wide "${s.t}" (${s.t.length} of ${Math.floor((w+2)/7.1)})`);if(sl.some(x=>x.length*5.9>w+4))warn.push(`word too wide in "${s.s}"`);
   const h=tl.length*15+sl.length*13+(s.b>=0?9:0),H=e.h*UY-14;if(h>H)warn.push(`"${s.t} | ${s.s}" needs ${h}px, has ${H}px`);return{tl,sl,h,H,warn};}
-function inner(e,s){const R={w:e.kind==="zone"?e.w*UX-6:e.w*UX-12,h:e.kind==="zone"?e.h*UY-8:e.h*UY-14};
+function inner(e,s,uid){const R=rect(e,s);
   if(e.kind==="zone"){const t=s.t+(s.s?" · "+s.s:""),cw=t.length*6.4+16;return`<rect width="${R.w}" height="${R.h}" rx="12" class="zn ${ZC[s.c]}"/><rect x="10" y="-8" width="${cw}" height="16" rx="8" class="zchip ${ZC[s.c]}" style="fill:var(--surface);fill-opacity:1"/><text x="${10+cw/2}" y="3.8" text-anchor="middle" class="zt">${esc(t)}</text>`;}
-  const f=fit(e,s),cls=COL[s.c];let o="";
-  if(e.kind==="pod")o=`<rect width="${R.w}" height="${R.h}" rx="${Math.min(20,R.h/2)}" class="${cls}"/><circle cx="12" cy="${R.h/2}" r="4" style="fill:var(${VC[s.c]})"/>`;
+  const f=fit(e,s),cls=COL[s.c],pn=pic(e,s),room=R.h-f.h-11,z=pn&&room>=24?Math.min(room/50,(R.w-6)/72,1.5):0;let o="";
+  if(z)o=`<rect width="${R.w}" height="${R.h}" rx="9" class="${cls}"/><g transform="translate(${(R.w/2-36*z).toFixed(1)},${(4+(room-50*z)/2).toFixed(1)}) scale(${z.toFixed(3)})"${s.c==="x"?' opacity=".45"':""}>${OBJ.draw(pn,uid,OBJ.seed(s.t))}</g>`;
+  else if(e.kind==="pod")o=`<rect width="${R.w}" height="${R.h}" rx="${Math.min(20,R.h/2)}" class="${cls}"/><circle cx="12" cy="${R.h/2}" r="4" style="fill:var(${VC[s.c]})"/>`;
   else if(e.kind==="disk")o=`<path d="M0,7 C0,-2 ${R.w},-2 ${R.w},7 V${R.h-7} C${R.w},${R.h+2} 0,${R.h+2} 0,${R.h-7} Z" class="${cls}"/><path d="M0,7 C0,15 ${R.w},15 ${R.w},7" class="${cls}" style="fill:none"/>`;
   else if(e.kind==="note")o=`<rect width="${R.w}" height="${R.h}" rx="5" class="an-note" style="stroke:var(${VC[s.c||"g"]})"/>`;
   else o=`<rect width="${R.w}" height="${R.h}" rx="9" class="${cls}"/>`;
-  const cx=R.w/2+(e.kind==="pod"?5:0);let y=R.h/2-f.h/2+11.5+(e.kind==="disk"?3:0);
+  const cx=R.w/2+(e.kind==="pod"&&!z?5:0);let y=z?R.h-f.h-6+11.5:R.h/2-f.h/2+11.5+(e.kind==="disk"?3:0);
   f.tl.forEach(l=>{o+=`<text x="${cx}" y="${y}" text-anchor="middle" class="an-t">${esc(l)}</text>`;y+=14.5;});f.sl.forEach(l=>{o+=`<text x="${cx}" y="${y-.8}" text-anchor="middle" class="an-s">${esc(l)}</text>`;y+=13;});
   if(s.b>=0)o+=`<rect x="10" y="${R.h-9}" width="${R.w-20}" height="5" rx="2.5" class="an-bar"/><rect data-bar x="10" y="${R.h-9}" width="0" height="5" rx="2.5"/>`;
   return o;}
 const LIST=[];
-const anim=(t,sub,src)=>{const c=compile(t,src);const meta={t,n:c.scenes.length};
-  const b={anim:meta,widget:{t:"▶ "+t,sub,html:`<div class="an"><div class="an-stage" tabindex="0" role="group" aria-label="${esc(t).replace(/"/g,"&quot;")}. Animation with ${c.scenes.length} steps"></div><div class="an-seg"></div><div class="an-ctl"><button class="btn" type="button" data-p>▶ Play</button><button class="btn ghost" type="button" data-b aria-label="Previous step">‹ Back</button><button class="btn ghost" type="button" data-f aria-label="Next step">Next ›</button><button class="btn ghost" type="button" data-v aria-label="Speed">Speed 1×</button><span class="an-cnt"></span></div><div class="an-cap" aria-live="polite"></div><pre class="an-term" hidden></pre><details class="an-all"><summary>Read all steps as text</summary><ol>${c.scenes.map(s=>`<li><b>${s.t}${/[?!.…]$/.test(s.t)?"":"."}</b> ${s.x}</li>`).join("")}</ol></details></div>`,
+const anim=(t,sub,src)=>{const c=compile(t,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
+  const b={anim:meta,widget:{t:"▶ "+t,sub,html:`<div class="an"><div class="an-stage" tabindex="0" role="group" aria-label="${esc(t).replace(/"/g,"&quot;")}. Animation with ${c.scenes.length} steps"></div><div class="an-seg"></div><div class="an-ctl"><button class="btn" type="button" data-p>▶ Play</button><button class="btn ghost" type="button" data-b aria-label="Previous step">‹ Back</button><button class="btn ghost" type="button" data-f aria-label="Next step">Next ›</button><button class="btn ghost" type="button" data-v aria-label="Speed">Speed 1×</button><span class="an-cnt"></span></div><div class="an-cap" aria-live="polite"></div><pre class="an-term" hidden></pre><details class="an-all"><summary>Read all steps as text</summary>${intro?`<p class="an-in">${esc(intro)}</p>`:""}<ol>${c.scenes.map(s=>`<li><b>${s.t}${/[?!.…]$/.test(s.t)?"":"."}</b> ${s.x}${said(s)?` <span class="an-nt">${esc(said(s))}</span>`:""}</li>`).join("")}</ol></details></div>`,
     init:(root,x)=>mount(root,c,meta,x)}};return b;};
 function mount(root,c,meta,{$,$$}){
-  const NS="http://www.w3.org/2000/svg",stage=$(".an-stage",root),seg=$(".an-seg",root),N=c.scenes.length;root.setAttribute("data-an",meta.k);
-  stage.innerHTML=`<svg viewBox="0 0 820 ${c.H}" aria-hidden="true"><g data-z></g><g data-w></g><g data-n></g><g data-l></g><g data-d></g></svg>`;
+  const NS="http://www.w3.org/2000/svg",stage=$(".an-stage",root),seg=$(".an-seg",root),N=c.scenes.length;const uid="o"+Math.random().toString(36).slice(2,8);root.setAttribute("data-an",meta.k);if(c.scenes.some(s=>s.cmd.length))root.setAttribute("data-term","");
+  stage.innerHTML=`<svg viewBox="0 0 820 ${c.H}" aria-hidden="true">${OBJ.defs(uid)}<g data-z></g><g data-w></g><g data-n></g><g data-l></g><g data-d></g></svg>`;
   const g={z:$("[data-z]",stage),w:$("[data-w]",stage),n:$("[data-n]",stage),l:$("[data-l]",stage),d:$("[data-d]",stage)},node={};
   Object.values(c.E).forEach(e=>{const el=document.createElementNS(NS,"g");(e.kind==="zone"?g.z:g.n).appendChild(el);node[e.id]={el,key:""};});
   seg.innerHTML=c.scenes.map((s,i)=>`<button type="button" data-k="${i}" title="${i+1}. ${esc(s.t).replace(/"/g,"&quot;")}" aria-label="Step ${i+1}: ${esc(s.t).replace(/"/g,"&quot;")}"><i></i></button>`).join("");
@@ -108,7 +116,7 @@ function mount(root,c,meta,{$,$$}){
   const dur=s=>Math.max(s.len+900,s.x.replace(/<[^>]+>/g,"").length*52+900);
   const still=()=>document.body.classList.contains("paused");
   const draw=()=>{const s=c.scenes[Math.max(0,sc)],T=sc<0?0:t,S=sc<0?clone(c.scenes[0].base):c.apply(clone(s.base),s.ev,T);
-    for(const id in c.E){const e=c.E[id],v=S[id],n=node[id],r=rect(e,v),key=[v.t,v.s,v.c,v.b>=0].join("\u0001");if(n.key!==key){n.key=key;n.el.innerHTML=inner(e,v);}n.el.setAttribute("transform",`translate(${r.x.toFixed(1)},${r.y.toFixed(1)})`);n.el.style.opacity=v.o.toFixed(2);n.el.style.filter=v.g>.05&&e.kind!=="zone"?`drop-shadow(0 0 ${(v.g*9).toFixed(1)}px var(${VC[v.c]}))`:"";
+    for(const id in c.E){const e=c.E[id],v=S[id],n=node[id],r=rect(e,v),key=[v.t,v.s,v.c,v.b>=0,Math.round(r.h)].join("\u0001");if(n.key!==key){n.key=key;n.el.innerHTML=inner(e,v,uid);}n.el.setAttribute("transform",`translate(${r.x.toFixed(1)},${r.y.toFixed(1)})`);n.el.style.opacity=v.o.toFixed(2);n.el.style.filter=v.g>.05&&e.kind!=="zone"?`drop-shadow(0 0 ${(v.g*9).toFixed(1)}px var(${VC[v.c]}))`:"";
       if(v.b>=0){const b=n.el.querySelector("[data-bar]");b.setAttribute("width",(Math.min(100,v.b)/100*(r.w-20)).toFixed(1));b.style.fill=`var(${VC[v.c]})`;}}
     let w=(sc<0?c.scenes[0].wires:s.wires).slice();if(sc>=0)s.ev.forEach(e=>{if(e.k==="wire"&&T>=e.t0)w=e.on?[...w,{a:e.a,b:e.b,c:e.c}]:w.filter(q=>!(q.a===e.a&&q.b===e.b));});
     const wh=w.filter(q=>S[q.a].o>.3&&S[q.b].o>.3).map(q=>{const a=rect(c.E[q.a],S[q.a]),b=rect(c.E[q.b],S[q.b]);return`<line x1="${(a.x+a.w/2).toFixed(1)}" y1="${(a.y+a.h/2).toFixed(1)}" x2="${(b.x+b.w/2).toFixed(1)}" y2="${(b.y+b.h/2).toFixed(1)}" style="stroke:var(${VC[q.c]})" class="an-wire"/>`;}).join("");if(wh!==wk){wk=wh;g.w.innerHTML=wh;}
@@ -116,7 +124,7 @@ function mount(root,c,meta,{$,$$}){
       $$("button",seg).forEach((b,i)=>{b.classList.toggle("cur",i===sc);b.firstChild.style.width=i<sc?"100%":"0";});
       const cap=$(".an-cap",root),tm=$(".an-term",root);$(".an-cnt",root).textContent=sc<0?`${N} steps`:`Step ${sc+1} of ${N}`;
       cap.innerHTML=sc<0?`<b>Press Play</b> to watch it run, or <b>Next ›</b> to go one step at a time.`:`<b>${s.t}${/[?!.…]$/.test(s.t)?"":"."}</b> ${s.x}`;
-      const cm=sc<0?[]:s.cmd;tm.hidden=!cm.length;tm.innerHTML=cm.map(l=>/^(>>>|\.\.\.) /.test(l)?`<span class="an-pr">${esc(l.slice(0,3))}</span>${esc(l.slice(3))}`:l[0]==="$"?`<span class="an-pr">$</span> ${esc(l.slice(2))}`:`<span class="an-out">${esc(l.slice(2))}</span>`).join("\n");}
+      const cm=sc<0?[]:s.cmd;tm.hidden=!cm.length;tm.innerHTML=cm.map(l=>PR.test(l)?`<span class="an-pr">${esc(l.split(" ")[0])}</span>${esc(l.slice(l.indexOf(" ")))}`:l[0]==="$"?`<span class="an-pr">$</span> ${esc(l.slice(2))}`:`<span class="an-out">${esc(l.slice(2))}</span>`).join("\n");}
     // fx: where something happens right now; small screens scroll there
     if(sc>=0){let d="",fx=null;if(run)s.ev.forEach(e=>{if(e.k==="set"&&T>=e.t0&&T<e.t0+700){const q=rect(c.E[e.id],S[e.id]);fx=q.x+q.w/2;}});const G=$$("[data-e]",g.l);s.ev.filter(e=>e.k==="pk").forEach((e,i)=>{const far=(id,r0)=>{const q=rect(c.E[id],S[id]);return S[id].o<.35||Math.abs(q.x-r0.x)+Math.abs(q.y-r0.y)>14;};const on=T>=e.t0&&!far(e.a,e.ra)&&!far(e.b,e.rb);G[i].style.opacity=on?Math.min(1,(T-e.t0)/220).toFixed(2):0;if(on)for(let j=0;j<e.n;j++){const k=(T-e.t0-j*220)/1050;if(k>0&&k<1){const p=e.pt(ease(k));if(run)fx=p[0];d+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="7" class="an-dot" style="fill:var(${VC[e.c]})"/>`;}}});g.d.innerHTML=d;const room=stage.scrollWidth-stage.clientWidth;if(fx!==null&&room>4){if(Math.abs(stage.scrollLeft-sx)>3)sx=stage.scrollLeft;sx+=(Math.max(0,Math.min(room,fx/820*stage.scrollWidth-stage.clientWidth/2))-sx)*.12;stage.scrollLeft=sx;}const b=$$("button",seg)[sc];if(b)b.firstChild.style.width=Math.min(100,T/(auto?dur(s):s.len)*100).toFixed(1)+"%";}else g.d.innerHTML="";
   };

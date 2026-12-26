@@ -249,17 +249,17 @@ n: | t | | The teams decide when, the bot reminds them
 `),
 anim("One plan for many regions","Stacks in HCP Terraform",`
 box k 0,0.4,3.4 Component network | | x
-box d 0,1.6,3.4 Component database | | x
-box w 0,2.8,3.4 Component web | | x
-zone e 4.6,0.1,3.4,3.9 us-east-1 | | b
-zone f 8.4,0.1,3.4,3.9 eu-west-1 | | t
+box d 0,1.8,3.4 Component database | | x
+box w 0,3.4,3.4 Component web | | x
+zone e 4.6,0.1,3.4,4.9 us-east-1 | | b
+zone f 8.4,0.1,3.4,4.9 eu-west-1 | | t
 box e1 5,0.75,2.6 network | | x
-box e2 5,1.75,2.6 database | | x
-box e3 5,2.75,2.6 web | | x
+box e2 5,2.2,2.6 database | | x
+box e3 5,3.65,2.6 web | | x
 box f1 8.8,0.75,2.6 network | | x
-box f2 8.8,1.75,2.6 database | | x
-box f3 8.8,2.75,2.6 web | | x
-note n 0,4.4,11.9 Three parts, two regions: up to now, six folders and six applies | | x
+box f2 8.8,2.2,2.6 database | | x
+box f3 8.8,3.65,2.6 web | | x
+note n 0,5.3,11.9 Three parts, two regions: up to now, six folders and six applies | | x
 # Components | You describe the parts once, and what they need from each other.
 k: 1st | v
 d: needs network | v

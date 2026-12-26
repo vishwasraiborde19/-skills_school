@@ -506,10 +506,10 @@ a: restarted | t
 x: | t | | Measure, then set, then measure again
 `),
 anim("The HPA counts and calculates","From 2 pods to 5, and slowly back",`
-box u 0,1.7,1.9 Customers | 100 per second | b
+box u 0,1.1,1.9 Customers | 100 per second | b
 box m 3,0.2,2.6 Metrics server | average 50% | v | 50
-box h 3,1.7,2.6 HPA | target 50% CPU | a
-box d 3,3.2,2.6 Deployment | replicas: 2 | x
+box h 3,2,2.6 HPA | target 50% CPU | a
+box d 3,3.7,2.6 Deployment | replicas: 2 | x
 pod p1 7.2,0.2,2 web-1 | CPU 50% | t
 pod p2 9.6,0.2,2 web-2 | CPU 50% | t
 pod? p3 7.2,1.5,2 web-3 | starting | g

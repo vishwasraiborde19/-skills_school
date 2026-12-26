@@ -273,15 +273,15 @@ n: | t | | If you can explain every arrow here, you think like an architect
 into("lab",
 anim("What you build in the lab","And how you break it",`
 pod u 0,1.2,1.8 You | curl | b
-zone v 2.4,0,9.6,3.8 Your VPC | | b
+zone v 2.4,0,9.6,4.2 Your VPC | | b
 box l 2.8,1.2,2 ALB | | a
 pod s1 5.8,0.5,2.2 Server 1 | zone a | t
 pod s2 5.8,1.9,2.2 Server 2 | zone b | t
 pod? s3 5.8,0.5,2.2 Server 3 | zone a | t
 disk d 9.2,0.5,2.4 RDS | main, zone a | v
 disk d2 9.2,1.9,2.4 Standby | zone b | x
-box g 2.8,2.7,5.2 Auto Scaling | wants 2 | g
-note n 0,4.1,12 First the budget alert. Then you build exactly this | | x
+box g 2.8,3.05,5.2 Auto Scaling | wants 2 | g
+note n 0,4.4,12 First the budget alert. Then you build exactly this | | x
 # It works | Call the page a few times: the answer comes from server 1 and server 2 in turn.
 $ for i in 1 2 3 4; do curl -s http://my-alb…/ ; done
 ~ server 1

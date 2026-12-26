@@ -232,7 +232,7 @@ concepts:[
 ["Schema registry","pipe","Versioned event schemas with compatibility checks.",""],
 ["DAG","orch","Tasks with dependencies, no cycles.",""],
 ["Airflow","orch","Python-defined workflow orchestrator.",""],
-["Backfill","orch","Run a pipeline for past intervals.","airflow dags backfill"],
+["Backfill","orch","Run a pipeline for past intervals.","airflow backfill create --dag-id sales --from-date 2026-12-01 --to-date 2026-12-19"],
 ["dbt","orch","SQL transformations with ref(), tests, docs.","dbt build"],
 ["Incremental model","orch","Process only new/changed data.","materialized='incremental'"],
 ["Columnar storage","plat","Store data by column for analytics.",""],

@@ -29,7 +29,7 @@ c: wanted 2, have 1 | r
 # Right: the gap is closed | One is missing, so it starts a new one. Nobody had to be called. That is called <b>self-healing</b>.
 -e
 +n
-c>n start one | a
+c>n | a
 n @10,1.9
 n: running | t
 c: wanted: 2 | a

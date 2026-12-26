@@ -58,6 +58,7 @@
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
 .acts a{flex:1 1 auto;text-align:center;text-decoration:none;font-weight:800;border-radius:10px;padding:10px 12px;min-height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--ink);background:var(--surface)}
 .acts a.go{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.bookrow{margin:0 0 18px}.bookrow a{flex:0 0 auto;padding:10px 20px}
 .acts a:hover{border-color:var(--accent)}
 .routes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
 .route{border-radius:18px;padding:18px;border:1px solid var(--line);background:var(--surface)}
@@ -85,6 +86,7 @@
     <div>
       <h1 id="heroH">Visual guides, one library</h1>
       <p class="lede">Cloud, infrastructure, security, reliability, data, ML, code, architecture and applied AI, each taught with animated diagrams you can step through, hands-on widgets, a glossary and practice tests. Pick a guide, or follow a route below.</p>
+      <div class="acts bookrow"><a class="go" href="book.html">Read it all as one book</a></div>
       <div class="stats" id="stats"></div>
       <div class="overall"><span id="ovTxt">Overall progress</span><div class="bar"><i id="ovBar" style="width:0%"></i></div></div>
     </div>
@@ -119,18 +121,18 @@ const META={
   "containers-guide":{track:"infra",color:"var(--blue)",short:"Containers",blurb:"From beginner to expert with 59 step-by-step animations: images, Dockerfiles, networks, volumes, Compose, registries, limits, debugging, hardening and building a container by hand."},
   "k8s-guide":{track:"infra",color:"var(--blue)",short:"Kubernetes",blurb:"From beginner to expert with 66 step-by-step animations: pods, Deployments, Services, storage, scheduling, security, GitOps, etcd, operators and packets."},
   "terraform-guide":{track:"infra",color:"var(--violet)",short:"Terraform",blurb:"From beginner to expert with 72 step-by-step animations: workflow, HCL, state, providers, loops, modules, a real AWS project, secrets, testing, large estates and rescue."},
-  "python-guide":{track:"code",color:"var(--gold)",short:"Python",blurb:"Names and objects, collections, functions, iteration, classes, errors, packaging, concurrency and testing."},
+  "python-guide":{track:"code",color:"var(--gold)",short:"Python",blurb:"From beginner to expert with 107 step-by-step animations: first loops, text and collections, then classes, tests, web services, data, speed, shipping and interview puzzles."},
   "sysdesign-guide":{track:"code",color:"var(--red)",short:"Sys Design",blurb:"From beginner to expert with 105 step-by-step animations: estimates, scaling, databases, messaging, reliability, eight case studies and a mock interview."},
-  "ai-fde-guide":{track:"ai",color:"var(--accent)",short:"AI FDE",blurb:"The AI Forward Deployed Engineer path: LLM basics, prompting, RAG, agents, evals, production, security and customer skills."},
-  "sre-guide":{track:"ops",color:"var(--teal)",short:"SRE",blurb:"SLOs and error budgets, Prometheus metrics, logs and OpenTelemetry traces, burn-rate alerting, incidents, resilience patterns and progressive delivery."},
-  "cloudsec-guide":{track:"ops",color:"var(--red)",short:"Security",blurb:"Shared responsibility, IAM policy logic, zero-trust networking, KMS and secrets, supply-chain security, detection and response, and AI/LLM security."},
-  "dataeng-guide":{track:"data",color:"var(--blue)",short:"Data & SQL",blurb:"SQL joins and window functions, query plans, star schemas, batch and streaming pipelines, Airflow and dbt, lakehouses, data quality and data for AI."},
+  "ai-fde-guide":{track:"ai",color:"var(--accent)",short:"AI FDE",blurb:"From beginner to expert with 73 step-by-step animations: LLM basics, prompting, RAG, agents, evals, production, security, integration, customer work, real failures and the interview."},
+  "sre-guide":{track:"ops",color:"var(--teal)",short:"SRE",blurb:"From beginner to expert with 77 step-by-step animations: SLOs and error budgets, Prometheus and PromQL, logs and OpenTelemetry traces, burn-rate alerting, incidents, resilience patterns and progressive delivery."},
+  "cloudsec-guide":{track:"ops",color:"var(--red)",short:"Security",blurb:"From beginner to expert with 70 step-by-step animations: shared responsibility, IAM policy logic, programs without keys, web app holes, zero-trust networking, KMS and secrets, supply-chain security, detection and response, and AI/LLM security."},
+  "dataeng-guide":{track:"data",color:"var(--blue)",short:"Data & SQL",blurb:"From beginner to expert with 88 step-by-step animations: SQL joins and window functions, query plans, star schemas, batch and streaming pipelines, Airflow and dbt, lakehouses, data quality and data for AI."},
   "network-guide":{track:"infra",color:"var(--blue)",short:"Networking",blurb:"From beginner to expert with 81 step-by-step animations: packets, switches, subnets, routing, TCP, DNS, certificates, firewalls, IPv6, VPNs, cloud networks and BGP, down to the bytes."},
-  "datasys-guide":{track:"data",color:"var(--accent)",short:"Data Stores",blurb:"Kafka, MongoDB, Redis and Elasticsearch: partitions and consumer groups, replica sets and sharding, caching and clusters, search and shards, down to files and wire formats."},
-  "identity-guide":{track:"ops",color:"var(--violet)",short:"Identity",blurb:"LDAP, Active Directory, Kerberos, SAML, AD FS, OAuth, OpenID Connect and passkeys, message by message, with a filter tester and a JWT inspector."},
-  "mlops-guide":{track:"data",color:"var(--violet)",short:"MLOps",blurb:"The ML lifecycle, experiment tracking and registries, model serving, GPU and LLM inference, LLM gateways and evals, agents in production, and drift monitoring."},
-  "solarch-guide":{track:"arch",color:"var(--gold)",short:"Sol. Arch",blurb:"Vendor-neutral solution architecture: requirements and quality attributes, styles, integration patterns, availability and DR, C4 and ADRs, trade-offs and migration."},
-  "togaf-guide":{track:"arch",color:"var(--violet)",short:"EA · TOGAF",blurb:"Enterprise architecture with the TOGAF Standard: the ADM phases, deliverables, governance and compliance, building blocks and repository, capability maps and ArchiMate."}
+  "datasys-guide":{track:"data",color:"var(--accent)",short:"Data Stores",blurb:"From beginner to expert with 94 step-by-step animations: Kafka, MongoDB, Redis and Elasticsearch, with partitions and consumer groups, replica sets and sharding, caching and clusters, search and shards, down to files and wire formats."},
+  "identity-guide":{track:"ops",color:"var(--violet)",short:"Identity",blurb:"From beginner to expert with 79 step-by-step animations: LDAP, Active Directory, Kerberos, SAML, AD FS, OAuth, OpenID Connect and passkeys, message by message, with a filter tester and a JWT inspector."},
+  "mlops-guide":{track:"data",color:"var(--violet)",short:"MLOps",blurb:"From beginner to expert with 74 step-by-step animations: the ML lifecycle, data and features, training pipelines, experiment tracking and registries, model serving, GPU and LLM inference, LLM gateways and evals, agents in production, and drift monitoring."},
+  "solarch-guide":{track:"arch",color:"var(--gold)",short:"Sol. Arch",blurb:"From beginner to expert with 70 step-by-step animations: requirements, C4 and ADRs, styles, integration, availability, trade-offs, migration, a whole project, real failures and the interview."},
+  "togaf-guide":{track:"arch",color:"var(--violet)",short:"EA · TOGAF",blurb:"From beginner to expert with 64 step-by-step animations: the ADM phase by phase, business architecture, gap analysis, governance, ArchiMate, a whole round on one case, real stories and the exam."}
 };
 const ROWS=[
   {t:"Infrastructure & cloud",c:"var(--teal)",ids:["linux-guide","network-guide","containers-guide","k8s-guide","terraform-guide","aws-saa"]},

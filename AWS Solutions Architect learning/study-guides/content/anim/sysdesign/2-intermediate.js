@@ -308,15 +308,15 @@ w: tasks | t
 n: | t | | Resize a picture: queue. "Order placed": log
 `),
 anim("Order in the queue","Why order only exists per key",`
-box p 0,1.3,2.6 Orders | 7: placed, paid, sent | b
-zone a 4,0.1,4.4,1.4 Lane 1 | | a
-zone b 4,1.8,4.4,1.4 Lane 2 | | a
+box p 0,1.5,2.6 Orders | 7: placed, paid, sent | b
+zone a 4,0.1,4.4,1.7 Lane 1 | | a
+zone b 4,2.1,4.4,1.7 Lane 2 | | a
 box? x 4.3,0.6,1.8 7 placed | | t
-box? y 4.3,2.3,1.8 7 paid | | t
+box? y 4.3,2.6,1.8 7 paid | | t
 box? z 6.3,0.6,1.8 7 sent | | t
 box c 9.4,0.5,2.5 Worker A | | v
-box d 9.4,2.2,2.5 Worker B | | v
-note n 0,3.9,11.9 Two lanes, so that twice as much gets through | | x
+box d 9.4,2.5,2.5 Worker B | | v
+note n 0,4.2,11.9 Two lanes, so that twice as much gets through | | x
 # Spread at random | "Placed" in lane 1, "paid" in lane 2, "sent" in lane 1 again.
 +x y z
 p>x | b

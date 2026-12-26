@@ -44,12 +44,12 @@ m: 4 GB | b | 50
 n: | t | | fork + exec: copy a list, throw it away, done
 `),
 anim("Promised, not given","Virtual memory and page faults",`
-box p 0,1,2.8 Program | malloc(1 GB) | b
+box p 0,1.1,2.8 Program | malloc(1 GB) | b
 box v 4.2,0.2,3.6 Virtual (VSZ) | 0 | x | 0
-box r 4.2,1.6,3.6 Real (RSS) | 2 MB | t | 1
+box r 4.2,2,3.6 Real (RSS) | 2 MB | t | 1
 box k 9,0.2,2.9 Kernel | | v
-disk d 9,1.6,2.9 Disk | libc.so | g
-note n 0,3.2,11.9 Why does ps show two completely different sizes? | | x
+disk d 9,2,2.9 Disk | libc.so | g
+note n 0,3.5,11.9 Why does ps show two completely different sizes? | | x
 # Give me 1 GB | The kernel says "yes" and writes down a line. It gives <b>nothing</b>.
 p>k mmap 1 GB | b
 k>p address 0x7f… | v

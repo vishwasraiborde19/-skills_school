@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Visual Book of Cloud, Systems and AI</title>
+<meta name="claude:search" content="All 17 study guides bound into one book with working animations: Linux, networking, Python, containers, Kubernetes, Terraform, AWS, system design, data, identity, security, SRE, MLOps, AI and architecture. Turn the pages, watch each topic happen, test yourself, look words up in the index.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style id="cssGuide">/*[CSS_GUIDE]*/</style>
+<style id="cssAws" media="not all">/*[CSS_AWS]*/</style>
+<style>
+/* The book around the guides. Everything here starts with bk-. */
+:root{--desk:#e4e0d8;--paper:#fffdf8;--edge:#d8d2c5}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--desk:#0a0f19;--paper:#121b2b;--edge:#26334a}}
+:root[data-theme="dark"]{--desk:#0a0f19;--paper:#121b2b;--edge:#26334a}
+body{background:var(--desk);min-height:100vh;overflow-x:clip}
+.bk-off{display:none!important}
+.bk-bar{position:sticky;top:0;z-index:30;background:var(--surface);border-bottom:1px solid var(--line);padding:8px max(14px,env(safe-area-inset-left,0px))}
+.bk-bar-in{max-width:1080px;margin:0 auto;display:flex;gap:8px;align-items:center}
+.bk-name{font-family:var(--font-display);font-weight:800;color:var(--ink);text-decoration:none;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.bk-b{flex:none;font:700 .86rem var(--font-body);border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:6px 13px;min-height:36px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.bk-b:hover{border-color:var(--accent)}
+.bk-sheet{max-width:1080px;margin:26px auto 100px;background:var(--paper);border-radius:4px 12px 12px 4px;min-height:72vh;padding:34px clamp(16px,5vw,64px) 48px;box-shadow:inset 16px 0 22px -18px rgba(0,0,0,.4),1px 0 0 var(--edge),4px 1px 0 -1px var(--paper),5px 1px 0 var(--edge),8px 2px 0 -1px var(--paper),9px 2px 0 var(--edge),0 14px 40px rgba(0,0,0,.16)}
+.bk-run{display:flex;justify-content:space-between;gap:16px;font-size:.82rem;font-weight:700;color:var(--muted);border-bottom:1px solid var(--edge);padding-bottom:8px;margin-bottom:28px}
+.bk-run span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-host .top,.bk-host .rail,.bk-host .mod-foot .controls,.bk-host .roadmap{display:none!important}
+.bk-host .shell{padding:0;max-width:none}.bk-host .learn{display:block}
+.bk-host .gl-tools,.bk-host .svc-tools{position:static;background:none}
+.bk-foot{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding:8px 14px calc(8px + env(safe-area-inset-bottom,0px))}
+.bk-foot-in{max-width:1080px;margin:0 auto;display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center}
+.bk-foot .btn{min-height:42px;white-space:nowrap}.bk-foot .btn:last-child{justify-self:end}.bk-foot .btn:first-child{justify-self:start}
+.bk-pos{text-align:center;font-size:.86rem;font-weight:700;color:var(--muted)}.bk-pos b{color:var(--ink)}
+.bk-dots{display:flex;gap:3px;justify-content:center;margin-top:4px}.bk-dots i{width:14px;height:4px;border-radius:2px;background:var(--line);max-width:14px;flex:1}.bk-dots i.on{background:var(--accent)}
+.bk-cover{display:flex;flex-direction:column;gap:22px;align-items:flex-start;padding:5vh 0}
+.bk-cover h1{font-size:clamp(2.4rem,7vw,4.6rem);font-weight:800;letter-spacing:-.03em;max-width:12ch}
+.bk-cover svg{width:100%;height:auto;max-width:900px}
+.bk-act{display:flex;gap:10px;flex-wrap:wrap}.bk-act .btn{text-decoration:none;display:inline-flex;align-items:center}
+.bk-part{display:flex;flex-direction:column;gap:14px;padding:8vh 0;border-bottom:1px solid var(--edge);margin-bottom:28px}
+.bk-part b{font:800 1rem var(--font-body);color:var(--accent)}.bk-part h2{font-size:clamp(2.2rem,6vw,3.8rem);font-weight:800;letter-spacing:-.03em}
+.bk-h{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.02em}
+.bk-q{font:inherit;font-size:16px;width:100%;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);margin:18px 0 6px}
+.bk-sec{margin-top:30px}.bk-sec>h3{font-size:1.35rem}.bk-sec>p{color:var(--muted)}
+.bk-toc{border-top:1px solid var(--edge)}.bk-toc:first-of-type{margin-top:12px}
+.bk-toc summary{cursor:pointer;display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:11px 4px;list-style:none;font-weight:800;font-size:1.05rem}
+.bk-toc summary::-webkit-details-marker{display:none}.bk-toc summary:hover{background:var(--surface-2)}
+.bk-toc summary i,.bk-toc a i{font-style:normal;color:var(--accent);font-variant-numeric:tabular-nums}.bk-toc summary small{font-weight:600;color:var(--muted);font-size:.84rem}
+.bk-toc ol{list-style:none;margin:0 0 14px;padding:0}
+.bk-toc a,.bk-hit{display:grid;grid-template-columns:2.8em minmax(0,1fr) auto;gap:8px;padding:7px 4px;color:var(--ink);text-decoration:none;border-radius:6px;margin-left:1.2em;min-height:36px}
+.bk-toc a:hover,.bk-hit:hover{background:var(--surface-2)}.bk-toc a small,.bk-hit small{color:var(--muted)}
+.bk-hit{grid-template-columns:minmax(0,1fr) auto;margin:0;border-top:1px solid var(--edge)}.bk-hit b{font-weight:700}
+.bk-az{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 18px}.bk-az button{font:800 .92rem var(--font-body);min-width:36px;min-height:36px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;cursor:pointer}.bk-az button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.bk-ix{columns:2 320px;column-gap:36px;font-size:.95rem}.bk-ix div{break-inside:avoid;padding:3px 0 3px 1em;text-indent:-1em}.bk-ix a{color:var(--blue);text-decoration:none;font-size:.86rem;font-weight:700;margin-left:.5em;display:inline-block;text-indent:0;padding:2px 0}.bk-ix a:hover{text-decoration:underline}
+@media(max-width:700px){.bk-sheet{margin:0 0 84px;border-radius:0;padding:18px 14px 40px;box-shadow:none}.bk-hide{display:none}.bk-run{margin-bottom:18px}.bk-b{padding:6px 10px}.bk-foot .btn{padding:9px 12px}.bk-toc a{margin-left:0}.bk-dots{display:none}}
+/* The spread: picture on the left, its text on the right, both in one view */
+@media screen and (min-width:960px){
+.bk-bar-in,.bk-foot-in{max-width:1480px}
+.bk-sheet{max-width:1480px;margin:14px auto 84px;padding:18px clamp(20px,3vw,52px) 26px;min-height:calc(100vh - 160px)}
+.bk-run{margin-bottom:16px}
+.bk-host{--side:clamp(270px,31vw,500px)}
+.bk-host [data-an].figure,.bk-host .figure:has(ol.steps){border:0;background:none;border-radius:0;overflow:visible}
+.bk-host [data-an]>.fig-head,.bk-host .figure:has(ol.steps)>.fig-head{padding:0 0 12px}
+.bk-host [data-an]>.wg,.bk-host [data-an]>.fig-body{padding:14px 0 0;overflow:visible}
+.bk-host .an{display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto auto auto 1fr;column-gap:32px;row-gap:12px;align-items:start;position:relative}
+.bk-host .an>*{grid-column:1}
+.bk-host .an-stage svg,.bk-host .figure:has(ol.steps) .fig-body svg{min-width:0;max-height:max(320px,calc(100vh - 425px))}
+.bk-host [data-term] .an-stage svg{max-height:max(300px,calc(100vh - 500px))}
+.bk-host .an-cap{position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%)}
+.bk-host .an>.an-all{grid-column:2;grid-row:1/-1;align-self:start;position:relative;max-height:max(340px,calc(100vh - 265px));overflow-y:auto;scrollbar-width:thin}
+.bk-host .an-all summary{display:none}
+.bk-host .an-all ol{margin:0;padding:0;list-style:none;counter-reset:s;gap:4px}
+.bk-host .an-all,.bk-host .figure:has(ol.steps)>.stepper,.bk-host .figure>ol.steps{border:0;border-left:1px solid var(--edge);padding:0 0 0 22px;margin:0;box-shadow:inset 14px 0 14px -14px rgba(0,0,0,.18)}
+.bk-host .an-all li{counter-increment:s;position:relative;padding:9px 12px 9px 44px;border-radius:10px;cursor:pointer;line-height:1.5;font-size:.95rem;border:1px solid transparent}
+.bk-host .an-all li::before{content:counter(s);position:absolute;left:10px;top:9px;width:23px;height:23px;border-radius:50%;background:var(--line);color:var(--ink);font:800 .78rem/23px var(--font-body);text-align:center}
+.bk-host .an-all li b:first-child{display:block}
+.bk-host .an-all li:hover{background:var(--surface-2)}
+.bk-host .an-all li:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.bk-host .an-all li[aria-current]{background:var(--surface);border-color:var(--accent)}
+.bk-host .an-all li[aria-current]::before{background:var(--accent);color:var(--on-accent)}
+.bk-host .figure:has(ol.steps):not([data-an]){display:grid;grid-template-columns:minmax(0,1fr) var(--side);grid-template-rows:auto auto 1fr;column-gap:32px;align-items:start}
+.bk-host .figure:has(ol.steps):not([data-an])>*{grid-column:1}
+.bk-host .figure:has(ol.steps):not([data-an])>.fig-head{grid-column:1/-1}
+.bk-host .figure:has(ol.steps):not([data-an])>.fig-body{padding:14px 0 0;overflow:visible}
+.bk-host .figure:has(ol.steps):not([data-an])>.stepper,.bk-host .figure:not([data-an])>ol.steps{grid-column:2;grid-row:2/-1;margin-top:14px}
+.bk-host .figure ol.steps{display:flex;flex-direction:column;gap:6px}.bk-host .stepper ol.steps{padding:0;margin:0}
+.bk-host .an-in{margin:0 0 10px;padding:0 12px;font-size:.98rem;line-height:1.55;color:var(--muted)}
+.bk-host .an-all:has([aria-current]) .an-in{display:none}
+.bk-host .an-nt{display:none;margin-top:6px}.bk-host li[aria-current] .an-nt{display:block}
+.bk-host .bk-two{display:block;columns:2;column-gap:56px;column-rule:1px solid var(--edge)}
+.bk-host .bk-two>*{margin-bottom:22px}
+.bk-host .bk-two>*{break-inside:avoid}.bk-host .bk-two>.sec-h{break-after:avoid;margin-top:0}
+}
+@media print{@page{margin:16mm}.bk-bar,.bk-foot,.an-ctl,.an-seg,.fig-head .controls,.copy{display:none!important}body{background:#fff}.bk-sheet{margin:0;padding:0;box-shadow:none;max-width:none}.figure,.card,.qc,.codebox,.analogy,.box-rem,.box-trap,tr{break-inside:avoid}.an-stage svg,.fig-body svg{min-width:0!important}.an-cap{min-height:0!important}.an-term,pre.code{white-space:pre-wrap!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style>
+</head>
+<body>
+/*[DEFS]*/
+<header class="bk-bar"><div class="bk-bar-in">
+  <a class="bk-name" href="#/cover">The Visual Book</a>
+  <a class="bk-b" href="#/contents">Contents</a>
+  <a class="bk-b" href="#/index">Index</a>
+  <button class="bk-b bk-hide" type="button" id="bkSize">Text size</button>
+  <button class="bk-b" type="button" id="bkTheme">Dark</button>
+  <button class="bk-b bk-hide" type="button" id="bkPrint">Print chapter</button>
+</div></header>
+<div class="bk-sheet" id="bkSheet"><div class="bk-run" id="bkRun"><span></span><span></span></div><div id="bkPage" tabindex="-1" style="outline:none"></div></div>
+<nav class="bk-foot" aria-label="Turn the page"><div class="bk-foot-in"><button class="btn ghost" type="button" id="bkPrev">‹ Back</button><div class="bk-pos" id="bkPos" aria-live="polite"></div><button class="btn" type="button" id="bkNext">Next page ›</button></div></nav>
+<script>
+window.BOOK={data:/*[DATA]*/,bodyGuide:/*[BODY_GUIDE]*/,bodyAws:/*[BODY_AWS]*/,engine:function(window,document,location,addEventListener){/*[ENGINE]*/
+}};
+</script>
+<script>
+window.BOOK.codes={/*[CODES]*/};
+</script>
+<script>
+(function(){
+"use strict";
+const B=window.BOOK,D=B.data,P=D.parts,$=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=t=>String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){return d;}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+const page=$("#bkPage"),sheet=$("#bkSheet"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+P.forEach((p,i)=>{p.i=i;p.no=i+1;});
+// reading order: every chapter, then the part's key terms and test
+const SEQ=[{k:"cover"},{k:"contents"}];P.forEach(p=>{p.ch.forEach((c,ci)=>SEQ.push({k:"ch",p,c,ci}));SEQ.push({k:"terms",p});SEQ.push({k:"test",p});});SEQ.push({k:"index"});
+const key=s=>s.k==="ch"?`${s.p.id}/${s.c.id}`:s.p?`${s.p.id}/${s.k}`:s.k;
+const AT={};SEQ.forEach((s,i)=>AT[key(s)]=i);
+let cur=0,pg=0,pages=[],live=null;
+
+/* sandbox: each part runs its guide's own code, but sees only its own part of the page */
+const parts={};
+function open(p){
+  if(parts[p.id])return parts[p.id];
+  const host=document.createElement("div");host.className="bk-host";host.innerHTML=p.aws?B.bodyAws:B.bodyGuide.replace(/\{\{\w+\}\}/g,"");
+  const hs=[],mine={},fake=(real,own)=>new Proxy({},{get:(t,k)=>{if(k in own)return own[k];const v=real[k];return typeof v==="function"&&!v.prototype?v.bind(real):v;},set:(t,k,v)=>{own[k]=v;return true;},has:(t,k)=>k in own||k in real});
+  let h="#m-overview";
+  const loc={get hash(){return h;},set hash(v){follow(p,v);}},listen=(t,f)=>{if(t==="hashchange")hs.push(f);};
+  const doc=fake(document,{querySelector:s=>host.querySelector(s),querySelectorAll:s=>host.querySelectorAll(s),getElementById:s=>host.querySelector("#"+CSS.escape(s)),addEventListener:(...a)=>host.addEventListener(...a)});
+  Object.assign(mine,{document:doc,location:loc,addEventListener:listen,scrollTo(){}});const win=fake(window,mine);mine.window=win;
+  const o=parts[p.id]={host,p,show(x){if(h!==x||!o.up){h=x;o.up=1;hs.forEach(f=>f());}}};
+  // links and the list of animations turn the book's pages instead of jumping inside the guide
+  host.addEventListener("click",ev=>{const b=ev.target.closest("[data-m][data-k][data-t]");if(b){ev.stopPropagation();ev.preventDefault();location.hash=`#/${p.id}/${b.dataset.m}/a${b.dataset.k}`;return;}
+    const a=ev.target.closest("a[href]");if(!a)return;const r=a.getAttribute("href");if(r[0]==="#"){ev.preventDefault();follow(p,r);}else if(/^[\w-]+\.html/.test(r)){ev.preventDefault();const id=r.replace(/\.html.*/,"");location.hash=AT[id+"/"+(P.find(x=>x.id===id)||P[0]).ch[0].id]!==undefined&&P.some(x=>x.id===id)?`#/${id}/${P.find(x=>x.id===id).ch[0].id}`:"#/contents";}},true);
+  attach(o);
+  B.codes[p.id](win,doc,loc,listen);if(!p.aws)B.engine(win,doc,loc,listen);
+  return o;}
+function follow(p,v){v=String(v).replace(/^#/,"");location.hash=v==="practice"?`#/${p.id}/test`:v==="concepts"||v==="services"?`#/${p.id}/terms`:AT[`${p.id}/${v.replace(/^m-/,"")}`]!==undefined?`#/${p.id}/${v.replace(/^m-/,"")}`:`#/${p.id}/${p.ch[0].id}`;}
+function attach(o){if(live===o)return;$("#cssAws").media=o.p.aws?"all":"not all";$("#cssGuide").media=o.p.aws?"not all":"all";page.replaceChildren(o.host);live=o;}
+function plain(){live=null;$("#cssAws").media="not all";$("#cssGuide").media="all";}
+
+/* a chapter becomes pages: one animation or diagram per page, small things share one */
+function split(root){
+  const out=[];let now=null,n=0,shut=true;const fresh=()=>{now=[];out.push(now);n=0;shut=false;};
+  [...root.children].forEach(el=>{
+    if(el.matches(".mod-foot")){if(!now)fresh();now.push(el);return;}
+    if(el.matches(".sec-h,h3")){const x=el.nextElementSibling;if(now&&n===-1&&!shut&&x&&x.matches(".decoder,.pwords")){now.push(el);n=1;return;}fresh();now.push(el);return;}
+    if(el.matches(".figure,[data-anim]")){if(!now||n||shut)fresh();now.push(el);shut=true;return;}
+    if(el.matches(".remember")){fresh();now.push(el);n=-9;return;}
+    if(el.matches(".mod-head")){fresh();now.push(el);n=-1;return;}
+    if(el.matches(".analogy")&&n===-1){now.push(el);return;}
+    if(!now||shut||n>=2)fresh();now.push(el);n++;});
+  return out;}
+function quiet(){if(live)$$("[data-an] [data-p]",live.host).forEach(b=>{if(/Pause/.test(b.textContent))b.click();});}
+function turnTo(n){pg=Math.max(0,Math.min(pages.length-1,n));pages.forEach((g,i)=>g.forEach(e=>e.classList.toggle("bk-off",i!==pg)));
+  const g=pages[pg]||[],box=g[0]&&g[0].parentNode;if(box)box.classList.toggle("bk-two",g.filter(e=>!e.matches(".sec-h,h3")).length>1&&!g.some(e=>e.matches(".figure,[data-anim],.bk-part")||e.querySelector("table,pre,.figure")));
+  dress();}
+/* the steps of an animation are its text: always visible beside it on wide screens, click one to see it */
+const wide=matchMedia("(min-width:960px)");
+function dress(){if(!live)return;$$("[data-an]",live.host).forEach(d=>{const all=$(".an-all",d);if(!all)return;
+  if(!d.__bk&&d.__an){d.__bk=1;const li=$$("li",all),cnt=$(".an-cnt",d),mark=()=>{const m=/^Step (\d+)/.exec(cnt.textContent),k=m?+m[1]-1:-1;li.forEach((e,i)=>i===k?e.setAttribute("aria-current","step"):e.removeAttribute("aria-current"));if(wide.matches&&all.scrollHeight>all.clientHeight+4)all.scrollTo({top:k<0?0:Math.max(0,li[k].offsetTop-70),behavior:reduce?"auto":"smooth"});};
+    li.forEach((e,i)=>{const go=()=>{if(wide.matches)d.__an.go(i,false);};e.addEventListener("click",go);e.addEventListener("keydown",ev=>{if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();go();}});});
+    new MutationObserver(mark).observe(cnt,{childList:true,characterData:true,subtree:true});mark();}
+  if(d.__wide!==wide.matches){d.__wide=wide.matches;all.open=wide.matches;$$("li",all).forEach(e=>wide.matches?e.tabIndex=0:e.removeAttribute("tabindex"));}});}
+wide.addEventListener("change",dress);
+
+function show(i,want,dir){
+  quiet();const s=SEQ[i];cur=i;pages=[];pg=0;
+  if(s.p){const o=open(s.p);attach(o);
+    if(s.k==="ch"){o.show("#m-"+s.c.id);const root=s.p.aws?$("#m-"+s.c.id,o.host):$("#mod",o.host);
+      if(s.ci===0&&!$(".bk-part",root)){const t=document.createElement("div");t.className="bk-part";const sec=D.sections.find(x=>x.ids.includes(s.p.id));t.innerHTML=`<b>Part ${s.p.no} · ${esc(sec.t)}</b><h2>${esc(s.p.title)}</h2>${s.p.blurb?`<p class="lede">${esc(s.p.blurb)}</p>`:""}`;root.prepend(t);}
+      const eb=$(".mod-head .eyebrow",root);if(eb)eb.textContent=s.ci?`Chapter ${s.p.no}.${s.ci}`:"Introduction";
+      pages=split(root);
+      let n=0;if(want==="last")n=pages.length-1;else if(/^a\d+$/.test(want||"")){n=Math.max(0,pages.findIndex(g=>g.some(e=>e.getAttribute("data-an")===want.slice(1)||e.getAttribute("data-anim")===want.slice(1))));}else if(want)n=(+want||1)-1;
+      turnTo(n);}
+    else{o.show(s.k==="test"?"#practice":s.p.aws?"#services":"#concepts");if(s.k==="terms"){const q=$(s.p.aws?"#svcQ":"#glQ",o.host);const v=want&&want!=="last"&&!/^\d+$/.test(want)?want:"";if(q&&q.value!==v){q.value=v;q.dispatchEvent(new Event("input",{bubbles:true}));}}}
+  }else{plain();({cover,contents,index})[s.k]();}
+  if(!s.p||s.k!=="ch")pages=[[]];
+  after(dir);setTimeout(dress);}
+function where(s){return s.k==="cover"?"Cover":s.k==="contents"?"Contents":s.k==="index"?"Index":s.k==="terms"?(s.p.aws?"Services A–Z":"Key terms A–Z"):s.k==="test"?"Practice test":s.ci?`${s.p.no}.${s.ci} ${s.c.s}`:"Introduction";}
+function after(dir){
+  const s=SEQ[cur],r=$$("#bkRun span");r[0].textContent=s.p?`Part ${s.p.no}: ${s.p.title}`:"The Visual Book";r[1].textContent=where(s);
+  $("#bkPos").innerHTML=(s.k==="ch"?`<b>Page ${pg+1}</b> of ${pages.length}`:`<b>${esc(where(s))}</b>`)+(pages.length>1&&pages.length<26?`<div class="bk-dots">${pages.map((_,i)=>`<i class="${i<=pg?"on":""}"></i>`).join("")}</div>`:"");
+  $("#bkPrev").disabled=!cur&&!pg;const end=pg>=pages.length-1;$("#bkNext").disabled=end&&cur===SEQ.length-1;
+  $("#bkNext").textContent=!end?"Next page ›":cur===0?"Open the book ›":(SEQ[cur+1]||{}).k==="ch"&&SEQ[cur+1].ci===0?"Next part ›":(SEQ[cur+1]||{}).k==="ch"?"Next chapter ›":"Next ›";
+  document.title=(s.k==="cover"?"":where(s)+" · ")+"The Visual Book of Cloud, Systems and AI";
+  const u=`#/${key(s)}`+(s.k==="ch"&&pg?`/${pg+1}`:"");if(s.k!=="terms"&&location.hash!==u)try{history.replaceState(null,"",u);}catch(e){}
+  if(s.p)put("book-place",{u,t:`Part ${s.p.no}, ${where(s)}`+(s.k==="ch"?`, page ${pg+1}`:"")});
+  window.scrollTo(0,0);if(dir){page.focus({preventScroll:true});if(!reduce&&sheet.animate){sheet.style.transformOrigin=dir>0?"left center":"right center";sheet.animate([{transform:`perspective(2200px) rotateY(${dir>0?-16:16}deg)`,opacity:.35},{transform:"none",opacity:1}],{duration:340,easing:"cubic-bezier(.2,.7,.3,1)"});}}}
+function push(){const s=SEQ[cur],u=`#/${key(s)}`+(s.k==="ch"&&pg?`/${pg+1}`:"");try{history.pushState(null,"",u);}catch(e){}}
+function turn(d){
+  if(d>0?pg<pages.length-1:pg>0){quiet();turnTo(pg+d);push();after(d);return;}
+  const n=cur+d;if(n<0||n>=SEQ.length)return;cur=n;pg=0;push();show(n,d<0?"last":"",d);}
+function route(){const m=location.hash.replace(/^#\/?/,"").split("/");let i=0,w="";if(m[0]&&AT[m[0]]!==undefined)i=AT[m[0]];else if(m.length>1&&AT[m[0]+"/"+m[1]]!==undefined){i=AT[m[0]+"/"+m[1]];try{w=decodeURIComponent(m.slice(2).join("/"));}catch(e){}}
+  show(i,w,i>cur||(i===cur&&w)?1:i<cur?-1:0);}
+
+/* front and back matter */
+const watched=()=>P.reduce((s,p)=>s+Math.min(p.n,(get((p.key||p.id)+"-watched",[])||[]).length),0),TOTAL=P.reduce((s,p)=>s+p.n,0),CH=P.reduce((s,p)=>s+p.ch.length-1,0);
+function cover(){const pl=get("book-place",null),w=watched();
+  const row=["Linux","Containers","AWS","Data","MLOps"].map((t,i)=>{const x=i*180,c=["blue","teal","gold","vio","red"][i];return`<g><rect x="${x+4}" y="${i%2?62:14}" width="132" height="50" rx="10" class="node-${c}"/><text x="${x+70}" y="${i%2?92:44}" text-anchor="middle" class="t-m">${t}</text></g>`+(i<4?`<path id="cv${i}" d="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}" class="flow"/><circle r="5" class="pkt"><animateMotion dur="1.8s" begin="${i*.35}s" repeatCount="indefinite" path="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}"/></circle>`:"");}).join("");
+  page.innerHTML=`<div class="bk-cover"><h1>The Visual Book of Cloud, Systems and AI</h1><p class="lede">From the first Linux command to AI in production. ${P.length} parts, ${CH} chapters and ${TOTAL.toLocaleString("en")} animations that you can play, pause and step through.</p><svg viewBox="0 0 860 126" aria-hidden="true">${row}</svg><div class="bk-act">${pl?`<a class="btn" href="${esc(pl.u)}">Continue: ${esc(pl.t)}</a>`:`<a class="btn" href="#/${P[0].id}/${P[0].ch[0].id}">Start reading</a>`}<a class="btn ghost" href="#/contents">Contents</a></div><p class="muted small">Turn pages with the buttons below or the ← and → keys. ${w?`You've watched ${w} of ${TOTAL.toLocaleString("en")} animations so far.`:"The book remembers your page on this device."}</p></div>`;}
+function contents(){
+  page.innerHTML=`<h2 class="bk-h">Contents</h2><input class="bk-q" id="bkQ" type="search" placeholder="Find a chapter, an animation or a word" aria-label="Search the book"><div id="bkHits"></div><div id="bkToc">${D.sections.map(s=>`<section class="bk-sec"><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p>${s.ids.map(id=>{const p=P.find(x=>x.id===id);return`<details class="bk-toc"><summary><i>${p.no}</i><span>${esc(p.title)}</span><small>${p.ch.length-1} chapters${p.n?` · ${p.n} animations`:""}</small></summary><ol>${p.ch.map((c,i)=>`<li><a href="#/${p.id}/${c.id}"><i>${i?p.no+"."+i:""}</i><span>${esc(i?c.t:"Introduction")}</span><small>${c.a.length?"▶ "+c.a.length:""}</small></a></li>`).join("")}<li><a href="#/${p.id}/terms"><i></i><span>${p.aws?"Services A–Z":"Key terms A–Z"}</span><small></small></a></li><li><a href="#/${p.id}/test"><i></i><span>Practice test</span><small></small></a></li></ol></details>`;}).join("")}</section>`).join("")}</div>`;
+  const ALL=[];P.forEach(p=>p.ch.forEach((c,i)=>{ALL.push([i?c.t:p.title,`${p.no}.${i} · ${p.title}`,`#/${p.id}/${c.id}`,0]);c.a.forEach(a=>ALL.push(["▶ "+a[1],`${p.no}.${i} · ${p.title}`,`#/${p.id}/${c.id}/a${a[0]}`,1]));}));D.terms.forEach(([t,ps])=>ps.forEach(k=>ALL.push([t,`Key terms · ${P[k].title}`,`#/${P[k].id}/terms/${encodeURIComponent(t)}`,2])));
+  $("#bkQ").addEventListener("input",e=>{const w=e.target.value.trim().toLowerCase().split(/\s+/).filter(Boolean);$("#bkToc").hidden=!!w.length;if(!w.length){$("#bkHits").innerHTML="";return;}
+    const hit=ALL.filter(a=>w.every(x=>(a[0]+" "+a[1]).toLowerCase().includes(x)));$("#bkHits").innerHTML=hit.length?`<p class="muted small">${hit.length} places${hit.length>80?", the first 80 are shown":""}</p>`+hit.slice(0,80).map(a=>`<a class="bk-hit" href="${esc(a[2])}"><b>${esc(a[0])}</b><small>${esc(a[1])}</small></a>`).join(""):`<p class="muted">Nothing found. Try a shorter word.</p>`;});}
+let letter="A";
+function index(){const L=t=>{const c=t[0].normalize("NFD")[0].toUpperCase();return/[A-Z]/.test(c)?c:"#";},ls=[...new Set(D.terms.map(t=>L(t[0])))].sort();if(!ls.includes(letter))letter=ls[0];
+  page.innerHTML=`<h2 class="bk-h">Index</h2><p class="muted">${D.terms.length.toLocaleString("en")} words. Next to each word is the part that explains it.</p><div class="bk-az">${ls.map(l=>`<button type="button" data-l="${l}" aria-pressed="${l===letter}">${l}</button>`).join("")}</div><div class="bk-ix">${D.terms.filter(t=>L(t[0])===letter).map(([t,ps])=>`<div>${esc(t)}${ps.map(k=>`<a href="#/${P[k].id}/terms/${esc(encodeURIComponent(t))}" title="${esc(P[k].title)}">${esc(P[k].short)}</a>`).join("")}</div>`).join("")}</div>`;
+  $$(".bk-az button").forEach(b=>b.addEventListener("click",()=>{letter=b.dataset.l;index();}));}
+
+/* tools */
+const root=document.documentElement;let theme=get("book-theme",null),size=get("book-size",0);
+const isDark=()=>theme?theme==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+const look=()=>{if(theme)root.setAttribute("data-theme",theme);root.style.fontSize=["","112%","125%"][size]||"";$("#bkTheme").textContent=isDark()?"Light":"Dark";$("#bkSize").textContent="Text size "+(size+1);};
+$("#bkTheme").addEventListener("click",()=>{theme=isDark()?"light":"dark";put("book-theme",theme);look();});
+$("#bkSize").addEventListener("click",()=>{size=(size+1)%3;put("book-size",size);look();});look();
+$("#bkPrint").addEventListener("click",()=>window.print());
+let opened=[];
+addEventListener("beforeprint",()=>{if(!live)return;pages.forEach(g=>g.forEach(e=>e.classList.remove("bk-off")));$$("[data-an]",live.host).forEach(d=>{if(d.offsetParent&&d.__an)d.__an.end(d.__an.N-1);});opened=$$("details:not([open])",live.host).filter(d=>d.offsetParent);opened.forEach(d=>d.open=true);});
+addEventListener("afterprint",()=>{opened.forEach(d=>d.open=false);opened=[];if(pages.length>1)turnTo(pg);});
+$("#bkPrev").addEventListener("click",()=>turn(-1));$("#bkNext").addEventListener("click",()=>turn(1));
+addEventListener("keydown",e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest("input,textarea,select,.an-stage,dialog,[contenteditable]"))return;if(e.key==="ArrowRight")turn(1);else if(e.key==="ArrowLeft")turn(-1);});
+addEventListener("hashchange",route);addEventListener("popstate",()=>{});
+window.__book={SEQ,show,turn,key,state:()=>({cur,pg,pages:pages.length,at:key(SEQ[cur])}),pagesOf:()=>pages};
+route();
+})();
+</script>
+</body>
+</html>

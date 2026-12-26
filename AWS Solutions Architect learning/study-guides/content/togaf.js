@@ -132,7 +132,7 @@ S.zone(510,20,290,200,"Change classification","zn-gray","4")+S.box(525,50,260,45
 S.box(150,245,520,56,"Requirements Management: repository · impact assessment · feeds every phase","","node-red","5")+
 S.line("M120,110 L120,138","flow","2")+S.line([[220,70],[268,70]],"flow","3")+S.line([[470,70],[508,90]],"flow","4"),
 "Phase G contracts and compliance with dispensations, Phase H change assessment with three change classes, central requirements management")}},
-{table:{head:["Compliance level","Meaning"],rows:[["Irrelevant","The implementation has no features in common with the architecture spec"],["Consistent","Has some features in common, implemented per spec, but not all spec features are implemented"],["Compliant","Some features not in the spec, but all spec features are implemented per spec"],["Conformant","All spec features implemented per spec, plus some features not in the spec"],["Fully conformant","Full correspondence between spec and implementation"],["Non-conformant","Some spec features are implemented NOT in accordance with the spec"]]}},
+{table:{head:["Compliance level","Meaning"],rows:[["Irrelevant","The implementation has no features in common with the architecture spec"],["Consistent","Some features in common, and those follow the spec. But parts of the spec are missing, and there are other features that it doesn't cover"],["Compliant","Some spec features aren't implemented yet. But everything that is implemented is covered by the spec and follows it (nothing extra)"],["Conformant","All spec features implemented per spec, plus some features not in the spec"],["Fully conformant","Full correspondence between spec and implementation"],["Non-conformant","Some spec features are implemented NOT in accordance with the spec"]]}},
 {cards:[{h:"Architecture Board",c:"violet",li:["Cross-organisation body overseeing architecture","Approves architectures, contracts and dispensations","Ensures consistency and compliance","Resolves ambiguities and conflicts"]},{h:"Architecture governance",c:"blue",li:["Framework of controls, processes and accountability","Discipline, transparency, independence, accountability, responsibility, fairness","Repository of decisions and compliance records"]},{h:"Requirements Management",c:"red",p:"It doesn't create requirements itself; it manages them: identifying, storing, prioritising, assessing the impact of changes and keeping every phase working from the same baseline."}]}
 ],
 remember:["G: Architecture Contracts + compliance reviews; Board grants dispensations.","H: simplification / incremental / re-architecting changes.","Requirements Management is central and continuous."],
@@ -215,7 +215,7 @@ concepts:[
 ["Architecture Board","gov","Body overseeing architecture and approving dispensations.",""],
 ["Compliance review","gov","Checking projects against the architecture.",""],
 ["Dispensation","gov","Time-limited approved exception to the architecture.",""],
-["Conformant vs compliant","gov","All spec + extras / all spec features implemented, some extras.",""],
+["Conformant vs compliant","gov","Conformant: all of the spec, plus extras. Compliant: parts of the spec are still missing, but no extras.",""],
 ["Architecture governance","gov","Controls and accountability over architecture.",""],
 ["Deliverable / artifact","content","Signed-off work product / catalogue, matrix or diagram.",""],
 ["Building block (ABB / SBB)","content","Reusable capability: required (ABB) or implemented (SBB).",""],

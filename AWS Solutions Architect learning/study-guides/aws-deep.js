@@ -12,7 +12,7 @@ LAY.forEach(warn);
 // ---- animations: content/anim/aws/*.js with the player from content/anim/_lib.js; the page runs the same source ----
 const AD=path.join(__dirname,"content","anim"),AIDS=["overview","start",..."global iam vpc compute storage db decouple dr edge security cost".split(" "),...MODS.map(m=>m.id.slice(2))];
 const ASRC=`const window={GUIDE:{id:"aws-saa",modules:${JSON.stringify(AIDS)}.map(id=>({id,blocks:[{decoder:[]}]}))}};
-${fs.readFileSync(path.join(AD,"_lib.js"),"utf8").replace(/^\/\/.*\n/gm,"")}
+${["_objects.js","_lib.js"].map(q=>fs.readFileSync(path.join(AD,q),"utf8")).join("\n").replace(/^\/\/.*\n/gm,"")}
 const IDX=(({anim,into,levels,index})=>{
 ${fs.readdirSync(path.join(AD,"aws")).sort().map(f=>fs.readFileSync(path.join(AD,"aws",f),"utf8")).join("\n")}
 return index();})(window.__A);const G=window.GUIDE;`;

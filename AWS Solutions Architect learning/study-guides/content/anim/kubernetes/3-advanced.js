@@ -244,7 +244,7 @@ b=r | v
 # Now it works, but only here | In shop, ana may read pods. Deleting isn't on the list. And in the namespace pay, the binding doesn't apply.
 u>a get pods, shop | b
 a>n1 yes | t
-u>a get pods, pay | b
+u>a pay? | b
 a/n2 no
 n: | t | | Read in shop: yes. Everything else: no
 # One role for all namespaces | A <b>ClusterRole</b> is defined once. If you bind it with a RoleBinding, it only applies in that one namespace.

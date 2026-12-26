@@ -15,6 +15,7 @@ l1>p | b
 >>> price = 4
 n: | b | | = means: give it this name. Not: is equal to
 # Line 2 | First the right side is calculated: 4 times 3. Then the result gets a name.
+n: | b | | The right side first, then the name on the left
 l1: done | x
 l2: line 2 | a
 +t
@@ -151,6 +152,7 @@ q2: not asked | x
 q3: not asked | x
 n: | t | | From top to bottom, and the first one that fits wins
 # Another age | 12: not 65, not 18. Then what's under else applies.
+n: | b | | Three questions, and only else is left
 a: 12 | b
 q1: False | r
 r1: reduced | x
@@ -226,6 +228,7 @@ a: no | g
 b: continue | x
 n: | g | | Saves you a deeply indented if
 # There it is | <b>break</b>: leave the loop. Drawers 4 and 5 stay closed.
+n: | t | | Whoever has found it doesn't have to go on searching
 c: here! break | t
 d: not opened | x
 e: not opened | x
@@ -365,6 +368,7 @@ n1: 5 / -1 | v
 r: py + thon | t
 n: | v | | Think of the numbers as standing between the beads, where you cut
 # With steps | Every second one, or backwards.
+n: | t | | Third number: the step size. -1 goes backwards
 >>> w[::2], w[::-1]
 ~ ('pto', 'nohtyp')
 r: pto, nohtyp | t
@@ -403,6 +407,7 @@ r: cents go missing | r
 ~ 2.67
 n: | r | | 2.675 is stored as slightly less. So it's rounded down
 # Cure 1: whole cents | 1999 instead of 19.99. Whole numbers are always exact in Python, however large.
+n: | t | | Only put in the decimal point when you show it
 a: 10 cents | t
 b: 20 cents | t
 r: 30 cents | t
@@ -436,6 +441,7 @@ u>b1 | g
 ~ b'\\xc3\\xa9'
 n: | g | | a to z need one byte, é two, an emoji four
 # Reading with the same rule | decode. Everything's right.
+n: | t | | The same two bytes, the same rule: the same letter
 r: é | t
 >>> b"\\xc3\\xa9".decode("utf-8")
 ~ 'é'
@@ -462,6 +468,8 @@ d: 15:00 ??? | r
 n1: thinks: 3 pm here | r
 n: | r | | Bob comes five hours late
 # Always with the zone | The same moment, in UTC. It has no summer time, and it's the same everywhere.
+n1: . | x
+n: | t | | Store the moment, not the clock on the wall
 l>u | b
 u>d | t
 d: 15:00 UTC | t
@@ -496,8 +504,8 @@ box p 0,1.7,5.6 Pattern | | v
 box m1 6.4,1.7,2.6 found | | x
 box m2 9.2,1.7,2.6 found | | x
 note n 0,3.1,11.9 Get all the dates out of a text | | x
-# Describe what it looks like | <b>\\\\d</b> is a digit. <b>{4}</b> means four of them.
-p: \\\\d{4}-\\\\d{2}-\\\\d{2} | v
+# Describe what it looks like | <b>\\d</b> is a digit. <b>{4}</b> means four of them.
+p: \\d{4}-\\d{2}-\\d{2} | v
 n: | v | | Four digits, a hyphen, two digits, a hyphen, two digits
 # Cast the net | findall gives you all the places that fit.
 p>m1 | t
@@ -510,7 +518,8 @@ m2: 2026-12-19 | t
 ~ ['2026-12-18', '2026-12-19']
 n: | t | | The r in front: backslashes stay backslashes
 # Take pieces out | Put names into the brackets.
-p: (?P<no>\\\\d+) from (?P<date>\\\\S+) | v
+n: | t | | By name instead of by number: still clear in a year
+p: (?P<no>\\d+) from (?P<date>\\S+) | v
 m1: no = 4711 | t
 m2: date = 2026-12-18 | t
 >>> m = re.search(r"Order (?P<no>\\d+) from (?P<date>[\\d-]+)", text)
@@ -809,11 +818,13 @@ b: 1 | t
 c: 1 | t
 n: | g | | get(w, 0): give me the value, or 0 if there isn't one
 # Ready-made | Counter does exactly that. And knows the most common ones.
+n: | t | | Four lines become one
 >>> from collections import Counter
 >>> Counter(words).most_common(1)
 ~ [('tea', 3)]
 r: tea, 3 times | t
 # Groups instead of numbers | Sort by first letter. A defaultdict makes the empty list by itself.
+n: | t | | If the key is missing, list() makes an empty list
 w: tea, jam, toast | b
 >>> from collections import defaultdict
 >>> groups = defaultdict(list)
@@ -894,6 +905,7 @@ p: gone | x
 m: . | x
 n: | t | | After return, nothing else in the function is run
 # With names, it's clearer | What does gross(50, 0.1) mean? This way, everyone sees it.
+n: | t | | The order no longer matters, and the reader sees what's meant
 c>r rate=0.1 | b
 r: 0.1 | b
 p: 50 | b
@@ -1020,6 +1032,7 @@ t: ready | g
 ...     return wrapper
 n: | g | | *args, **kwargs: pass on whatever comes in
 # The @ is only a short form | It means: slow = timed(slow).
+n: | b | | The name slow now points to the wrapper
 >>> @timed
 ... def slow(x):
 ...     return x * x

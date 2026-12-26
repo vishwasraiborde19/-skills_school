@@ -7,7 +7,7 @@ const only=process.argv.slice(2);
 const files=fs.readdirSync(path.join(dir,"content")).filter(f=>f.endsWith(".js")&&(!only.length||only.includes(f.replace(/\.js$/,""))));
 const attr=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const FIXFACTS=";(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);";
-const loadSrc=f=>{let s=fs.readFileSync(path.join(dir,"content",f),"utf8");const d=path.join(dir,"content","deep",f);if(fs.existsSync(d))s+="\n;"+fs.readFileSync(d,"utf8");const z=path.join(dir,"content","basics",f);if(fs.existsSync(z))s+="\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8")+"\n;(B=>{"+fs.readFileSync(z,"utf8")+"\n})(window.__B);";const x=path.join(dir,"content","expert",f);if(fs.existsSync(x))s+=(fs.existsSync(z)?"":"\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8"))+"\n;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;\n"+fs.readFileSync(x,"utf8")+"\n})(window.__B);";const y=path.join(dir,"content","anim",f.replace(/\.js$/,""));if(fs.existsSync(y))s+="\n;"+fs.readFileSync(path.join(dir,"content","anim","_lib.js"),"utf8")+"\n;(A=>{const{anim,into,levels,index}=A,{fig,sq,words,table,code,cards,add,ask,mod,terms}=window.__B;\n"+fs.readdirSync(y).sort().map(n=>fs.readFileSync(path.join(y,n),"utf8")).join("\n")+"\n})(window.__A);";return s+"\n"+FIXFACTS;};
+const loadSrc=f=>{let s=fs.readFileSync(path.join(dir,"content",f),"utf8");const d=path.join(dir,"content","deep",f);if(fs.existsSync(d))s+="\n;"+fs.readFileSync(d,"utf8");const z=path.join(dir,"content","basics",f);if(fs.existsSync(z))s+="\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8")+"\n;(B=>{"+fs.readFileSync(z,"utf8")+"\n})(window.__B);";const x=path.join(dir,"content","expert",f);if(fs.existsSync(x))s+=(fs.existsSync(z)?"":"\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8"))+"\n;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;\n"+fs.readFileSync(x,"utf8")+"\n})(window.__B);";const y=path.join(dir,"content","anim",f.replace(/\.js$/,""));if(fs.existsSync(y))s+="\n;"+["_objects.js","_lib.js"].map(q=>fs.readFileSync(path.join(dir,"content","anim",q),"utf8")).join("\n")+"\n;(A=>{const{anim,into,levels,index}=A,{fig,sq,words,table,code,cards,add,ask,mod,terms}=window.__B;\n"+fs.readdirSync(y).sort().map(n=>fs.readFileSync(path.join(y,n),"utf8")).join("\n")+"\n})(window.__A);";return s+"\n"+FIXFACTS;};
 let total=0;
 for(const f of files){
   const src=loadSrc(f);
@@ -59,6 +59,7 @@ for(const f of files){
   const hub=fs.readFileSync(path.join(dir,"hub.html"),"utf8").replace("/*BASE-CSS*/",()=>base).replace("/*GUIDES*/[]",()=>JSON.stringify(stats).replace(/</g,"\\u003c"));
   [...hub.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>{try{new Function(x[1]);}catch(e){console.log("  [hub] syntax: "+e.message);total++;}});
   fs.writeFileSync(path.join(dir,"index.html"),hub);
+  total+=require("./book.js")();
   console.log("index.html  guides:"+stats.length+" size:"+(hub.length/1024).toFixed(0)+"KB");
 }
 total+=require("./coverage.js")();
