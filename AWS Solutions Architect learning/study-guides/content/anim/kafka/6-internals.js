@@ -1,7 +1,6 @@
 mod("kafkarepl","kin",{id:"kafkagroup",title:"The consumer inside: fetching, coordinator, bookmarks",short:"Consumer internals",blurb:"Long polling, the offsets topic, and the new way of sharing out partitions.",
 lede:"A consumer asks for messages in a loop. That sounds simple, but behind it are <b>a waiting trick</b>, <b>a topic full of bookmarks</b> and <b>a coordinator</b> who shares out the work. This is where most of the trouble comes from in practice, so it's worth a close look.",
 tags:["fetch","long polling","group coordinator","__consumer_offsets","KIP-848","assignor"],
-analogy:{icon:"🎼",t:"A choir",p:"The <b>group</b> is the choir, the <b>partitions</b> are the voices. The <b>coordinator</b> (one of the brokers) has the list: who sings what. In the old days, everyone stopped when somebody new came, and the parts were shared out from the beginning. With the <b>new protocol</b>, only the one who hands over a part is quiet for a moment."},
 remember:["The broker holds a fetch for up to 500 ms if there's nothing new. So nobody has to ask again and again.","Bookmarks are messages in the topic __consumer_offsets. The leader of the partition is the coordinator.","group.protocol=consumer: the broker shares out the partitions, step by step, without stopping everyone."],
 traps:["A new group.id at every start. Then the bookmarks are never found again.","Committing after each message. Each commit is a message in Kafka, too."],
 qc:[{q:"Which broker is the coordinator of the group billing?",o:["The one with the lowest number","The leader of the partition hash(group) % 50 of __consumer_offsets","The controller","Each consumer chooses one"],a:1,e:"If it fails, the next leader of this partition reads the bookmarks and carries on."},{q:"A group has been switched off for 8 days. On restarting, it begins at the newest message. Why?",o:["Kafka deleted the topic","The bookmarks were deleted after 7 days without members (offsets.retention.minutes)","The key is missing","A bug"],a:1,e:"Then auto.offset.reset counts. Its default is latest: everything in between is skipped."}]},`
@@ -150,7 +149,6 @@ ask("kop","Every deployment of your 20 consumers causes a long standstill. What 
 mod("kafkacode","kin",{id:"kafkatxn",title:"Transactions step by step",short:"Transactions",blurb:"Read, calculate, write and move the bookmark on: all of it or nothing.",
 lede:"A program reads an order, writes an invoice, and moves its bookmark on. If it crashes in between, there are two invoices, or none. With a <b>transaction</b>, all three count together. You watch how Kafka does that, although the messages lie on different brokers.",
 tags:["transactional.id","coordinator","epoch","fencing","markers","LSO","read_committed"],
-analogy:{icon:"🔏",t:"The notary",p:"Several contracts are to become valid together. Everybody signs, but they stay in the notary's drawer. Only when the <b>notary</b> (transaction coordinator) puts the date in his book are they valid, all at once. Then he puts a <b>stamp</b> on each contract. Whoever reads properly (<code>read_committed</code>) only believes contracts with a stamp."},
 remember:["The messages are in the log at once. Only the stamp (marker) at the end says whether they count.","The decision is one single record in __transaction_state: PREPARE_COMMIT.","transactional.id: the fixed name. Whoever comes later under this name locks out the older one."],
 traps:["Believing that it covers your database or an e-mail. It only holds inside Kafka.","Forgetting isolation.level=read_committed. Then the reader sees aborted messages as well."],
 qc:[{q:"A transaction stays open for 50 seconds. What do read_committed consumers of the topic notice?",o:["Nothing","They wait: they only read up to the first open transaction (LSO)","They get everything twice","They crash"],a:1,e:"Keep transactions short: 100 ms to a few seconds."},{q:"An old copy of your service wakes up after a long pause and wants to commit. A new one with the same transactional.id is running already. What happens?",o:["Both commit","The old one is refused: its epoch is out of date","The new one is stopped","Kafka stops"],a:1,e:"ProducerFencedException. That's how a zombie is kept from doing damage."}]},`
@@ -161,7 +159,7 @@ LSO: Last stable offset: up to here, no transaction is open.
 Zombie: A program believed dead that wakes up again.
 Fencing: Locking out the zombie with a higher number.`,
 {h:"Watch it happen"},
-anim("The whole way of a transaction","From begin to the stamp",`
+anim("=A Kafka transaction from begin to commit marker","From begin to the stamp",`
 box p 0,1.3,2.6 Service | pay-1 | b
 box k 4.4,0,3.2 Coordinator | | a
 disk t 9,0,2.8 Its book | | x
@@ -285,7 +283,6 @@ ask("kin","Your service reads from Kafka and writes to PostgreSQL. Does a Kafka 
 mod("kafkastrat","kop",{id:"kafkaconf",title:"Configuration: which setting, where, and why",short:"Configuration",blurb:"Where a value comes from, what you must change for production, and how to work out the size.",
 lede:"Kafka 4.2 has over 200 settings for a broker alone. You need about <b>twenty</b>. Here you learn where a value comes from when it's set in four places, which defaults are dangerous, and how to work out the number of partitions, disks and machines.",
 tags:["server.properties","dynamic config","topic config","sizing","page cache","file handles"],
-analogy:{icon:"🌡️",t:"The heating",p:"There's a factory setting, a dial for the whole house, one for each floor, and one on each radiator. <b>The nearest one wins.</b> If a room is cold, first look which dial is really in charge, before turning any of them."},
 remember:["Topic beats broker, dynamic beats file, file beats default.","For production, change: replication factor 3, min.insync.replicas 2, auto.create.topics.enable=false.","Memory: 6 GB of heap, the rest for the page cache."],
 traps:["Increasing message.max.bytes and forgetting the topic, producer and consumer.","Setting num.partitions to 100 \"to be on the safe side\". Every partition costs files, memory and time in a failover."],
 qc:[{q:"In server.properties, it says log.retention.hours=168. The topic has retention.ms=3600000. What counts?",o:["168 hours","1 hour: the topic's own setting wins","Whichever is longer","Both added up"],a:1,e:"The setting of the topic is the nearest one."},{q:"A machine has 64 GB of memory. How much heap does the broker get?",o:["60 GB","About 6 GB","512 MB","32 GB"],a:1,e:"The rest is used by Linux as page cache. That's where consumers read from."}]},`
@@ -354,7 +351,7 @@ n: | t | | And if one falls over? 5 do the work of 6. It must still fit: plan fo
 m: 6, 12 partitions | t
 n: | t | | You can add partitions later, but then the keys land elsewhere. So a little more from the start
 `),
-anim("A message of 5 MB","Four doors, one after the other",`
+anim("=A message of 5 MB: four limits","Four doors, one after the other",`
 box p 0,1.3,2.4 Producer | 1 MB | x
 box t 3.2,1.3,2.4 Topic | 1 MB | x
 box f 6.4,1.3,2.4 Follower | 1 MB | x
@@ -417,7 +414,6 @@ ask("kop","Which default do you change first on a new production cluster?",["lin
 mod("kafkaeco","kop",{id:"kafkaops",title:"Running Kafka: watch, move, repair",short:"Operations",blurb:"What to measure, how to move partitions without hurting anyone, and what to do when the disk is full.",
 lede:"A Kafka cluster runs quietly for months. And then a disk is full on a Sunday, or a broker has to be replaced. Whoever knows <b>five numbers</b> and <b>three procedures</b> stays calm.",
 tags:["JMX","under-replicated","reassignment","throttle","disk full","upgrade"],
-analogy:{icon:"🚚",t:"Moving house while living in it",p:"Moving a partition is like moving house without a day off: first you furnish the <b>new flat</b> completely, then you change the address, and only then you give up the old one. If you carry everything at once, the staircase is blocked for the neighbours. That's what the <b>throttle</b> is for."},
 remember:["Five numbers: under-replicated, offline, idle of the handlers, disk, lag.","Moving = copy, wait, switch, delete. Always with a throttle, and take it off with --verify.","One broker after the other, and only go on when nothing is under-replicated."],
 traps:["Deleting files in the data folder by hand. Then the indexes and the log don't fit together any more.","Forgetting the --verify at the end. The throttle stays on, and at some point the followers can't keep up."],
 qc:[{q:"Which number is allowed to be above 0 for a while during a restart, but not longer?",o:["OfflinePartitionsCount","UnderReplicatedPartitions","ActiveControllerCount","Consumer lag must always be 0"],a:1,e:"The restarted broker has to catch up first. Then it goes back to 0."},{q:"The disk of a broker is 95% full. What's the first quick step?",o:["Delete .log files with rm","Shorten the retention of the largest topic for a while","Reinstall Kafka","Increase the heap"],a:1,e:"Kafka then deletes closed segments by itself, within about five minutes."}]},`
@@ -454,7 +450,7 @@ v: . | x | 0
 $ kafka-reassign-partitions.sh $BS --verify --reassignment-json-file plan.json
 n: | t | | Large clusters let Cruise Control do that: it measures the load and moves by itself
 `),
-anim("The disk is full","And what you'd better not do",`
+anim("=The broker's disk is full","And what you'd better not do",`
 box b 0,0.2,3.4 Broker 2 | runs | t
 disk d 0,1.6,3.4 Disk | 82% | g | 82
 box t 4.6,0.2,3.6 clicks | 600 GB, 7 days | x

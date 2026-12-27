@@ -273,34 +273,38 @@ n: | t | | Microsoft no longer develops NTLM. Version 1 is already gone from Win
 `));
 
 into("kerberos",
-anim("A day at the fairground","The idea of tickets",`
-box a 0,1.2,2.2 Ana | | b
-box k 4,0,3.2 Ticket office | shows ID here | v
-box t 4,2.4,3.2 Ride counter | | v
-box s 9.2,1.2,2.6 Ghost train | file server | b
-note n 0,3.9,11.8 A fair with 200 rides. Nobody wants to show their ID 200 times | | x
-# In the morning at the ticket office | ID once, and you get a wristband for the day.
-a>k ID | b
-k>a wristband | t
-a: wristband | t
-n: | t | | The wristband is the TGT. Valid for 10 hours. The office is the KDC on the domain controller
-# To the ride counter | "One for the ghost train, please." The wristband is enough.
-a>t wristband | b
-t>a ticket: ghost train | t
-a: + 1 ticket | t
-n: | t | | No password any more. The ticket is only good for this one ride
-# Onto the ride | The man at the entrance checks the ticket. He doesn't call anybody.
-a>s ticket | t
-s: genuine, come in | t
-n: | t | | He recognises the stamp. That's the trick: the ride and the office know a common secret
-# Once more? | The ticket's good for the whole day.
-a>s | t
-n: | t | | The next 50 files don't cost a single question to the office
-# In the evening | The wristband falls off.
-a: nothing left | x
-n: | t | | Whoever's copied it can't do anything with it tomorrow. And the ID was only shown once, in the morning
+anim("One logon, then tickets","Kerberos on a Windows file server, exchange by exchange",`
+box a 0,1.2,2.4 Ana's laptop | CORP\\ana | b
+box k 4.2,0,3.4 KDC on dc01 | authentication service, port 88 | v
+box t 4.2,2.4,3.4 KDC on dc01 | ticket-granting service, port 88 | v
+box s 9.2,1.2,2.7 File server fs01 | SMB, port 445 | b
+note n 0,3.9,11.8 Ana opens \\\\fs01\\finance. 200 servers in the domain, and her password goes to none of them | | x
+# 08:55, Windows logon: AS-REQ, AS-REP | The laptop encrypts the time with a key made from her password. The KDC can check it, so the password itself never travels.
+a>k AS-REQ | b
+k>a TGT | t
+a: has a TGT | t
+n: | t | | The TGT (ticket-granting ticket) is encrypted with the key of the account krbtgt. Default lifetime in AD: 10 hours
+# 09:10, the share is opened: TGS-REQ | The laptop shows the TGT and names the service it wants by its SPN.
+a>t TGT + cifs/fs01 | b
+t>a service ticket | t
+a: TGT + ticket for fs01 | t
+n: | t | | SPN = service principal name, here cifs/fs01.corp.example. If it's missing or registered twice, Windows falls back to NTLM or fails
+$ setspn -Q cifs/fs01.corp.example
+# To the file server: AP-REQ | The ticket travels inside the SMB session setup. fs01 opens it with its own computer account key.
+a>s AP-REQ | t
+s: reads user + groups | t
+n: | t | | fs01 doesn't ask the domain controller who Ana is. Her group list (the PAC) is in the ticket, and the file permissions decide
+# The next 50 files | The ticket is in the cache. The KDC isn't asked again.
+a>s*4 | t
+$ klist
+n: | t | | klist shows every ticket with server name, encryption type and end time. It's the first command for any Kerberos fault
+# What this means in an incident | Ana is disabled at 11:00, but her tickets live on.
+k: Ana disabled | r
+a>s | r
+s: still lets her in | r
+n: | r | | A service ticket stays valid until it ends, up to 10 hours. So also close her sessions on the servers. And after 5 minutes of clock difference, nobody gets in at all (KRB_AP_ERR_SKEW)
 `),
-anim("Boxes in boxes","Who can open what?",`
+anim("=Kerberos: who can decrypt which ticket","Who can open what?",`
 box a 0,0.2,2.8 Ana's key | from the password | b
 box k 4.4,0.2,3 KDC's key | krbtgt | v
 box s 9,0.2,2.8 Server's key | from its password | g
@@ -388,7 +392,7 @@ a: admin: not delegable | v
 n: | v | | "Account is sensitive and cannot be delegated", or put them into the group Protected Users
 w: can't pass admins on | t
 `),
-anim("Take a ticket home and crack it","Kerberoasting and the golden ticket",`
+anim("=Kerberoasting and the golden ticket","Kerberoasting and the golden ticket",`
 box m 0,1.2,2.6 Mallory | normal user | r
 box k 4.6,0.2,2.8 KDC | | v
 box s 4.6,2.2,2.8 Service svc-old | password from 2014 | g
@@ -409,7 +413,7 @@ n: | r | | A billion attempts a second: 86 trillion a day. Against 25 random cha
 s: gMSA: 240 random bytes | t
 z: hopeless | t
 n: | t | | Managed service accounts change it themselves. And AES instead of RC4: since 2026, controllers have only been giving out AES tickets by default
-# The very big one | Whoever has the key of krbtgt can write wristbands themselves.
+# The very big one | Whoever has the key of krbtgt can issue any TGT themselves.
 k: krbtgt stolen | r
 m: "admin, for 10 years" | r
 n: | r | | Golden ticket. For this, the attacker already had to be on a controller. So it's for coming back, not for getting in
@@ -550,34 +554,34 @@ n: | g | | Only send the ones this program needs. Otherwise the pass gets so lar
 `));
 
 into("oauth",
-anim("The key for the car park attendant","The problem",`
-box a 0,1.2,2.2 Ana | | b
-box p 4.2,1.2,2.8 Photo printing | foreign app | b
-box f 9,1.2,2.8 Ana's photos | in the cloud | v
-note n 0,2.9,11.8 A photo service wants to print pictures that are stored in Ana's cloud | | x
-# The bad old way | "Give us your password, then we'll fetch them."
-a>p password | r
+anim("A CI service wants your GitHub code","The problem that OAuth solves",`
+box a 0,1.2,2.4 Ana | maintainer | b
+box p 4.2,1.2,2.8 CI service | another company | b
+box f 9,1.2,2.8 GitHub | 140 private repos | v
+note n 0,2.9,11.8 A build service must read one repository, and write the build result next to each commit | | x
+# With Ana's password or a full token | It works. It's also the way supply chain attacks begin.
+a>p token of her own | r
 p>f as Ana | r
-f: may do everything | r
-n: | r | | The app can now also read mail, delete everything, and change the password. For ever
-# What does it really need? | Read, only photos, only today.
-p: only: read photos | g
-n: | g | | Some cars have a second key for the car park attendant: drive, but don't open the boot
-# Ask Ana, not the app | The cloud itself asks: "May this app see your photos?"
+f: may do everything Ana can | r
+n: | r | | A classic token with the scope "repo" reads and writes all 140 repositories. If the CI service is broken into, all of them are lost
+# What does it really need? | Write it down as rights, not as a person.
+p: contents: read, statuses: write | g
+n: | g | | Two rights, one repository. Everything else is only extra damage
+# Ana agrees at GitHub, not at the CI service | GitHub shows its own page: which app, which rights, which repositories.
 f>a allow? | v
-a>f yes | t
-n: | t | | Ana gives her password only to the cloud. The app doesn't see any of it
-f: asks Ana | v
-# A special key | Only for photos, only for reading, one hour.
+a>f yes, 1 repo | t
+n: | t | | Ana logs in only at github.com. The CI service sees neither her password nor her second factor
+f: 1 repo released | v
+# A token for this one job | Limited in rights, repositories and time.
 f>p access token | t
-p: token: photos, 1 h | t
+p: token: 1 repo, 1 h | t
 p>f | t
-f: only photos | t
-n: | t | | That's OAuth. It isn't about "who's Ana?", but about "what may this app do for Ana?"
-# Take it back | In the settings: remove app. The password stays as it is.
+f: 2 rights, 1 repo | t
+n: | t | | An installation token of a GitHub App ends after 1 hour. The service gets a new one for each build
+# The CI service reports a break-in | Remove the app. Nobody has to change a password.
 f: app removed | t
 p: token worthless | x
-n: | t | | Have a look at your own account some time: which apps can still get in there?
+n: | t | | It's happened: in January 2023, CircleCI asked all its customers to change every secret stored there. Short-lived tokens would have ended by themselves
 `),
 anim("The torn banknote","Code and PKCE",`
 box a 0,1.2,2.8 App | | b
@@ -808,7 +812,7 @@ c: "older than 5 min? Again!" | v
 n: | v | | amr says how: "pwd", "hwk" … With prompt=login or max_age, the app can demand a new login
 r: again, please | v
 `),
-anim("Logging out isn't that easy","The long way to the end",`
+anim("=Single logout, and why it's incomplete","The long way to the end",`
 box a 0,1.2,2.2 Ana | | b
 box s 3.8,1.2,2.8 Login server | session | v
 box m 8.8,0,3 Mail | cookie | b
@@ -836,7 +840,7 @@ n: | t | | Continuous access evaluation: the login server reports "account locke
 `));
 
 into("mfa",
-anim("Six digits out of thin air","How the authenticator app calculates",`
+anim("=How TOTP calculates six digits","How the authenticator app calculates",`
 box p 0,1.2,2.8 Phone | flight mode | b
 box s 9,1.2,2.8 Server | | v
 box g 4.6,0,2.8 Common secret | | x
@@ -931,7 +935,7 @@ n: | t | | A person can be fooled. The browser compares letter by letter. That's
 g: synced or fixed | v
 n: | v | | Synced through a cloud: convenient, enough for most. On a security key: for administrators. NIST doesn't allow synced ones at its highest level
 `),
-anim("Phishing through a window","The false page in the middle",`
+anim("=Adversary-in-the-middle phishing","The false page in the middle",`
 box a 0,1.2,2.4 Ana | | b
 box m 4.4,1.2,3 login-acme.example | Mallory's page | r
 box s 9.2,1.2,2.6 Real login server | | v
@@ -976,7 +980,7 @@ n: | r | | The date of birth is on the internet. The names of colleagues as well
 h>k | r
 k: Mallory's phone | r
 n: | r | | Several large companies have been broken into exactly like that. A phone call was enough
-# Beforehand: two keys | Two passkeys from day one. One's in the drawer.
+# Beforehand: two keys | Two passkeys from day one. One's a backup, locked away.
 k: 2 passkeys | t
 n: | t | | Most losses then never even get to the helpdesk
 h: not even needed | t

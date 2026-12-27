@@ -3,32 +3,32 @@ into("decouple",
 anim("The kitchen is on fire","Why a queue saves orders",`
 pod s 0,1,2.2 Shop | takes orders | b
 box? q 4.6,1,2.8 SQS queue | 0 orders | g | 0
-pod w 9.6,1,2.3 Kitchen | works | t
+pod w 9.6,1,2.3 Warehouse | works | t
 box l 4.6,2.2,2.8 Lost orders | 0 | x
-note n 0,3.5,12 The shop calls the kitchen directly | | x
-# Directly | The shop calls, the kitchen cooks. As long as both are well, it works.
+note n 0,3.5,12 The shop calls the warehouse API directly | | x
+# Directly | The shop calls the API, the warehouse answers. As long as both are well, it works.
 s>w order 1 | b
 w>s done | t
-# The kitchen breaks down | Every order now fails, and customers see an error page.
+# The warehouse system goes down | Every order now fails, and customers see an error page.
 w: down | r
 s/w*3 orders 2, 3, 4
 l: 3 | r
 n: | r | | One broken part takes the other one down with it
-# A queue in between | The shop only drops off a note and is finished at once. It doesn't even know the kitchen is down.
+# A queue in between | The shop only sends a message to SQS and is finished at once. It doesn't even know the warehouse is down.
 +q
 l: . | x | | No lost orders
 s>q*4 orders 5–8 | b
 q: 4 orders | g | 60
 n: | t | | SQS keeps messages for 4 days, up to 14 if you want
-# The kitchen is back | It works off the notes at its own pace.
+# The warehouse is back | It works off the messages at its own pace.
 w: works | t
 q>w*4 | t
 q: 0 orders | g | 0
 n: | t | | Nothing was lost, it only took longer
-# And at Christmas? | The queue grows, and its length tells Auto Scaling how many cooks are needed.
+# And at Christmas? | The queue grows, and its length tells Auto Scaling how many workers are needed.
 s>q*5 | b
 q: 900 orders | r | 100
-w: 8 cooks | t
+w: 8 workers | t
 n: | t | | "Decouple", "no order may be lost" → SQS
 `),
 anim("The message that came twice","Visibility timeout and dead-letter queue",`
@@ -112,7 +112,7 @@ t>q1 | a
 t/q3 filtered out
 n: | t | | The filter works in SNS, so the team doesn't pay for useless messages
 `),
-anim("Queue, topic, bus or stream?","Four ways to pass something on",`
+anim("=SQS, SNS, EventBridge or Kinesis?","Four ways to pass something on",`
 box a 0,0,2.8 SQS | a to-do list | g
 box b 3.1,0,2.8 SNS | a megaphone | a
 box c 6.2,0,2.8 EventBridge | a post office | v
@@ -208,7 +208,7 @@ n: | r | | RTO almost zero, but twice the cost and difficult with data
 !c
 n: | t | | Hours → 1. "Only the core runs" → 2. "Scaled-down" → 3. Near zero → 4
 `),
-anim("Moving the whole shop","A Region failover, minute by minute",`
+anim("=Failover to a second Region, minute by minute","A Region failover, minute by minute",`
 pod u 0,1.2,2 Customers | | b
 box r 3,1.2,2.4 Route 53 | → Frankfurt | v
 zone a 6.2,0,5.8,1.6 Frankfurt | main | b
@@ -455,7 +455,7 @@ n: | t | | WAF fits on CloudFront, ALB, API Gateway, but not on an NLB
 e: + Shield Advanced | g
 n: | g | | "Cost protection", "response team" → Shield Advanced
 `),
-anim("Somebody's acting strangely","GuardDuty, Security Hub and an automatic answer",`
+anim("=GuardDuty finds it, EventBridge reacts","GuardDuty, Security Hub and an automatic answer",`
 pod x 0,0.4,2.2 Thief | stolen key | r
 pod s 0,2,2.2 Server 7 | | t
 box l 3,1.2,2.4 Logs | CloudTrail, DNS | x
@@ -486,15 +486,15 @@ n: | t | | Strange behaviour: GuardDuty. Holes: Inspector. Personal data: Macie.
 `));
 
 into("cost",
-anim("Four tickets for the same train","On-Demand, Savings Plan, Spot",`
+anim("One instance, three prices","On-Demand, Savings Plan, Spot",`
 box a 0,0,5.8 On-Demand | full price, at any time | g | 100
 box b 0,1.2,5.8 Savings Plan | commit for 1 or 3 years | t | 0
-box c 0,2.4,5.8 Spot | spare seats | v | 0
+box c 0,2.4,5.8 Spot | spare capacity | v | 0
 pod s1 7,0,4.6 Login server | always on | b
 pod s2 7,1.2,4.6 Sale week | for 5 days | b
 pod s3 7,2.4,4.6 Compute videos | any time, may be interrupted | b
 note n 0,3.8,12 The same computer, three prices | | x
-# Full price | Come and go as you like. Ideal if you don't know what's coming.
+# Full price | Start and stop as you like. Ideal if you don't know what's coming.
 a: 100% | g | 100
 s2>a only 5 days | g
 n: | g | | Short and unpredictable: On-Demand
@@ -502,11 +502,11 @@ n: | g | | Short and unpredictable: On-Demand
 b: from 28% | t | 28
 s1>b always on | t
 n: | t | | Compute Savings Plans also cover Fargate and Lambda
-# Spare seats | Up to <b>90%</b> less. But AWS may take the computer back, with 2 minutes' notice.
+# Spare capacity | Up to <b>90%</b> less. But AWS may take the computer back, with 2 minutes' notice.
 c: from 10% | v | 10
 s3>c may be interrupted | v
 n: | v | | Batch jobs, tests, stateless workers
-# The wrong ticket | A database on Spot: two minutes' warning, and it's gone. And a 3-year plan for a project that ends in spring.
+# The wrong model | A database on Spot: two minutes' warning, and it's gone. And a 3-year plan for a project that ends in spring.
 c: database on Spot? | r | 10
 s1: a 3-year plan for 3 months? | r
 n: | r | | Cheap is only good if it fits the work
@@ -662,7 +662,7 @@ l: needs 5 minutes | r
 g/u 504
 n: | g | | API → SQS → Lambda, and answer 202 with a number to ask about
 `),
-anim("Book a trip, or cancel everything","Step Functions with a saga",`
+anim("=A Step Functions saga with compensation","Step Functions with a saga",`
 box a 0,0.6,2.4 1. Flight | | x
 box b 3.2,0.6,2.4 2. Hotel | | x
 box c 6.4,0.6,2.4 3. Payment | | x
@@ -708,7 +708,7 @@ c: . | x
 !b
 n: | t | | Coordination belongs in the workflow, not in the code
 `),
-anim("Who catches the error?","Retries with the three kinds of call",`
+anim("=Lambda retries: synchronous, asynchronous, polling","Retries with the three kinds of call",`
 box a 0,0,3 API Gateway | caller waits | b
 box b 0,1.2,3 S3 event | nobody waits | g
 box c 0,2.4,3 SQS | message waits | v
@@ -845,7 +845,7 @@ n: | t | | "Kubernetes" in the question → EKS. "Simple" → ECS
 `));
 
 into("ops",
-anim("It's getting warm","A CloudWatch alarm",`
+anim("=A CloudWatch alarm from metric to action","A CloudWatch alarm",`
 pod s 0,0.8,2.4 Server | | t
 box m 3.4,0.8,2.8 Metric: CPU | 45% | b | 45
 box a 7.2,0.8,2 Alarm | OK | t
@@ -903,7 +903,7 @@ n: | t | | "Find and repair automatically" → Config with remediation
 c: 90 days, or a trail → S3 | v
 n: | v | | Reading single S3 objects? Only with data events switched on
 `),
-anim("A city from one plan","CloudFormation: build, change, roll back",`
+anim("=CloudFormation: create, change, roll back","CloudFormation: build, change, roll back",`
 box f 0,0.6,2.6 Template | shop.yaml | v
 box c 3.4,0.6,2.6 CloudFormation | | a
 zone s 6.6,0,5.4,3.2 Stack: shop | | t
@@ -942,7 +942,7 @@ n: | r | | Detect drift, and change only through the template
 r3: stays | g
 n: | g | | StackSets: the same plan in many accounts and Regions
 `),
-anim("Into the server without a key","Session Manager instead of a bastion",`
+anim("=Session Manager instead of a bastion host","Session Manager instead of a bastion",`
 pod a 0,0.8,2.2 You | | b
 box b 3.2,0,2.6 Bastion | port 22 open | r
 box m 3.2,1.6,2.6 Systems Manager | | v

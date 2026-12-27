@@ -21,7 +21,6 @@ t>g 5 | w
 zero("core",{title:"Start from zero: cloud, API and code for infrastructure",blurb:"What infrastructure is, why clicking isn't enough, and your first file.",
 lede:"You don't need cloud experience. First: what is infrastructure, and what's an API? Then you'll see why teams write it down as code, and build your first thing without any cloud account.",
 tags:["infrastructure","API","declarative","resource","plan"],
-analogy:{icon:"📐",t:"An architect's drawing",p:"You could stand on the building site and shout: \"A wall here! No, further left!\" Or you make a <b>drawing</b>. The builder compares it with what's already there and does only what's missing. The drawing can be checked, copied and kept. Terraform is the builder that reads drawings."},
 remember:["You describe the result, not the steps.","Plan first, read it, then apply.","The same code gives the same infrastructure, as often as you like."],
 traps:["Typing <code>yes</code> without reading the plan.","Changing by hand in the console what Terraform manages. Next time it wants to set it back."],
 qc:[{q:"What does \"declarative\" mean?",o:["You write every step in order","You describe the result you want","You click in a web page","You write in English"],a:1,e:"Terraform finds the steps and their order itself."},{q:"You run apply twice without changing the code. What happens the second time?",o:["Everything is built twice","Nothing, because wish and reality are the same","Everything is deleted","An error"],a:1,e:"\"No changes. Your infrastructure matches the configuration.\""}]},`

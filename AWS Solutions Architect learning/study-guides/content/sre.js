@@ -21,7 +21,6 @@ blocks:[
 {id:"slo",title:"SLIs, SLOs and error budgets",short:"SLOs",blurb:"Define reliability from the user's view and spend the budget.",
 lede:"An SLI is what you measure (good requests ÷ all requests). An SLO is the target (99.9% over 30 days). The error budget is what's left (0.1%) — your allowance for failures, releases and experiments.",
 tags:["SLI","SLO","SLA","error budget","burn rate"],
-analogy:{icon:"💳",t:"A monthly spending allowance",p:"Your error budget is pocket money for failure. Spend it on risky launches if you like, but once it's gone you stop spending (freeze risky changes) until next month."},
 blocks:[
 {widget:{t:"Error budget calculator",sub:"Pick an SLO and see how much failure it allows, and how fast an incident burns it.",
 html:`<div class="wg-row"><label>SLO <select id="ebS"><option>99</option><option>99.5</option><option selected>99.9</option><option>99.95</option><option>99.99</option></select> %</label><label>Window <select id="ebW"><option value="30" selected>30 days</option><option value="7">7 days</option><option value="90">90 days</option></select></label></div>
@@ -51,7 +50,6 @@ qc:[{q:"A 99.9% monthly SLO allows about how much full downtime?",o:["4 minutes"
 {id:"metrics",title:"Metrics with Prometheus and Grafana",short:"Metrics",blurb:"Golden signals, RED/USE, PromQL, histograms, cardinality.",
 lede:"Metrics are cheap numeric time series: perfect for dashboards and alerts. Start with the four golden signals, use histograms for latency, and keep label cardinality under control.",
 tags:["Prometheus","PromQL","golden signals","RED","USE","histogram","cardinality"],
-analogy:{icon:"🚗",t:"A car dashboard",p:"Speed, fuel, temperature and warning lights tell you a lot at a glance (metrics). When a light comes on, you open the bonnet (logs and traces) to find out why."},
 blocks:[
 {fig:{t:"How Prometheus collects and uses metrics",sub:"Pull model on Kubernetes",steps:["Apps expose /metrics (counters, gauges, histograms) via client libraries or OpenTelemetry; exporters cover systems you can't change (node, Postgres).","Prometheus discovers targets via Kubernetes service discovery and scrapes them every 15–30 s.","Time series are stored locally; recording rules precompute expensive queries; remote write ships data to long-term storage (Thanos, Mimir, managed Prometheus).","Grafana dashboards query with PromQL: rates, error ratios, latency percentiles.","Alerting rules evaluate continuously and send firing alerts to Alertmanager, which groups, silences and routes them to Slack or the pager."],
 svg:S=>S.svg(820,300,
@@ -75,7 +73,6 @@ qc:[{q:"Requests per second from a counter http_requests_total:",o:["http_reques
 {id:"logstraces",title:"Logs, traces and OpenTelemetry",short:"Logs & traces",blurb:"Structured logs, distributed tracing, correlation, sampling.",
 lede:"Metrics tell you something is wrong; logs and traces tell you where and why. Structured logs with trace IDs, plus distributed traces across services, turn hours of guessing into minutes.",
 tags:["structured logging","trace","span","context propagation","OpenTelemetry","sampling"],
-analogy:{icon:"📦",t:"Parcel tracking",p:"A trace is the tracking history of one parcel through every depot (service), with timestamps. The trace ID is the tracking number; logs at each depot mention it, so you can pull the whole story."},
 blocks:[
 {fig:{t:"A distributed trace of one slow request",sub:"GET /checkout took 1.9 s — where did the time go?",steps:["The gateway starts a trace (trace ID abc123) and passes it to downstream services in the traceparent header (W3C Trace Context).","Each service creates spans for its work: checkout (root), cart, pricing, payment, database calls.","Spans show timing: fraud-check, inside payment, took 1.4 s of the 1.9 s total.","Logs from fraud-check carry trace_id=abc123, so one click shows the error: \"model endpoint timeout, retrying\".","OpenTelemetry SDKs/agents produce traces, metrics and logs; the Collector samples, enriches and exports them to backends (Tempo, Jaeger, X-Ray, Datadog, Honeycomb)."],
 svg:S=>{let o="";const sp=[["gateway GET /checkout",0,1900,"node-ghost","1"],["checkout",30,1850,"node-acc","2"],["cart",40,180,"node-blue","2"],["pricing",110,200,"node-teal","2"],["payment",330,1450,"node-vio","2 3"],["fraud-check",350,1400,"node-red","3 4"],["db UPDATE orders",1785,90,"node-gold","2"]];
@@ -93,7 +90,6 @@ qc:[{q:"Which header carries trace context between services in the W3C standard?
 {id:"alerting",title:"Alerting and on-call",short:"Alerting",blurb:"Symptom-based paging, burn-rate alerts, runbooks, rotation health.",
 lede:"Every page should be urgent, actionable and about user impact. Burn-rate alerts on SLOs page for real problems early, and route the rest to tickets. Look after the people on call.",
 tags:["burn rate","multi-window","runbook","pager fatigue","severity"],
-analogy:{icon:"🔥",t:"Smoke alarms",p:"A good smoke alarm goes off for fire, not for toast. If it beeps every time you cook, you'll pull the battery — and miss the real fire."},
 blocks:[
 {fig:{t:"Multi-window burn-rate alerting",sub:"Page fast for big burns, ticket slow burns",steps:["Measure the error ratio over several windows and compare it to the error budget (burn rate = error ratio ÷ budget).","Fast burn: if the 1-hour AND 5-minute burn rates exceed 14.4×, page — 2% of the monthly budget is going every hour.","Medium burn: 6-hour AND 30-minute burn > 6× also pages.","Slow burn: 3-day burn > 1× opens a ticket for working hours.","The short window makes alerts reset quickly after recovery; the long window prevents flapping on brief spikes."],
 svg:S=>S.svg(820,300,
@@ -117,7 +113,6 @@ qc:[{q:"Which should page someone at 3 a.m.?",o:["CPU 80% on one node","SLO fast
 {id:"incidents",title:"Incident response and postmortems",short:"Incidents",blurb:"Roles, communication, mitigation first, blameless reviews.",
 lede:"During an incident, restore service first and find root causes later. Clear roles and communication prevent chaos; blameless postmortems turn outages into lasting improvements.",
 tags:["incident commander","mitigation","status page","postmortem","blameless","MTTR"],
-analogy:{icon:"🚒",t:"A fire crew",p:"One commander directs, others fight the fire, someone talks to the residents. Nobody stops to investigate who left the cooker on until the fire is out."},
 blocks:[
 {fig:{t:"Anatomy of an incident",sub:"Checkout errors after a deploy",steps:["Detect: burn-rate alert pages the on-call at 14:02; they acknowledge and declare SEV2 in the incident channel.","Roles: Incident Commander coordinates, Ops lead investigates and acts, Comms lead updates the status page and stakeholders every 30 minutes.","Mitigate first: the timeline shows a deploy at 13:58, so roll it back (or flip the feature flag) — errors drop at 14:11. Don't debug while users suffer.","Resolve and monitor: confirm SLIs are healthy, keep watching, then close the incident.","Postmortem within days: timeline, impact, contributing factors, what went well, and owned action items (e.g. canary analysis would have caught it)."],
 svg:S=>{let o="";const T=[["14:02","Detect","page · SEV2","node-red","1"],["14:04","Roles","IC · ops · comms","node-vio","2"],["14:08","Mitigate","rollback deploy","node-gold","3"],["14:11","Recover","SLIs healthy","node-teal","4"],["+3 days","Postmortem","blameless · actions","node-acc","5"]];
@@ -134,7 +129,6 @@ qc:[{q:"Errors spiked right after a deploy. Best first action?",o:["Find root ca
 {id:"resilience",title:"Resilience patterns and chaos engineering",short:"Resilience",blurb:"Timeouts, retries, circuit breakers, load shedding, game days.",
 lede:"Failures are normal in distributed systems. Design so one slow dependency doesn't take everything down, then prove it with controlled experiments.",
 tags:["timeout","retry with backoff","circuit breaker","bulkhead","load shedding","chaos engineering"],
-analogy:{icon:"⚡",t:"Fuses in a house",p:"A faulty kettle trips its own fuse instead of plunging the whole house into darkness. Circuit breakers and bulkheads do the same for services."},
 blocks:[
 {fig:{t:"Stopping a cascading failure",sub:"The recommendations service becomes slow",steps:["Without protection: product pages wait on slow recommendations, threads pile up, the web tier runs out of workers, and the whole site goes down.","Timeouts: calls to recommendations give up after 200 ms instead of 30 s.","Retries with exponential backoff and jitter, capped, only for safe (idempotent) calls — otherwise retries multiply the load.","Circuit breaker: after repeated failures it opens and fails fast for a cool-down, then half-opens to test recovery. Pages render with a fallback (popular items).","Bulkheads and load shedding: separate pools per dependency, and reject low-priority traffic when saturated so the core (checkout) survives."],
 svg:S=>S.svg(820,330,
@@ -158,7 +152,6 @@ qc:[{q:"Why add jitter to retries?",o:["Make them slower","Prevent synchronised 
 {id:"capacity",title:"Capacity, toil and safe releases",short:"Capacity & toil",blurb:"Forecasting, load testing, toil budgets, progressive delivery.",
 lede:"Plan capacity before demand arrives, automate the repetitive work that eats engineers' time, and make releases boring with progressive delivery and automatic rollback.",
 tags:["capacity planning","load testing","toil","progressive delivery","feature flags","DORA"],
-analogy:{icon:"🏟️",t:"Planning a stadium event",p:"You forecast attendance, test the turnstiles with a rehearsal, open gates gradually, and keep stewards for what can't be automated — but you don't hand-count every ticket."},
 blocks:[
 {fig:{t:"Progressive delivery with automatic analysis",sub:"Argo Rollouts / Flagger style",steps:["CI builds and tests; the new version is deployed alongside the stable one.","Traffic shifts in steps: 5% → 25% → 50% → 100%, pausing between steps.","At each step, automated analysis compares the canary's SLIs (error rate, p95 latency) with the stable version using Prometheus queries.","If metrics degrade, traffic returns to stable automatically and the team is notified — no human needed at 2 a.m.","Feature flags decouple deploy from release: code ships dark and is enabled per cohort, with an instant kill switch."],
 svg:S=>{let o="";const st=[5,25,50,100];o+=S.box(20,110,120,70,"CI build","tests pass","node-blue","1");

@@ -99,7 +99,7 @@ n: | t | | The key comes from your code, only the value comes from the cloud
 $ terraform apply -target=aws_subnet.new
 n: | g | | If you need this all the time, something's wrong with the split
 `),
-anim("Round in circles","Cycle: when everybody waits for everybody",`
+anim("=Cycle errors","Cycle: when everybody waits for everybody",`
 box a 0.5,0.5,3.4 security_group.web | | x
 box b 7.6,0.5,3.4 security_group.db | | x
 box? r1 0.5,2.4,3.4 rule: web -> db | | t
@@ -136,7 +136,6 @@ $ terraform graph | dot -Tsvg > graph.svg
 mod("core","mod",{id:"scale",title:"Large estates: when one project becomes a hundred",short:"Large estates",blurb:"Splitting a state, fast plans, Stacks and who owns what.",
 lede:"With 50 resources, everything is easy. With 5,000, a plan takes twenty minutes, three teams get in each other's way, and nobody dares to touch anything. This module shows how you <b>split a large state without rebuilding anything</b>, and how large companies organise themselves.",
 tags:["state split","moved / removed / import","-parallelism","-refresh=false","Stacks","private registry","Terragrunt"],
-analogy:{icon:"🏢",t:"From a shared flat to an apartment house",p:"With three people, one kitchen is enough. With thirty, you need <b>apartments</b> (states), each with its own key. There's a <b>caretaker</b> for water and power (platform team), and <b>house rules</b> for everyone (policy). Knocking down walls is easier than moving out, if you do it one room at a time."},
 remember:["A plan over a minute is a hint to split it up.","Moving between states: removed on one side, import on the other. Nothing is rebuilt.","Platform team: modules and rules. App teams: their own small states."],
 traps:["-refresh=false as a permanent solution for slow plans. Then you don't see drift anymore.","Splitting too finely: 200 states with 3 things each, and nobody knows the order."],
 qc:[{q:"A state with 4,000 resources takes 18 minutes to plan. What's the lasting cure?",o:["-parallelism=500","Split the state by layer and team","-refresh=false for ever","A faster laptop"],a:1,e:"More parallel requests run into the API limits. Smaller states make everything faster and safer."},{q:"You move a database from state A to state B. Which pair of blocks do you use?",o:["moved in A, moved in B","removed (destroy = false) in A, import in B","destroy in A, resource in B","data in A, output in B"],a:1,e:"moved only works within one state."}]},`
@@ -318,7 +317,6 @@ ask("mod","How does an app team get a database without a ticket and still by the
 mod("scale","ref",{id:"rescue",title:"Rescue: when something has gone wrong",short:"Rescue",blurb:"Stuck lock, half an apply, lost state, broken plan: what to do, step by step.",
 lede:"Everybody who uses Terraform has had such a day: the apply stops halfway, the lock won't go away, or the state is empty. The good news: <b>your servers are still running</b>. Terraform only manages them. Here are the five most common emergencies, and the calm way out.",
 tags:["force-unlock","partial apply","state versions","errored.tfstate","TF_LOG","state push"],
-analogy:{icon:"🗺️",t:"The map and the town",p:"The state is the <b>map</b>, the cloud is the <b>town</b>. If the map burns, the town is still standing. You only must not start building with an empty map, or you'll put a second town hall next to the first. First get the map back (<b>old version, import</b>), then build."},
 remember:["Stop first. Don't apply again until you know what's wrong.","The map isn't the town: a broken state doesn't stop a server.","Before every operation: terraform state pull > backup.tfstate."],
 traps:["force-unlock while somebody's apply is still running. Then two write at the same time.","Applying with an empty state. Everything gets built a second time, or it fails with \"already exists\"."],
 qc:[{q:"An apply stops after 7 of 12 things. What's the state like?",o:["Empty","It contains the 7 that were built, and you can simply apply again","Everything is rolled back","Destroyed"],a:1,e:"Terraform doesn't roll back. It writes down what worked, and the next apply does the rest."},{q:"When is terraform force-unlock right?",o:["Whenever it's annoying","Only when you've made sure that the run that holds the lock is dead","Before every apply","Never"],a:1,e:"Ask the person in the lock message. Look whether the pipeline is still running."}]},`
@@ -329,7 +327,7 @@ State version: An older copy of the state, kept by the versioned bucket.
 TF_LOG: An environment variable that makes Terraform say everything it's doing.
 Already exists: The cloud refuses, because something with this name is there already.`,
 {h:"Watch it happen"},
-anim("The lock won't go away","A run has died",`
+anim("=A stale state lock","A run has died",`
 box a 0,0.4,2.6 Pipeline run 481 | | b
 disk s 4.6,0.4,3 State | serial 88 | v
 box l 8.8,0.4,3 .tflock | run 481 | r
@@ -361,7 +359,7 @@ y>s | t
 s: is everything in it? | g
 n: | g | | If the plan wants to create something that already exists: import it
 `),
-anim("Stopped halfway","A partial apply isn't a disaster",`
+anim("=A partial apply","A partial apply isn't a disaster",`
 box t 0,0.4,2.6 Apply | 5 things | a
 box a 3.6,0.4,2.4 Network | | x
 box b 6.5,0.4,2.4 Server | | x
@@ -398,7 +396,7 @@ s: all five | v
 t: done | t
 n: | t | | Read, solve the cause, apply again. In most cases, that's all
 `),
-anim("The state is gone","Getting the map back",`
+anim("=Recovering a lost state file","Getting the map back",`
 disk s 0,0.4,3.4 shop.tfstate | 62 things | v
 box c 8.4,0.4,3.5 Cloud | 62 things are running | t
 box t 4.4,0.4,3 Terraform | | b
@@ -518,7 +516,7 @@ ask("state","The state bucket contains an empty file, and the plan says 62 to ad
 ask("ops","During an apply, you press Ctrl+C once. What happens?",["Everything is undone","Terraform finishes the running steps, stores the state and then stops","The state is deleted","Nothing"],1,"Pressing it a second time stops at once, and then things may be missing in the state.");
 
 into("handson",
-anim("An evening without a cloud","The lab as a film",`
+anim("=The lab without a cloud account","The lab as a film",`
 zone d 0,0.1,12,1.9 Your folder | | x
 box? a 0.4,0.75,2.4 a.txt | | t
 box? b 3.2,0.75,2.4 b.txt | | t

@@ -21,7 +21,6 @@ blocks:[
 {id:"role",title:"The architect's role and process",short:"Role & process",blurb:"Where solution architects fit; from discovery to handover.",
 lede:"Solution architects sit between business stakeholders, enterprise architecture and delivery teams. They lead a design process from discovery to handover, and stay involved through build.",
 tags:["enterprise vs solution vs technical","discovery","stakeholders","architecture runway"],
-analogy:{icon:"🏛️",t:"An architect for a building",p:"The city planner sets zoning (enterprise architecture). The building architect designs this building for this client within those rules (solution architect). Engineers and builders detail and construct it (technical leads and teams)."},
 blocks:[
 {fig:{t:"Where the solution architect fits",sub:"Three levels of architecture",steps:["Enterprise architecture sets the big picture: business capabilities, target state, standards and principles across the organisation.","The solution architect designs one solution (a new claims platform, say) within those standards, for a specific business problem.","Technical / software architects and tech leads go deeper inside each component: code structure, frameworks, data schemas.","Business stakeholders provide goals, constraints and budget; the SA translates both ways.","Delivery teams build it; the SA reviews, unblocks and adapts the design as they learn."],
 svg:S=>S.svg(820,300,
@@ -42,7 +41,6 @@ qc:[{q:"Who sets organisation-wide technology standards?",o:["Solution architect
 {id:"requirements",title:"Requirements, quality attributes and constraints",short:"Requirements",blurb:"Functional vs non-functional, scenarios, constraints.",
 lede:"Functional requirements say what the system does. Quality attributes (non-functional requirements) say how well — and they drive the architecture far more. Make them measurable with scenarios.",
 tags:["functional","NFR","quality attribute scenario","constraint","ISO 25010"],
-analogy:{icon:"🚗",t:"Buying a car",p:"\"It drives\" is the functional requirement. Whether it seats seven, does 0–60 in 5 seconds, or must be electric are the qualities and constraints that actually decide which car you buy."},
 blocks:[
 {fig:{t:"A quality attribute scenario",sub:"Turning \"it must be fast\" into something testable",steps:["Source: who or what triggers it — 5,000 concurrent shoppers.","Stimulus: what happens — they submit orders during a flash sale.","Environment: under what conditions — normal operation, peak season.","Artifact: which part — the checkout service.","Response and measure: what the system does and how we judge it — 99% of orders confirmed within 2 seconds, no lost orders."],
 svg:S=>{const P=[["Source","5,000 shoppers","node-ghost","1"],["Stimulus","submit orders","node-blue","2"],["Environment","peak sale","node-gold","3"],["Artifact","checkout service","node-acc","4"],["Response + measure","99% < 2 s,\nno lost orders","node-teal","5"]];let o="";
@@ -59,7 +57,6 @@ qc:[{q:"Which is a quality attribute (NFR)?",o:["Users can upload invoices","95%
 {id:"styles",title:"Architecture styles",short:"Architecture styles",blurb:"Layered, modular monolith, microservices, event-driven, serverless.",
 lede:"An architecture style is a family of designs with known strengths and costs. Choose by team size, domain complexity, scaling needs and operational maturity — not by fashion.",
 tags:["monolith","modular monolith","microservices","event-driven","serverless","SOA"],
-analogy:{icon:"🏠",t:"House, terrace or apartment block",p:"A single house is simple to build and maintain (monolith). An apartment block lets families live independently but needs shared plumbing, lifts and a building manager (microservices and their platform)."},
 blocks:[
 {widget:{t:"Style picker",sub:"Set the drivers for your situation; see which style fits and why. A starting point for discussion, not an answer.",
 html:`<div id="spOpts" style="display:grid;gap:8px"></div><div class="out" id="spOut"></div>`,
@@ -92,7 +89,6 @@ qc:[{q:"Five developers, simple domain, new product. Best starting style?",o:["5
 {id:"integration",title:"Integration patterns",short:"Integration",blurb:"APIs, messaging, events, sagas, API gateways, anti-corruption layers.",
 lede:"Most solutions connect to other systems. Choose synchronous APIs for immediate answers, asynchronous messaging for resilience and decoupling, and patterns like sagas for multi-system workflows.",
 tags:["REST","gRPC","queue","pub/sub","saga","API gateway","anti-corruption layer"],
-analogy:{icon:"📬",t:"Phone call vs post",p:"A phone call (sync API) gives an instant answer but both people must be available. A letter (message) waits in the post box until the recipient is ready — slower, but nobody is blocked."},
 blocks:[
 {fig:{t:"An order workflow across systems",sub:"Synchronous where needed, asynchronous elsewhere",steps:["The web app calls the Order API synchronously through an API gateway (auth, rate limits) and gets an order ID immediately.","The Order service saves the order and publishes OrderPlaced to a topic (using the outbox pattern so the event is never lost).","Payment, Inventory and Notification services consume the event independently, via their own queues.","A saga coordinates the steps: if payment fails, compensating actions release the stock and cancel the order — no distributed transaction.","Legacy ERP integration goes through an anti-corruption layer that translates its old data model, keeping it out of the new design."],
 svg:S=>S.svg(820,310,
@@ -115,7 +111,6 @@ qc:[{q:"Guarantee an event is published whenever an order row is saved:",o:["Pub
 {id:"dataqa",title:"Data architecture and availability design",short:"Data & availability",blurb:"Choosing databases, consistency, HA and DR targets, cost.",
 lede:"Data choices are the hardest to change later. Pick stores by access pattern and consistency needs, then design availability and disaster recovery to agreed RTO/RPO — and check what it costs.",
 tags:["polyglot persistence","RTO","RPO","multi-AZ","multi-region","availability math"],
-analogy:{icon:"🗄️",t:"Choosing storage at home",p:"A filing cabinet (relational) for organised records, a shoebox of receipts (object storage) for bulk, a whiteboard (cache) for what you need right now. And a copy at a friend's house (DR) in case of fire."},
 blocks:[
 {widget:{t:"Availability calculator",sub:"Components in a chain multiply their availability; redundancy in parallel improves it.",
 html:`<div id="avRows" style="display:grid;gap:8px"></div><div class="out" id="avOut"></div>`,
@@ -138,7 +133,6 @@ qc:[{q:"Two components at 99.9% in series give roughly:",o:["99.9%","99.8%","99.
 {id:"docs",title:"Documenting architecture: C4, views and ADRs",short:"Documentation",blurb:"C4 model, arc42 views, architecture decision records.",
 lede:"Good documentation is short, current and aimed at its reader. C4 diagrams zoom from context to code, and Architecture Decision Records capture why choices were made.",
 tags:["C4 model","context diagram","container diagram","ADR","arc42","diagrams as code"],
-analogy:{icon:"🗺️",t:"Google Maps zoom levels",p:"Country, city, street, building. C4 diagrams zoom the same way: system context, containers, components, code. Each level answers different questions for different people."},
 blocks:[
 {fig:{t:"The C4 model zoom levels",sub:"An online banking system",steps:["Level 1 – System context: the system as one box, its users (customers, staff) and external systems (core banking, email). For everyone, including non-technical people.","Level 2 – Containers: the separately deployable/runnable things — web app, mobile app, API, database, message broker — and how they communicate.","Level 3 – Components: inside one container (the API): controllers, services, repositories and their responsibilities.","Level 4 – Code: classes or tables; usually generated or skipped.","Supplementary: deployment diagrams (which cloud resources run which containers) and dynamic diagrams for key flows."],
 svg:S=>{const L=[["1 · Context","users + external systems","node-acc","1"],["2 · Containers","apps · APIs · DBs","node-blue","2"],["3 · Components","inside one container","node-teal","3"],["4 · Code","classes (optional)","node-ghost","4"]];let o="";
@@ -155,7 +149,6 @@ qc:[{q:"Which C4 diagram suits an executive briefing?",o:["Code","Component","Sy
 {id:"tradeoffs",title:"Evaluating trade-offs and well-architected reviews",short:"Trade-offs",blurb:"Options analysis, ATAM-lite, well-architected pillars, risk.",
 lede:"Architects add most value by making trade-offs explicit. Compare options against weighted criteria, review designs against well-architected pillars, and log risks with mitigations.",
 tags:["options analysis","weighted scoring","ATAM","well-architected","risk register","technical debt"],
-analogy:{icon:"⚖️",t:"Choosing a house to rent",p:"You list what matters (commute, price, space), weight them, score each option, then sanity-check the winner. You'll still compromise, but you'll know exactly what you gave up."},
 blocks:[
 {fig:{t:"An options analysis",sub:"Document management for a law firm",steps:["List options: A) buy a SaaS product, B) build on cloud services, C) extend the existing on-prem system.","Agree criteria and weights with stakeholders: security & compliance 30%, time to value 25%, total cost 25%, flexibility 20%.","Score each option 1–5 per criterion with evidence (proofs of concept, vendor answers, estimates).","Weighted totals rank the options: SaaS 4.1, build 3.5, extend 2.4. Check sensitivity: does the winner change if weights shift slightly?","Recommend with risks and mitigations (vendor lock-in → data export clauses), and record the decision in an ADR."],
 svg:S=>{let o="";const opts=[["A · SaaS",[4,5,4,3],4.1,"node-teal"],["B · Build",[4,2,3,5],3.5,"node-blue"],["C · Extend",[3,3,2,1],2.4,"node-ghost"]];const cr=["Security 30%","Time 25%","Cost 25%","Flex 20%"];
@@ -173,7 +166,6 @@ qc:[{q:"Why test the sensitivity of a weighted scoring result?",o:["To change th
 {id:"migration",title:"Migration, modernisation and stakeholder communication",short:"Migration & comms",blurb:"7 Rs, strangler fig, roadmaps, presenting to executives.",
 lede:"Most architecture work changes something that already exists. Choose a migration strategy per application, modernise incrementally, and keep stakeholders informed with clear, outcome-focused communication.",
 tags:["7 Rs","strangler fig","wave planning","roadmap","executive summary"],
-analogy:{icon:"🌳",t:"The strangler fig tree",p:"A strangler fig grows around an old tree, gradually taking over until the old tree can be removed. New services grow around the legacy system the same way, one route at a time."},
 blocks:[
 {fig:{t:"Strangler fig modernisation",sub:"Replacing a legacy monolith route by route",steps:["Put a routing layer (API gateway or proxy) in front of the legacy system. Nothing changes for users.","Build the first new service (e.g. customer profile) and route only /profile to it.","Sync data between new and legacy where needed (CDC or events) during the transition.","Move more routes over in waves, measuring each one; the legacy system shrinks.","When nothing routes to the legacy system any more, decommission it. Each step was small and reversible."],
 svg:S=>S.svg(820,300,

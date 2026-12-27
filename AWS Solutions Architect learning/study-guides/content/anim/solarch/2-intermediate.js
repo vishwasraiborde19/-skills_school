@@ -216,7 +216,7 @@ o>d order 7 | b
 d: order 7 | t
 x: 7 still to send | g
 n: | t | | Both or neither. A database can guarantee that
-# The postman | A small program empties the outbox.
+# The relay | A small program empties the outbox.
 x>q 7 | t
 q>w | t
 x: 7 sent | t
@@ -543,7 +543,7 @@ b: 4: small now | t
 l: a new one: supplier | g
 n: | t | | A risk list that nobody opens is a diary
 `),
-anim("Doors that open both ways","How much time does a decision need?",`
+anim("=One-way and two-way door decisions","How much time does a decision need?",`
 box a 0,0.2,3 Colour of the page | | x
 box b 4.4,0.2,3 Program language | | x
 box c 8.9,0.2,3 Customer data model | | x

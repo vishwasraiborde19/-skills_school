@@ -1,7 +1,6 @@
 mod("redispersist","rin",{id:"redisrepl",title:"Replication and Sentinel inside",short:"Replication internals",blurb:"Offsets, the backlog, full and partial sync, and how three watchers choose a new master.",
 lede:"A replica is a second Redis that gets every change. If the line is interrupted for a moment, it shouldn't have to copy 20 GB again. Here you see how that's avoided, how <b>Sentinel</b> notices a failure, and which writes can still be lost.",
 tags:["PSYNC","replication ID","offset","backlog","full resync","Sentinel","quorum","WAIT","min-replicas"],
-analogy:{icon:"📜",t:"The serial novel",p:"You read a serial novel in the newspaper. If you miss <b>two episodes</b>, you ask the neighbour, who keeps the last ones (<b>backlog</b>). If you've been away <b>for a year</b>, that's no use: you have to buy the whole book (<b>full sync</b>). To ask, you need two things: <b>which novel</b> (replication ID) and <b>the last page you read</b> (offset)."},
 remember:["Each replica knows a pair: replication ID and offset. With that, it can carry on where it left off.","The backlog has only 1 MB by default. Far too small for a busy server.","Copying is asynchronous: OK to the client comes before the copy is there."],
 traps:["Leaving repl-backlog-size at 1 MB. Each short interruption then causes a full sync, which causes the next interruption.","Two Sentinels. If one is missing, there's no majority, and nobody switches over."],
 qc:[{q:"The master writes 2 MB/s. A replica is cut off for 30 seconds. How large must the backlog be?",o:["1 MB","At least 60 MB","2 MB","It doesn't matter"],a:1,e:"30 s × 2 MB/s = 60 MB. Better to plan for minutes: 256 MB."},{q:"The client got OK. The master crashes immediately. Is the write certainly on the replica?",o:["Yes","No, copying is asynchronous","Yes, if AOF is on","Yes, with Sentinel"],a:1,e:"WAIT 1 100 waits for a confirmation. That makes a loss less likely, but it's no guarantee."}]},`
@@ -81,7 +80,7 @@ c>s2 who's master? | b
 s2>c replica 1 | t
 n: | t | | The old master comes back later as a replica. What only it had is lost
 `),
-anim("Both think they're the master","Split brain, and how to limit it",`
+anim("=Split brain, and how to limit it","Split brain, and how to limit it",`
 box a 0,0.2,2.6 Program A | | b
 box m 3.6,0.2,3.4 Old master | cut off | g
 box z 7.8,0.2,4 Lost later | | x
@@ -154,17 +153,16 @@ ask("rop","Why three Sentinels, on three machines?",["For speed","Because a majo
 mod("redisrepl","rin",{id:"rediscluster",title:"Cluster inside: gossip, election, moving slots",short:"Cluster internals",blurb:"How nodes find out about each other, what happens second by second in a failure, and how slots move.",
 lede:"A Redis Cluster has no head office. Each node knows the whole map, and they tell each other the latest news, <b>like neighbours over the fence</b>. You see a real failure from a test cluster here, with the times from the log.",
 tags:["gossip","cluster bus","PFAIL","FAIL","epoch","election","MOVED","ASK","slot migration","hash tag"],
-analogy:{icon:"🏘️",t:"News in the village",p:"\"I haven't seen Mr Marino for days.\" – \"Neither have I!\" – \"Nor I.\" If <b>most of the neighbours</b> say it, it's taken for certain, and the word goes round the village. Then his <b>deputy</b> comes forward: \"I'll take over. Do you agree?\" And each neighbour has <b>one vote</b>."},
 remember:["16,384 slots, spread over the masters. CRC16 of the name, modulo 16,384.","Failure: suspected (PFAIL), confirmed by the majority of the masters (FAIL), then the replica is elected.","At least 3 masters with one replica each, or a failure can't be decided."],
 traps:["Several keys in one command, without a hash tag. That gives CROSSSLOT.","Everything under one hash tag. Then everything's on one node, and the cluster is useless."],
 qc:[{q:"3 masters, each with 1 replica. Master 1 and its replica both fail. What happens by default?",o:["The other two take over the slots","The whole cluster refuses commands, because slots are missing","Only a warning","The data is fetched from the disk"],a:1,e:"cluster-require-full-coverage yes. With no, the other slots go on working."},{q:"A client gets MOVED 10778 10.0.0.2:7002. What should it do?",o:["Report an error to the user","Ask at the new address, and correct its map for the future","Wait 10 seconds","Delete the key"],a:1,e:"With ASK, it would only ask there once, without changing the map."}]},`
-Slot: One of 16,384 drawers. Each key belongs to exactly one.
+Slot: One of 16,384 slots. Each key belongs to exactly one.
 Cluster bus: The second connection between the nodes, on port + 10,000.
 Gossip: Passing on news to a few others in each message.
 PFAIL: "I can't reach it any more", so only a suspicion.
 FAIL: The majority of the masters agrees.
 Epoch: The number of the election. The higher one is right.
-MOVED: "This drawer is now permanently with …"
+MOVED: "This slot is now permanently with …"
 ASK: "It's just being moved. Ask there, only this once."`,
 {h:"Watch it happen"},
 anim("A real failure, second by second","From the log of a test cluster",`
@@ -203,13 +201,13 @@ b: 5461–10922 | t
 c: 10923–16383 | t
 n: | t | | With the default of 15 s, about 16 to 30 seconds. Less than 5 s causes false alarms
 `),
-anim("Which drawer?","Slots, MOVED and hash tags",`
+anim("Which slot?","Slots, MOVED and hash tags",`
 box c 0,1.4,2.6 Client | user:1 | b
 box a 4.6,0.1,3 Node 1 | 0–5460 | x
 box b 4.6,1.4,3 Node 2 | 5461–10922 | x
 box d 4.6,2.7,3 Node 3 | 10923–16383 | x
 box m 8.6,1.4,3.2 Map of the client | empty | x
-note n 0,4,11.8 No porter in front, the client has to know for itself | | x
+note n 0,4,11.8 No proxy in front, the client has to know for itself | | x
 # Just ask somebody | CRC16("user:1") modulo 16,384 = 10,778. Node 1 doesn't have that.
 c>a GET user:1 | b
 a: 10778: not me | g
@@ -230,7 +228,7 @@ $ redis-cli -p 7001 CLUSTER KEYSLOT '{u}a'
 $ redis-cli -p 7001 CLUSTER KEYSLOT '{u}b'
 n: | g | | Good for {cart:77}:items and {cart:77}:total. Bad for {shop}:everything
 `),
-anim("A drawer moves house","Moving slots: the old way and the new way",`
+anim("A slot moves house","Moving slots: the old way and the new way",`
 box c 0,1.3,2.4 Client | | b
 box a 4,0.1,3.6 Node 1 | slot 7: k1 k2 k3 | t
 box b 4,2.5,3.6 Node 4 | new, empty | x
@@ -288,7 +286,6 @@ ask("rop","Your cluster is started in new servers with Redis 8.12, and stops at 
 mod("redisdeep","rop",{id:"redisconf",title:"Configuration: redis.conf from top to bottom",short:"Configuration",blurb:"Which lines matter, what's dangerous, how to size the machine, and three ready-made profiles.",
 lede:"redis.conf has more than 2,000 lines, most of them comments. You need about <b>fifteen settings</b>. And you need to know what you want: <b>a cache</b> that may forget, or <b>a database</b> that mustn't. These two want opposite things.",
 tags:["redis.conf","CONFIG SET","CONFIG REWRITE","protected-mode","ACL","output buffer","sizing"],
-analogy:{icon:"🎛️",t:"Two kinds of shelf",p:"One shelf is for <b>the newspapers</b>: when it's full, the oldest go into the paper bin. The other is for <b>contracts</b>: when it's full, an alarm must go off, and nothing may be thrown away. Never put contracts on the newspaper shelf."},
 remember:["First decide: cache or database? Then maxmemory, policy and persistence follow by themselves.","CONFIG SET works at once, CONFIG REWRITE makes it last.","Never without a password on an open network. Redis was built for trusted ones."],
 traps:["maxmemory equal to the limit of the container. Buffers and the fork come on top, and Kubernetes kills it.","Turning off protected-mode because \"it doesn't connect\"."],
 qc:[{q:"A container has a limit of 4 GB. What's a good maxmemory with snapshots switched on?",o:["4gb","About 2.5gb","0","8gb"],a:1,e:"Leave room for the fork, buffers and fragmentation."},{q:"You've changed maxmemory with CONFIG SET. After a restart, the old value is back. What was missing?",o:["BGSAVE","CONFIG REWRITE","FLUSHALL","A new password"],a:1,e:"It writes the current values into redis.conf. In a container, better change the file or the start command."}]},`
@@ -430,7 +427,6 @@ ask("rop","What does +@all -@dangerous mean in an ACL?",["All users except dange
 mod("redisconf","rop",{id:"redisops",title:"Running Redis: find what's slow, heavy or hot",short:"Operations",blurb:"Hunting for delays, big and hot keys, reading INFO, and upgrading without a break.",
 lede:"\"Redis is slow\" is almost never true. Usually it's <b>one command</b>, <b>one key</b>, or <b>the network</b>. With five tools that are already built in, you find out which, usually in a few minutes.",
 tags:["SLOWLOG","LATENCY DOCTOR","big key","hot key","INFO","MONITOR","rolling upgrade"],
-analogy:{icon:"🚦",t:"The traffic jam",p:"The road is wide enough, but one <b>lorry</b> (big key) needs a minute to cross the crossing, and everybody waits. Or everybody wants to go to <b>the same shop</b> (hot key). A wider road helps with neither. You have to unload the lorry into small cars, or open a second shop."},
 remember:["SLOWLOG shows the commands, LATENCY shows the pauses, --bigkeys shows the lorries.","A big key: split it up. A hot key: cache it in the program, or keep several copies.","Look at the 99th percentile. The average hides everything."],
 traps:["MONITOR on a busy server. It can halve the speed.","DEL on a hash with 10 million fields. Use UNLINK."],
 qc:[{q:"SLOWLOG is empty, but the program sometimes measures 50 ms. Where do you look?",o:["At Redis commands","At the network, the pool in the program, and pauses such as fork (LATENCY)","At the disk","At the TTL"],a:1,e:"The slow log only counts the time for executing, not waiting and transferring."},{q:"One key gets 200,000 reads a second, and one node of the cluster is at its limit. What helps?",o:["More nodes","Copies under several names, or a small cache in the program (client-side caching)","A longer TTL","A larger maxmemory"],a:1,e:"One key is always on one node. A new node doesn't change that."}]},`

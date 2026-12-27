@@ -9,12 +9,16 @@ const files=fs.readdirSync(path.join(dir,"content")).filter(f=>f.endsWith(".js")
 const attr=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const FIXFACTS=";(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);";
 const loadSrc=f=>{let s=fs.readFileSync(path.join(dir,"content",f),"utf8");const d=path.join(dir,"content","deep",f);if(fs.existsSync(d))s+="\n;"+fs.readFileSync(d,"utf8");const z=path.join(dir,"content","basics",f);if(fs.existsSync(z))s+="\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8")+"\n;(B=>{"+fs.readFileSync(z,"utf8")+"\n})(window.__B);";const x=path.join(dir,"content","expert",f);if(fs.existsSync(x))s+=(fs.existsSync(z)?"":"\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8"))+"\n;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;\n"+fs.readFileSync(x,"utf8")+"\n})(window.__B);";const y=path.join(dir,"content","anim",f.replace(/\.js$/,""));if(fs.existsSync(y))s+="\n;"+["_objects.js","_lib.js"].map(q=>fs.readFileSync(path.join(dir,"content","anim",q),"utf8")).join("\n")+"\n;(A=>{const{anim,into,levels,index}=A,{fig,sq,words,table,code,cards,add,ask,mod,terms}=window.__B;\n"+fs.readdirSync(y).sort().map(n=>fs.readFileSync(path.join(y,n),"utf8")).join("\n")+"\n})(window.__A);";const pz=PZ.render(f.replace(/\.js$/,""));if(pz.n||pz.bad.length)s+="\n;(G=>{const P="+JSON.stringify(pz.m).replace(/</g,"\\u003c")+",W=window.__W=window.__W||[];"+pz.bad.map(b=>"W.push("+JSON.stringify(b)+");").join("")+"for(const k in P){const m=G.modules.find(x=>x.id===k);if(m)m.blocks.push({html:P[k]});else W.push('practice: no module '+k);}})(window.GUIDE);";return s+"\n"+FIXFACTS;};
+// the production case that opens every chapter: content/prod/<guide>.txt, one line each: module | title | text
+const prodCases=id=>{const p=path.join(dir,"content","prod",id+".txt"),o={};if(fs.existsSync(p))fs.readFileSync(p,"utf8").split(/\r?\n/).filter(Boolean).forEach(l=>{const c=l.split(" | ");o[c[0]]={icon:"⚙",t:c[1],p:c.slice(2).join(" | ")};});return o;};
+const withCases=src=>{const id=(src.match(/\bid:\s*"([\w-]+)-guide"/)||[])[1],c=prodCases(id);return src+"\n;(c=>window.GUIDE.modules.forEach(m=>{if(c[m.id])m.analogy=c[m.id];}))("+JSON.stringify(c)+");";};
 let total=0;
 for(const f of files){
-  const src=loadSrc(f);
+  const src=withCases(loadSrc(f));
   const window={};new Function("window",src)(window);const G=window.GUIDE;let issues=0;
   const warn=m=>{issues++;console.log(`  [${G.id}] ${m}`);};
   // checks
+{const c=prodCases(G.id.replace(/-guide$/,"")),have=new Set(G.modules.map(m=>m.id));G.modules.slice(1).forEach(m=>{if(!c[m.id])warn("no production case for "+m.id);});Object.keys(c).forEach(k=>{if(!have.has(k))warn("production case for unknown module "+k);if(!c[k].p)warn("production case without text "+k);});}
   const ids=new Set();
   G.modules.forEach((m,i)=>{
     if(ids.has(m.id))warn("dup module id "+m.id);ids.add(m.id);
@@ -50,6 +54,19 @@ for(const f of files){
     let a=fs.readFileSync(awsSrc,"utf8");
     a=a.replace('<div class="top-right">','<div class="top-right">\n      <a class="chip-btn home-link" href="index.html" title="Back to the study library">\u2190 All guides</a>');
     a=a.replace("</style>","a.chip-btn{color:var(--ink);text-decoration:none;min-height:32px}@media(max-width:640px){.home-link{font-size:0;padding:5px 10px}.home-link::before{content:\"\u2190 Guides\";font-size:.82rem}}\n</style>");
+    const awsCases=prodCases("aws"),seen=new Set();
+    a=a.split('<section class="module" id="m-').map((p,i)=>{
+      if(!i)return p;
+      const id=p.slice(0,p.indexOf('"')),c=awsCases[id];seen.add(id);
+      if(!c){console.log("  [aws] no production case for "+id);total++;return p;}
+      const box=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${c.icon}</div><div><b class="prod">In production</b><h3>${c.t}</h3><p>${c.p}</p></div></div>`;
+      const at=p.search(/<div class="analogy">/);
+      if(at<0)return id==="overview"?p:(console.log("  [aws] no place for the production case in "+id),total++,p);
+      const end=p.slice(at).match(/<\/p>\s*<\/div>\s*<\/div>/);
+      return p.slice(0,at)+box+p.slice(at+end.index+end[0].length);
+    }).join('<section class="module" id="m-');
+    Object.keys(awsCases).forEach(k=>{if(!seen.has(k)){console.log("  [aws] production case for unknown module "+k);total++;}});
+    a=a.replace(".analogy p{max-width:68ch}",".analogy p{max-width:76ch}.analogy .prod{display:block;font-size:.8rem;color:var(--accent);margin-bottom:2px}");
     if(!a.includes("home-link")){console.log("  [aws] could not add back link");total++;}
     fs.writeFileSync(path.join(dir,"aws-saa-guide.html"),a);
     const bank=(a.split("const BANK=[")[1]||"").split("\n];")[0];

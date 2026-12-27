@@ -191,7 +191,7 @@ $ docker compose down
 n: removed | x
 t: | g | | dbdata is still there
 `),
-anim("Change one thing: what is restarted?","up again and again, without fear",`
+anim("=docker compose up is repeatable","up again and again, without fear",`
 box f 0,1.6,2.4 compose.yaml | wish | a
 box k 3.4,1.6,2.4 Compose | compares | v
 pod d 7,0.2,2.4 db | unchanged | t
@@ -270,7 +270,6 @@ n: | x | | You write the rules under develop: watch:
 mod("compose","image",{id:"registry",title:"Registries: how images travel",short:"Registries",blurb:"Push only what's missing, tags that move, one name for two processors, pull limits.",
 lede:"A registry is the warehouse between your computer and the server. It looks boring until a tag suddenly means something else, an ARM server refuses your image, or a build stops because you've downloaded too much. Then it helps to know what really travels.",
 tags:["registry","tag","digest","multi-arch","rate limit","pull-through cache"],
-analogy:{icon:"🏬",t:"A warehouse with removable labels",p:"Every box has a <b>number burned into it</b> (digest) that comes from its content. On top is a <b>sticky label</b> (tag) such as \"1.4\" or \"latest\". Anyone with access can move the label to another box. The number never changes."},
 remember:["Only missing layers travel, in both directions.","A tag is a sticky label. A digest is the fingerprint of the content.","A multi-platform image is a list: one entry per processor."],
 traps:["<code>latest</code> isn't \"the newest\". It's just the name Docker uses if you give none.","Deleting a tag usually doesn't delete the data. Registries need a clean-up rule (lifecycle policy)."],
 qc:[{q:"You push a new version after a small code change. The image is 180 MB. How much is sent?",o:["180 MB","Only the changed layers, often less than 1 MB","Nothing","Twice 180 MB"],a:1,e:"The registry already has the other layers, recognised by their digest."},{q:"What does a multi-platform tag such as <code>nginx:1.27</code> point to?",o:["A single image for all processors","A list with one image for each platform","The source code","A Dockerfile"],a:1,e:"The client picks the entry for its own processor."}]},`
@@ -446,7 +445,6 @@ ask("images","Two servers run <code>shop:1.4</code>, but behave differently. Wha
 mod("registry","run",{id:"limits",title:"Limits: memory, processor and disk",short:"Limits",blurb:"What happens at 100%: killed, slowed down, or the disk is full.",
 lede:"Without limits, one container may eat up the whole computer. With limits, it's the container that has the problem, not its neighbours. Memory, processor and disk react very differently when they're used up.",
 tags:["--memory","--cpus","OOM","throttling","prune"],
-analogy:{icon:"🏠",t:"A shared flat",p:"<b>Memory</b> is the fridge: when it's full, something has to go. <b>The processor</b> is the shower: if it's busy, you wait. <b>The disk</b> is the cellar: nobody looks, until one day nothing fits in any more."},
 remember:["Too much memory: the process is killed (137). Too much CPU: it's only slowed down.","Set a memory limit for every container in production.","Logs, old images and build cache fill the disk unnoticed."],
 traps:["<code>docker system prune -a --volumes</code> also deletes unused volumes that have no name, and every image no container uses.","Inside a container, <code>free</code> shows the memory of the whole computer, not your limit."],
 qc:[{q:"A container with <code>--cpus=0.5</code> has a lot to do. What happens?",o:["It's killed","It's slowed down, but continues","It gets more anyway","It's restarted"],a:1,e:"CPU can be rationed. Only memory leads to a kill."},{q:"You set <code>--memory=512m</code> and nothing for swap. How much swap may the container use?",o:["None","Another 512 MB, if the host has swap","Unlimited","1 MB"],a:1,e:"Without --memory-swap, it's the same amount again. With the same value for both, there's no swap."}]},`
@@ -599,7 +597,6 @@ ask("run","An app with <code>--cpus=0.5</code> often answers slowly, although th
 mod("limits","run",{id:"debug",title:"Debugging: from \"it doesn't work\" to the cause",short:"Debugging",blurb:"Exit codes, logs, connection refused, and containers without a shell.",
 lede:"Nearly every container problem belongs to one of four families: it doesn't start, it stops, it can't be reached, or it's slow. With a fixed order of questions, you'll find the cause in minutes instead of guessing for hours.",
 tags:["docker logs","exit code","connection refused","docker debug","netshoot"],
-analogy:{icon:"🩺",t:"Like at the doctor's",p:"First the simple questions: is the patient <b>awake</b> (ps)? What does it <b>say</b> (logs)? What did the <b>last doctor write</b> (inspect)? Only then do you <b>look inside</b> (exec)."},
 remember:["Order: ps -a, logs, inspect, exec.","\"Refused\": somebody's there, but the door is closed. \"Timeout\": nobody answers at all.","No shell in the image? Bring your tools along in a second container."],
 traps:["Repairing inside the running container: at the next start, it's all gone. Repair the image.","An app that listens on 127.0.0.1 can't be reached from outside its container, even with -p."],
 qc:[{q:"A container ends immediately with code 127. What do you check?",o:["The memory","Whether the command in CMD or ENTRYPOINT exists","The network","The volume"],a:1,e:"127 means: command not found. 126 means: found, but not executable."},{q:"You get \"connection refused\" from a published port, and the container is running. What's the most common cause?",o:["The app listens only on 127.0.0.1 inside the container","The internet is down","The image is old","Too many layers"],a:0,e:"It must listen on 0.0.0.0, that is, on all its network cards."}]},`

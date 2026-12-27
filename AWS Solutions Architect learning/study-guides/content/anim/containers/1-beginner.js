@@ -88,7 +88,7 @@ disk? wa 7,0.2,2.4 own layer | empty | x
 disk? wb 7,1.4,2.4 own layer | empty | x
 disk? wc 7,2.6,2.4 own layer | empty | x
 note n 0,3.8,9.4 Disk: 180 MB for the image | | x
-# One image | Think of a cake tin. It gives the shape, and stays clean itself.
+# One image | It is read-only. Every container started from it reads the same layers.
 !i
 # Three containers from it | All three use the same files of the image. Starting them takes almost no extra space.
 $ docker run -d --name web-1 web
@@ -115,7 +115,7 @@ n: | g | | notes.txt is gone for good
 `));
 
 into("why",
-anim("The race: virtual machine against container","Both want to start the same small app",`
+anim("=Start time: virtual machine against container","Both want to start the same small app",`
 box o1 0,0.3,1.8 Start | 0 s | x
 box v1 2.4,0.3,2.2 Reserve memory | 2 GB | x
 box v2 5.1,0.3,2.2 Boot a kernel | its own | x

@@ -2,7 +2,6 @@
 mod("redis","rin",{id:"redisarch",title:"Architecture: the event loop and the wire protocol",short:"Architecture",blurb:"One thread, thousands of connections, a protocol you can type by hand, and why pipelining is ten times faster.",
 lede:"Redis executes your commands with <b>one single thread</b>, and still manages 100,000 a second and more. The secret: it never waits. Here you see what it does in one round, what goes over the line byte by byte, and where the time is really lost.",
 tags:["event loop","epoll","RESP","pipelining","io-threads","serverCron","output buffer"],
-analogy:{icon:"👩‍🍳",t:"The cook at the counter",p:"A cook serves 1,000 guests alone. They never stand beside a guest who's still thinking. They look: <b>who has an order ready?</b> Takes all of them, cooks one after the other, and puts the plates on the counter. The walk to the table (<b>the network</b>) takes much longer than the cooking. So order <b>ten dishes at once</b>."},
 remember:["One thread executes. Everything in memory, never waiting for a disk or a client.","The network is the slow part: 0.2 ms there and back, 0.001 ms for the command itself.","Pipelining: many commands in one go. The easiest way to be ten times faster."],
 traps:["Sending 1,000 GETs one after the other in a loop. Take MGET or a pipeline.","Turning on io-threads and hoping that slow commands become faster. They only help with the network."],
 qc:[{q:"One client sends KEYS * on 10 million keys. What do the others notice?",o:["Nothing","They all wait until it has finished","Only reading is slow","They're moved to another thread"],a:1,e:"There's only one thread for commands. SCAN does it in small bites."},{q:"200 commands, one at a time, with 0.5 ms network time each. How long does it take, and how long with a pipeline?",o:["100 ms and about 1 ms","1 ms and 1 ms","100 ms and 100 ms","10 s and 1 s"],a:0,e:"200 × 0.5 = 100 ms of pure waiting. In the pipeline, you only wait once."}]},`
@@ -137,11 +136,10 @@ ask("rop","INFO shows one CPU core at 100%, mostly for network reading and writi
 mod("redisarch","rin",{id:"redismem",title:"What's in the memory: tables, packed lists and trees",short:"Data structures",blurb:"How a key is found, how a table grows without a break, and why one more element can cost eighteen times the memory.",
 lede:"For you, a set is a set. For Redis, there are <b>three quite different ways of storing it</b>, and it changes over silently. If you know when, you can put many times more into the same memory. All the sizes here are measured with Redis 8.12.",
 tags:["dict","rehash","listpack","intset","quicklist","btree","embstr","MEMORY USAGE"],
-analogy:{icon:"🧳",t:"The suitcase and the wardrobe",p:"Ten things fit into a <b>suitcase</b> (listpack): tightly packed, you just look through it. For a thousand things, you need a <b>wardrobe</b> with drawers and labels (hash table): you find everything at once, but the furniture itself takes up room. Redis buys the wardrobe as soon as the suitcase is full, and <b>never goes back</b> to the suitcase."},
 remember:["All the keys are in a hash table: finding one takes the same time with 100 or with 100 million.","Small collections are packed in one piece of memory. That saves a factor of 5 to 18.","The limits: hash 512 fields, set of numbers 512, sorted set 128, each value at most 64 bytes."],
 traps:["One long value of 65 bytes in a small hash. The whole hash is converted.","Millions of tiny keys with long names. The name is stored with each one."],
 qc:[{q:"A set with 512 numbers takes 1 KB. You add one more. Now it's 19 KB. Why?",o:["A leak","From 513 on, it's a real hash table instead of a packed list of numbers","The number was very large","Backups are included"],a:1,e:"set-max-intset-entries is 512. That's the measured value."},{q:"Redis has to double its table for 50 million keys. Does it stop for that?",o:["Yes, for several seconds","No: it moves a small piece with each command","Only at night","It refuses new keys"],a:1,e:"Incremental rehashing: for a while, there are two tables."}]},`
-Hash table: From the name, a number is calculated, and it says in which drawer to look.
+Hash table: From the name, a number is calculated, and it says in which bucket to look.
 Rehash: Moving to a table twice as large.
 Listpack: Many small values packed one after the other in one piece of memory.
 Intset: A sorted, packed list of whole numbers.
@@ -152,20 +150,20 @@ Pointer: An address in memory, 8 bytes. Many small objects need many of them.`,
 anim("The table grows while the shop is open","Incremental rehash",`
 box k 0,1.4,2.6 GET user:7 | | b
 box h 3.4,1.4,2.2 Hash | | v
-box a 6.6,0.2,5.2 Table 1: 4 drawers | 4 keys: full | g
-box? b 6.6,2.6,5.2 Table 2: 8 drawers | empty | x
-note n 0,4,11.8 Real tables have millions of drawers. Always a power of two | | x
-# Finding | The hash of the name gives a large number. The last bits are the drawer.
+box a 6.6,0.2,5.2 Table 1: 4 buckets | 4 keys: full | g
+box? b 6.6,2.6,5.2 Table 2: 8 buckets | empty | x
+note n 0,4,11.8 Real tables have millions of buckets. Always a power of two | | x
+# Finding | The hash of the name gives a large number. The last bits are the bucket.
 k>h user:7 | b
 h: …0110 | v
-h>a drawer 2 | v
-n: | v | | With 4 drawers, two bits count: 10, that's drawer 2
-# Full | As many keys as drawers: time for a table twice the size. But 50 million at once would take seconds!
+h>a bucket 2 | v
+n: | v | | With 4 buckets, two bits count: 10, that's bucket 2
+# Full | As many keys as buckets: time for a table twice the size. But 50 million at once would take seconds!
 +b
 n: | g | | So: put the new one beside it, and move bit by bit
-# Moving in small steps | With each command, one drawer moves. And ten times a second, 1 ms worth more.
-a: moving: drawer 0 | g
-a>b drawer 0 | t
+# Moving in small steps | With each command, one bucket moves. And ten times a second, 1 ms worth more.
+a: moving: bucket 0 | g
+a>b bucket 0 | t
 b: 1 key | t
 # In the meantime | It looks in both tables. New keys only go into the new one.
 h>a not here | g
@@ -187,7 +185,7 @@ box s 0,2.7,3.4 Set of numbers | 512 numbers | t
 box s2 4.4,2.7,3 intset | 1,052 bytes | t
 box s3 8.4,2.7,3.4 | | x
 note n 0,4,11.8 Everything's packed. Measured with MEMORY USAGE | | x
-# Sorted set: number 129 | The suitcase is full. A tree and a table are built.
+# Sorted set: number 129 | The listpack is full. A tree and a table are built.
 z: 129 entries | r
 z3: btree: 7,172 bytes | r
 n: | r | | 7.6 times as much, for one more entry
@@ -205,7 +203,7 @@ redis> ZADD z 129 m129
 ~ (integer) 1
 redis> OBJECT ENCODING z
 ~ "btree"
-# Why not always packed? | In the suitcase, you have to look through everything. With 128 things, that's quick. With a million, it isn't.
+# Why not always packed? | In a listpack, you have to look through everything. With 128 things, that's quick. With a million, it isn't.
 n: | t | | You can raise the limits: hash-max-listpack-entries. Saves memory, costs a bit of CPU
 `),
 anim("What does a key really cost?","A million sessions",`
@@ -237,7 +235,7 @@ redis> HEXPIRE s:4711 60 FIELDS 1 cart
 ~ 1) (integer) 1
 n: | t | | Short names help, too: s:4711 instead of session:4711 saves 6 bytes, a million times
 `),
-anim("Who's in 48,213th place?","Sorted sets: a table and a tree",`
+anim("=Sorted sets: skip list and hash table","Sorted sets: a table and a tree",`
 box q 0,1.4,2.6 ZRANK | ana? | b
 box d 3.6,0.2,3.2 Table | name to points | x
 box t 3.6,2.6,3.2 Tree, root | 100,000 below | x
@@ -296,7 +294,6 @@ ask("rop","mem_fragmentation_ratio is 1.9 with 10 GB of data. What does that mea
 mod("cachepat","rin",{id:"redisexp",title:"Forgetting: expiry and eviction inside",short:"Expiry & eviction",blurb:"When an expired key really goes, how LRU works without a list, and what the LFU counter counts.",
 lede:"A cache must be able to forget. Redis does it in two situations: <b>the time is up</b> (expiry), or <b>the memory is full</b> (eviction). Both are done with clever shortcuts, because looking at all keys would take far too long.",
 tags:["TTL","lazy expire","active expire","maxmemory","LRU","LFU","LRM","sampling","noeviction"],
-analogy:{icon:"🥛",t:"The fridge at work",p:"Nobody checks all the yoghurts every day. If you <b>reach for one</b> and it's out of date, you throw it away (lazy). Now and then, somebody picks out <b>20 at random</b> (active). And if the fridge is <b>full</b>, you look at five, and throw out the one that hasn't been touched for the longest time (eviction)."},
 remember:["Expired keys are never handed out, even if they're still in the memory.","Without maxmemory, Redis takes all the memory there is, until Linux kills it.","For a cache: allkeys-lru or allkeys-lfu. For data that must stay: noeviction, and an alarm."],
 traps:["maxmemory set, but the policy left at noeviction in a cache. When it's full, all writing fails.","A million keys that all expire at the same second. Add a random part to the TTL."],
 qc:[{q:"The policy is volatile-lru, and no key has a TTL. The memory is full. What happens on SET?",o:["The oldest key is deleted","An error (OOM), as there's nothing that may be evicted","Redis restarts","The key goes to the disk"],a:1,e:"volatile-… only looks at keys with an expiry date."},{q:"DBSIZE says 1,000,000, although half of them have expired. How can that be?",o:["A bug","They're no longer visible, but not all of them have been cleared away yet","DBSIZE counts twice","The clock is wrong"],a:1,e:"They go when somebody asks for them, or when the regular check finds them."}]},`
@@ -437,7 +434,6 @@ ask("rop","A nightly job reads all keys once. In the morning, the favourites hav
 mod("redisprod","rin",{id:"redispersist",title:"Persistence inside: fork, copy-on-write, append-only file",short:"Persistence internals",blurb:"How a snapshot is made without stopping, why the memory grows during that, and what's in the AOF.",
 lede:"Everything's in memory, so everything's gone when the power fails. Unless you save it. Redis has two ways: a <b>photo</b> (RDB) and a <b>diary</b> (AOF). Both use a trick of Linux that you should know, because it's behind most nightly outages.",
 tags:["RDB","fork","copy-on-write","THP","AOF","fsync","manifest","rewrite"],
-analogy:{icon:"📸",t:"The photo of a busy kitchen",p:"You can't stop the kitchen for the photo. So you make a <b>second kitchen appear by magic</b>, frozen, that looks exactly the same (<b>fork</b>). A photographer goes through it at leisure. At first, both share all the shelves. Only when the cook <b>changes</b> a shelf is it really copied (<b>copy-on-write</b>)."},
 remember:["fork copies the directory of the memory, not the memory. What's changed during the saving is copied then.","AOF with everysec: at most about one second is lost.","Both together: AOF for safety, RDB as a compact backup to take away."],
 traps:["90% of the machine full of data. If a lot is changed during a snapshot, memory runs out and Linux kills Redis.","Leaving Transparent Huge Pages on. Then 2 MB are copied for each small change, instead of 4 KB."],
 qc:[{q:"Redis has 10 GB of data. During BGSAVE, a third of the memory pages change. How much extra memory is needed, roughly?",o:["None","About 3.3 GB","10 GB","20 GB"],a:1,e:"Only what's changed is copied. In the worst case, everything: twice as much."},{q:"appendfsync everysec, power cut. What's missing?",o:["Nothing","Up to about a second of writes","Everything since the last snapshot","The whole file"],a:1,e:"With always, at most the last command, but much slower."}]},`

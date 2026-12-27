@@ -1,6 +1,6 @@
 // ===== BEGINNER =====
 into("zero",
-anim("Hide it, compare it, prove it","Three tools, three jobs",`
+anim("=Encrypt, hash or sign?","Three tools, three jobs",`
 box a 0,0,3.4 Encrypt | | x
 box b 0,1.2,3.4 Hash | | x
 box c 0,2.4,3.4 Sign | | x
@@ -157,12 +157,12 @@ n: | t | | The app never sees the password. That's the whole point of it
 i>b 302: back, with proof | t
 b>a proof | t
 a: hello Ana | t
-n: | t | | The browser was the postman the whole time
-# Can you trust a postman? | Ana could change the slip on the way.
+n: | t | | The browser carried the session ID the whole time
+# Can you trust the browser? | Ana could change the cookie on the way.
 a: checks the seal | t
 n: | t | | So: signed (SAML), or only a pick-up number that the app then exchanges itself (OAuth, OpenID Connect)
 `),
-anim("In front and behind","Front channel and back channel",`
+anim("=Front channel and back channel","Front channel and back channel",`
 box b 0,0.2,2.8 Browser | | b
 box a 0,2.4,2.8 App's server | | b
 box i 8.8,1.2,3 Login server | | v
@@ -189,31 +189,36 @@ n: | t | | Like a sealed letter. The valuable things only ever go this way
 `));
 
 into("basics",
-anim("Two questions, two doors","Authentication and authorization",`
-box a 0,1.2,2.4 Ana | | b
-box e 3.6,1.2,2.8 1 Entrance | who are you? | v
-box t 8,0.2,3.8 2 Room 12 | may you go in? | x
-box s 8,2.2,3.8 2 Server room | may you go in? | x
-note n 0,3.7,11.8 Every morning, the same thing happens as on the internet. You just don't think about it | | x
-# Who are you? | Card and face at the entrance.
-a>e | b
-e: Ana, no doubt | t
-n: | v | | Authentication, often written "AuthN"
-# May you go in here? | The door to room 12 doesn't look at the face any more. It looks in a list.
+anim("401 or 403?","Authentication and authorization, at the Kubernetes API",`
+box a 0,1.2,2.4 Ana | kubectl | b
+box e 3.6,1.2,2.8 1 Authentication | who are you? | v
+box t 8,0.2,3.8 2 RBAC: list pods | in namespace shop | x
+box s 8,2.2,3.8 2 RBAC: read secrets | in namespace pay | x
+note n 0,3.7,11.8 Every request to the API server passes both questions, always in this order | | x
+# Who are you? | The API server checks the token: signature, issuer, audience, expiry.
+a>e OIDC token | b
+e: ana, group dev | t
+n: | v | | Authentication, often written "AuthN". The result is a user name and groups, no rights yet
+# May you list the pods? | RBAC looks for a RoleBinding that fits user or group.
+$ kubectl auth can-i list pods -n shop
+~ yes
 e>t | t
-t: Ana: yes | t
+t: dev: allowed | t
 n: | t | | Authorization, "AuthZ"
-# And here? | It's undoubtedly Ana. But she isn't allowed in there.
+# May you read the secrets of the payment team? | It's undoubtedly Ana. But no binding allows it.
+$ kubectl auth can-i get secrets -n pay
+~ no
 e>s | r
-s: Ana: no | r
-n: | r | | On the web, that's 403. "I know who you are. That's exactly why: no." 401 means: "I don't know who you are"
-# Two different faults | "I can't get in!" Which of the two doors?
-a: which door? | g
-n: | g | | The most important question for every login problem. It halves the search
-# Two different jobs | Who you are, one place knows for everybody. What you may do, each door knows itself.
-e: one for all | v
-t: own rules | t
-n: | t | | That's why one login server is enough for a hundred programs
+s: 403 Forbidden | r
+n: | r | | 403 means: I know who you are, and the answer's no. A new token won't help. A RoleBinding would
+# The token has run out | Now it fails one step earlier.
+e: token expired: 401 | r
+a>e | r
+n: | r | | 401 Unauthorized means: I don't know who you are. Nobody has looked at any rights yet. New login, not new rights
+# Cut the search in half | "I can't get in!" First ask for the number.
+e: 401: token, clock, issuer | v
+t: 403: roles, groups, scopes | g
+n: | g | | 401 goes to the people with the login server, 403 to the owner of the application. That saves half of the messages in the incident channel
 `),
 anim("What you know, have, are","Factors",`
 box w 0,0,3.6 Know | password, PIN | x
@@ -315,7 +320,6 @@ n: | r | | So: the best protection here, two machines, and an emergency way in. 
 mod("basics","found",{id:"authz",title:"Who may do what? Authorization from simple to expert",short:"Authorization",blurb:"Lists, roles, attributes and relationships, where to check, and how it still works with a million documents.",
 lede:"\"Who are you?\" has been solved well by now: you use a finished login server. <b>\"May you?\"</b> you nearly always have to build yourself, because only you know your rules. Here you see the four ways, when each one stops being enough, and where the check belongs.",
 tags:["ACL","RBAC","ABAC","ReBAC","policy engine","least privilege"],
-analogy:{icon:"🗝️",t:"Rules in a house",p:"A <b>list on each door</b> (ACL). A <b>key ring for each job</b> (roles). A rule such as <b>\"only during opening hours and in work clothes\"</b> (attributes). Or: <b>\"whoever's in the family of the tenant\"</b> (relationships). Every large house uses several of them at once."},
 remember:["Begin with roles. Add attributes or relationships when you notice that you're inventing a role for each exception.","The check belongs on the server, in one place, for each request.","In doubt, no. And say afterwards why."],
 traps:["Roles such as \"Sales-Portugal-May-readonly-Ben\". That's a role explosion.","Believing what's in the token for hours, although the rights have changed long since."],
 qc:[{q:"\"Doctors may read files of patients whom they are treating.\" Which model fits best?",o:["Only roles","A list on each file by hand","Relationship: doctor – treats – patient","None"],a:2,e:"The role doctor isn't enough, because it would allow all patients."},{q:"Where should the check \"may Ana cancel this order?\" be?",o:["In the browser","On the server, before cancelling","In the CSS","Only in the menu"],a:1,e:"The browser belongs to the user, and can be changed."}]},`
@@ -446,7 +450,7 @@ t: Ben out | g
 d: only then new content | g
 n: | g | | If a slow copy still knows the old state, Ben gets to see the new one. Good systems prevent that
 `),
-anim("Ask at the right door","Where is it checked?",`
+anim("=Where authorization is enforced","Where is it checked?",`
 box a 0,1.2,2 Browser | | b
 box g 2.9,1.2,2.2 Entrance | gateway | b
 box s 6,1.2,2.2 Orders | service | b

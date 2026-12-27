@@ -1,6 +1,6 @@
 // ===== INTERMEDIATE =====
 into("apis",
-anim("How does news get into the browser?","Four ways, the same message",`
+anim("=Polling, long polling, SSE and WebSocket","Four ways, the same message",`
 box b 0,1.2,2.8 Browser | | b
 box s 8.8,1.2,3 Server | | t
 box w 4,0.2,3.6 Connection | | x
@@ -40,7 +40,7 @@ n: | g | | Price: the server must remember who's connected to it
 # Which one? | Take the simplest one that's enough.
 n: | t | | Rarely new: polling. Only the server talks: SSE. Both talk: WebSocket
 `),
-anim("Page 5,000","Why page numbers get slow and wrong",`
+anim("=OFFSET or keyset pagination","Why page numbers get slow and wrong",`
 box u 0,0.4,2.6 App | page 1 | b
 disk d 8.6,0.4,3.2 posts | 2 million | v
 box r 4,0.4,3.2 Rows read | | x
@@ -349,7 +349,6 @@ n: | t | | Ask: between which things does the order have to be right? Take that 
 mod("messaging","fund",{id:"services",title:"Monolith or microservices: how do you divide a system?",short:"Monolith or services",blurb:"When splitting helps, when it hurts, and how a process runs over several services.",
 lede:"Splitting a program into many small services is <b>not a goal</b>, but a means. It helps when many teams get in each other's way. It costs a network between things that used to be a simple function call. Here you see both, and how an order works when three services are involved.",
 tags:["modular monolith","bounded context","saga","compensation","distributed monolith","strangler fig"],
-analogy:{icon:"🏬",t:"Department store or high street",p:"In a <b>department store</b> (monolith), everything is under one roof: one till, short distances, but one renovation closes everything. On a <b>high street</b> (services), every shop opens and renovates when it wants. But you pay in each one separately, and it rains between them."},
 remember:["Start with one program, with clear rooms inside (modular monolith).","Each service has its own database. Nobody reaches into somebody else's.","Over several services, there's no common transaction, but a saga with steps back."],
 traps:["Services that can only be rolled out together. You've got all the costs and none of the benefits.","Splitting by layers (website, logic, data) instead of by tasks (orders, stock, payment)."],
 qc:[{q:"What's the best reason for separate services?",o:["It's modern","Several teams want to work and release independently of each other","It's faster","It's cheaper"],a:1,e:"The main reason is organisation. Technically, calls over the network are slower and more error-prone."},{q:"Step 3 of a saga fails. What happens?",o:["A rollback of the database","Steps 2 and 1 are undone by counter-steps","Everything stays as it is","The saga begins again"],a:1,e:"Compensation: book the money back, release the stock. That's a new action, not a rollback."}]},`
@@ -650,7 +649,6 @@ n: | t | | That's why step-by-step releases are worth as much as a second server
 mod("reliability","rel",{id:"limiter",title:"Rate limiting: who may ask how often?",short:"Rate limiting",blurb:"Token bucket, windows, counting across many servers, and saying no politely.",
 lede:"One customer with a faulty script can bring down a service for everybody. A <b>rate limiter</b> is the doorman: so many per minute, then please wait. It's also one of the most popular interview questions, because it looks small and has interesting corners.",
 tags:["token bucket","sliding window","429","Retry-After","Redis","load shedding"],
-analogy:{icon:"🎟️",t:"Tokens for the carousel",p:"You get a <b>bucket with ten tokens</b>, and every second, somebody puts one in. Each ride costs one. If you've saved some up, you can ride several times in a row. If the bucket is empty, you wait. More than ten never fit in."},
 remember:["Token bucket: allows short bursts, limits the average.","Answer 429 and say when it's worth trying again (Retry-After).","Counting and checking must be one step, otherwise two slip through at the same time."],
 traps:["Fixed windows: at the edge, twice as many get through.","Limiting only by IP address. Behind one address there can be a whole university."],
 qc:[{q:"A limit of 100 per minute with fixed windows. How many can get through within a few seconds at the worst moment?",o:["100","200","60","Unlimited"],a:1,e:"100 at the end of one minute and 100 at the beginning of the next."},{q:"Your limiter runs on 10 servers, each counting for itself, limit 100. What's the real limit?",o:["100","Up to 1,000","10","0"],a:1,e:"That's why the counter is in a shared place, or each server gets only a part of the limit."}]},`
@@ -878,42 +876,42 @@ b>c v2 | r
 c: old! | r
 n: | g | | You can set it for each request. Likes: 1 and 1. Stock: 2 and 2
 `),
-anim("The cable is cut","CAP, with a cash machine",`
-zone e 0,0.2,5,3.2 City A | | b
-zone f 7,0.2,4.9,3.2 City B | | t
-box a 0.4,0.9,2.4 Cash machine | | b
-disk x 0.4,2.2,4.2 Account | 100 $ | v
-box b 9.2,0.9,2.4 Cash machine | | t
-disk y 7.4,2.2,4.1 Account | 100 $ | v
-note n 0,3.8,11.9 One account, kept in two cities | | x
-# Normally | Every withdrawal is passed on. Both know the same thing.
+anim("The network between two data centres fails","CAP: etcd refuses, Cassandra goes on",`
+zone e 0,0.2,5,3.2 Frankfurt: 2 of 3 replicas | | b
+zone f 7,0.2,4.9,3.2 Dublin: 1 of 3 replicas | | t
+box a 0.4,0.9,2.4 Service | | b
+disk x 0.4,2.2,4.2 stock of p-81 | 100 | v
+box b 9.2,0.9,2.4 Service | | t
+disk y 7.4,2.2,4.1 stock of p-81 | 100 | v
+note n 0,3.8,11.9 One value, kept in two regions. Both services must be able to change it | | x
+# Normally | A write is passed on. Both sides know the same thing.
 a>x - 20 | b
-x: 80 $ | t
+x: 80 | t
 x>y 80 | v
-y: 80 $ | t
-# An excavator | The line between the cities is cut. Both are still running.
+y: 80 | t
+# The link is down | Both sides are still running and still get requests.
 x/y
-n: | r | | That's a partition. You can't avoid it, only decide how to react
-# Way 1: rather no than wrong | City B refuses: "Please come back later." The balance stays right.
-b>y - 50 | t
-b: out of service | r
-y: 80 $, locked | g
-n: | v | | CP: consistency. For money, stock, bookings
-# Way 2: rather wrong than no | Both pay out. Happy customers, for now.
-a>x - 50 | b
-x: 30 $ | g
-b: pays out | t
-b>y - 60 | t
-y: 20 $ | g
-n: | g | | AP: availability. For likes, baskets, posts
-# The line is back | 30 here, 20 there. Truly, 80 - 50 - 60 = -30.
+n: | r | | That's a partition. You can't choose whether it happens, only how the system reacts
+# Way 1, CP: etcd, ZooKeeper, Spanner | Only the side with the majority may write. Dublin has 1 of 3 and refuses.
+b/y - 50
+b: errors | r
+y: 80, no writes | g
+n: | v | | Consistent, but not available in Dublin. Right for locks, leader election, payments and the last item in stock
+# Way 2, AP: Cassandra with LOCAL_ONE, DynamoDB global tables | Both sides accept writes.
+a>x sets 30 | b
+x: 30 | g
+b: works | t
+b>y sets 20 | t
+y: 20 | g
+n: | g | | Available, but the two sides now disagree. Right for baskets, likes, presence and sensor values
+# The link is back | 30 here, 20 there. The later timestamp wins, and the other write is lost without an error.
 x>y | v
-x: -30 $ | r
-y: -30 $ | r
-n: | r | | Somebody has to tidy up: merge, ask, or charge a fee
-# What banks really do | Without a line, up to 50 dollars are allowed. A limited risk instead of an angry customer.
-b: up to 50 $ offline | t
-n: | t | | Not a law of nature, but a business decision. And usually the line isn't cut: then it's about speed against accuracy
+x: 20 | r
+y: 20 | r
+n: | r | | "Last writer wins" sold 50 in Frankfurt that nobody has counted. Store movements (- 50, - 60) instead of totals, and they can be added up
+# Without a fault, too | Every write over the sea costs time: about 25 ms from Frankfurt to Dublin and back.
+b: choose per operation | t
+n: | t | | PACELC: during a partition, choose availability or consistency. Else, choose latency or consistency. Cassandra lets you choose for every query (LOCAL_QUORUM, EACH_QUORUM)
 `),
 anim("All or nobody, and the silent boss","Two-phase commit",`
 box c 4.6,0.1,2.8 Coordinator | | v

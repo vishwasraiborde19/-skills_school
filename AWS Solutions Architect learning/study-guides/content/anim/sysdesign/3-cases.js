@@ -1,6 +1,6 @@
 // ===== ADVANCED: CASE STUDIES =====
 into("url",
-anim("Long in, short out","Create a link and follow it",`
+anim("=A URL shortener: create and redirect","Create a link and follow it",`
 box u 0,1.2,2.2 Ana | | b
 box s 3.6,1.2,2.6 Service | | t
 box c 7.6,0.1,2 Cache | | g
@@ -301,7 +301,6 @@ n: | g | | Agree beforehand: how much may be missing (RPO), how long may it take
 mod("morecases","data",{id:"contention",title:"Case study: the last seat (tickets, stock, bookings)",short:"The last seat",blurb:"Many people want the same thing at the same moment: locks, reservations, waiting rooms.",
 lede:"Most systems are hard because there's <b>a lot</b> going on. This one is hard because everybody wants <b>the same thing</b>: the last seat in row 7. More servers don't help with that. You need a rule that says who was first, and nobody may be sold a seat that's already gone.",
 tags:["race condition","optimistic locking","SELECT FOR UPDATE","reservation","waiting room","fencing token"],
-analogy:{icon:"🪑",t:"Musical chairs",p:"The music stops, and ten people run to <b>one</b> chair. The chair can't be divided, and a second hall doesn't help. You need somebody who decides: you were first. In computers, that's a <b>lock</b>, a <b>condition when writing</b>, or a <b>queue</b> in front of the door."},
 remember:["Checking and changing must be one single step.","Optimistic: check when writing, good if there are few conflicts. Pessimistic: lock beforehand, good if there are many.","Reserve with an expiry time. Never hold a lock while somebody is typing in their credit card."],
 traps:["First SELECT, then UPDATE, without a condition. Two people get the same seat.","A distributed lock without a fencing token. After a pause, an old owner keeps on writing."],
 qc:[{q:"Two people buy the last ticket at the same moment. Which statement prevents that?",o:["SELECT free FROM seats","UPDATE seats SET owner = 7 WHERE id = 12 AND owner IS NULL","A faster database","A cache"],a:1,e:"The check is part of the change. One gets 1 row changed, the other 0."},{q:"100,000 people storm a concert with 5,000 tickets. What protects the system best?",o:["More app servers","A waiting room that lets in only as many as the system can manage","Longer time limits","A larger cache"],a:1,e:"The bottleneck is the same few rows. So let in fewer people at the same time."}]},`
@@ -313,7 +312,7 @@ Reservation: A seat belongs to you for ten minutes, then it's free again.
 Waiting room: A queue in front of the shop that lets people in gradually.
 Fencing token: A rising number for each lock, so that the store can refuse latecomers.`,
 {h:"Watch it happen"},
-anim("Sold twice","How two people get the same seat",`
+anim("=The race for the same seat","How two people get the same seat",`
 box a 0,0.2,2.4 Ana | | b
 box b 0,2.4,2.4 Ben | | t
 disk s 5,1.3,3 Seat 7A | free | v
@@ -392,7 +391,7 @@ b: has 2, wants 1 | r
 w: forever | r
 n: | r | | A deadlock. The cure: everybody locks in the same order
 `),
-anim("Ten minutes for you","Reserving, and letting go again",`
+anim("=Seat holds with an expiry","Reserving, and letting go again",`
 box a 0,0.2,2.6 Ana | chooses 7A | b
 disk s 4.6,0.2,3 Seat 7A | free | v
 box p 9.2,0.2,2.7 Payment | | x
@@ -433,7 +432,7 @@ b: has the seat | t
 p: 3 s too late | r
 n: | t | | Give a little extra time inside, or pay her back automatically. But think of it beforehand
 `),
-anim("The queue outside the door","A virtual waiting room",`
+anim("=A virtual waiting room","A virtual waiting room",`
 box u 0,1.2,2.6 400,000 people | 10:00 sharp | b
 box w 3.8,1.2,2.8 Waiting room | | x
 box s 7.8,1.2,2 Shop | 500 at once | t
@@ -521,7 +520,6 @@ ask("data","UPDATE … WHERE id = 7 AND version = 5 changes 0 rows. What does it
 mod("contention","scale",{id:"geo",title:"Case study: ride-hailing (who's near me?)",short:"Ride-hailing",blurb:"Finding things on a map, millions of moving dots, and one driver for one passenger.",
 lede:"You open the app and see six cars nearby. Behind it are three problems: how do you <b>search on a map</b> without looking at every car? How do you take in <b>hundreds of thousands of positions</b> per second? And how do you make sure that one driver doesn't get two passengers?",
 tags:["geohash","quadtree","GEOSEARCH","location updates","matching"],
-analogy:{icon:"🗺️",t:"The squares on a city map",p:"\"Where's Station Road?\" \"Square F7.\" Nobody looks through the whole map, only one square, and the ones next to it. <b>Geohash</b> does exactly that for the whole world: large squares with smaller ones inside, and each one has a short name."},
 remember:["Cut the map into squares and search only yours and the eight around it.","Positions are fleeting: keep them in memory, not in the main database.","The matching must be one step: a driver is either free or assigned."],
 traps:["Searching only your own square. The closest car may be ten metres away, just across the line.","Writing every position into a relational database."],
 qc:[{q:"Why do you also search the neighbouring squares?",o:["For safety","Because the nearest one may be just over the edge","For statistics","Because geohash is inexact"],a:1,e:"You might be standing at the very edge of your square."},{q:"500,000 drivers send their position every 4 seconds. How many writes a second is that?",o:["2 million","125,000","500,000","4,000"],a:1,e:"500,000 ÷ 4 = 125,000. Too many for one ordinary database, easy for a few memory servers."}]},`
@@ -565,7 +563,7 @@ f: searched | t
 h: 15 instead of 500,000 | t
 n: | t | | Coarse first, then fine. That's how every map search works
 `),
-anim("Half a million moving dots","Where do all the positions go?",`
+anim("=Storing 500,000 live positions","Where do all the positions go?",`
 box d 0,1.2,2.6 500,000 drivers | every 4 s | b
 box g 3.8,1.2,2.4 Entrance | 125,000/s | t
 disk p 7.6,0.1,4.2 Main database | trips, payments | v
@@ -644,7 +642,6 @@ ask("case","Where do you keep the current positions of all the drivers?",["In th
 mod("geo","data",{id:"video",title:"Case study: video and file storage",short:"Video and files",blurb:"Large files: uploading in pieces, converting, streaming, and keeping folders in step.",
 lede:"A video of 2 GB behaves differently from a message of 200 bytes. It doesn't go through your servers, it's cut into <b>pieces</b>, converted into many versions, and delivered from close by. The same idea, cutting into pieces, is also behind services that keep your folders the same on all devices.",
 tags:["presigned URL","multipart upload","transcoding","HLS / DASH","adaptive bitrate","chunking","deduplication"],
-analogy:{icon:"📦",t:"Moving house in boxes",p:"Nobody carries a whole flat down the stairs in one go. You pack <b>boxes</b> (pieces), several people carry at the same time, and if one is dropped, you only pack that one again. Every box has a label with its contents (the fingerprint), so you notice if one's missing, or if you already have the same one."},
 remember:["Large files go straight to the object storage, not through your servers.","Cut into pieces: continue after a break, work in parallel, save doubles.","The viewer's device chooses the quality, piece by piece."],
 traps:["Sending files through the application server. 100 uploads at once, and it stands still.","Converting while the user waits."],
 qc:[{q:"What's a presigned URL for?",o:["Encrypting","The browser may upload one particular file directly to the storage, for a short time","Making links shorter","Logging in"],a:1,e:"Your server only gives out the permission, the bytes go past it."},{q:"The connection gets slow in the middle of a film. What happens with adaptive streaming?",o:["It stops","The player fetches the next pieces in lower quality","The server restarts","The film starts again"],a:1,e:"Every piece exists in several qualities. The player decides anew for each one."}]},`
@@ -811,7 +808,6 @@ ask("case","In a synchronised folder, you change one line in a 1 GB file. What s
 mod("video","rel",{id:"pay",title:"Case study: payments",short:"Payments",blurb:"Never twice, never lost: idempotency, the ledger and the daily comparison.",
 lede:"With likes, nobody notices a mistake of one per cent. With money, one cent too much is an error. This case study shows how you build something that stays <b>right even when things crash</b>: no payment twice, none lost, and in the evening, you can prove it.",
 tags:["idempotency key","state machine","double-entry ledger","webhook","reconciliation"],
-analogy:{icon:"📒",t:"The bookkeeper's book",p:"A bookkeeper never rubs anything out. Each movement is written down <b>twice</b>: taken from here, given to there. If something was wrong, there's a new entry that corrects it. And every evening, the <b>total must be zero</b>. People have been doing this for 500 years, because it works."},
 remember:["Every attempt has a key. The same key = the same payment, no matter how often.","Money is never changed, only entered: two lines that add up to zero.","No answer doesn't mean no. Ask instead of assuming."],
 traps:["Amounts as floating-point numbers. 0.1 + 0.2 isn't exactly 0.3. Take whole cents.","Believing the browser that the payment went through, instead of the provider's message."],
 qc:[{q:"The answer from the payment provider doesn't arrive (timeout). What's true?",o:["The payment has failed","The payment went through","You don't know. Ask, or repeat with the same key","Cancel the order"],a:2,e:"The request or the answer may have been lost. Only the same key makes repeating safe."},{q:"What must the sum of all entries of a booking be?",o:["Positive","Zero","The amount","It doesn't matter"],a:1,e:"Taken from one account, given to another. If it isn't zero, something is wrong."}]},`

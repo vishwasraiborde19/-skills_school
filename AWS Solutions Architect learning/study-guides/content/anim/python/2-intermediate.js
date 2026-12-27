@@ -476,7 +476,7 @@ n: | b | | You can write your own for anything that has to be tidied up
 ~ closed
 n: | t | | For files, locks, database transactions, stopwatches. Always when there's a "before" and an "after"
 `),
-anim("Write without fear","Saving a file so that it's never half finished",`
+anim("=Atomic file writes","Saving a file so that it's never half finished",`
 box p 0,1.2,2.6 Program | | b
 disk a 5,0.2,3.4 settings.json | 200 lines | t
 disk? b 5,2.2,3.4 settings.tmp | | x
@@ -588,14 +588,14 @@ $ uv lock --upgrade
 l: new versions, reviewed | g
 n: | t | | Both files go into Git. Without uv: pip-tools or Poetry do something similar
 `),
-anim("What import does","Modules, search path and the main guard",`
+anim("=What import does","Modules, search path and the main guard",`
 box a 0,1.2,2.6 app.py | import tools | b
 box c 4,0.1,3 Already loaded? | sys.modules | x
 box p 4,1.4,3 Look for it | sys.path | x
 box m 4,2.7,3 Run the file once | | x
 box r 9,1.4,2.8 tools | | x
 note n 0,4.1,11.9 One word, three steps | | x
-# First look into the drawer | Has it been imported already? Then just take it.
+# First look into sys.modules | Has it been imported already? Then just take it.
 a>c | b
 c: no | x
 # Then search | In the folder of the program, in the standard library, in the packages.
@@ -789,7 +789,6 @@ n: | t | | Explain it to somebody aloud, or to a rubber duck. Surprisingly often
 mod("testing","func",{id:"solve",title:"Solving problems: how to get from the question to the code",short:"Solving problems",blurb:"Six patterns that solve most exercises and interview questions, with how to recognise them.",
 lede:"You know the language, but in front of an empty page, nothing comes to mind? That's normal. Most problems are <b>variations of a few patterns</b>. Here you see six of them in slow motion, and learn the signs by which you recognise them. They're also what's asked in programming interviews.",
 tags:["two pointers","sliding window","hash map","recursion","BFS","binary search","Big-O"],
-analogy:{icon:"🧩",t:"The jigsaw puzzle",p:"Nobody takes pieces at random. You first look for the <b>edge</b>, then sort by colour. That's a <b>method</b>, not talent. With programming, it's the same: first make a small example by hand, watch what you do, and then write down exactly that."},
 remember:["First by hand with a tiny example, then in words, and only then in code.","First any solution that works. Then ask: what am I doing twice?","Searching inside a loop? A dict or set nearly always helps."],
 traps:["Starting to type at once.","Forgetting the edges: empty, one element, all the same, negative."],
 qc:[{q:"You need the longest piece of a text without a repeated letter. Which pattern?",o:["Binary search","Sliding window","Recursion","Sorting"],a:1,e:"\"Longest connected piece with a condition\" is the sign for the window."},{q:"What's the sign for binary search?",o:["Lots of data","It's sorted, or the answer changes from no to yes once","Text","A tree"],a:1,e:"With each question, half falls away."}]},`
@@ -1052,7 +1051,6 @@ ask("func","A recursive function ends with RecursionError. What's the most likel
 mod("solve","tool",{id:"webapi",title:"Talking to services: HTTP, JSON and patience",short:"Calling web APIs",blurb:"Fetch data from the internet: status codes, pages, time limits, retries and keys.",
 lede:"Weather, payments, AI models, cloud: nearly every program today asks <b>other services</b>. That's four lines as long as everything goes well. This module is about the rest: the other side is slow, says no, sends the answer in pieces, or doesn't answer at all.",
 tags:["HTTP","JSON","status codes","timeout","retry","pagination","API key"],
-analogy:{icon:"☎️",t:"A phone call to the authorities",p:"You say what you want, and give your <b>file number</b> (the key). Sometimes it's engaged: you call <b>later</b>, not a hundred times a minute. Sometimes nobody answers: you <b>hang up</b> at some point. And if the list is long, they read it to you <b>page by page</b>."},
 remember:["Always set a time limit. Without one, your program may wait forever.","Only repeat what's worth repeating: 429, 500 to 504, and broken lines.","Keys come from the environment, never from the code."],
 traps:["Not checking the status code and treating an error page as data.","Repeating a payment without an idempotency key."],
 qc:[{q:"You get a 404. Does it make sense to try again?",o:["Yes, with a pause","No: that address doesn't exist, and won't in a second either","Yes, immediately","Only at night"],a:1,e:"4xx means: your request is wrong. The exception is 429 (too many)."},{q:"What happens with <code>requests.get(url)</code> without a timeout if the other side doesn't answer?",o:["An error after 30 s","It may wait forever","It repeats","It returns None"],a:1,e:"requests has no time limit of its own. httpx has 5 seconds by default."}]},`
@@ -1064,7 +1062,7 @@ Timeout: How long you're prepared to wait.
 Pagination: A long list comes in pages.
 Token: The key that says who you are.`,
 {h:"Watch it happen"},
-anim("There and back","A request, a real one on your own computer",`
+anim("=An HTTP request with the standard library","A request, a real one on your own computer",`
 box p 0,1.2,2.6 Your program | | b
 box s 8.8,1.2,3 Service | | t
 box q 3.6,0.2,4.2 Request | | x
@@ -1112,7 +1110,7 @@ $ r.json()["temp"]
 p: three lines | t
 n: | t | | Three lines, three habits: time limit, check, only then use it
 `),
-anim("Nobody answers","Time limit and trying again",`
+anim("=Timeouts and retries with backoff","Time limit and trying again",`
 box p 0,1.2,2.6 Your program | | b
 box s 9,1.2,2.8 Service | | t
 box t 0,2.8,11.9 Waiting time | | x | 0
@@ -1157,7 +1155,7 @@ n: | r | | Repeat with 429, 500, 502, 503, 504 and broken lines. Nothing else
 p: POST + Idempotency-Key | t
 n: | t | | Then send a number along, so that the other side recognises the repeat
 `),
-anim("10,000 results","Page by page",`
+anim("=Pagination","Page by page",`
 box p 0,1.2,2.6 Your program | 0 | b
 box s 8.8,1.2,3 Service | 250 orders | t
 box c 3.8,1.2,3.8 Bookmark | | x
@@ -1197,7 +1195,7 @@ b: 250 of 250 | t | 100
 ~ [1, 2, 3, 4, 5]
 n: | t | | And if you only need the first ten, no further pages are fetched
 `),
-anim("The key under the doormat","Where does the password go?",`
+anim("=Secrets in environment variables","Where does the password go?",`
 box c 0,1.2,2.8 app.py | | b
 box g 4.6,0.2,2.8 Git | | x
 box w 9,0.2,2.8 The whole world | | x

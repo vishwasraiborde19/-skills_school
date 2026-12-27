@@ -440,7 +440,7 @@ w: first this | t
 a: only if you must | g
 n: | t | | Each step up must show in the test cases that it's worth it
 `),
-anim("Stop, that costs money","A person in between",`
+anim("=Human approval before a costly action","A person in between",`
 box a 0,1.2,2.6 Agent | | v
 box g 4.2,1.2,3 Your barrier | | g
 box l 9,0.2,2.8 Look something up | | b
@@ -518,7 +518,7 @@ n: | r | | The descriptions land in the prompt! Only use servers you know, with 
 `));
 
 into("evals",
-anim("\"Feels better\"","From a feeling to a number",`
+anim("=From a feeling to an eval score","From a feeling to a number",`
 box o 0,0.2,3.4 Prompt A | | b
 box w 0,2.2,3.4 Prompt B | new | v
 box t 5,1.2,2.8 Test cases | | x

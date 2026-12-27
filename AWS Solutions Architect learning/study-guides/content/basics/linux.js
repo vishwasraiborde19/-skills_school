@@ -26,7 +26,6 @@ prog>log 5 writes | g
 zero("core",{title:"Start from zero: computer, terminal, command",blurb:"What a computer does, and how to talk to it with text.",
 lede:"You don't need any Linux experience. First you'll see what happens inside a computer, then what a terminal is, and finally how every command is built. After this page, <code>ls -l /home</code> will look like a normal sentence.",
 tags:["terminal","shell","command","option","path"],
-analogy:{icon:"👩‍🍳",t:"A restaurant kitchen",p:"The <b>disk</b> is the storeroom: big, but far away. <b>Memory</b> is the worktop: small, and quickly reached. The <b>processor</b> is the cook, who can only work with what's on the worktop. The <b>kernel</b> is the head chef: nobody goes into the storeroom without asking. And the <b>shell</b> is the waiter who takes your order."},
 remember:["A command is: program, options, what to work on.","Programs ask the kernel, and the kernel controls the hardware.","No message usually means success."],
 traps:["Copying commands from the internet that start with <code>sudo</code> or contain <code>rm -rf</code> without understanding them.","Forgetting that Linux sees File.txt and file.txt as two different files."],
 qc:[{q:"What does the shell do?",o:["It stores files","It reads your command and starts the right program","It cools the processor","It's another word for the kernel"],a:1,e:"The shell is a program itself. The usual one is called bash."},{q:"In <code>ls -l /var/log</code>, what is <code>-l</code>?",o:["The program","An option that changes how the program works","A file","An error"],a:1,e:"ls is the program, -l means long format, and /var/log is the folder."}]},`
@@ -187,7 +186,7 @@ Parent process: The process that started this one.
 Signal: A short message to a process, such as "please stop".
 Background: The program runs, and you can keep typing.
 Load: How many processes want the processor at the same time.`,
-fig("Program or process?","One recipe, three cakes",`
+fig("Program or process?","One file on disk, three running processes",`
 f 0,0 /usr/bin/python3 | a file on the disk | g
 p1 1,0 PID 2101 | Ana's script, 40 MB | b
 p2 2,0 PID 2102 | Ana's second script | b

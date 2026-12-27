@@ -136,7 +136,7 @@ sql> SELECT count(*) AS rows, count(DISTINCT id) AS customers, count(*) FILTER (
 ~     2 |         1 |       1
 n: | r | | The most frequent mistake with type 2: counting rows
 `),
-anim("Twelve kinds of customers","Dimensions that belong to everyone",`
+anim("=Conformed dimensions","Dimensions that belong to everyone",`
 box a 0,0.2,3 Sales | | b
 box b 0,1.3,3 Support | | b
 box c 0,2.4,3 Marketing | | b
@@ -205,8 +205,8 @@ n: | g | | What you've never stored can't be stolen from you, and doesn't have t
 `),
 anim("Once a night, or all the time?","Batch and streaming",`
 box s 0,1.2,2.4 Orders | | b
-box b 4.4,0.1,3.4 Lorry | at 2 in the morning | x
-box c 4.4,2.3,3.4 Conveyor belt | always | x
+box b 4.4,0.1,3.4 Nightly batch job | at 2 in the morning | x
+box c 4.4,2.3,3.4 Kafka + Flink | always | x
 box r 9.4,1.2,2.4 Data is | | x
 note n 0,3.8,11.8 How fresh do the numbers have to be? | | x
 # Batch | Once a night, everything from yesterday together.
@@ -223,7 +223,7 @@ n: | v | | It runs day and night. And at 3 in the morning, somebody must be able
 b: monthly report, training | t
 c: fraud, stock level | t
 n: | t | | If nobody acts at night, nobody needs it at night
-# In between | Every 5 or 15 minutes a small lorry. That's enough surprisingly often.
+# In between | Every 5 or 15 minutes a small batch. That's enough surprisingly often.
 b: every 15 min | t
 r: 15 min old | t
 n: | t | | The price of freshness: from a day to an hour, almost nothing. From a minute to a second, a lot
@@ -512,7 +512,6 @@ n: | v | | Put a 1 at each beginning, and add up as you go. Then every click has
 mod("advsql","sql",{id:"plans",title:"Making queries fast: reading plans and choosing indexes",short:"Fast queries",blurb:"Seq scan or index, the order of columns, why an index isn't used, and how the database chooses a join.",
 lede:"\"The query is slow.\" Many people then try things out: an index here, a DISTINCT there. Professionals look at the <b>plan</b> first. It's written there, line by line, what the database really did, and nearly always you can see the guilty line in one minute.",
 tags:["EXPLAIN","seq scan","index scan","composite index","join","statistics","sargable"],
-analogy:{icon:"🗺️",t:"The route planner",p:"You say where you want to go, and the satnav picks the way. It knows the roads (<b>indexes</b>) and guesses the traffic (<b>statistics</b>). If its traffic data is from last year, it sends you into the traffic jam. EXPLAIN shows you the route <b>before</b> you set off."},
 remember:["First EXPLAIN ANALYZE, then change something. And then EXPLAIN ANALYZE again.","Compare estimated rows with real ones. A factor of 100 apart: that's where the problem is.","A function around the column makes the index useless."],
 traps:["Building an index for each column. Every one slows down writing.","Testing with 100 rows. There, everything is fast."],
 qc:[{q:"The index is on (customer_id, day). Which query does it help the least?",o:["customer_id = 7","customer_id = 7 AND day > '2026-12-01'","day > '2026-12-01'","customer_id = 7 ORDER BY day"],a:2,e:"Without the first column, it's like looking for a first name in the phone book."},{q:"A query needs 90% of all rows. The database ignores the index. Is that a fault?",o:["Yes, always","No. Reading everything in one go is quicker than jumping back and forth 90% of the time","Yes, the index is broken","No, indexes are only for numbers"],a:1,e:"An index is worth it when few rows are wanted."}]},`
@@ -707,7 +706,7 @@ j: nested loop × 90,000 | r
 r: 90,000 looks | r
 n: | r | | rows=1 (estimated) and rows=90000 (real) in the plan? ANALYZE the table. That's the most frequent cause of "suddenly slow"
 `),
-anim("Slow since yesterday","A search from beginning to end",`
+anim("=Why is the query slow since yesterday?","A search from beginning to end",`
 box a 0,0.2,3.4 1 Which one? | | x
 box b 4.1,0.2,3.4 2 Look at the plan | | x
 box c 8.2,0.2,3.6 3 Biggest gap | | x
@@ -746,7 +745,6 @@ ask("sql","In the plan it says: estimated 5 rows, actual 2,000,000, Nested Loop.
 mod("pipelines","pipe",{id:"ingest",title:"Fetching data: APIs, files, databases, and what gets lost on the way",short:"Fetching data",blurb:"Page by page, only what's new, deleted rows, rate limits, files that come twice, and CDC.",
 lede:"The first step of each pipeline sounds the easiest: \"fetch the data\". And this is where most rows go missing <b>quietly</b>: the page that shifts while you're leafing through, the change that was stored one second too late, the deleted row that nobody tells you about.",
 tags:["pagination","cursor","high watermark","rate limit","backoff","soft delete","CDC","schema drift"],
-analogy:{icon:"📚",t:"Copying a library catalogue",p:"You copy a card catalogue while people are <b>adding and removing</b> cards. If you count \"from card 100 on\", everything shifts as soon as somebody pulls out card 5. If you remember the <b>last card you copied</b>, it doesn't matter. And what's been taken out, you only notice if somebody keeps a <b>list</b>."},
 remember:["Leaf through by the last key, not by page number.","Fetch a bit of overlap, and remove duplicates by key.","Count on both sides. Every day."],
 traps:["Only fetching rows by updated_at. Deleted rows never show up there.","Treating a 200 with an empty list as success without asking why it's empty."],
 qc:[{q:"A job fetches everything where updated_at > the last run. What's always missing?",o:["New rows","Deleted rows","Large rows","Nothing"],a:1,e:"A deleted row doesn't have an updated_at any more. Only a log (CDC), a deletion mark or a full comparison helps."},{q:"The API answers with 429. What does a good program do?",o:["Try again immediately","Wait as long as Retry-After says, otherwise longer and longer, with a bit of chance","Stop for ever","Use ten connections"],a:1,e:"429 means: too many requests."}]},`
@@ -1006,7 +1004,7 @@ n: | v | | Not all 90 at once. Otherwise the source falls over
 r: replaced | t
 n: | t | | Idempotent + logical date = you can sleep well
 `),
-anim("Waiting for the file","Clock or signal?",`
+anim("=Schedule or sensor?","Clock or signal?",`
 box f 0,1.2,2.8 Partner file | comes about 1:30 | b
 box j 4.8,1.2,2.8 Job | 2:00 | x
 box r 9.2,1.2,2.6 Report | | x
@@ -1034,7 +1032,7 @@ n: | v | | In Airflow it's called an asset (before version 3: dataset). Dagster 
 j: at least 1 row, or error | t
 n: | t | | One line of code. It would have prevented half of all the silent failures
 `),
-anim("Not on the conductor's desk","Where does the work happen?",`
+anim("=Airflow orchestrates, the warehouse calculates","Where does the work happen?",`
 box s 0,0.3,2.8 Scheduler | | v
 box w 0,2.1,2.8 Airflow worker | 4 GB | b
 disk d 5,1.2,3 Warehouse | 500 machines | t
@@ -1063,7 +1061,6 @@ n: | t | | In Airflow, these notes are called XCom, and are in its database. The
 mod("orchestration","orch",{id:"dbtdeep",title:"dbt in everyday life: incremental, tested, reviewed",short:"dbt in practice",blurb:"ref and layers, incremental models that forget nothing, data tests and unit tests, snapshots, and trying it out without breaking production.",
 lede:"dbt has changed the job: transformations are now <b>files in Git</b>, with tests, documentation and code review. The beginning is easy: a file with a SELECT. It becomes interesting when a table has 2 billion rows and may no longer be built from scratch every night.",
 tags:["ref","incremental","late data","data test","unit test","snapshot","CI","macro"],
-analogy:{icon:"📖",t:"A cookbook that cooks by itself",p:"Each recipe says which <b>other recipes</b> it needs: first the stock, then the sauce. The kitchen works out the order itself. On each recipe, it says how it should <b>taste</b> (test). And before a new recipe goes into the book, somebody else <b>tries it</b>."},
 remember:["Never write a table name yourself: ref() and source() know the order.","Incremental: always look a few days back, and use a unique key.","Every model at least: unique and not_null on its key."],
 traps:["Incremental from the very first day. First a simple table, and only when it's too slow, incremental.","Changing an incremental model without --full-refresh. The old rows still follow the old rule."],
 qc:[{q:"What does ref('stg_orders') do besides filling in the name?",o:["It deletes the table","It draws the arrow in the plan, so dbt knows the order","It creates an index","Nothing"],a:1,e:"And it puts in the right schema for each environment."},{q:"An incremental model only takes rows with day > max(day). An order from three days ago arrives today. What happens?",o:["It's added","It's missing for ever, unless there's a full refresh","An error","It's there twice"],a:1,e:"That's why you look back a few days and MERGE by key."}]},`
@@ -1231,7 +1228,7 @@ ask("pipe","You've changed the rule in an incremental model. From today, new row
 ask("pipe","Which test finds a mistake in your own formula before the model is built?",["unique","A unit test with invented rows","freshness","relationships"],1,"Known input, expected output.");
 
 into("storage",
-anim("All the prices together","Row or column?",`
+anim("=Row store or column store?","Row or column?",`
 box q 0,1.2,2.6 Average price? | | b
 box a 4.4,0,4.4 Row file | 1,Ana,40 2,Ben,25 | x
 box? b 4.4,0.9,4.4 id | 1 2 3 4 … | t

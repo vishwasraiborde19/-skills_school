@@ -59,8 +59,8 @@ k: finished | t
 >>> type(3), type(int)
 ~ (<class 'int'>, <class 'type'>)
 # type can be called by hand | Name, parents, contents. That's exactly what the class line does.
->>> Dog = type("Dog", (), {"legs": 4})
->>> Dog().legs
+>>> Retry = type("Retry", (), {"attempts": 4})
+>>> Retry().attempts
 ~ 4
 n: | v | | A metaclass is a type of your own. You hardly ever need one
 # The simple way in | <b>__init_subclass__</b> is called for every new child class.
@@ -125,7 +125,6 @@ n: | t | | Then the editor still knows which arguments a decorated function take
 mod("advanced","adv",{id:"speed",title:"Making it fast: measure first, then change one thing",short:"Speed & memory",blurb:"Profilers, the right data structure, caching, memory per object, and when another language takes over.",
 lede:"\"Python is slow\" is half true. Usually it isn't Python, but <b>one place</b> that does something a million times too often. Whoever guesses usually guesses wrong. So this module begins with the measuring tape. All the numbers here were really measured on one computer: yours will be different, but the proportions will be similar.",
 tags:["cProfile","timeit","sampling profiler","tracemalloc","cache","__slots__","JIT","free-threading"],
-analogy:{icon:"🚿",t:"The bottleneck",p:"If the garden hose is squeezed at one point, it's no use buying a bigger tap. You have to find the <b>bend</b>. And once it's gone, the next narrowest place limits you. So: measure, change one thing, measure again."},
 remember:["Measure, change one thing, measure again. In that order.","First a better algorithm, then a better container, and only then small tricks.","A target beforehand: fast enough is finished."],
 traps:["Measuring with ten rows and then being surprised by ten million.","A cache that never throws anything away is a memory leak."],
 qc:[{q:"A function takes 2% of the time. You make it ten times faster. How much do you gain overall?",o:["10 times","About 2%","20%","Half"],a:1,e:"The other 98% stay as they are. That's Amdahl's law."},{q:"You take the first element of a long list again and again with pop(0). What's better?",o:["A set","collections.deque with popleft()","A tuple","sort()"],a:1,e:"pop(0) moves all the others up by one each time."}]},`
@@ -252,13 +251,13 @@ box mb 4.4,1.2,7.4 Bytes each | | x | 0
 box mc 4.4,2.2,7.4 Bytes each | | x | 0
 box md 4.4,3.2,7.4 Bytes each | | x | 0
 note n 0,4.5,11.8 Four ways of storing two numbers. Measured with tracemalloc, the numbers included | | x
-# A dict each | A small cupboard of its own for each one.
+# A dict each | A small hash table of its own for each one.
 ma: about 224 | r | 100
 # A normal class | The names are stored only once, in the class. Only the values are in each object.
 mb: about 128 | g | 57
 # A tuple | Even smaller, but p[0] and p[1] don't say anything.
 mc: about 104 | g | 46
-# With slots | Fixed places instead of a cupboard. And names all the same.
+# With slots | Fixed places instead of a hash table. And names all the same.
 md: about 88 | t | 39
 >>> class P:
 ...     __slots__ = ("x", "y")
@@ -270,7 +269,7 @@ n: | t | | With a million: 224 MB or 88 MB. @dataclass(slots=True) does it for y
 md: NumPy: 16 | t | 7
 n: | t | | 8 bytes for each number. But only worth it from about a hundred thousand on
 `),
-anim("Up the ladder","What you do in which order",`
+anim("=From script to service: in which order","What you do in which order",`
 box a 0,3.4,2.2 1 Measure | | x
 box b 2.4,2.7,2.2 2 Algorithm | | x
 box c 4.8,2,2.2 3 Container | | x
@@ -315,7 +314,6 @@ ask("internals","A service gets more and more memory over days. Which is a typic
 mod("speed","tool",{id:"ship",title:"Shipping: from your laptop to other people's computers",short:"Packaging & delivery",blurb:"Wheels, version numbers, a small safe Docker image, CI, and seeing what's going on in production.",
 lede:"\"It works on my computer\" isn't enough. Now your code has to go to colleagues, onto a server, or to PyPI: <b>repeatable</b>, tested, and in such a way that you can go back. This is the part that turns a programmer into somebody who gets hired.",
 tags:["wheel","src layout","SemVer","Docker","CI","ruff","logging","graceful shutdown"],
-analogy:{icon:"📦",t:"The parcel",p:"You don't send a customer the workshop, but a <b>sealed parcel</b>: contents list, version number, everything in it that's needed. Before it goes out, it's checked at the packing table (<b>CI</b>), always in the same way, no matter how much of a hurry you're in."},
 remember:["Build once, test it, and deliver exactly that everywhere.","Settings and secrets from outside, never in the image.","Every delivery needs a way back."],
 traps:["latest as a tag: nobody knows what's really running.","Copying the whole folder into the image, with .env and .git."],
 qc:[{q:"Your library removes a function that others use. From 1.4.2 to …?",o:["1.4.3","1.5.0","2.0.0","1.4.2b"],a:2,e:"Incompatible change: the first number (SemVer)."},{q:"Why do you copy the lock file first in the Dockerfile and the code only afterwards?",o:["Looks nicer","So the layer with the packages is reused when only the code has changed","Docker demands it","For security"],a:1,e:"The code changes ten times a day, the packages once a month."}]},`
@@ -544,7 +542,7 @@ p: cleared away | t
 ~ True
 n: | t | | And that's why you still close files with "with": in a circle, it can take a while
 `),
-anim("The list books in advance","Why append is so quick",`
+anim("=Why list.append is amortised O(1)","Why append is so quick",`
 box a 0,0.3,2 append 1 | | b
 box s1 3,0.3,1.8 place 1 | | x
 box s2 5,0.3,1.8 place 2 | | x
@@ -581,7 +579,7 @@ n: | g | | About an eighth in advance, always a little more
 m: rarely moves | t
 n: | t | | insert(0, x) is something else: there, everything has to move up each time
 `),
-anim("Your code in small steps","Bytecode, and how it gets faster by itself",`
+anim("=Bytecode and the adaptive interpreter","Bytecode, and how it gets faster by itself",`
 box s 0,0.2,3 a + 1 | your line | b
 box b1 4,0,4 LOAD_FAST a | | x
 box b2 4,1,4 LOAD_SMALL_INT 1 | | x
@@ -677,7 +675,6 @@ n: | t | | ORMs, pydantic, cached_property and dataclasses are all built on thes
 mod("cpython","adv",{id:"puzzles",title:"What does this print? Puzzles for the interview",short:"Puzzles",blurb:"Seven short pieces of code that almost everyone gets wrong the first time, solved step by step.",
 lede:"In interviews, you're shown five lines and asked: <b>what comes out?</b> It's not about tricks. Behind each puzzle is one rule you already know from this course. Cover up the solution, say your answer aloud, and only then watch the animation.",
 tags:["late binding","mutable default","tuple trap","chained comparison","class variables","finally","generators"],
-analogy:{icon:"🎩",t:"The magic trick",p:"Once you know where the card is hidden, it's no longer magic. Each of these puzzles has <b>one</b> such place. Whoever finds it can also explain why the bug in the real program appeared."},
 remember:["Go line by line: which object, which name, when is it calculated?","Names point to objects. That solves half of all the puzzles.","If you don't know, say what you'd check. That counts too."],
 traps:["Answering at once. Take a breath, and draw the names and arrows.","Learning the answers by heart instead of the rule behind them."],
 qc:[{q:"<code>print([] == False, not [])</code>",o:["True True","False True","False False","True False"],a:1,e:"An empty list isn't equal to False, but counts as false in a condition."},{q:"<code>a = (1); print(type(a).__name__)</code>",o:["tuple","int","list","An error"],a:1,e:"Brackets don't make a tuple. The comma does: (1,)."}]},`
@@ -747,37 +744,46 @@ r: [0, 1, 2] | t
 ~ [0, 1, 2]
 n: | t | | In real life: buttons in a loop that all do the same thing
 `),
-anim("Whose list is it?","Class variable or object",`
-box k 4.4,0.2,3 class Dog | tricks = [] | b
-box a 0,2,3 rex | | t
-box b 8.8,2,3 bella | | v
-box r 4.4,2,3 bella.tricks | ? | x
-note n 0,3.6,11.8 rex.tricks.append("sit"). What can bella do? | | x
-# Where is the list? | In the class. Neither of the dogs has one of its own.
-a>k tricks? | t
-k: tricks = ["sit"] | r
-# bella looks | Not with her. So in the class. And there it says "sit".
-b>k tricks? | v
+anim("Two workers, one job list","Class variable or object",`
+box k 4.4,0.2,3 class Worker | jobs = [] | b
+box a 0,2,3 w1 | | t
+box b 8.8,2,3 w2 | | v
+box r 4.4,2,3 w2.jobs | ? | x
+note n 0,3.6,11.8 w1.jobs.append("invoice-81"). What does w2 have to do? | | x
+# Where is the list? | In the class. Neither of the workers has one of its own.
+a>k jobs? | t
+k: jobs = ["invoice-81"] | r
+# w2 looks | Not in the object. So in the class. And there it says "invoice-81".
+b>k jobs? | v
 k>r | r
-r: ["sit"] | r
->>> class Dog:
-...     tricks = []
->>> rex, bella = Dog(), Dog()
->>> rex.tricks.append("sit")
->>> bella.tricks
-~ ['sit']
+r: ["invoice-81"] | r
+>>> class Worker:
+...     jobs = []
+>>> w1, w2 = Worker(), Worker()
+>>> w1.jobs.append("invoice-81")
+>>> w2.jobs
+~ ['invoice-81']
+n: | r | | The invoice is sent twice. In the test there was only one worker, so nobody noticed
 # But with =, it's different | An assignment always creates something in the object itself.
-a: tricks = ["roll"] | t
-r: still ["sit"] | g
->>> rex.tricks = ["roll"]
->>> bella.tricks
-~ ['sit']
+a: jobs = ["invoice-82"] | t
+r: still ["invoice-81"] | g
+>>> w1.jobs = ["invoice-82"]
+>>> w2.jobs
+~ ['invoice-81']
 n: | g | | Reading looks in the class too. Writing doesn't
 # The cure | Give each its own in __init__.
-k: __init__: self.tricks = [] | t
-b: tricks = [] | t
+k: __init__: self.jobs = [] | t
+b: jobs = [] | t
 r: [] | t
-n: | t | | Class variables are for things that really apply to everyone: legs = 4
+>>> class Worker:
+...     timeout = 30
+...     def __init__(self):
+...         self.jobs = []
+>>> w1, w2 = Worker(), Worker()
+>>> w1.jobs.append("invoice-81")
+>>> w2.jobs, w2.timeout
+~ ([], 30)
+n: | t | | Class variables are for what really applies to all: timeout = 30
 `),
 anim("Who has the last word?","return in try and finally",`
 box t 0,0.3,3.4 try: return "try" | | b

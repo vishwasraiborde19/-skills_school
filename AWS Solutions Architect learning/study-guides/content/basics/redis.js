@@ -7,7 +7,7 @@ Set: Each value only once.
 Sorted set: Each value has a number and is kept in order.
 TTL: After how many seconds a key disappears by itself.
 Atomic: Nobody can get in between.`,
-fig("The right drawer for each job","Five kinds of data in Redis",`
+fig("The right data type for each job","Five kinds of data in Redis",`
 a 0,0 Count visits | | b
 b 0,1 User profile | | b
 c 0,2 Waiting line | | b

@@ -1,6 +1,6 @@
 // ===== EXPERT =====
 into("finetune",
-anim("Nine o'clock sharp","Target tracking, scheduled, predictive, warm pool",`
+anim("=Target tracking, scheduled, predictive, warm pool","Target tracking, scheduled, predictive, warm pool",`
 box v 0,0,5.8 Visitors | 1,000 | b | 10
 box s 6.2,0,5.8 Servers ready | 2 | t | 10
 box t 0,1.3,5.8 Clock | 08:50 | x
@@ -104,7 +104,7 @@ n: | v | | Read the last sentence first. Then the rest
 `));
 
 into("design",
-anim("From one server to a real shop","How a design grows, step by step",`
+anim("=From one EC2 instance to a three-zone design","How a design grows, step by step",`
 pod u 0,1.4,1.8 Customers | 100 a day | b
 box? e 2.2,0.2,2.2 CloudFront | | g
 box? l 2.2,1.4,2.2 ALB | | a

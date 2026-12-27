@@ -97,7 +97,7 @@ a.chip-btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items
 .analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
 .analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
 .analogy h3{font-size:1.05rem;margin-bottom:4px}
-.analogy p{max-width:70ch}
+.analogy p{max-width:76ch}.analogy .prod{display:block;font-size:.8rem;color:var(--accent);margin-bottom:2px}
 
 .figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -442,7 +442,7 @@ function updProg(){const n=MODS.length-1,d=MODS.slice(1).filter(m=>learned.inclu
 
 function modHTML(m,i){
   let h=`<div class="mod-head"><div class="eyebrow">${i===0?"Start here":`Module ${i} of ${MODS.length-1}`}</div><h2>${m.title}</h2>${m.lede?`<p class="lede">${m.lede}</p>`:""}${m.tags?`<div class="tags">${m.tags.map(t=>`<span class="dtag">${t}</span>`).join("")}</div>`:""}</div>`;
-  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
+  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><b class="prod">In production</b><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
   (m.blocks||[]).forEach((b,bi)=>{
     if(b.fig)h+=figHTML(b.fig,i,bi);
     else if(b.h)h+=`<h3 class="sec-h">${b.h}</h3>${b.p?`<p class="muted" style="margin-top:4px">${b.p}</p>`:""}`;

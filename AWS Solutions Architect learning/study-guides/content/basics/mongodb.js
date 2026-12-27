@@ -1,6 +1,6 @@
 const{fig,sq,words,table,code,cards,zero,add,map,ask}=B;
 add("mongo","mongo",`
-Collection: A drawer full of documents, like a table.
+Collection: A set of documents, like a table.
 Field: One piece of data in a document, such as name.
 Embed: Store it directly inside the document.
 Reference: Only store the number of another document.

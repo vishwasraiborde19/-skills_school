@@ -89,7 +89,7 @@ note n 0,2.9,11.8 The notes (KV cache) need places on the card. How many will an
 a: 2,048 reserved | r
 b: 2,048 reserved | r
 s: 4 guests, full | r
-n: | r | | Like a restaurant that keeps a table for 20 free for each guest
+n: | r | | Memory reserved for the longest possible answer, though most are short
 # What they really need | On average, 300.
 >>> used = [120, 450, 230, 400]
 >>> round(sum(used) / total, 2)
@@ -431,7 +431,6 @@ n: | v | | Read the descriptions as well: they go straight into the model's head
 mod("monitoring","mon",{id:"mlsec",title:"Security and law for machine learning",short:"Security & law",blurb:"Model files that run code, poisoned data, copied models, personal data, and what the EU AI Act demands and when.",
 lede:"A model is <b>a program that nobody has read</b>, made from <b>data that nobody has looked through completely</b>. That leads to a few attacks that don't exist elsewhere. And since 2025, step by step, there's been a law with duties of its own.",
 tags:["pickle","safetensors","data poisoning","model extraction","EU AI Act"],
-analogy:{icon:"🍲",t:"Soup from a stranger",p:"You wouldn't eat <b>soup from an unlabelled pot</b> that somebody left at your door. With a model from the internet, people do exactly that: download it, open it, and serve it to <b>all their customers</b>."},
 remember:["Never open a foreign model as pickle. Use safetensors, a fixed version, a fingerprint.","A model can give away what it's learned. So don't put any secrets in.","Find out early which risk class your project is in. It changes the whole plan."],
 traps:["\"It's only a file with numbers.\" With pickle, it's a program.","Thinking the law only affects the makers of large models. It also affects those who use them."],
 qc:[{q:"Why is a .pkl file from the internet dangerous?",o:["It's too large","Loading it can run any code","It's compressed","It only works on Windows"],a:1,e:"Pickle can call functions when loading. Safetensors only contains numbers."},{q:"A tool that sorts job applications: which class in the EU AI Act?",o:["Forbidden","High risk","No rules","Only for chatbots"],a:1,e:"Work and recruitment is on the list of high-risk uses (Annex III)."}]},`
@@ -589,7 +588,7 @@ ask("ops","What decides in the EU AI Act how strict the rules are?",["The number
 
 into("gpuinternals",
 anim("Word by word","How a language model writes",`
-box p 0,1.2,3.2 "The cat sits on the" | | b
+box p 0,1,3.4 "The pod ran out of" | | b
 box m 4.8,1.2,2.6 Model | | v
 box o 9,1.2,2.8 Next token | | x
 note n 0,2.9,11.8 A language model can only do one thing: say what's likely to come next | | x
@@ -600,21 +599,21 @@ m>o | v
 >>> def softmax(scores, t=1.0):
 ...     e = {w: exp(s / t) for w, s in scores.items()}
 ...     return {w: round(x / sum(e.values()), 2) for w, x in e.items()}
->>> scores = {"mat": 4.0, "sofa": 3.0, "roof": 2.0, "moon": 0.0}
+>>> scores = {"memory": 4.0, "disk": 3.0, "time": 2.0, "luck": 0.0}
 >>> softmax(scores)
-~ {'mat': 0.66, 'sofa': 0.24, 'roof': 0.09, 'moon': 0.01}
-o: mat 66%, sofa 24% | v
+~ {'memory': 0.66, 'disk': 0.24, 'time': 0.09, 'luck': 0.01}
+o: memory 66%, disk 24% | v
 n: | v | | Numbers become probabilities (softmax). Then the dice are thrown
 # Colder, warmer | The temperature changes the dice.
 >>> softmax(scores, 0.3), softmax(scores, 2.0)
-~ ({'mat': 0.96, 'sofa': 0.03, 'roof': 0.0, 'moon': 0.0}, {'mat': 0.47, 'sofa': 0.29, 'roof': 0.17, 'moon': 0.06})
-o: cold: always "mat" | b
+~ ({'memory': 0.96, 'disk': 0.03, 'time': 0.0, 'luck': 0.0}, {'memory': 0.47, 'disk': 0.29, 'time': 0.17, 'luck': 0.06})
+o: cold: always "memory" | b
 n: | b | | Low for facts and code, higher for ideas. Even at 0, the answer isn't guaranteed to be the same each time
-# Append and start again | "The cat sits on the mat" goes in once more.
-o>p mat | t
-p: … on the mat | t
+# Append and start again | "… it ran out of memory" goes in once more.
+o>p memory | t
+p: … ran out of memory | t
 n: | t | | For 300 tokens, that's 300 rounds. That's why the answer comes bit by bit
-o: "mat" | t
+o: "memory" | t
 # Two phases | First reading, then writing.
 m: 1 read everything, 2 write | v
 n: | v | | Reading (prefill): all tokens at once, calculating counts. Writing (decode): one at a time, memory counts
@@ -666,7 +665,7 @@ note n 0,2.9,11.8 A card can do 1,000 trillion calculations a second. So why doe
 # For each token | ALL the weights have to pass by once.
 s>r 16 GB | r
 r: waits for memory | r
-n: | r | | Like a cook who cuts in a second, but for each carrot has to walk to the cellar
+n: | r | | The arithmetic is quick, but every step waits for the weights to come from memory
 # Work it out | 3,350 GB per second out of the memory.
 >>> bandwidth, weights = 3350, 16
 >>> round(bandwidth / weights)

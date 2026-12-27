@@ -2,8 +2,7 @@
 mod("mongo","min",{id:"mongoarch",title:"Architecture: what's running, and what happens to a query",short:"Architecture",blurb:"mongod, mongos, config servers, the driver, and the way of a find() through the server.",
 lede:"You type <code>db.orders.find()</code>, and a few milliseconds later, documents appear. In between, there's a <b>driver</b> that finds the right server, a <b>planner</b> that chooses a way, and a <b>storage engine</b> that gets the pages. Here you meet them all.",
 tags:["mongod","mongos","config server","driver","connection pool","cursor","WiredTiger"],
-analogy:{icon:"📇",t:"The archive of a big hospital",p:"The <b>driver</b> is the messenger who knows the building. The <b>query layer</b> is the archivist who thinks about which register to use. The <b>storage engine</b> is the assistant who runs to the shelves and keeps the most used files on the desk. With several buildings, there's a <b>porter</b> (mongos) who knows which files are where."},
-remember:["mongod = the database. mongos = a porter without any data, only needed with sharding.","The driver knows all the servers, and finds the new primary by itself after a failure.","A find() doesn't deliver everything at once: first 101 documents, then portions of up to 16 MB."],
+remember:["mongod = the database. mongos = a router without any data, only needed with sharding.","The driver knows all the servers, and finds the new primary by itself after a failure.","A find() doesn't deliver everything at once: first 101 documents, then portions of up to 16 MB."],
 traps:["Creating a new MongoClient for every request. One per program is right: it contains the pool.","Giving only one server in the connection string. If exactly that one is down at the start, nothing works."],
 qc:[{q:"Where's the data in a sharded cluster?",o:["On the mongos","On the shards. The mongos only passes on, and the config servers know the map","On the config servers","At the driver"],a:1,e:"You can start and stop a mongos at any time. It has nothing to lose."},{q:"100 pods, each with maxPoolSize 100. The database allows 5,000 connections. What can happen?",o:["Nothing","Under load, 10,000 connections are wanted, and the server refuses some","It becomes faster","The pods share a pool"],a:1,e:"The pool is per process. Work it out: pods × maxPoolSize must fit."}]},`
 mongod: The database server itself.
@@ -82,19 +81,19 @@ mongo> db.c.insertMany([...Array(250)].map((_, i) => ({ _id: i, city: "Lisbon" }
 mongo> const r = db.runCommand({ find: "c", filter: { city: "Lisbon" } }); print(r.cursor.firstBatch.length, r.cursor.id != 0)
 ~ 101 true
 `),
-anim("One city, three shards","The parts of a sharded cluster",`
+anim("=The parts of a sharded cluster","The parts of a sharded cluster",`
 box p 0,1.4,2.2 Program | | b
-box r 3,1.4,2.4 mongos | porter | x
+box r 3,1.4,2.4 mongos | router | x
 box k 3,2.8,2.4 Config servers | the map | v
 box a 7.4,0.1,4.4 Shard 1 | customers A to H | x
 box b 7.4,1.4,4.4 Shard 2 | customers I to Q | x
 box c 7.4,2.7,4.4 Shard 3 | customers R to Z | x
 note n 0,4.2,11.8 Each shard is a whole replica set with three servers | | x
-# Fetch the map | The porter reads who has which range, and remembers it.
+# Fetch the map | The router reads who has which range, and remembers it.
 r>k map? | v
 k>r A–H: 1, I–Q: 2, R–Z: 3 | v
 r: has the map | t
-# With the shard key | "Orders of Ivan": the porter knows at once where. One shard works, two are free.
+# With the shard key | "Orders of Ivan": the router knows at once where. One shard works, two are free.
 p>r customer: Ivan | b
 r>b | t
 b: found | t
@@ -110,7 +109,7 @@ b: looking | g
 c: looking | g
 r: puts it together | g
 n: | g | | It's called scatter-gather. The slowest shard decides how long it takes
-# The map changes | Something has been moved. The shard says: "Your map is out of date", and the porter gets a new one.
+# The map changes | Something has been moved. The shard says: "Your map is out of date", and the router gets a new one.
 r>a | r
 a: old version! | r
 r>k | v
@@ -150,7 +149,6 @@ ask("mop","A program opens a new MongoClient for each web request. What do you s
 mod("mongoarch","min",{id:"mongowt",title:"The storage engine WiredTiger",short:"Storage engine",blurb:"Pages, B-trees, several versions at once, checkpoints, and what happens when the cache is full.",
 lede:"Under MongoDB sits <b>WiredTiger</b>. It decides what's in memory, how it gets to the disk, and why reading doesn't have to wait for writing. Most of the performance riddles of MongoDB have their answer here.",
 tags:["B-tree","page","MVCC","snapshot","eviction","dirty pages","checkpoint","journal","tickets"],
-analogy:{icon:"🗄️",t:"The desk and the basement",p:"The files are in the basement (<b>disk</b>), and the ones in use are on the desk (<b>cache</b>). You write on the desk. In a small notebook, you write what you've changed (<b>journal</b>). Once a minute, everything goes down to the basement neatly (<b>checkpoint</b>). If the desk is full, something has to go before you can get a new file (<b>eviction</b>)."},
 remember:["The cache is 50% of (memory − 1 GB). The indexes and the documents in daily use should fit into it.","Writers don't block readers: each reader sees the state from when it started.","At 20% dirty pages, your own requests have to help with tidying up. Then everything becomes slow."],
 traps:["Setting the cache to 90% of the memory. MongoDB also needs memory for connections, sorting and the file cache of Linux.","Long-running queries or transactions: the old versions must be kept for them."],
 qc:[{q:"A report has been reading for 3 minutes, while orders are being changed. What does it see?",o:["A mixture","It waits until all writing has finished","A consistent state per portion: writers don't block it","An error"],a:2,e:"With read concern snapshot, even a single point in time for the whole report."},{q:"In mongostat, \"dirty\" is at 20%. What does that mean?",o:["The disk is full","The disk can't keep up with writing: your requests now have to tidy up themselves","20% of the documents are wrong","The oplog is full"],a:1,e:"Normal is below 5%. Faster disks, fewer indexes or smaller writes help."}]},`
@@ -288,7 +286,6 @@ ask("mop","A server has 64 GB of memory. How big is the WiredTiger cache by defa
 mod("mongoscale","min",{id:"mongorepl",title:"Replication inside: oplog, terms, rollback",short:"Replication internals",blurb:"How the copies follow along, how a new primary is chosen, and when something is taken back.",
 lede:"\"The primary fails, and another one takes over.\" It sounds like magic. In fact, it's <b>a list of changes, a heartbeat and a vote</b>. Here you see each step, with the real entries from the oplog.",
 tags:["oplog","idempotent","heartbeat","term","election","catch-up","rollback","flow control"],
-analogy:{icon:"📻",t:"The logbook of a fleet",p:"The flagship (<b>primary</b>) writes every order into the logbook (<b>oplog</b>). The other ships copy it and do the same. If the flagship is silent for 10 seconds, a captain says: \"I'll take over\", and asks for votes. The others only agree if <b>that one's logbook is at least as complete as their own</b>."},
 remember:["The oplog says what was changed, in such a way that doing it twice does no harm.","No heartbeat from the primary for 10 seconds: election. Who has the majority wins.","Only what a majority had survives a failover for certain. The rest is rolled back."],
 traps:["An oplog that's too small. A server that's away longer must copy everything again.","An even number of voters: 4 doesn't survive more failures than 3."],
 qc:[{q:"The oplog holds 6 hours of changes. A secondary was off for 9 hours. What then?",o:["It catches up","It can't find its place any more, and has to copy everything afresh (initial sync)","It becomes primary","The oplog waits"],a:1,e:"Plan for at least 24 hours, better 72: oplogMinRetentionHours."},{q:"Why does $inc: {n: 1} appear in the oplog as n: 8, and not as +1?",o:["To save space","So that it does no harm if the entry is applied twice","Because of rounding","It's a bug"],a:1,e:"Idempotent: setting to 8 twice remains 8. Adding 1 twice would be wrong."}]},`
@@ -432,7 +429,6 @@ ask("mop","rs.printReplicationInfo() says: oplog covers 3 hours. What do you do?
 mod("mongorepl","min",{id:"mongotxn",title:"Concerns, clocks and transactions",short:"Consistency internals",blurb:"What read and write concern really do, how you read your own writes, and how a transaction works inside.",
 lede:"\"Saved\" and \"read\" are vague words as soon as there are three copies. MongoDB lets you say exactly <b>how sure</b> you want to be. Behind that are a commit point, a shared clock, and snapshots.",
 tags:["read concern","write concern","majority commit point","cluster time","causal consistency","snapshot","WriteConflict"],
-analogy:{icon:"🕰️",t:"The receipt with the time",p:"You hand in a form and get a receipt with the time: 10:42. If you go to another counter, you show it. The clerk says: \"My list is from 10:40. One moment … now I'm at 10:43, please.\" So you never get an answer that's <b>older than what you did yourself</b>. That's causal consistency."},
 remember:["Write concern: when does the server say \"saved\"? Read concern: how certain must be what I see?","A session carries the time along. That's how you read your own writes, even from a secondary.","A transaction sees one snapshot. If somebody else has changed the same document, one of them must start again."],
 traps:["Reading from a secondary straight after writing, without a session.","Long transactions: 60 seconds is the limit, and even a few seconds hold up others."],
 qc:[{q:"Read concern local on the primary shows a document. Can it disappear again?",o:["Never","Yes: if the primary fails before the majority has it","Only with an index","Only on Atlas"],a:1,e:"With read concern majority, you only see what can't be rolled back any more."},{q:"Two transactions change the same document. What happens to the second one?",o:["It waits up to an hour","It gets a WriteConflict, and withTransaction() starts it again","Both are applied","The database is locked"],a:1,e:"No waiting, so no deadlock. But the program must be able to repeat."}]},`

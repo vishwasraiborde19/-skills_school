@@ -21,7 +21,6 @@ blocks:[
 {id:"why",title:"Containers vs virtual machines",short:"Containers vs VMs",blurb:"What a container really is, and why it starts in milliseconds.",
 lede:"A virtual machine emulates a whole computer with its own operating system. A container is an isolated process sharing the host's kernel. That one difference explains the speed, size and density of containers, and their weaker isolation.",
 tags:["isolation","density","kernel sharing"],
-analogy:{icon:"🏘️",t:"Houses vs apartments",p:"VMs are detached houses: each has its own foundation, plumbing and wiring (a full OS). Containers are apartments in one building: private rooms, but they share the foundation and the water mains (the kernel). Faster to build and cheaper, but neighbours share more."},
 blocks:[
 {fig:{t:"Side by side: VMs and containers on one server",sub:"Same three apps, two ways",steps:["Both start with the same hardware and a host operating system (or a bare-metal hypervisor).","VMs: a hypervisor emulates hardware and each VM boots its own full guest OS, often 1–2 GB each and minutes to start.","Containers: a container runtime (Docker / containerd) starts each app as an isolated process on the same host kernel.","Each container image holds only the app and its libraries, often 20–200 MB, starting in milliseconds. You fit many more per server."],
 svg:S=>{let o="";
@@ -43,7 +42,6 @@ qc:[{q:"Why do containers start so much faster than VMs?",o:["They use faster di
 {id:"images",title:"Images and layers",short:"Images & layers",blurb:"How images are built from cached, shared layers.",
 lede:"An image is a stack of read-only layers plus some metadata (the command to run, environment variables, the exposed port). Understanding layers is the key to fast builds and small images.",
 tags:["layers","cache","union filesystem","tags & digests"],
-analogy:{icon:"🍰",t:"Think of a layer cake",p:"Each Dockerfile instruction adds a layer on top. If you change the strawberry layer, you have to redo it and everything above it, but the sponge underneath can be reused. A running container adds one thin, writable layer of icing on top."},
 blocks:[
 {fig:{t:"Image layers and the container's writable layer",sub:"Example: a Python API image",steps:["FROM python:3.12-slim brings the base layers (a minimal Debian plus Python), shared with every image that uses the same base.","Each later instruction that changes files (COPY, RUN) adds a new read-only layer containing just the changes.","When a container starts, the runtime adds a thin writable layer on top. A union filesystem (overlay2) merges all layers into one view.","Writing to an existing file copies it up into the writable layer first (copy-on-write). Delete the container and the writable layer is gone.","Two containers from the same image share all read-only layers on disk, so 10 containers cost almost no extra space."],
 svg:S=>{let o="";const L=[["FROM python:3.12-slim","~45 MB · base layers","node-blue","1"],["COPY requirements.txt .","1 KB","node","2"],["RUN pip install -r requirements.txt","~60 MB","node-gold","2"],["COPY . .","your code · 200 KB","node-acc","2"]];
@@ -72,7 +70,6 @@ qc:[{q:"Why should you <code>COPY requirements.txt</code> and install dependenci
 {id:"dockerfile",title:"Writing production Dockerfiles",short:"Dockerfiles",blurb:"Instructions, multi-stage builds and best practices.",
 lede:"A good Dockerfile builds fast, produces a small image, runs as a non-root user and contains nothing you don't need at runtime. Multi-stage builds get you most of the way.",
 tags:["Dockerfile","multi-stage","CMD vs ENTRYPOINT",".dockerignore"],
-analogy:{icon:"🧑‍🍳",t:"Cook in the kitchen, serve in the dining room",p:"A multi-stage build is like cooking in a fully equipped kitchen (compilers, build tools), then carrying only the finished plate to the dining room. The customer never sees the mess, and the plate is light."},
 blocks:[
 {fig:{t:"Multi-stage build: from 1 GB to 25 MB",sub:"Example: a Go API",steps:["Stage 1 (named build) starts from a big image with the full Go toolchain and downloads dependencies.","It compiles the source into a single static binary.","Stage 2 starts fresh from a tiny base (distroless or scratch). Nothing from stage 1 comes along unless you copy it.","COPY --from=build takes only the compiled binary. The final image has no compiler, no source code and no shell: smaller and with far fewer vulnerabilities."],
 svg:S=>S.svg(820,280,
@@ -96,7 +93,6 @@ qc:[{q:"<code>docker run myimg --debug</code>: the image has ENTRYPOINT [\"pytho
 {id:"run",title:"Running and managing containers",short:"Running containers",blurb:"docker run flags, lifecycle, logs, exec and limits.",
 lede:"<code>docker run</code> has dozens of flags, but about ten cover everyday use: naming, detaching, ports, environment, volumes, restart policies and resource limits.",
 tags:["docker run","lifecycle","logs","exec","limits"],
-analogy:{icon:"🎬",t:"Think of a film reel",p:"The image is the reel. Every time you press play (docker run) you get a new screening (container). You can pause it, stop it, or watch backstage (docker exec), but when you throw the screening away, nothing it did is kept unless it was saved outside (a volume)."},
 blocks:[
 {fig:{t:"Container lifecycle",sub:"The states shown by docker ps -a",steps:["<code>docker create</code> (or the first half of run) prepares the container and its writable layer: state Created.","<code>docker start</code> runs the main process: state Running. <code>docker run</code> = create + start.","<code>docker pause</code> freezes all its processes with the cgroup freezer: state Paused.","<code>docker stop</code> sends SIGTERM, waits 10 s, then SIGKILL: state Exited (with an exit code). The writable layer still exists.","<code>docker rm</code> deletes the container and its writable layer. <code>--rm</code> on run does this automatically on exit."],
 svg:S=>{let o="";const st=[["Created",60,130,"node","1"],["Running",260,130,"node-teal","2 3 4"],["Paused",260,30,"node-gold","3"],["Exited","460,130","node-red","4"],["Deleted",660,130,"node-ghost","5"]];
@@ -118,7 +114,6 @@ qc:[{q:"A container keeps restarting and <code>docker inspect</code> shows exit 
 {id:"network",title:"Container networking",short:"Networking",blurb:"Bridge networks, DNS by name, port publishing.",
 lede:"Containers on the same user-defined network find each other by name. Only ports you publish are reachable from outside the host.",
 tags:["bridge","DNS","-p","host network"],
-analogy:{icon:"🏨",t:"Think of a hotel's internal phones",p:"Inside the hotel (a Docker network), guests dial each other by room name. Calls from outside only reach the rooms the front desk has given a public extension (published ports)."},
 blocks:[
 {fig:{t:"A web app on a user-defined bridge network",sub:"Browser → nginx → api → postgres",steps:["A browser hits the host on port 80. Docker's published port (-p 80:80) forwards it to the nginx container through NAT rules.","nginx proxies to http://api:8000. Docker's embedded DNS server (127.0.0.11) resolves the container name api to its private IP.","api connects to postgres:5432 by name. That port is not published, so the database is unreachable from outside the host.","Containers on the default bridge network can't resolve each other by name: always create your own network (Compose does this for you)."],
 svg:S=>S.svg(820,300,
@@ -148,7 +143,6 @@ qc:[{q:"Inside the api container, <code>curl http://localhost:5432</code> fails,
 {id:"storage",title:"Persisting data: volumes and mounts",short:"Volumes & storage",blurb:"Named volumes, bind mounts, tmpfs.",
 lede:"A container's writable layer is temporary and slow. Anything that must survive (databases, uploads) goes in a volume. Development code usually goes in a bind mount.",
 tags:["volumes","bind mounts","tmpfs"],
-analogy:{icon:"🎒",t:"Think of a hotel room and a locker",p:"The container is a hotel room: it's cleaned out when you check out. A volume is a locker you keep between stays. A bind mount is bringing your own suitcase from home and opening it in the room."},
 blocks:[
 {fig:{t:"Three ways to get data into a container",sub:"Where the bytes really live",steps:["Named volume: Docker creates and manages a directory (under /var/lib/docker/volumes). Survives container removal. Best for databases.","Bind mount: maps any host path into the container. Great for live-editing code in development; depends on the host's directory layout.","tmpfs: lives only in RAM, never on disk. For secrets or scratch files that must not persist.","Everything else goes in the container's writable layer and disappears with the container."],
 svg:S=>S.svg(820,300,
@@ -175,7 +169,6 @@ qc:[{q:"Your Postgres container is recreated during an upgrade and all data is l
 {id:"compose",title:"Docker Compose: multi-container apps",short:"Compose",blurb:"Define the whole stack in one YAML file.",
 lede:"Real apps are several containers. Compose describes them all (images, networks, volumes, environment, dependencies) in one file, so <code>docker compose up</code> starts the whole stack.",
 tags:["compose.yaml","services","depends_on","profiles"],
-analogy:{icon:"🎼",t:"Think of an orchestra score",p:"Each instrument (service) has its part, and the score (compose.yaml) says who plays what and when. One conductor command brings everyone in together."},
 blocks:[
 {fig:{t:"What docker compose up creates",sub:"For the compose.yaml below",steps:["Compose creates one network for the project (shop_default), so every service can reach the others by service name.","It creates the named volume dbdata and attaches it to db.","It starts db first. depends_on with condition: service_healthy waits until the healthcheck passes.","Then api starts with its environment, and web publishes port 80 to the host.","<code>docker compose down</code> removes containers and the network but keeps the volume (add -v to delete it)."],
 svg:S=>S.svg(820,280,
@@ -200,7 +193,6 @@ qc:[{q:"Your api crashes on startup because Postgres isn't accepting connections
 {id:"internals",title:"Under the hood, security and registries",short:"Internals & security",blurb:"Namespaces, cgroups, OCI, runtimes, hardening, registries.",
 lede:"Knowing what Docker actually does (namespaces for isolation, cgroups for limits, a chain of runtimes underneath) makes you better at debugging and securing containers in production.",
 tags:["namespaces","cgroups","containerd","runc","OCI","scanning"],
-analogy:{icon:"🔍",t:"Blinkers and a budget",p:"Namespaces are blinkers: the process only sees its own files, processes and network. cgroups are a budget: it may only spend so much CPU and memory. Put both on an ordinary process and you have a container."},
 blocks:[
 {fig:{t:"From docker run to a running process",sub:"The runtime chain that Kubernetes also uses",steps:["The docker CLI sends a request over a socket to the Docker daemon (dockerd).","dockerd pulls the image if needed and asks containerd to create the container.","containerd prepares the filesystem (snapshotter) and calls runc, the low-level OCI runtime, via a small shim process.","runc asks the kernel to create namespaces (pid, net, mnt, uts, ipc, cgroup) and a cgroup with the limits, then executes your process inside them and exits. A user namespace comes on top only in rootless mode or with userns-remap.","Your app runs as a normal Linux process. Kubernetes talks to containerd directly through the CRI, skipping dockerd."],
 svg:S=>S.svg(820,290,

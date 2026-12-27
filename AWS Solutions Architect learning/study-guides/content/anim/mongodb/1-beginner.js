@@ -14,7 +14,7 @@ o>d | b
 d: put together from 4 parts | g
 n: | g | | Nothing is stored twice. That's also good: it's what relational databases were made for
 # As a document | It's stored the way it's shown.
-n: | t | | Four drawers become one folder
+n: | t | | Four tables become one document
 o: . | x
 k: . | x
 i: . | x

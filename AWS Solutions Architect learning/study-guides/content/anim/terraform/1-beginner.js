@@ -1,6 +1,6 @@
 // ===== BEGINNER =====
 into("zero",
-anim("Clicking or writing","The same server, three times",`
+anim("=Console or code: the same server three times","The same server, three times",`
 box y 0,1.3,2.2 You | | b
 box c 3.6,0.3,3 Cloud console | a website | x
 box f 3.6,2.3,3 main.tf | a text file | x
@@ -38,7 +38,7 @@ s: small, port 443 | t
 p: small, port 443 | t
 n: | t | | You can read it, compare it, discuss it, and build it again tomorrow
 `),
-anim("Wish, memory, reality","The three things Terraform compares",`
+anim("=Configuration, state and real infrastructure","The three things Terraform compares",`
 box w 0,0.4,3.4 Your files | the wish | a
 disk m 4.3,0.4,3.4 State | the memory | v
 box r 8.6,0.4,3.3 Cloud | the reality | t
@@ -582,7 +582,6 @@ n: | r | | That's the only one of the four that deletes real things
 mod("state","core",{id:"providers",title:"Providers: translators, versions and access",short:"Providers",blurb:"Where providers come from, how versions are pinned, and how they log in.",
 lede:"Terraform on its own can't create a single server. Everything real is done by <b>providers</b>: small programs that know one service each. Here you see where they come from, why everyone in the team must use the same version, and how they get access without a password in the code.",
 tags:["required_providers","~>",".terraform.lock.hcl","terraform init -upgrade","alias","OIDC"],
-analogy:{icon:"🗣️",t:"Interpreters",p:"You speak one language, Terraform's. For every country, you hire an <b>interpreter</b> (provider). You say which one and how experienced (version), and you write their name in the <b>contract</b> (lock file), so that not somebody else turns up tomorrow. And each one needs an ID card of their own to be let in (credentials)."},
 remember:["required_providers says what's allowed, the lock file says what's really used.","<code>~> 6.2</code> allows 6.3 and 6.75, but not 7.0.","No keys in the code: the provider looks in the environment, in profiles and in roles."],
 traps:["Not putting .terraform.lock.hcl into Git. Then the pipeline uses another version than you.","access_key and secret_key in the provider block. They end up in Git."],
 qc:[{q:"What does <code>~> 6.2</code> allow?",o:["Only 6.2","6.2 and higher, but below 7.0","Everything from 6.2 on, 7 too","Only 6.2.x"],a:1,e:"Only the last number given may rise. For only 6.2.x, you'd write ~> 6.2.0."},{q:"You want a newer provider version within the allowed range. Which command?",o:["terraform init","terraform init -upgrade","terraform apply","terraform get"],a:1,e:"A normal init sticks to the lock file. -upgrade looks for the newest allowed one and rewrites the file."}]},`
@@ -628,7 +627,7 @@ k>d only 6.75.0 | t
 ~ - Reusing previous version of hashicorp/aws from the dependency lock file
 n: | t | | Newer version on purpose: terraform init -upgrade
 `),
-anim("Only the last number may rise","The operator with the wave",`
+anim("=The ~> version constraint","The operator with the wave",`
 box c 0,0.6,3.4 ~> 6.2 | | a
 box a 4.2,0.6,1.8 6.1 | | x
 box b 6.2,0.6,1.8 6.2 | | x

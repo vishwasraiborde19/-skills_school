@@ -29,7 +29,6 @@ v-p3 6 | w
 zero("arch",{title:"Start from zero: why a conductor for containers?",blurb:"The problem, the idea of desired state, and reading YAML.",
 lede:"You should know what a container is. If not, read \"Start from zero\" in the Containers guide first. Here you'll see why one machine isn't enough, what <b>desired state</b> means, and how to read the YAML files that Kubernetes understands.",
 tags:["cluster","node","desired state","YAML","kubectl"],
-analogy:{icon:"🌡️",t:"A thermostat",p:"You don't tell the heating \"burn gas for 12 minutes\". You say \"<b>I want 21 °C</b>\". The thermostat compares again and again: what is wanted, and what is it now? If someone opens a window, it reacts by itself. Kubernetes does this with programs: \"I want three copies of the shop\"."},
 remember:["You describe the goal, and Kubernetes finds the way.","It compares wanted and actual state, again and again.","Cluster = many machines that work as one."],
 traps:["Starting with Kubernetes for one small website. Compose or a simple cloud service is enough there.","Repairing a pod by hand. Change the description, and Kubernetes makes new pods."],
 qc:[{q:"You want three copies. One crashes. What happens?",o:["Nothing until you notice","Kubernetes sees two instead of three and starts a new one","The cluster stops","The other two stop as well"],a:1,e:"The comparison between wanted and actual state never stops."},{q:"What is a node?",o:["A container","A machine in the cluster","A YAML file","A kind of network"],a:1,e:"It can be a real machine or a virtual one."}]},`
@@ -253,7 +252,7 @@ Limit: What it may use at most.
 Millicore: A thousandth of a processor core. 500m is half a core.
 HPA: Horizontal Pod Autoscaler. It changes the number of pods.
 Taint: A sign on a node: "not for everyone".`,
-fig("Fitting pods into nodes","Like suitcases in a car",`
+fig("Fitting pods into nodes","Requests against what the node can allocate",`
 p 0,1 New pod | asks for 2 CPU, 4 GB | v
 s 1,1 Scheduler | who has room? | a
 a 2,0 Node 1 | 1 of 8 CPU free | r

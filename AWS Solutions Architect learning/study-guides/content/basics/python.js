@@ -24,7 +24,6 @@ o>e 6 | r
 zero("basics",{title:"Start from zero: your first program",blurb:"What a program is, values and names, decisions and loops.",
 lede:"You've never programmed? Start here. A program is a list of instructions that the computer carries out one by one. You'll learn the four building blocks from which every program is made: <b>values, names, decisions and loops</b>.",
 tags:["value","variable","if","for","function"],
-analogy:{icon:"📋",t:"A recipe",p:"A recipe has ingredients (<b>values</b>), bowls with labels (<b>names</b>), steps in order, decisions (\"if the dough is too dry, add water\") and repetitions (\"knead for ten minutes\"). A program is the same, except that the cook follows it to the letter and never guesses what you meant."},
 remember:["Instructions run from top to bottom.","= gives a name to a value. == asks whether two values are equal.","Indentation isn't decoration. It shows what belongs together."],
 traps:["Mixing up <code>=</code> and <code>==</code>.","Adding text and a number: <code>\"3\" + 4</code> is an error. Convert first with <code>int(\"3\")</code>."],
 qc:[{q:"What does <code>print(\"2\" + \"3\")</code> show?",o:["5","23","An error","2 3"],a:1,e:"In quotes they are texts, and + joins texts together."},{q:"What does indentation mean in Python?",o:["Nothing","It shows which lines belong to the if, loop or function above","It makes code faster","It marks a comment"],a:1,e:"Other languages use curly brackets for this. Python uses four spaces."}]},`
@@ -299,7 +298,7 @@ Thread: A second line of work in the same program.
 Process: A second program with its own memory.
 GIL: A lock: in standard Python, only one thread at a time runs Python code.
 Coroutine: A function that can pause with await.`,
-fig("One cook, three pots","Loading three pages, each takes one second",`
+fig("One thread, three requests","Loading three pages, each takes one second",`
 [0,0,3,0]:1 One after the other | r
 [0,1,3,2]:2,3,4 asyncio or threads | t
 a 0,0 Page 1 | wait 1 s | g
@@ -309,7 +308,7 @@ d 3,0 3 seconds | | r
 e 0,1 Ask for 1, 2 and 3 | takes a few ms | b
 f 1,1,2 All three are on their way | you wait only once | t
 g 3,1 about 1 second | | t
-h 0,2,4 Calculating instead of waiting? That needs more cooks: processes | | v
+h 0,2,4 Calculating instead of waiting? That needs more processes | | v
 a>b 1
 b>c 1
 c>d 1

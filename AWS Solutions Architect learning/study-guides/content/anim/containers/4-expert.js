@@ -2,7 +2,6 @@
 mod("prod","sec",{id:"byhand",title:"Build a container yourself, without Docker",short:"By hand",blurb:"Namespaces, cgroups, overlayfs and chroot, with ordinary Linux commands.",
 lede:"There's no such thing as a \"container\" in the Linux kernel. There are only processes, and a few tools that hide things from them or limit them. Put them together with your own hands once, and the magic is gone for good.",
 tags:["unshare","namespaces","cgroup v2","overlayfs","pivot_root","nsenter"],
-analogy:{icon:"🕶️",t:"A stage set",p:"The actor (process) stands on a normal stage. <b>Namespaces</b> are the scenery: they decide what can be seen. <b>Cgroups</b> are the budget: how much may be used. The <b>root file system</b> is the costume room. Docker is only the stage manager who sets it all up in half a second."},
 remember:["Namespaces decide what a process sees. Cgroups decide how much it uses.","The file system is an overlay of layers plus a change of the root folder.","docker run = these steps, fully automatic."],
 traps:["<code>chroot</code> alone is no prison: root can break out. Runtimes use <code>pivot_root</code> and detach the old root.","A new PID namespace needs its own /proc. Otherwise <code>ps</code> still shows the host's processes."],
 qc:[{q:"Which tool starts a program in new namespaces?",o:["chmod","unshare","mount","systemctl"],a:1,e:"unshare creates new ones, nsenter enters existing ones."},{q:"You're in a new PID namespace, but <code>ps</code> shows all the host's processes. What's missing?",o:["A cgroup","A newly mounted /proc","The network","A capability"],a:1,e:"ps reads /proc. With <code>--mount-proc</code>, unshare does it for you."}]},`
@@ -15,7 +14,7 @@ UTS namespace: Its own computer name.
 User namespace: Its own user numbers: root inside, nobody outside.
 pivot_root: Swaps the root folder of a process for another one.`,
 {h:"Watch it happen"},
-anim("Wall by wall","What each namespace hides",`
+anim("=What each namespace hides","What each namespace hides",`
 box p 0,1.7,2.4 sh | an ordinary process | b
 box n1 4,0.2,3.6 PID | sees 312 processes | x
 box n2 4,1.2,3.6 UTS | name: server-7 | x
@@ -350,7 +349,6 @@ n: | t | | Defence in depth
 mod("deepint","sec",{id:"runtimes",title:"Other runtimes: rootless, gVisor, Kata and Podman",short:"Runtimes",blurb:"When one shared kernel isn't enough, or nobody should be root.",
 lede:"Docker with runc is the usual case, but not the only one. Because the standards (OCI) are open, you can swap parts: a daemon that isn't root, a second kernel in between, or a tiny virtual machine per container. What you gain in safety, you usually pay for in speed.",
 tags:["rootless","user namespace","gVisor","Kata","Firecracker","Podman"],
-analogy:{icon:"🧤",t:"How do you handle it?",p:"<b>runc</b>: with bare hands, fast and direct. <b>gVisor</b>: with gloves, an extra layer between you and the thing. <b>Kata</b>: through a glove box, completely separated. Which one you take depends on how dangerous the content is."},
 remember:["Rootless: root in the container is an ordinary user outside.","gVisor answers system calls itself. Kata gives each container its own kernel.","The same image runs with all of them: that's what the OCI standard is for."],
 traps:["gVisor doesn't support every system call perfectly. Test your app before you switch.","In rootless mode, ports below 1024 need an extra setting."],
 qc:[{q:"You run code that strangers upload. Which runtime gives the strongest separation?",o:["runc","runc with --privileged","Kata or Firecracker: an own small VM","It doesn't matter"],a:2,e:"An attacker would first have to break out of the kernel inside and then out of the VM."},{q:"In rootless mode, a process has UID 0 in the container. Who is it on the host?",o:["root","An ordinary user without special rights","nobody","It doesn't exist there"],a:1,e:"The user namespace translates the numbers."}]},`

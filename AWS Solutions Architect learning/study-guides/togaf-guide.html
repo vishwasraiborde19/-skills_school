@@ -97,7 +97,7 @@ a.chip-btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items
 .analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
 .analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
 .analogy h3{font-size:1.05rem;margin-bottom:4px}
-.analogy p{max-width:70ch}
+.analogy p{max-width:76ch}.analogy .prod{display:block;font-size:.8rem;color:var(--accent);margin-bottom:2px}
 
 .figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -384,7 +384,6 @@ blocks:[
 {id:"ea",title:"What enterprise architecture is and why it matters",short:"EA basics",blurb:"Domains, frameworks, EA vs solution architecture, value.",
 lede:"EA looks across the whole enterprise rather than one project. It reduces duplication, manages risk and guides investment by showing how capabilities, processes, data, applications and technology connect.",
 tags:["enterprise","architecture domains","TOGAF","Zachman","EA value"],
-analogy:{icon:"🏙️",t:"A city plan",p:"Individual architects design buildings; the city plan decides zones, roads, utilities and rules so the buildings work together. Without it, every building brings its own power station."},
 blocks:[
 {fig:{t:"The four architecture domains (BDAT)",sub:"TOGAF's layers, from business down to technology",steps:["Business architecture: strategy, governance, organisation, capabilities, value streams and key processes.","Data architecture: the structure of logical and physical data assets and how they're managed.","Application architecture: the individual applications, their interactions and relationships to business processes.","Technology architecture: the software and hardware infrastructure (platforms, networks, cloud) supporting applications and data.","Each lower layer serves the one above; EA keeps them aligned and traces technology spend back to business capabilities."],
 svg:S=>{const L=[["Business","strategy · capabilities · value streams · processes","node-acc","1"],["Data","entities · data stores · ownership · flows","node-blue","2"],["Application","applications · interfaces · services","node-teal","3"],["Technology","platforms · cloud · networks · devices","node-vio","4"]];let o="";
@@ -402,7 +401,6 @@ qc:[{q:"Which TOGAF domain covers infrastructure and platforms?",o:["Business","
 {id:"adm",title:"The Architecture Development Method (ADM)",short:"ADM cycle",blurb:"The phases, requirements at the centre, iteration and tailoring.",
 lede:"The ADM is TOGAF's core: a repeatable cycle for developing and governing architecture. Requirements management sits at the centre, feeding and taking input from every phase.",
 tags:["ADM","Preliminary","Phases A–H","requirements management","iteration"],
-analogy:{icon:"🔄",t:"A planning cycle for a city",p:"Set up the planning office (Preliminary), agree the vision, design each district, plan projects, oversee construction, then watch for change and start again. The residents' requests (requirements) feed every step."},
 blocks:[
 {fig:{t:"The ADM cycle",sub:"Ten phases with requirements management at the centre",steps:["Preliminary: prepare the organisation — scope, principles, framework tailoring, governance and the architecture capability.","A Architecture Vision → B Business → C Information Systems (data, application) → D Technology: define baseline and target, and the gaps.","E Opportunities & Solutions → F Migration Planning: group gaps into work packages, transition architectures and a prioritised roadmap.","G Implementation Governance → H Architecture Change Management: oversee projects through architecture contracts, then manage change and decide when to start a new cycle.","Requirements Management is central: every phase can raise, change or consume requirements, which are stored and tracked."],
 svg:S=>{const P=[["Prelim","",410,20,"node-ghost","1"],["A","Vision",410,70,"node-acc","2"],["B","Business",560,110,"node-acc","2"],["C","Info Systems",620,185,"node-acc","2"],["D","Technology",560,260,"node-acc","2"],["E","Solutions",410,295,"node-blue","3"],["F","Migration",260,260,"node-blue","3"],["G","Impl. Gov.",200,185,"node-vio","4"],["H","Change",260,110,"node-vio","4"]];let o="";
@@ -420,7 +418,6 @@ qc:[{q:"What sits at the centre of the ADM?",o:["Phase A","Requirements Manageme
 {id:"vision",title:"Preliminary, Phase A and stakeholders",short:"Preliminary & Vision",blurb:"Principles, Request for Architecture Work, Statement of Architecture Work, stakeholder maps.",
 lede:"Before designing anything, set up how architecture is done (Preliminary) and agree what this cycle will achieve (Phase A Architecture Vision). Stakeholder management and principles run through both.",
 tags:["architecture principles","Request for Architecture Work","Architecture Vision","Statement of Architecture Work","stakeholder map","business scenario"],
-analogy:{icon:"🧭",t:"Agreeing an expedition plan",p:"Before the trek: pick the rules of the team (principles), agree where you're going and why (vision), who's paying and who must be kept happy (stakeholders), and sign off the plan (statement of work)."},
 blocks:[
 {widget:{t:"Deliverable → phase explorer",sub:"Click a TOGAF deliverable to see where it's created and what it's for. A common exam topic.",
 html:`<div class="wg-row" id="dpBtns" style="flex-wrap:wrap"></div><div class="out" id="dpOut">Pick a deliverable.</div>`,
@@ -445,7 +442,6 @@ qc:[{q:"Which deliverable is the signed-off scope and approach of an architectur
 {id:"domains",title:"Phases B, C and D: Business, Information Systems and Technology",short:"Phases B–D",blurb:"Baseline, target, gap analysis, viewpoints, candidate roadmap components.",
 lede:"Phases B, C and D follow the same pattern for each domain: describe the baseline and target, analyse gaps, define roadmap components, assess impacts and review with stakeholders.",
 tags:["baseline","target","gap analysis","viewpoint","view","Architecture Definition Document"],
-analogy:{icon:"🏠",t:"Renovating a house, room by room",p:"For each room you note what's there now (baseline), what you want (target), and the difference (gaps): walls to remove, sockets to add. You do the structure first, then wiring, then plumbing."},
 blocks:[
 {fig:{t:"The common steps in Phases B, C and D",sub:"Same pattern for each architecture domain",steps:["Select reference models, viewpoints and tools appropriate to the stakeholders' concerns.","Develop the Baseline Architecture description (as-is) — only as far as needed to support the target.","Develop the Target Architecture description (to-be).","Perform gap analysis: what's in the target but missing in the baseline (new), what's eliminated, what changes.","Define candidate roadmap components, resolve impacts across the landscape, hold a formal stakeholder review, finalise and update the Architecture Definition Document and Requirements Specification."],
 svg:S=>{const P=[["Select views","reference models\n· viewpoints","node-ghost","1"],["Baseline","as-is","node-blue","2"],["Target","to-be","node-acc","3"],["Gap analysis","new · eliminated\n· changed","node-red","4"],["Roadmap parts","review · ADD +\nARS updated","node-teal","5"]];let o="";
@@ -464,7 +460,6 @@ qc:[{q:"Which phase covers both data and application architecture?",o:["Phase B"
 {id:"transition",title:"Phases E and F: Opportunities, Solutions and Migration Planning",short:"Phases E–F",blurb:"Work packages, transition architectures, roadmap and migration plan.",
 lede:"Phase E turns gaps into work packages and decides how to deliver them (build, buy, reuse), grouping them into transition architectures. Phase F prioritises, costs and schedules them into an Implementation and Migration Plan.",
 tags:["work package","transition architecture","consolidated gaps","Architecture Roadmap","Implementation and Migration Plan","business value"],
-analogy:{icon:"🧩",t:"Planning a house move in stages",p:"You list everything to change (gaps), bundle jobs that belong together (work packages), decide which rooms are usable at each stage (transition states), then book the trades in the right order (migration plan)."},
 blocks:[
 {fig:{t:"From gaps to a migration plan",sub:"Phases E and F",steps:["Phase E consolidates gaps from B, C and D into one list, with dependencies and interoperability requirements.","Determine solution approach per gap: reuse, buy (COTS/SaaS), build — and identify major work packages.","Group work packages into transition architectures: stable, valuable intermediate states (Transition 1, 2…) on the way to the target.","Phase F assigns business value, cost and risk, prioritises the work, and confirms the Architecture Roadmap.","The Implementation and Migration Plan schedules projects with resources and dependencies, coordinated with portfolio management; the architecture evolution cycle and lessons are documented."],
 svg:S=>{let o="";o+=S.box(20,40,170,100,"Consolidated gaps","from B · C · D\n+ dependencies","node-red","1");
@@ -484,7 +479,6 @@ qc:[{q:"In which phase are work packages first identified and grouped into trans
 {id:"governance",title:"Phases G and H, Requirements Management and governance",short:"Governance",blurb:"Architecture contracts, compliance, change management, Architecture Board.",
 lede:"Architecture only matters if it's implemented. Phase G governs projects through architecture contracts and compliance reviews; Phase H manages changes; requirements are tracked centrally throughout.",
 tags:["Architecture Contract","compliance review","Architecture Board","change management","requirements repository","dispensation"],
-analogy:{icon:"👷",t:"A building inspector",p:"The approved plans (architecture) become a contract with the builder. Inspectors check the work at key stages (compliance reviews). If the owner wants a new extension, it goes through a change request — small tweaks are simplified, big ones restart the planning."},
 blocks:[
 {fig:{t:"Governing implementation and change",sub:"Phases G, H and Requirements Management",steps:["Phase G: confirm scope and priorities with development teams, then sign Architecture Contracts that define what must be delivered and how it must conform.","Compliance reviews check projects against the architecture; the Architecture Board can grant a dispensation (time-limited exception) where justified.","Phase H monitors technology and business changes and assesses change requests.","Change classification: simplification change (handled by change management), incremental change (may be handled in Phase H or by a partial re-run), re-architecting change (new ADM cycle, starting with a Request for Architecture Work).","Requirements Management stores requirements in a repository, assesses impact of changes (Requirements Impact Assessment) and feeds every phase."],
 svg:S=>S.svg(820,310,
@@ -505,7 +499,6 @@ qc:[{q:"Which document is the joint agreement between architecture and developme
 {id:"content",title:"Content framework, building blocks and the repository",short:"Content & repository",blurb:"Deliverables, artifacts, ABBs/SBBs, Enterprise Continuum, Architecture Repository.",
 lede:"TOGAF classifies what architecture produces (deliverables, artifacts, building blocks), how it's stored (Architecture Repository) and how it relates to generic and industry models (Enterprise Continuum).",
 tags:["deliverable","artifact","building block","ABB","SBB","Enterprise Continuum","Architecture Repository","content metamodel"],
-analogy:{icon:"📚",t:"A library and a parts catalogue",p:"Deliverables are the signed-off books, artifacts are the chapters (catalogues, matrices, diagrams), and building blocks are the reusable parts in the catalogue. The repository is the library; the continuum shelves things from generic to organisation-specific."},
 blocks:[
 {fig:{t:"The Enterprise Continuum",sub:"From generic to organisation-specific",steps:["The Architecture Continuum classifies architectures from Foundation (generic, e.g. a technical reference model) → Common Systems (e.g. security, network) → Industry (e.g. banking, telecom) → Organisation-Specific.","The Solutions Continuum does the same for solutions: Foundation Solutions → Common Systems Solutions → Industry Solutions → Organisation-Specific Solutions.","Moving right adds specificity; moving left generalises for reuse. Architectures guide and support solutions.","Architecture Building Blocks (ABBs) describe required capability (what, technology-agnostic); Solution Building Blocks (SBBs) are the products or components that implement them (how, with vendor/product).","Everything is stored in the Architecture Repository: Architecture Metamodel, Architecture Capability, Architecture Landscape, Standards Library (also called Standards Information Base), Reference Library, Governance Log (plus Architecture Requirements and Solutions Landscape)."],
 svg:S=>{let o="";const A=["Foundation","Common Systems","Industry","Organisation-Specific"];
@@ -525,7 +518,6 @@ qc:[{q:"Which is a Solution Building Block?",o:["\"Payment processing capability
 {id:"practice",title:"EA in practice: capabilities, portfolios, ArchiMate and agile",short:"EA in practice",blurb:"Capability maps, value streams, TIME portfolio, ArchiMate, agile EA.",
 lede:"Real EA teams use a handful of techniques every week: capability maps to talk strategy, value streams to show how value flows, portfolio assessments to rationalise applications, and ArchiMate to model across layers — all at an agile pace.",
 tags:["capability map","value stream","heat map","TIME","ArchiMate","agile EA"],
-analogy:{icon:"🗺️",t:"A map of what the business does",p:"A capability map is like a map of a country's regions: stable, independent of who governs them. You colour regions to show where to invest, like a weather map of priorities."},
 blocks:[
 {fig:{t:"A capability heat map driving investment",sub:"Insurance company, level-1 and level-2 capabilities",steps:["Capabilities describe WHAT the business does (not how or who): Customer Management, Policy Administration, Claims, Finance.","Break them into level-2 capabilities: Claims → First Notice of Loss, Assessment, Fraud Detection, Settlement.","Heat-map by strategic importance and current maturity: red = important and weak (invest), green = fine.","Map applications to capabilities to find duplication (three claims systems) and gaps (no fraud analytics).","The heat map drives the roadmap and portfolio decisions: invest in fraud detection, consolidate claims systems."],
 svg:S=>{let o="";const C=[["Customer Mgmt",["Onboarding","Service","Retention"]],["Policy Admin",["Quote","Issue","Renew"]],["Claims",["FNOL","Assessment","Fraud","Settlement"]],["Finance",["Billing","Ledger","Reporting"]]];
@@ -642,7 +634,6 @@ bank:[
 G.modules.push({id:"metamodel",title:"Under the hood: content metamodel, building blocks and phase artefacts",short:"Metamodel & artefacts",blurb:"Core metamodel entities, ABBs vs SBBs, catalogs/matrices/diagrams per phase, gap analysis, stakeholder grid, readiness.",
 lede:"Exam questions and real EA work both hinge on precise vocabulary: which entity links to which, whether something is an ABB or an SBB, which phase produces which catalog or matrix, and how gap analysis feeds the roadmap. This module is the detailed reference.",
 tags:["Content Metamodel","ABB","SBB","catalog","matrix","diagram","gap analysis","stakeholder map","Business Transformation Readiness","capability-based planning"],
-analogy:{icon:"🗂️",t:"A city's planning archive",p:"The metamodel is the archive's index card format: every building, road and utility is recorded with the same fields and links. Building blocks are standard designs (\"a 3-bed house\") versus the actual product chosen (\"Acme Homes model 3B\")."},
 blocks:[
 {fig:{t:"The core Content Metamodel (simplified)",sub:"How entities connect across Business, Data, Application and Technology",steps:["Business architecture: an Actor performs a Role; an Organization Unit contains Actors. Business Services are realised by Processes and Functions, governed by Drivers, Goals, Objectives and Measures from the Motivation extension.","Data architecture: Data Entities are logically grouped into Logical Data Components and physically realised by Physical Data Components.","Application architecture: Information System Services are realised by Logical Application Components, implemented by Physical Application Components that create/read/update/delete Data Entities.","Technology architecture: Technology Services are provided by Logical Technology Components, realised by Physical Technology Components (platforms, devices) that host applications.","Cross-cutting: Principles, Requirements, Constraints, Assumptions, Gaps and Work Packages link the layers and feed the roadmap in Phases E and F."],
 svg:S=>S.svg(820,330,
@@ -769,7 +760,7 @@ return{fig,sq,words,M,
  // terms(cat, text): glossary entries only
  terms:(cat,src)=>{words(cat,src);},
  // lab(module, rows, ...blocks): hands-on lab, the last module. Rows: [do, see, understand]
- lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],analogy:{icon:"🛠️",t:"Learning to swim",p:"You can read every book about swimming and still go under. This lab is the pool: small steps, shallow water first."},...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
+ lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
  table:(head,...rows)=>({table:{head,rows}}),code:(t,lang,src)=>({code:{t,lang,src}}),cards:(...c)=>({cards:c.map(([h,c,...li])=>({h,c,li}))}),
  // zero(cat, module, words, ...blocks): the "Start from zero" module, placed right after the overview
  zero:(cat,m,w,...blocks)=>{G.modules.splice(1,0,{id:"zero",short:"Start from zero",...m,blocks:[...words(cat,w),...blocks]});},
@@ -808,7 +799,6 @@ r-c 7 | w
 zero("ea",{title:"Start from zero: why does a company need a plan?",blurb:"Chaos that grows by itself, four views of a company, and the idea behind TOGAF.",
 lede:"TOGAF sounds dry, with its many terms. But the idea is simple: a large company is like a city, and a city needs a development plan. Once you know why, the terms are only names for things that make sense.",
 tags:["enterprise","four domains","baseline","target","gap"],
-analogy:{icon:"🏙️",t:"A city plan",p:"No single person builds a city. Many people build many houses over decades. The city plan says where streets run, where factories may be and where a park will be. It shows today's map and the one for 2035, and a list of what's built when. The <b>enterprise architect</b> is the city planner. TOGAF is a handbook for city planners."},
 remember:["Baseline = today, target = tomorrow, gap = what's missing.","Four views: business, data, applications, technology.","TOGAF is a toolbox. You're allowed to adapt it."],
 traps:["Drawing everything exactly as it is today. Draw only what you need for a decision.","Seeing TOGAF as a rigid list that you have to work through."],
 qc:[{q:"What is a gap?",o:["An error in the program","The difference between today and the target","A break in the project","A missing document"],a:1,e:"From the gaps come the projects."},{q:"\"Which system stores customer addresses?\" Which domain is it about?",o:["Business","Data and applications","Technology","None"],a:1,e:"Data describes the address, and applications the system."}]},`
@@ -1124,7 +1114,6 @@ ask("gov","A project may depart from the standard until the end of 2027. What's 
 mod("domains","content",{id:"bizarch",title:"Business architecture: four maps that fit together",short:"Business maps",blurb:"Capability, value stream, organization and information maps, plus the business model.",
 lede:"Business architecture is the part that IT people like to skip, and the part that questions in the exam and in companies begin with. Four maps answer four simple questions: what can we do, how does value arise, who does it, and what do we talk about?",
 tags:["capability map","value stream","organization map","information map","business model"],
-analogy:{icon:"🗺️",t:"Four maps of one city",p:"The same city, four maps: one shows the <b>districts</b> (capabilities), one the <b>bus routes</b> (value streams), one the <b>authorities</b> in charge (organization), and one the <b>pipes</b> under the street (information). None is wrong, and none shows everything. Only on top of each other do they tell you where to dig."},
 remember:["Capability = WHAT the company can do. It changes rarely. Process = HOW. Organization = WHO.","A value stream is seen from the customer's side and ends with value for them.","Information concepts are business terms, not database tables."],
 traps:["Drawing a capability map that's just the organization chart.","Naming capabilities with verbs such as \"process claim\". Better: \"claims management\"."],
 qc:[{q:"The company is reorganised: three departments become two. What happens to the capability map?",o:["It must be redrawn completely","It mostly stays the same, and only the organization map changes","It's deleted","It becomes a process"],a:1,e:"The company still has to be able to do the same things. That's why the capability map is such a stable foundation."},{q:"Which map shows which business terms exist and how they're connected?",o:["Value stream map","Information map","Organization map","Roadmap"],a:1,e:"It contains things such as customer, contract and claim, and their relationships."}]},`
@@ -1208,7 +1197,6 @@ i-k 3 | w
 mod("governance","gov",{id:"largeea",title:"Large companies: partitions, levels, security and skills",short:"Partitions & security",blurb:"Dividing the architecture, landscape levels, iterations, security in every phase and the skills framework.",
 lede:"One architecture for 80,000 employees in a single document? Nobody could read it. So you divide it, and the art is to divide it so that the parts still fit together.",
 tags:["partitioning","strategic–segment–capability","iteration","security architecture","skills framework","Standards Library"],
-analogy:{icon:"🧩",t:"A large jigsaw with several people",p:"Everybody takes a corner (<b>partition</b>). So that it fits in the end, everybody looks at the same picture on the box (<b>strategic architecture</b>), and there are rules for the edges (<b>standards and interfaces</b>). One person keeps an eye on the whole."},
 remember:["Three levels: strategic (wide, rough), segment (one area), capability (one piece, exact).","Partitions are divided by subject, time, and level of detail.","Security isn't a phase of its own. It belongs in every phase."],
 traps:["Calling security in phase G. Then only expensive repairs are possible.","Partitions without an owner for the connections between them."],
 qc:[{q:"Which level gives the direction for the whole company over several years?",o:["Strategic architecture","Segment architecture","Capability architecture","Solution building block"],a:0,e:"It's broad and deliberately rough. Segment and capability architectures fill it in."},{q:"In which phase does security architecture belong?",o:["Only D","Only G","In every phase","In none, that's operations"],a:2,e:"From principles and risk appetite at the beginning to checks of changes in phase H."}]},`
@@ -1587,7 +1575,11 @@ function inner(e,s,uid){const R=rect(e,s);
   if(s.b>=0)o+=`<rect x="10" y="${R.h-9}" width="${R.w-20}" height="5" rx="2.5" class="an-bar"/><rect data-bar x="10" y="${R.h-9}" width="0" height="5" rx="2.5"/>`;
   return o;}
 const LIST=[];
-const anim=(t,sub,src)=>{const c=compile(t,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
+// The heading says what you learn. Many scenes have a playful title and a technical subtitle: then the subtitle becomes the heading.
+const TECH=/\b([A-Z]{2,}\w*|[a-z]+[A-Z]\w+|\w*\d\w*|SQL|Kafka|Redis|Lambda|DynamoDB|CloudFront|Kerberos|\w+\.\w+)\b|[-/_][a-z-]+|\b(server|cache|queue|index|replica|shard|partition|container|image|kernel|process|thread|token|login|key|hash|network|router|packet|port|firewall|module|state|plan|stream|batch|query|join|table|topic|broker|pod|node|volume|layer|class|list|dict|function|decorator|generator|model|prompt|agent|alert|backup|lock|transaction|consumer|producer|architecture|error|load|database|bucket|role|policy|log|disk|memory)s?\b/g;
+const CAP=s=>/^(mTLS|eBPF|acks|stdin|createdAt|x|epoll|strace|tcpdump|iptables|heapq|rsync|chrony|fsync|fork|exec|runc|cgroup|seccomp|bpftrace|perf|iter|set|bash|ssh|trap|export|if|break|yield|docker|ref|rate|iptables)\b|^\S*[._(\[=*&]/.test(s)?s:s[0].toUpperCase()+s.slice(1);
+const heading=(t,s)=>{const n=x=>(x.match(TECH)||[]).length;if(t[0]==="=")return[t.slice(1),s];if(!s||((W.GUIDE||{}).id||"")==="k8s-guide")return[t,s];if(s.split(' ').length<5&&!/^(Three|Five|Four|Two|Your|Which|Who|Where|Slow|The best|The right|The same|And|With|This|Once|Other|Left|Cross|Page by|Both|When|Getting|What|An?) |\?$/.test(s))return[CAP(s),""];if(/^(And|The same|Your|That|What you|Both|Once|With|After|Even|Then|This|How you|In )\b/.test(s)||n(t)>n(s)||s.length>62)return[t,s];return n(s)||/[?!…]|^(A|The|One|Two|Three|Four|Five) /.test(t)?[CAP(s),""]:[t,s];};
+const anim=(t0,sub0,src)=>{const[t,sub]=heading(t0,sub0),c=compile(t0,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
   const b={anim:meta,widget:{t:"▶ "+t,sub,html:`<div class="an"><div class="an-stage" tabindex="0" role="group" aria-label="${esc(t).replace(/"/g,"&quot;")}. Animation with ${c.scenes.length} steps"></div><div class="an-seg"></div><div class="an-ctl"><button class="btn" type="button" data-p>▶ Play</button><button class="btn ghost" type="button" data-b aria-label="Previous step">‹ Back</button><button class="btn ghost" type="button" data-f aria-label="Next step">Next ›</button><button class="btn ghost" type="button" data-v aria-label="Speed">Speed 1×</button><span class="an-cnt"></span></div><div class="an-cap" aria-live="polite"></div><pre class="an-term" hidden></pre><details class="an-all"><summary>Read all steps as text</summary>${intro?`<p class="an-in">${esc(intro)}</p>`:""}<ol>${c.scenes.map(s=>`<li><b>${s.t}${/[?!.…]$/.test(s.t)?"":"."}</b> ${s.x}${said(s)?` <span class="an-nt">${esc(said(s))}</span>`:""}</li>`).join("")}</ol></details></div>`,
     init:(root,x)=>mount(root,c,meta,x)}};return b;};
 function mount(root,c,meta,{$,$$}){
@@ -1644,59 +1636,59 @@ return{anim,into,levels,index};
 ;(A=>{const{anim,into,levels,index}=A,{fig,sq,words,table,code,cards,add,ask,mod,terms}=window.__B;
 // ===== BEGINNER =====
 into("zero",
-anim("Four departments, four address books","How chaos comes about",`
-box a 0,0,2.6 Sales team | | b
-box b 0,2.4,2.6 Billing team | | b
-box p 4.4,0,2.8 Program 1 | | x
-box q 4.4,2.4,2.8 Program 2 | | x
-box c 9,1.2,2.9 Customer Ana | has moved house | b
-note n 0,3.8,11.8 Nobody in this company did anything wrong. All the same, it's a mess | | x
-# Sales needs a list | So they buy a program.
+anim("Two systems, two customer addresses","How an application landscape grows apart",`
+box a 0,0,2.6 Sales | | b
+box b 0,2.4,2.6 Billing | | b
+box p 4.4,0,2.8 Salesforce | CRM | x
+box q 4.4,2.4,2.8 SAP | invoices | x
+box c 9,1.2,2.9 Customer 4711 | moves its head office | b
+note n 0,3.8,11.8 Nobody in this company did anything wrong. All the same, the data don't agree | | x
+# Sales needs a CRM | It's bought in 2019 and live in three months.
 a>p buys | t
-p: Ana, Oak Street | t
+p: 4711: Oak Street | t
 n: | t | | A good decision: quick, cheap, and exactly what they needed
-# Billing needs one, too | A different one, two years later.
-b>q buys | t
-q: Ana, Oak Street | t
-n: | t | | Also a good decision. Nobody knew about the other list
-# Ana moves | She rings up sales.
+# Billing already keeps customers | In SAP, typed in again by hand.
+b>q | t
+q: 4711: Oak Street | t
+n: | t | | Also reasonable. An interface would have cost 40,000, and nobody owned the question "who is the master?"
+# The customer moves | It tells its sales contact.
 c>p new: Hill Road | b
-p: Ana, Hill Road | t
-q: Ana, Oak Street | r
-n: | r | | Two lists, two truths. The bill goes to the old address, and then comes the reminder
-# Now 500 times | That's what a grown company looks like.
-a: list no. 14 | r
-b: list no. 15 | r
-n: | r | | Every single decision made sense. Only nobody ever looked at the whole. That's what enterprise architecture is for
+p: 4711: Hill Road | t
+q: 4711: Oak Street | r
+n: | r | | The invoice goes to the old address. It's paid 60 days late, and finance calls it a collection problem
+# Now 500 applications | That's what a grown company looks like.
+a: application no. 214 | r
+b: application no. 88 | r
+n: | r | | Every single decision made sense. Enterprise architecture asks the question above them: which system owns which data, and how do the others get them?
 `),
-anim("The city and its plan","What enterprise architecture is",`
-box m 0,1.2,2.6 Mayor | | b
-box p 4.4,1.2,2.8 Plan | | x
-box h 9,0,2.9 House | | x
-box f 9,1.2,2.9 Factory | | x
-box s 9,2.4,2.9 Truck | | x
-note n 0,3.8,11.8 Why don't you find a paint factory next to a kindergarten? | | x
-# Without a plan | Everybody builds where there's room.
-h: a family moves in | b
-f: next door | r
-s: past the bedroom | r
-n: | r | | Each building on its own is fine. Together they're unbearable
-# The plan doesn't say how | Only what belongs where.
+anim("300 applications and no one in charge","What enterprise architecture decides, and what it doesn't",`
+box m 0,1.2,2.6 CIO | | b
+box p 4.4,1.2,2.8 Target architecture | | x
+box h 9,0,2.9 Claims | insurance team | x
+box f 9,1.2,2.9 Contracts | insurance team | x
+box s 9,2.4,2.9 Online portal | insurance team | x
+note n 0,3.8,11.8 An insurance company with 300 applications. Three teams start a project in the same quarter | | x
+# Without a common plan | Each team solves its own task, and solves it well.
+h: own login, Oracle | r
+f: own login, DB2 | r
+s: own login, MongoDB | r
+n: | r | | Three logins for one customer, three databases to patch, three copies of the address. In five years, each change touches all of them
+# The architecture decides what's shared | Few rules, with a reason and an owner.
 m>p | v
-p: homes here, work there | v
-n: | v | | It doesn't decide about the colour of your kitchen. It decides about roads, areas and rules
-# Now it fits together | Each one still builds their own.
+p: 1 login, 1 customer master, events | v
+n: | v | | It doesn't decide which framework a team uses. It decides about data ownership, interfaces, identity and standards
+# Now it fits together | Each team still builds its own.
 p>h | t
 &p>f | t
 &p>s | t
-h: quiet | t
-f: by the motorway | t
-s: has its own road | t
-n: | t | | Enterprise architecture is the city plan for a company. Solution architecture is a single house
-# A city is never finished | The plan gets a new version.
-m: "we want trams" | b
-p: version 7 | t
-n: | t | | You don't pull down the city for that. You change it piece by piece, while people live in it
+h: Entra ID, own data | t
+f: Entra ID, own data | t
+s: reads by API | t
+n: | t | | Enterprise architecture: which building blocks exist, who owns them, how they talk. Solution architecture: how one of them is built
+# The business changes | The plan gets a new version, not a new start.
+m: "we sell through partners" | b
+p: version 7: + partner API | t
+n: | t | | One new interface at the edge. Without the common login and customer master, it would have been three projects
 `),
 anim("Today, tomorrow, and the gap","The idea behind everything",`
 box b 0,0.2,3.4 Shop today | till, paper list | b
@@ -1838,13 +1830,13 @@ n: | t | | THAT'S what an enterprise architect goes to the boss with. Not with a
 `));
 into("adm",
 anim("Once round the circle","The ADM and its questions",`
-box p 0,0,2.6 Rules | Preliminary | x
-box a 3.1,0,2.6 Goal | A | x
-box b 6.2,0,2.6 Drawing | B, C, D | x
-box e 9.3,0,2.6 Parcel | E | x
-box f 9.3,2,2.6 Calendar | F | x
-box g 6.2,2,2.6 Building site | G | x
-box h 3.1,2,2.6 Lens | H | x
+box p 0,0,2.6 Principles | Preliminary | x
+box a 3.1,0,2.6 Vision | A | x
+box b 6.2,0,2.6 Domains | B, C, D | x
+box e 9.3,0,2.6 Work packages | E | x
+box f 9.3,2,2.6 Migration plan | F | x
+box g 6.2,2,2.6 Governance | G | x
+box h 3.1,2,2.6 Change | H | x
 box r 0,2,2.6 List | requirements | x
 note n 0,3.4,11.8 Ten parts, ten simple questions. Learn the questions, and the terms come by themselves | | x
 # Get ready | Before the first round.
@@ -2128,31 +2120,31 @@ c: goes? nobody wanted that! | r
 r: 1 forgotten | r
 n: | r | | THAT'S what the table is for. It isn't in the new drawing, because nobody thought of it. Now somebody asks
 `),
-anim("Glasses and what you see","Viewpoint and view",`
-box h 0,1.2,3 House | | b
-box g 4.4,0,3 Glasses fire brigade | a viewpoint | x
-box e 4.4,2.4,3 Glasses electrician | a viewpoint | x
-box v 9,0,2.9 Page 1 | a view | x
-box w 9,2.4,2.9 Page 2 | a view | x
-note n 0,3.8,11.8 Viewpoint and view: two words that everybody mixes up. Think of glasses | | x
-# Glasses | They determine what you see at all.
-g: exits, water, gas | r
-n: | r | | The viewpoint: who's asking, what worries them, and which symbols are used. There's no house in it yet!
-# Put them on and look | Now you see something.
+anim("One payment platform, two questions","Viewpoint and view",`
+box h 0,1.2,3 Payment platform | | b
+box g 4.4,0,3 Security viewpoint | a viewpoint | x
+box e 4.4,2.4,3 Operations viewpoint | a viewpoint | x
+box v 9,0,2.9 Diagram 1 | a view | x
+box w 9,2.4,2.9 Diagram 2 | a view | x
+note n 0,3.8,11.8 Viewpoint and view: two words that everybody mixes up. Here with two people who must approve the same system | | x
+# The viewpoint: a rule for drawing | Set down once, before there's any system.
+g: trust zones, card data, keys | r
+n: | r | | Who's asking (the CISO), what worries them (where are card numbers readable?), and which symbols are used. There's no payment platform in it yet
+# The view: the answer for this system | Apply the rule to the real platform.
 h>g | r
 g>v | r
-v: this house: 3 exits | r
-n: | r | | The view: what you see of THIS house through THESE glasses
-# Other glasses | The same house.
+v: card data only in 2 of 14 services | r
+n: | r | | This page decides how large the PCI DSS audit gets. The CISO reads it in three minutes
+# Another viewpoint | The same platform, for the people on call.
 h>e | g
 e>w | g
-w: this house: 14 circuits | g
-n: | g | | Neither of the two is wrong or incomplete. Each answers a different question
-# The next house | The glasses stay.
-h: another house | t
-v: 2 exits | r
-w: 9 circuits | g
-n: | t | | You define a viewpoint once and use it a hundred times. That's why you store it in the repository
+w: 2 regions, failover, owners | g
+n: | g | | Neither of the two is incomplete. One giant diagram with 94 boxes would answer neither question
+# The next system | The viewpoints stay.
+h: Claims platform | t
+v: health data in 3 services | r
+w: 1 region, restore in 4 h | g
+n: | t | | You define a viewpoint once and use it for every system. That's why it's stored in the repository. The architecture description standard ISO/IEC/IEEE 42010 uses the same two words
 `),
 anim("Same word, same meaning?","Interoperability",`
 box a 0,0.2,3 Hospital A | | b
@@ -2294,43 +2286,43 @@ m: 6 days now | t
 n: | t | | Not "app finished", but "6 days instead of 20". Nearly there. The numbers are made up, the thread isn't
 `));
 into("transition",
-anim("Never live in a building site","Transition architectures",`
-box a 0,0.2,2.5 Old house | today | b
-box b 3.13,0.2,2.5 House step 1 | | x
-box c 6.26,0.2,2.5 House step 2 | | x
-box d 9.4,0.2,2.5 New house | | x
-box g 0,1.7,11.9 Coins | spent | x | 0
-note n 0,3.1,11.8 You're rebuilding a house while a family lives in it. How do you do that? | | x
-# Everything at once? | Pull it down, build, move in.
-a: pulled down | r
+anim("Replace a core system while it's in use","Transition architectures",`
+box a 0,0.2,2.5 Mainframe | today | b
+box b 3.13,0.2,2.5 Transition 1 | | x
+box c 6.26,0.2,2.5 Transition 2 | | x
+box d 9.4,0.2,2.5 Target | | x
+box g 0,1.7,11.9 Budget | spent | x | 0
+note n 0,3.1,11.8 A contract system from 1994 with 4 million contracts. It's used every day while it's being replaced | | x
+# Everything on one weekend? | Three years of building, then the switch.
+a: runs until the switch | r
 d: in 3 years | r
 g: all of it, nothing usable yet | r | 100
-n: | r | | And in year two, the money runs out. Now they're sitting in a hole
-# Step 1 | Something you can live in.
-a: still here | b
+n: | r | | TSB did it this way in April 2018: 1.9 million customers were locked out. The bill came to over 300 million pounds
+# Transition 1 | Something that's useful by itself.
+a: still the master | b
 d: . | x
-b: new heating | t
+b: API + events from the old system | t
 a>b | t
 g: a third | t | 33
-n: | t | | It's warm this winter already. If you stop now, it's still better than before
-# Step 2 | It builds on the first.
+n: | t | | The portal and the app read from the API, not from the mainframe any more. If the money stopped now, that would stay a gain
+# Transition 2 | It builds on the first.
 b>c | t
-c: + new roof | t
+c: new contracts in the new system | t
 g: two thirds | t | 66
-n: | t | | Each step is a transition architecture: complete in itself, usable, better than the one before
-# The plan changes | A child is on the way!
-d: with one more room | v
+n: | t | | Two masters for a while, divided by contract number. Each transition architecture is complete, in operation and has somebody on call
+# The plan changes | A partner wants to sell our contracts.
+d: + partner API | v
 c>d | v
 g: all | t | 100
-n: | v | | After each step you can turn off. With one big step, you find out at the end that it's the wrong house
+n: | v | | After each step you can stop or turn off. With one big step, you find out after three years that the target has moved
 `),
-anim("Pack the gaps into parcels","Phase E",`
+anim("From 60 gaps to 8 work packages","Phase E",`
 box a 0,0,2.6 Gap 1 | login | x
 box b 0,1.2,2.6 Gap 2 | customer list | x
 box c 0,2.4,2.6 Gap 3 | reports | x
-box p 4.4,0,3 Parcel 1 | | x
-box q 4.4,2.4,3 Parcel 2 | | x
-box w 9.2,1.2,2.7 Shop | reuse, buy, build | x
+box p 4.4,0,3 Work package 1 | | x
+box q 4.4,2.4,3 Work package 2 | | x
+box w 9.2,1.2,2.7 Sourcing | reuse, buy, build | x
 note n 0,3.8,11.8 From B, C and D, 60 gaps have come together. 60 projects? Please don't | | x
 # Put them all in one list | From all four domains.
 a: from D | b
@@ -2343,34 +2335,34 @@ b>p | t
 p: login + customer list | t
 c>q | g
 q: reports | g
-q: needs parcel 1 | g
+q: needs package 1 | g
 n: | g | | Without customers no report. So the second one has to wait. A dependency: nobody can negotiate that away
 # Where does it come from? | In this order.
 w: 1. have it 2. buy it 3. build it | v
 p>w | v
 p: login: buy | t
 n: | v | | Now you name products for the first time: from an idea (ABB) comes a real part (SBB)
-# The result | A few parcels and steps.
-p: work package 1 | t
-q: work package 2 | t
-n: | t | | From 60 gaps come 8 parcels. E is the first phase that asks "how do we actually do it?"
+# The result | A few packages and steps.
+p: identity + customer master | t
+q: reporting | t
+n: | t | | From 60 gaps come 8 packages. E is the first phase that asks "how do we actually do it?"
 `),
-anim("Which parcel first?","Phase F: value, risk, money",`
-box a 0,0,3 Parcel login | | x
-box b 0,1.2,3 Parcel photo app | | x
-box c 0,2.4,3 Parcel robot | | x
-box k 4.6,1.2,2.8 Calculator | value and risk | x
-box l 9,1.2,2.9 Calendar | | x
-note n 0,3.8,11.8 Everybody wants their parcel first. How do you decide, without shouting? | | x
+anim("Which work package first?","Phase F: value, risk, money",`
+box a 0,0,3 Login | | x
+box b 0,1.2,3 Photo claims app | | x
+box c 0,2.4,3 Automatic payout | | x
+box k 4.6,1.2,2.8 Assessment | value and risk | x
+box l 9,1.2,2.9 Roadmap | | x
+note n 0,3.8,11.8 Every department wants its package first. How do you decide, without shouting? | | x
 # Two questions for each | From 1 to 10. How much does it bring? How dangerous is it?
 a: value 5, risk 2 | b
 b: value 9, risk 4 | b
 c: value 6, risk 9 | b
 n: | b | | Let those who'll use it estimate the value, and those who'll build it the risk. Not the other way round!
 # Lay them side by side | High value and low risk is best.
->>> parcels = {"login": (5, 2), "photo app": (9, 4), "robot": (6, 9)}
->>> sorted(parcels, key=lambda p: parcels[p][1] - parcels[p][0])
-~ ['photo app', 'login', 'robot']
+>>> packages = {"login": (5, 2), "photo app": (9, 4), "payout": (6, 9)}
+>>> sorted(packages, key=lambda p: packages[p][1] - packages[p][0])
+~ ['photo app', 'login', 'payout']
 b: first? | t
 a: second? | g
 c: later | x
@@ -2413,11 +2405,11 @@ e: running | t
 n: | t | | Most plans don't fail because of technology. They fail because nobody asked whether anybody was able, or wanted, to do it
 `));
 into("governance",
-anim("The deal between plan and building site","The architecture contract",`
+anim("What the team signs, and what you sign","The architecture contract",`
 box a 0,1.2,2.8 Architect | | v
 box c 4.5,1.2,3 Contract | | x
 box t 9.1,1.2,2.8 Team | builds the app | b
-box p 4.5,2.6,3 Building site | | x
+box p 4.5,2.6,3 Claims app | | x
 note n 0,4,11.8 The plan is finished, the team begins. How do you make sure that they fit together? | | x
 # Send a PDF over | "Please keep to it."
 a>c 90 pages | r
@@ -2490,20 +2482,20 @@ n: | t | | If not, they come back and ask again. Openly
 r: is the rule wrong? | v
 n: | v | | Then change the rule. Exceptions are the best feedback that a rule can get
 `),
-anim("Paint, rebuild or pull down?","Three kinds of change",`
-box w 0,1.2,2.8 Letter | something has changed | b
-box a 4.4,0,3.2 Paint | simplification | x
-box b 4.4,1.2,3.2 New room | incremental | x
-box c 4.4,2.4,3.2 New house | re-architecting | x
+anim("Patch, extend or start again?","Three kinds of change",`
+box w 0,1.2,2.8 Change request | from operations | b
+box a 4.4,0,3.2 Simplification | maintenance | x
+box b 4.4,1.2,3.2 Incremental | extend it | x
+box c 4.4,2.4,3.2 Re-architecting | new design | x
 box e 9.2,1.2,2.7 What to do | | x
 note n 0,3.8,11.8 Phase H watches the world. Something's always changing. When do you need a new round? | | x
-# "Two servers less, please" | Nothing in the plan changes.
-w: merge 2 servers | b
+# "Merge the two PostgreSQL clusters" | Nothing in the plan changes.
+w: merge 2 clusters | b
 w>a | t
 a: just do it | t
 e: change management | t
 n: | t | | Simplification change: usually about saving something. No circle, no board, a normal request
-# "We want voice messages, too" | A bit more of the same.
+# "Customers want to send claims by WhatsApp, too" | A bit more of the same.
 a: . | x
 w: another channel | b
 w>b | g
@@ -2553,37 +2545,37 @@ n: | g | | A Requirements Impact Assessment. Without the notes, you'd now be ask
 
 // ===== ADVANCED =====
 into("content",
-anim("The folder, the page and the brick","Deliverable, artifact, building block",`
-box d 0,0.2,3.2 Folder | | x
-box a 4.35,0.2,3.2 Drawing page | | x
-box b 8.7,0.2,3.2 Parcel brick | | x
-box e 0,1.7,11.9 Example | | x
+anim("Document, diagram, component","Deliverable, artifact, building block",`
+box d 0,0.2,3.2 Signed document | | x
+box a 4.35,0.2,3.2 Diagram | | x
+box b 8.7,0.2,3.2 Component | | x
+box e 0,1.7,11.9 In the claims project | | x
 note n 0,3.1,11.8 Three words that are mixed up in every exam. Look at what's inside what | | x
 # What you hand over | It gets a signature.
 d: deliverable | v
 e: Architecture Definition Document, signed on 3 May | v
 n: | v | | Deliverable: agreed beforehand, checked, signed off. When the project ends, it goes into the archive
-# What's inside | Pages, each with one point of view.
+# What's inside | Each with one point of view.
 a: artifact | t
 d>a | v
-e: page 12: which department uses which program | t
+e: page 12: matrix of applications and business functions | t
 n: | t | | Artifact: a list (catalog), a table with two sides (matrix) or a drawing (diagram). There are only these three kinds
-# What the pages are about | The real parts.
+# What the artifacts are about | The real parts.
 b: building block | g
 a>b | t
-e: "customer management": a part of the company | g
+e: "document storage": used by claims, contracts and the portal | g
 n: | g | | Building block: a part you can use again. It isn't paper. It's what the paper describes
 # In one sentence | Say it aloud.
-e: a folder contains pages, and pages describe bricks | b
+e: the document contains diagrams, the diagrams describe components | b
 n: | b | | Deliverables contain artifacts, and artifacts describe building blocks. If you know that, three exam questions are yours
 `),
 anim("From the general to your own","The Enterprise Continuum",`
-box a 0,0.2,2.6 Shelf 1 | foundation | x
-box b 3.1,0.2,2.6 Shelf 2 | common systems | x
-box c 6.2,0.2,2.6 Shelf 3 | industry | x
-box d 9.3,0.2,2.6 Shelf 4 | your organisation | x
+box a 0,0.2,2.6 TOGAF TRM | foundation | x
+box b 3.1,0.2,2.6 Security patterns | common systems | x
+box c 6.2,0.2,2.6 BIAN | industry | x
+box d 9.3,0.2,2.6 Our bank | your organisation | x
 box s 0,1.7,11.9 Fits exactly | | x | 0
-note n 0,3.1,11.8 You need a plan for payments in your bank. Do you begin on a white sheet? | | x
+note n 0,3.1,11.8 You need a plan for payments in your bank. Which of these already exists, and where? | | x
 # Far left | True for everybody.
 a: network, storage, login | b
 s: a little | b | 10
@@ -2594,7 +2586,7 @@ a>b | b
 s: more | t | 35
 n: | t | | Ready-made patterns, such as "secure login". A bank and a hospital can both use them
 # Your industry | Others have already thought about it.
-c: BIAN, a plan for banks | v
+c: a model for banks | v
 b>c | t
 s: a lot | v | 70
 n: | v | | Banks, telecoms, insurance: there are ready-made models. Two years of work that you needn't do
@@ -2606,13 +2598,13 @@ n: | g | | From left to right it gets more specific. From right to left: what co
 `),
 anim("Where's everything kept?","The Architecture Repository",`
 box q 0,1.2,2.6 New colleague | | b
-box l 4,0,3.4 Shelf landscape | | x
-box s 4,1.2,3.4 Shelf standards | | x
-box r 4,2.4,3.4 Shelf reference | | x
-box g 8.6,0,3.3 Shelf governance log | | x
-box c 8.6,1.2,3.3 Shelf capability | | x
-box m 8.6,2.4,3.3 Shelf metamodel | | x
-note n 0,3.8,11.8 First day at work. "Where do I find …?" There are six shelves in this library | | x
+box l 4,0,3.4 Landscape | | x
+box s 4,1.2,3.4 Standards library | | x
+box r 4,2.4,3.4 Reference library | | x
+box g 8.6,0,3.3 Governance log | | x
+box c 8.6,1.2,3.3 Capability | | x
+box m 8.6,2.4,3.3 Metamodel | | x
+note n 0,3.8,11.8 First day at work. "Where do I find …?" Six areas of the repository answer six questions | | x
 # "What do we have?" | Today and tomorrow.
 q>l | b
 l: all plans, 3 levels | b
@@ -2629,14 +2621,14 @@ n: | v | | Governance Log: with date and reason. Your best friend in the second 
 # "How do we work here?" | About ourselves.
 c: roles, skills, processes | g
 m: which words we use | g
-n: | g | | Capability: who can and does what. Metamodel: the adapted framework. The standard also lists requirements and solutions as extra shelves
+n: | g | | Capability: who can and does what. Metamodel: the adapted framework. The standard also lists requirements and solutions as extra areas
 `),
 anim("First what, then which","ABB and SBB",`
 box w 0,1.2,2.8 Need | everybody logs in | b
-box a 4.4,1.2,3 Drawing lock | | x
-box p 9,0,2.9 Lock product 1 | | x
-box q 9,2.4,2.9 Lock product 2 | | x
-note n 0,3.8,11.8 "We need Entra ID!" Really? Or do you need a login? | | x
+box a 4.4,1.2,3 Login service | | x
+box p 9,0,2.9 Entra ID | | x
+box q 9,2.4,2.9 Keycloak | | x
+note n 0,3.8,11.8 "We need Entra ID!" Really? Or do you need a login service for 9,000 people? | | x
 # First the idea | What must it be able to do? No name!
 w>a | b
 a: login, 2 proofs, 9,000 people | v
@@ -2644,12 +2636,12 @@ n: | v | | An ABB: Architecture Building Block. It's created in phases B, C and 
 # Then the product | Compare what's available.
 a>p | t
 a>q | r
-p: can do all of it | t
-q: only 5,000 people | r
+p: meets all of it | t
+q: no team to run it | r
 n: | t | | An SBB: Solution Building Block. From phase E onwards. A name, a version, a price
 # The product goes away | Five years later.
 p: gets too expensive | r
-q: new version: 50,000 | t
+q: team now in place | t
 a>q | t
 n: | t | | The idea stays, the product changes. That's why the two are kept apart
 # The exam question | Which one is it?
@@ -2658,7 +2650,7 @@ q: SBB: "PostgreSQL 17" | t
 n: | t | | Is there a manufacturer or a version in it? Then it's an SBB. If it describes a need, it's an ABB
 `));
 into("practice",
-anim("Four drawers for 300 programs","TIME: tolerate, invest, migrate, eliminate",`
+anim("Four quadrants for 300 programs","TIME: tolerate, invest, migrate, eliminate",`
 zone z1 0,0.1,5.7,1.6 Migrate | | g
 zone z2 6.1,0.1,5.7,1.6 Invest | | t
 zone z3 0,2.1,5.7,1.6 Eliminate | | r
@@ -2675,7 +2667,7 @@ n: | t | | Invest. Here every euro pays off twice
 # Useful, but sick | Top left.
 +a
 a: Java 6, nobody knows it | g
-n: | g | | Migrate: the function stays, the technology underneath is new. The most urgent drawer
+n: | g | | Migrate: the function stays, the technology underneath is new. The most urgent quadrant
 # Healthy, but not important | Bottom right.
 +d
 d: runs, leave it alone | b
@@ -2683,7 +2675,7 @@ n: | b | | Tolerate. Not nice, not bad. The hardest thing here is to do nothing
 # Neither | Bottom left.
 +c
 c: 3 users, 40,000 a year | r
-n: | r | | Eliminate. Pays for the other drawers. But first ask the three what they do with it!
+n: | r | | Eliminate. Pays for the other quadrants. But first ask the three what they do with it!
 # In a year | Everything has moved.
 b @1.6,0.5
 a @7.6,0.5
@@ -2713,7 +2705,7 @@ n: | r | | For the same thing, three times. In thousands of euros, made-up figur
 c: can do 80%, cheapest | t
 a: closes in June | x
 b: closes in December | x
-n: | t | | By usefulness and technology, as with the four drawers. And with a date, otherwise all three are still there in three years
+n: | t | | By usefulness and technology, as with the four quadrants. And with a date, otherwise all three are still there in three years
 # The other way round, too | A capability without any program.
 k: detect fraud | v
 a: . | x
@@ -2797,11 +2789,11 @@ v: enough for the rest | t | 90
 n: | t | | Most do it the other way round: first 60 pages of rules, then nobody comes. Nobody has earned trust with a framework yet
 `));
 into("largeea",
-anim("A map for each distance","Strategic, segment, capability",`
-box a 0,0.2,3.4 Globe | strategic | x
-box b 4.25,0.2,3.4 Map of the city | segment | x
-box c 8.5,0.2,3.4 Map of the house | capability | x
-box q 0,1.7,5.7 Boss | | b
+anim("One page for the board, one for the team","Strategic, segment, capability",`
+box a 0,0.2,3.4 Whole group | strategic | x
+box b 4.25,0.2,3.4 Claims division | segment | x
+box c 8.5,0.2,3.4 Photo claims app | capability | x
+box q 0,1.7,5.7 Board | | b
 box r 6.2,1.7,5.7 Team | | b
 note n 0,3.1,11.8 80,000 people work here. One plan for everybody? It would have 4,000 pages | | x
 # From very far away | 10 boxes, 5 years.
@@ -2907,7 +2899,6 @@ n: | t | | Not the architect, but the one who's responsible for the business. An
 mod("largeea","prac",{id:"fullround",title:"Once round the circle: two bus companies merge",short:"A whole round",blurb:"From the first letter to the first change: every phase of the ADM, on one small case that you can remember.",
 lede:"Now you go <b>once round the whole circle</b> with a single story. Two bus companies become one. Passengers should only need one ticket. The companies and all their numbers are made up, but each step is what really happens in that phase.",
 tags:["ADM","case study","phase by phase","roadmap"],
-analogy:{icon:"🚌",t:"A bus route",p:"You already know the stops, one by one. Now you <b>ride the whole line once</b>. After that, each stop has a place in your head, and you know what comes next."},
 remember:["Each phase hands the next one a result. Without it, the next one can't begin.","The goal has a number, and you measure the same number at the end.","H isn't the end, but the door to the next round."],
 traps:["Beginning with D because technology is more fun.","Planning the big switchover on the first day of school."],
 qc:[{q:"In the bus case, you notice in phase E that the login needs to come before the app. Where does that belong?",o:["In the principles","In the dependencies between the work packages","In the stakeholder map","In the governance log"],a:1,e:"Dependencies are worked out in E. In F, they determine the order."},{q:"After the merger, a third company wants to join. What does phase H do?",o:["Nothing, the project's finished","Assess the change. It's large, so a new round begins with a request","Sign a dispensation","Change the vision secretly"],a:1,e:"A third company changes the basis: a re-architecting change, so a new Request for Architecture Work."}]},`
@@ -2917,12 +2908,12 @@ Requirements specification: What the solution has to fulfil, in a form that you 
 Lessons learned: What you'd do differently next time, written down for others.`,
 {h:"Watch it happen"},
 anim("The first weeks","Preliminary and A",`
-box s 0,1.2,2.8 Boss | of both companies | b
+box s 0,1.2,2.8 Sponsor | of both companies | b
 box a 4.5,1.2,2.8 You | | v
-box p 9,0,2.9 Rules | | x
+box p 9,0,2.9 Principles | | x
 box v 9,1.2,2.9 Goal | | x
 box w 9,2.4,2.9 Contract | | x
-note n 0,3.8,11.8 Bus North and Bus South are merging. 600 buses, two apps, two kinds of ticket | | x
+note n 0,3.8,11.8 Two transport companies are merging: 600 buses, two apps, two ticket systems, two customer databases | | x
 # Preliminary: the rules of the game | Before anybody draws anything.
 a>p | v
 p: passenger first, 1 truth | v
@@ -2971,11 +2962,11 @@ t: paper tickets are missing! | r
 g: 5 gaps | r | 100
 n: | r | | 9% of the passengers pay in cash. They'd simply been forgotten. The table found them
 `),
-anim("Three stops to the goal","E and F",`
-box a 0,0.2,2.7 Bus stop 1 | | x
-box b 3.07,0.2,2.7 Bus stop 2 | | x
-box c 6.14,0.2,2.7 Bus stop 3 | | x
-box d 9.2,0.2,2.7 Goal | 1 ticket for all | v
+anim("Three releases to one ticket","E and F",`
+box a 0,0.2,2.7 Release 1 | | x
+box b 3.07,0.2,2.7 Release 2 | | x
+box c 6.14,0.2,2.7 Release 3 | | x
+box d 9.2,0.2,2.7 Target | 1 ticket for all | v
 box k 0,1.7,11.9 Benefit for passengers | | x | 0
 note n 0,3.1,11.8 5 gaps, 600 buses, 8 months. All on one weekend? | | x
 # E: what belongs together? | Packages, and what they need.
@@ -2983,7 +2974,7 @@ a: price rule | t
 b: 1 customer list, login | t
 c: new app, new devices | t
 n: | t | | The app needs the login, the login needs the list, and everything needs the price rule. So the order is already clear
-# The first stop | A small thing that already helps.
+# Release 1 | A small thing that already helps.
 a: "both tickets are valid" | t
 k: a lot, with no technology | t | 40
 n: | t | | From February, North simply accepts tickets from South. An agreement, no app. The best step is often the simplest one
@@ -2992,16 +2983,16 @@ b: March, 180,000 | g
 c: May, 600,000 | g
 k: more and more | t | 75
 n: | g | | Not in September: that's when school starts, and the buses are full. That was in no drawing, it came from a driver
-# Every stop works | In case the money runs out.
+# Every release works by itself | In case the money runs out.
 c>d | t
 k: the goal | t | 100
-n: | t | | After each stop you could stop. That's what the transition architectures are for
+n: | t | | After each release you could stop. That's what the transition architectures are for
 `),
-anim("On the building site","G: and then came the devices",`
+anim("An exception with an end date","G: and then came the devices",`
 box t 0,1.2,2.6 Team | builds the app | b
 box v 4.2,0,3 Contract | 5 points | v
 box b 4.2,1.2,3 People of the board | | v
-box g 4.2,2.4,3 Old bus | device from 2009 | x
+box g 4.2,2.4,3 Ticket validators | 200 devices from 2009 | x
 box k 9.2,1.2,2.7 Calendar | | x
 note n 0,3.8,11.8 The team's been building since March. You sit in on Tuesdays, and listen | | x
 # The deal | Half a page, both sign.
@@ -3022,17 +3013,17 @@ k: exception until 31 August | t
 b: yes, with a date | t
 n: | t | | On 1 September the calendar asks. A dispensation, as it should be
 `),
-anim("It's running. And now?","H: the next letter",`
+anim("It's running. And now?","H: which change needs which process",`
 box z 0,1.2,2.8 Goal | 10 seconds, all buses | v
-box m 4.5,1.2,2.8 Clock | | x
-box w 4.5,2.6,2.8 Letter | | x
+box m 4.5,1.2,2.8 Measurement | | x
+box w 4.5,2.6,2.8 Change request | | x
 box e 9.2,1.2,2.7 Decision | | x
 note n 0,4,11.8 It's June. Everybody's celebrating. Is phase G over now, and the circle, too? | | x
 # Measure | The number from phase A.
 z>m | v
 m: 12 seconds, all buses | g
 n: | g | | Nearly. Nobody talks about "app delivered", but about 12 instead of 10 seconds
-# A small letter | "Could the button be larger?"
+# A small request | "Could the button be larger?"
 w: larger button | b
 w>e | b
 e: just do it | t
@@ -3044,7 +3035,7 @@ n: | g | | Incremental: a new product within the same plan
 # A large one | "The railway would like to join in."
 w: the railway wants to join | r
 e: a new request | v
-n: | v | | Re-architecting. Back to the start, with a new letter. But this time you've got a repository, a board that works, and people who trust you
+n: | v | | Re-architecting. Back to the start, with a new request. But this time you've got a repository, a board that works, and people who trust you
 `));
 ask("gov","A project has implemented 6 of 10 features from the specification. All 6 follow it exactly, and nothing extra was built. Which level is that?",["Conformant","Compliant","Consistent","Non-conformant"],1,"Something's still missing, but everything that's there is covered by the specification and follows it: compliant.");
 ask("adm","The CFO has much power but little interest in your project. How do you deal with them?",["Invite them to every workshop","Keep them satisfied: brief, relevant, no surprises","Ignore them","Send all the documents"],1,"High power and low interest: keep satisfied.");
@@ -3139,7 +3130,7 @@ m: X / Y matrix | g
 d: … diagram | v
 n: | t | | "Application/Function matrix": the slash tells you which two lists are being crossed. No need to learn all of them by heart
 `),
-anim("What goes in, what comes out","The papers of the phases",`
+anim("=Inputs and outputs of each ADM phase","The papers of the phases",`
 box a 0,0,2.6 Letter | request | x
 box b 3.1,0,2.6 Contract | statement of work | x
 box c 6.2,0,2.6 Folder | definition | x
@@ -3176,7 +3167,6 @@ n: | v | | And if the change is large, there's a new request. The circle's close
 mod("metamodel","gov",{id:"eareal",title:"Real stories: with and without a plan",short:"Real stories",blurb:"An FBI program for $170 million that never went live, a health service that wanted to replace everything, and a small country that connected its databases.",
 lede:"Three <b>true stories</b> about the city plan for software. Twice it was missing, or too big. Once it was so small and clear that a whole country has worked with it since 2001. <b>For each picture, ask yourself which phase would have helped.</b>",
 tags:["FBI Virtual Case File","NHS","X-Road","lessons"],
-analogy:{icon:"🗺️",t:"Three building sites",p:"One had no plan. One had a plan that wanted to pull down the whole city at once. One only agreed on <b>how the roads meet</b>, and let everybody build their own houses."},
 remember:["No picture of the whole means that every project guesses.","Replacing everything at once is the riskiest of all plans.","A few firm rules for the connections can carry a whole country."],
 traps:["\"That only happens to the state.\" Company failures are just less public.","Copying the technology from a success, and forgetting the rules and laws around it."],
 qc:[{q:"What did the inspectors list among the causes of the FBI's failed Virtual Case File?",o:["Computers that were too slow","Requirements that kept changing, and no enterprise architecture","Too few users","Too little money at the start"],a:1,e:"The report names poorly defined, slowly evolving requirements, unrealistic schedules, changing managers and the lack of an enterprise architecture."},{q:"What does Estonia's X-Road do?",o:["It keeps all the data in one central database","It connects existing databases, and each stays with its owner","It replaces all government programs","It's a road for buses"],a:1,e:"The databases stay where they are. What's shared are the rules for exchanging data."}]},`
@@ -3271,7 +3261,7 @@ n: | t | | The once-only principle: the state may not ask you again for what it 
 x: 2,300 services (2018) | t
 n: | t | | More than twenty countries use the idea. A few firm rules for the connections, and freedom for all the rest: the shortest city plan in the world
 `),
-anim("Three stories side by side","What you take with you",`
+anim("=FBI, NHS and Estonia compared","What you take with you",`
 box a 0,0,3 Police FBI | | r
 box b 0,1.2,3 Hospital England | | g
 box c 0,2.4,3 Estonia road | | t
@@ -3304,7 +3294,6 @@ n: | t | | Where does it fit in? What do we have if we stop halfway? Who stands 
 mod("eareal","prac",{id:"eaexam",title:"Exam and interview",short:"Exam & interview",blurb:"What the two exam parts want from you, how the points are given, a plan for six weeks, and the question from the board.",
 lede:"The exam checks whether you know <b>TOGAF's own words</b>. The interview checks whether you can manage <b>without them</b>. You practise both here. Dates and rules change, so check them with The Open Group before you book.",
 tags:["OGEA-101","OGEA-102","gradient scoring","interview"],
-analogy:{icon:"🎼",t:"Theory and concert",p:"Part 1 asks whether you can read notes. Part 2 asks which piece fits this evening. And in the interview you <b>play</b>, and nobody wants to hear the word \"semiquaver\"."},
 remember:["Part 1: 40 questions, 60 minutes, 24 correct are enough.","Part 2: 8 scenarios, 90 minutes. The second-best answer earns points, too.","With the board, talk about money, time and risk, never about phases."],
 traps:["Answering from your own experience instead of from the standard.","Looking everything up in part 2. You've got about 11 minutes per scenario."],
 qc:[{q:"In part 2, two answers sound right. What decides?",o:["The longer one","Which one does exactly what TOGAF provides for in this phase and for this role","The one with the most technical terms","Your own experience"],a:1,e:"It's about the standard. First look for phase and role in the text, then compare the answers with that."},{q:"The board asks: \"What does enterprise architecture bring us?\" What's the best beginning?",o:["\"The ADM has ten phases …\"","\"We pay for three programs that do the same thing. I can show you which\"","\"TOGAF is the most widely used framework\"","\"A repository\""],a:1,e:"A concrete problem of theirs, with a number. The method interests them later, if at all."}]},`
@@ -3442,11 +3431,11 @@ f: 10 pages | t | 100
 n: | t | | "The university wants to join in." Small or large? After that, explain the whole thing to somebody in ten minutes
 `),
 anim("Does the money last?","A check for pages 7 and 8",`
-box a 0,0.2,2.7 Parcel login | 150,000 | x
-box b 3.07,0.2,2.7 Parcel catalogue | 400,000 | x
-box c 6.14,0.2,2.7 Parcel e-books | 350,000 | x
-box d 9.2,0.2,2.7 Parcel branches | 450,000 | x
-box k 0,1.7,11.9 Coins | 1.5 million | x | 0
+box a 0,0.2,2.7 Login | 150,000 | x
+box b 3.07,0.2,2.7 Catalogue | 400,000 | x
+box c 6.14,0.2,2.7 E-books | 350,000 | x
+box d 9.2,0.2,2.7 Branches | 450,000 | x
+box k 0,1.7,11.9 Budget | 1.5 million | x | 0
 note n 0,3.1,11.8 Four big packages, one budget. Work it out before you promise it | | x
 # Add it up | It looks good.
 >>> packages = [150, 400, 350, 450]
@@ -3482,6 +3471,7 @@ o.lede+=" This course takes you from <b>beginner to expert</b>: in every module,
 })(window.__A);
 ;(G=>{const P={"zero":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Your first map of a company\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>People, work, programs, machines\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>uses = {\"sell tea\": [\"web shop\"], \"web shop\": [\"order database\"], \"order database\": [\"server 7\"], \"send bill\": [\"billing\"], \"billing\": [\"server 7\"]}\u003c/code>\u003c/pre>\u003c/div>\u003cp>Four layers, and arrows between them.\u003c/p>\u003c/li>\u003cli>\u003ch4>What's behind it?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def down(x): return [x] + [z for y in uses.get(x, []) for z in down(y)]\n\ndown(\"sell tea\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['sell tea', 'web shop', 'order database', 'server 7']\u003c/pre>\u003c/div>\u003cp>Follow the arrows down.\u003c/p>\u003c/li>\u003cli>\u003ch4>What happens if server 7 fails?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def up(x): return {k for k, v in uses.items() if x in v} | {z for k, v in uses.items() if x in v for z in up(k)}\n\nsorted(up(\"server 7\"))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['billing', 'order database', 'sell tea', 'send bill', 'web shop']\u003c/pre>\u003c/div>\u003cp>Follow them up. That's the question a map must be able to answer.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What do you draw first in a new company?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>What it does (capabilities), not which programs it has\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","ea":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Clean up a list of programs\u003c/h3>\u003cp>\u003cb>Linux terminal.\u003c/b> On Windows, use Ubuntu in WSL: \u003ccode>wsl --install -d Ubuntu\u003c/code>, once. Work in a new folder: \u003ccode>mkdir -p ~/lab &amp;&amp; cd ~/lab\u003c/code>.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The list\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>cat &gt; apps.csv &lt;&lt;'END'\nname,does,cost,users,ends\nCRM-A,customers,80,400,2029\nCRM-B,customers,60,20,2026\nShop,selling,120,900,2030\nOldBill,billing,90,300,2025\nEND\u003c/code>\u003c/pre>\u003c/div>\u003cp>Every company has it, usually as a spreadsheet.\u003c/p>\u003c/li>\u003cli>\u003ch4>The same thing twice?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>tail -n +2 apps.csv | cut -d, -f2 | sort | uniq -d\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>customers\u003c/pre>\u003c/div>\u003cp>Two programs for the same job.\u003c/p>\u003c/li>\u003cli>\u003ch4>Expensive and rarely used?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>awk -F, 'NR&gt;1 {printf \"%-8s %5.2f per user\\n\", $1, $3/$4}' apps.csv | sort -k2 -rn\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>CRM-B     3.00 per user\nOldBill   0.30 per user\nCRM-A     0.20 per user\nShop      0.13 per user\u003c/pre>\u003c/div>\u003cp>Cost per user.\u003c/p>\u003c/li>\u003cli>\u003ch4>Already out of support?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>awk -F, 'NR&gt;1 &amp;&amp; $5 &lt; 2027 {print $1, \"ended/ends\", $5}' apps.csv\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>CRM-B ended/ends 2026\nOldBill ended/ends 2025\u003c/pre>\u003c/div>\u003cp>These are risks, not opinions.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>rm apps.csv\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: What are the four choices for each program? (TIME)\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Tolerate, Invest, Migrate, Eliminate\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","adm":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Keep the round in view\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The phases with their most important result\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>ADM = {\"Preliminary\": \"principles, framework\", \"A\": \"architecture vision, statement of work\", \"B\": \"business architecture\", \"C\": \"data and application architecture\", \"D\": \"technology architecture\", \"E\": \"first roadmap, transition architectures\", \"F\": \"migration plan\", \"G\": \"architecture contract, compliance reviews\", \"H\": \"change requests\"}\nfor k, v in ADM.items(): print(f\"{k:12} {v}\")\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>Preliminary  principles, framework\nA            architecture vision, statement of work\nB            business architecture\nC            data and application architecture\nD            technology architecture\nE            first roadmap, transition architectures\nF            migration plan\nG            architecture contract, compliance reviews\nH            change requests\u003c/pre>\u003c/div>\u003cp>Learn them in this order.\u003c/p>\u003c/li>\u003cli>\u003ch4>Test yourself\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>find = lambda w: [k for k, v in ADM.items() if w in v]; find(\"contract\"), find(\"vision\"), find(\"roadmap\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(['G'], ['A'], ['E'])\u003c/pre>\u003c/div>\u003cp>Which phase fits?\u003c/p>\u003c/li>\u003cli>\u003ch4>What do I need today?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>small = [p for p in ADM if p not in (\"Preliminary\", \"H\")]; small\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['A', 'B', 'C', 'D', 'E', 'F', 'G']\u003c/pre>\u003c/div>\u003cp>Leave out what brings nothing. TOGAF itself tells you to adapt it.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What's in the middle of the circle, connected with every phase?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Requirements Management\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","vision":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Who has to be on board?\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Power and interest\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>P = {\"CFO\": (9, 4), \"sales\": (5, 9), \"works council\": (8, 8), \"canteen\": (2, 1)}\ndef how(p, i): return \"work closely with\" if p &gt; 5 and i &gt; 5 else \"keep satisfied\" if p &gt; 5 else \"keep informed\" if i &gt; 5 else \"watch\"\n\n{n: how(*x) for n, x in P.items()}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'CFO': 'keep satisfied', 'sales': 'keep informed', 'works council': 'work closely with', 'canteen': 'watch'}\u003c/pre>\u003c/div>\u003cp>This decides how much you talk to whom.\u003c/p>\u003c/li>\u003cli>\u003ch4>What does each of them want to see?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>{\"CFO\": \"cost and use per year\", \"sales\": \"what changes in the daily work\", \"operations\": \"servers, networks, alarms\"}[\"CFO\"]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>'cost and use per year'\u003c/pre>\u003c/div>\u003cp>A different picture for everyone. That's what \"viewpoint\" means.\u003c/p>\u003c/li>\u003cli>\u003ch4>Is the goal clear?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>g = {\"what\": \"days until delivery\", \"start\": 5, \"target\": 2, \"date\": None}; [k for k, v in g.items() if v is None]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['date']\u003c/pre>\u003c/div>\u003cp>Number, start, target, date. What's missing?\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Principles have four parts. Which?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Name, statement, reason (rationale), consequences (implications)\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","domains":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Find the gaps\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Today and tomorrow\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>now, then = {\"shop\", \"fax\", \"billing\", \"crm-a\", \"crm-b\"}, {\"shop\", \"billing\", \"crm-a\", \"app\"}\n{\"new\": sorted(then - now), \"goes\": sorted(now - then), \"stays\": sorted(now &amp; then)}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'new': ['app'], 'goes': ['crm-b', 'fax'], 'stays': ['billing', 'crm-a', 'shop']}\u003c/pre>\u003c/div>\u003cp>The famous gap matrix, as two sets.\u003c/p>\u003c/li>\u003cli>\u003ch4>Went by accident?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>reason = {\"fax\": \"nobody uses it\"}; [x for x in now - then if x not in reason]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['crm-b']\u003c/pre>\u003c/div>\u003cp>Everything that disappears needs a reason.\u003c/p>\u003c/li>\u003cli>\u003ch4>Who works with which data?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>crud = {(\"shop\", \"customer\"): \"CRU\", (\"crm-a\", \"customer\"): \"CRUD\", (\"billing\", \"customer\"): \"R\"}\n[a for (a, d), x in crud.items() if d == \"customer\" and \"C\" in x]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['shop', 'crm-a']\u003c/pre>\u003c/div>\u003cp>C = create, R = read, U = update, D = delete. Two creators are a warning sign.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: The two orders for phase C?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Data first or applications first. Both are allowed\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","bizarch":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: A heat map of what the company can do\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>How important, how good?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>cap = {\"sell\": (5, 4), \"deliver\": (5, 2), \"advise\": (4, 2), \"canteen\": (1, 1), \"bill\": (3, 4)}\nfor n, (imp, good) in sorted(cap.items(), key=lambda x: x[1][1] - x[1][0]): print(f\"{n:8} important {'#' * imp:5} good {'#' * good:5} gap {imp - good}\")\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>deliver  important ##### good ##    gap 3\nadvise   important ####  good ##    gap 2\nsell     important ##### good ####  gap 1\ncanteen  important #     good #     gap 0\nbill     important ###   good ####  gap -1\u003c/pre>\u003c/div>\u003cp>1 to 5.\u003c/p>\u003c/li>\u003cli>\u003ch4>So where does the money go?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>[n for n, (i, g) in cap.items() if i - g &gt;= 2]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['deliver', 'advise']\u003c/pre>\u003c/div>\u003cp>Important and bad first. Not where people shout loudest.\u003c/p>\u003c/li>\u003cli>\u003ch4>Where's the time lost?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>vs = [(\"order\", .1, 2), (\"pack\", .3, 20), (\"ship\", 1, 24)]; w = sum(a for _, a, _ in vs); t = w + sum(b for *_, b in vs); f\"{w / t:.0%} work, longest wait before: {max(vs, key=lambda s: s[2])[0]}\"\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>'3% work, longest wait before: ship'\u003c/pre>\u003c/div>\u003cp>A value stream: work and waiting for each step, in hours.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: How do you tell a capability from a process?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Capability = what we can do (noun, stays the same). Process = how we do it (steps, changes)\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","transition":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Plan the steps\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>What must come first?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from graphlib import TopologicalSorter\nneed = {\"new shop\": {\"clean data\", \"login\"}, \"app\": {\"new shop\"}, \"switch off old shop\": {\"new shop\", \"archive\"}, \"archive\": set()}\nts = TopologicalSorter(need); ts.prepare(); n = 1\nwhile ts.is_active(): r = sorted(ts.get_ready()); print(f\"step {n}: {', '.join(r)}\"); ts.done(*r); n += 1\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>step 1: archive, clean data, login\nstep 2: new shop\nstep 3: app, switch off old shop\u003c/pre>\u003c/div>\u003cp>Out of the dependencies comes the order.\u003c/p>\u003c/li>\u003cli>\u003ch4>Use, risk, effort\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>sorted({\"login\": (6, 2, 3), \"app\": (8, 4, 6), \"archive\": (4, 1, 1)}.items(), key=lambda x: -(x[1][0] - x[1][1]) / x[1][2])\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[('archive', (4, 1, 1)), ('login', (6, 2, 3)), ('app', (8, 4, 6))]\u003c/pre>\u003c/div>\u003cp>The quick win at the front creates trust.\u003c/p>\u003c/li>\u003cli>\u003ch4>Can the company live with it after each step?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>states = {\"after step 1\": [\"old shop runs\", \"login new\"], \"after step 2\": [\"new shop runs\", \"old shop reads only\"]}; all(any(\"shop\" in s for s in v) for v in states.values())\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>True\u003c/pre>\u003c/div>\u003cp>A step after which you can't stop is too big.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What's the name for such an intermediate state?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Transition architecture\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","governance":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Check rules automatically\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The rules\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>RULES = [(\"P1\", \"must\", \"has an owner\", lambda a: a[\"owner\"]), (\"P2\", \"must\", \"login through SSO\", lambda a: a[\"sso\"]), (\"P3\", \"should\", \"runs in the cloud\", lambda a: a[\"cloud\"])]\napps = [{\"n\": \"shop\", \"owner\": \"anna\", \"sso\": True, \"cloud\": True}, {\"n\": \"oldbill\", \"owner\": \"ben\", \"sso\": False, \"cloud\": False}]\u003c/code>\u003c/pre>\u003c/div>\u003cp>Each with a number and a level: must or should.\u003c/p>\u003c/li>\u003cli>\u003ch4>The report for the architecture board\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for a in apps:\n    bad = [(r, lv, t) for r, lv, t, ok in RULES if not ok(a)]; print(a[\"n\"], \"OK\" if not bad else bad)\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>shop OK\noldbill [('P2', 'must', 'login through SSO'), ('P3', 'should', 'runs in the cloud')]\u003c/pre>\u003c/div>\u003cp>Only what's broken.\u003c/p>\u003c/li>\u003cli>\u003ch4>An exception, with an end\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from datetime import date\ndisp = {(\"oldbill\", \"P2\"): date(2027, 6, 30)}\ncheck = lambda today: [k for k, end in disp.items() if today &gt; end]; check(date(2027, 1, 5)), check(date(2027, 7, 1))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>([], [('oldbill', 'P2')])\u003c/pre>\u003c/div>\u003cp>A dispensation without a date is a new rule by accident.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What does \"compliant\" mean in TOGAF, and what \"conformant\"?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Compliant: some of the specification isn't there, but everything there fits. Conformant: everything's there and fits, plus some extras\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","content":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Look after the repository\u003c/h3>\u003cp>\u003cb>Linux terminal.\u003c/b> On Windows, use Ubuntu in WSL: \u003ccode>wsl --install -d Ubuntu\u003c/code>, once. Work in a new folder: \u003ccode>mkdir -p ~/lab &amp;&amp; cd ~/lab\u003c/code>.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>One file per building block\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>mkdir -p repo &amp;&amp; for b in \"login:ABB:approved\" \"keycloak:SBB:approved\" \"payment:ABB:draft\"; do IFS=: read n k s &lt;&lt;&lt; \"$b\"; printf 'name: %s\\nkind: %s\\nstatus: %s\\n' $n $k $s &gt; repo/$n.yml; done; ls repo\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>keycloak.yml\nlogin.yml\npayment.yml\u003c/pre>\u003c/div>\u003cp>With a small header a machine can read.\u003c/p>\u003c/li>\u003cli>\u003ch4>Make a catalogue out of it\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for f in repo/*.yml; do awk -F': ' '{printf \"%-10s\", $2} END {print \"\"}' $f; done\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>keycloak  SBB       approved\nlogin     ABB       approved\npayment   ABB       draft\u003c/pre>\u003c/div>\u003cp>Never keep the list by hand. It will be wrong after a week.\u003c/p>\u003c/li>\u003cli>\u003ch4>What isn't approved yet?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>grep -l 'status: draft' repo/*\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>repo/payment.yml\u003c/pre>\u003c/div>\u003cp>A question for the next meeting.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>rm -r repo\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: What's the difference between ABB and SBB?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>ABB: what is needed (a login). SBB: with what we do it (Keycloak 26)\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","practice":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: A small, useful start\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Too much paper?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>opened = {\"capability map\": 40, \"principles\": 12, \"data model 2019\": 0, \"network plan\": 25, \"vision v3\": 1}\n[d for d, n in opened.items() if n &lt; 2]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['data model 2019', 'vision v3']\u003c/pre>\u003c/div>\u003cp>How many of your documents were opened in the last 90 days?\u003c/p>\u003c/li>\u003cli>\u003ch4>How long do teams wait for you?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import statistics as s; wait = [1, 2, 2, 3, 21]; s.median(wait), max(wait)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(2, 21)\u003c/pre>\u003c/div>\u003cp>From question to decision, in days. Look at the middle and the longest.\u003c/p>\u003c/li>\u003cli>\u003ch4>What did it bring?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>sum(x for _, x in [(\"one CRM instead of two\", 60_000), (\"login once for everybody\", 25_000)])\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>85000\u003c/pre>\u003c/div>\u003cp>One line per decision, in money or time. That's how architecture keeps its place.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Which three things do you deliver in the first 90 days?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>A map of capabilities, a list of programs with costs and end dates, and one decision that helps somebody\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","metamodel":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Ask your architecture questions\u003c/h3>\u003cp>\u003cb>PostgreSQL in a container.\u003c/b> Start: \u003ccode>docker run -d --name pg -e POSTGRES_PASSWORD=practice postgres:17\u003c/code>. Open: \u003ccode>docker exec -it pg psql -U postgres\u003c/code>. Remove at the end: \u003ccode>docker rm -f pg\u003c/code>.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Things and connections\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>create table thing(id text primary key, kind text); create table rel(a text references thing, how text, b text references thing);\ninsert into thing values ('sell','capability'),('ordering','process'),('shop','application'),('customer','data'),('srv7','technology'),('fax','application');\ninsert into rel values ('ordering','realizes','sell'),('shop','supports','ordering'),('shop','uses','customer'),('shop','runs on','srv7');\u003c/code>\u003c/pre>\u003c/div>\u003cp>A repository is a small database: what is there, and what is connected with what.\u003c/p>\u003c/li>\u003cli>\u003ch4>What hangs on server 7?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>create view dep as select a as child, b as parent from rel where how in ('runs on','uses') union all select b, a from rel where how in ('supports','realizes');\nwith recursive up as (select 'srv7'::text as id, 0 as lvl union select d.child, lvl + 1 from dep d join up on d.parent = up.id) select lvl, up.id, t.kind from up join thing t using (id) order by lvl;\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>CREATE VIEW\n lvl |    id    |    kind\n-----+----------+-------------\n   0 | srv7     | technology\n   1 | shop     | application\n   2 | ordering | process\n   3 | sell     | capability\n(4 rows)\u003c/pre>\u003c/div>\u003cp>All the way up to the capability. A program depends on the server it runs on, a process depends on the program that supports it.\u003c/p>\u003c/li>\u003cli>\u003ch4>What hangs in the air?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>select id from thing t where kind = 'application' and not exists (select 1 from rel where a = t.id);\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre> id\n-----\n fax\n(1 row)\u003c/pre>\u003c/div>\u003cp>An application that supports nothing: forgotten, or a mistake in the map.\u003c/p>\u003c/li>\u003cli>\u003ch4>A matrix at the push of a button\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>select a as application, how, b from rel join thing t on t.id = rel.a where t.kind = 'application' order by how;\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre> application |   how    |    b\n-------------+----------+----------\n shop        | runs on  | srv7\n shop        | supports | ordering\n shop        | uses     | customer\n(3 rows)\u003c/pre>\u003c/div>\u003cp>Not drawn, but asked.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>drop view dep; drop table rel, thing;\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: How many things of each kind are there?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>select kind, count(*) from thing group by kind order by 2 desc;\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>"},W=window.__W=window.__W||[];for(const k in P){const m=G.modules.find(x=>x.id===k);if(m)m.blocks.push({html:P[k]});else W.push('practice: no module '+k);}})(window.GUIDE);
 ;(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);
+;(c=>window.GUIDE.modules.forEach(m=>{if(c[m.id])m.analogy=c[m.id];}))({"zero":{"icon":"⚙","t":"\"How many systems store the customer's address?\"","p":"An insurance company has bought two others, and nobody can answer this. After six weeks of interviews: 23, in four different formats. A data protection request takes nine days. Enterprise architecture begins with such lists, and with the question of which one is right."},"ea":{"icon":"⚙","t":"Five projects, five document stores","p":"In the same year, five departments each buy a system for documents, 1.9 million euros in total. Nobody was wrong, nobody knew of the others. An architecture board with a list of existing building blocks costs two hours every two weeks, and would have found it in the second meeting."},"adm":{"icon":"⚙","t":"A new regulation, 14 months","p":"DORA obliges banks in the EU to prove that their IT can withstand failures. Which processes are critical (B), which applications and data are behind them (C), on what do they run (D), what's missing, and in which order is it repaired (E, F)? The ADM is the list of questions, in a sensible order."},"vision":{"icon":"⚙","t":"The project that died in month 7","p":"The head of claims was never asked, and stopped it at the first demo. A list of <b>stakeholders</b> with interest and influence takes an hour. A one-page vision with a number (\"claims under 1,000 euros paid within 24 hours\"), signed by the sponsor, is what you hold on to later."},"domains":{"icon":"⚙","t":"\"We need a new claims system\"","p":"B: how does a claim run today? 11 steps, 4 of them only copying. C: which data, which applications? The contract data are in the mainframe. D: what does it run on? Compare today and target, and the gaps are the work. Often the answer isn't a system, but two interfaces."},"bizarch":{"icon":"⚙","t":"40 million for IT, but for what?","p":"The board sees costs per server. A <b>capability map</b> shows them per ability: 9 million for \"settle claims\", 6 million for \"print letters\". The second one doesn't set the company apart from anybody. Suddenly it's not about technology any more, but about where the money should go."},"transition":{"icon":"⚙","t":"Everything at once, in 2028","p":"A plan with one big switch at the end has a benefit of 0 for three years. Divided into steps, each of which runs by itself: first the common login, then the customer master, then the new claims app. After each one, the board can stop without having wasted anything."},"governance":{"icon":"⚙","t":"\"We'll do the encryption later\"","p":"A team wants to go live on Friday without it. The board says neither yes nor no, but: \"Yes, until 31 March, only for these two services, and Lena is responsible.\" A <b>dispensation</b> with an end date. Without the date, it would still be there in 2030."},"content":{"icon":"⚙","t":"Written twice, bought three times","p":"A colleague looks for the interface to the customer master. It's described in a presentation from 2022, on somebody's drive. In a repository, \"customer master\" is one building block with an owner, an interface and a version, and 14 projects refer to it instead of inventing it again."},"practice":{"icon":"⚙","t":"40 agile teams and a board that meets monthly","p":"Teams release daily and don't wait four weeks. So: turn the rules into templates and automatic checks (login, logging, encryption are already in), and only discuss what can hardly be undone. The board gets three topics instead of thirty, and the teams come of their own accord."},"largeea":{"icon":"⚙","t":"80,000 employees, one plan?","p":"It would have 4,000 pages and be out of date on the day it's printed. Three levels instead: strategy for the group on one page, a plan per division for two to three years, and an exact one per project. Each lower one has to be found in the one above it."},"fullround":{"icon":"⚙","t":"Two transport companies, one ticket","p":"600 buses, two apps, two customer databases, 8 months. The first step needs no IT at all: both simply accept each other's tickets. Then the common customer master, then the app. On the way, you go through every phase of the ADM with a real decision."},"metamodel":{"icon":"⚙","t":"\"What happens if we switch off this server?\"","p":"In a spreadsheet, nobody knows. In a repository with a metamodel, you follow the relations: server, application, process, department. Answer: the payout of claims in Austria stands still. The value isn't in the boxes, but in the <b>lines</b> between them."},"eareal":{"icon":"⚙","t":"170 million dollars, never used","p":"The FBI's Virtual Case File was given up in 2005: requirements that changed over and over again, no plan of the whole, five heads of IT in four years. Estonia, on the other hand, connected its authorities through one shared data road, the X-Road, and each kept its own system."},"eaexam":{"icon":"⚙","t":"Two exams, different questions","p":"Part 1 asks for knowledge: which phase creates the migration plan? Part 2 tells a story and offers four answers, which are all more or less right. Look for the one that goes through the steps in the right order and asks the stakeholders. Check the current rules at The Open Group."},"handson":{"icon":"⚙","t":"A full cycle on ten pages","p":"You take a real organisation that you know, and go through the ADM once: principles, vision, today and target in four domains, gaps, packages, order, contract. Ten pages, a week in the evenings. Afterwards, the exam questions aren't theory any more."}});
 </script>
 <script>
 (function(){
@@ -3562,7 +3552,7 @@ function updProg(){const n=MODS.length-1,d=MODS.slice(1).filter(m=>learned.inclu
 
 function modHTML(m,i){
   let h=`<div class="mod-head"><div class="eyebrow">${i===0?"Start here":`Module ${i} of ${MODS.length-1}`}</div><h2>${m.title}</h2>${m.lede?`<p class="lede">${m.lede}</p>`:""}${m.tags?`<div class="tags">${m.tags.map(t=>`<span class="dtag">${t}</span>`).join("")}</div>`:""}</div>`;
-  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
+  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><b class="prod">In production</b><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
   (m.blocks||[]).forEach((b,bi)=>{
     if(b.fig)h+=figHTML(b.fig,i,bi);
     else if(b.h)h+=`<h3 class="sec-h">${b.h}</h3>${b.p?`<p class="muted" style="margin-top:4px">${b.p}</p>`:""}`;

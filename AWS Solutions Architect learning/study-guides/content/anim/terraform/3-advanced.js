@@ -1,6 +1,6 @@
 // ===== ADVANCED =====
 into("drift",
-anim("Somebody clicked at night","How drift arises and gets noticed",`
+anim("=Drift: how it arises and gets noticed","How drift arises and gets noticed",`
 box f 0,0.4,3 main.tf | port 443 | a
 disk s 4.4,0.4,3 State | port 443 | v
 box c 8.8,0.4,3.1 Firewall | port 443 | t
@@ -136,7 +136,7 @@ n: | t | | That's how you move things between two states, and everyone can see i
 `));
 
 into("edges",
-anim("When the script fails","Provisioner and the mark \"tainted\"",`
+anim("=Provisioners and tainted resources","Provisioner and the mark \"tainted\"",`
 box t 0,0.5,2.6 Terraform | | a
 box s 4.4,0.5,3 Server | | x
 box p 8.8,0.5,3.1 install.sh | 12 steps | x
@@ -203,7 +203,7 @@ n: | g | | Typical: a certificate expires soon
 d: ok | t
 n: | t | | Input, assumption, promise, observation
 `),
-anim("Press the button again","When should something be rebuilt?",`
+anim("=replace_triggered_by and -replace","When should something be rebuilt?",`
 box v 0,0.5,3.2 terraform_data.version | v7 | v
 box s 4.6,0.5,3 server | built with v7 | t
 box t 8.8,0.5,3 Terraform | | a
@@ -238,7 +238,6 @@ n: | r | | Only in an emergency. Afterwards always a complete plan
 mod("edges","team",{id:"secrets",title:"Secrets: passwords that aren't remembered",short:"Secrets",blurb:"Why passwords end up in the state, and how ephemeral and write-only prevent it.",
 lede:"Terraform has a good memory, and that's a problem with passwords: whatever it has once seen is in the <b>state</b>, in plain text. In this module you see all the places where a secret can leak, and the newer ways in which Terraform <b>uses a password without remembering it</b>.",
 tags:["sensitive","ephemeral","write-only","password_wo","Secrets Manager","state encryption"],
-analogy:{icon:"🤫",t:"The messenger",p:"<b>sensitive</b> is a messenger who puts their hand over the letter, but files a copy in the cabinet. <b>ephemeral</b> is a messenger who reads the letter aloud and forgets it at once. <b>write-only</b> is a letterbox: you can put something in, but nobody gets it out again."},
 remember:["sensitive only hides it on the screen. It's still in the state.","ephemeral (from 1.10) and write-only (from 1.11) are in neither plan nor state.","Best of all: the service makes up its own password, and Terraform never sees it."],
 traps:["terraform output -raw db_password in the pipeline. Then it's in the log.","Deleting a password from the code. It's still in old versions in Git and in old states."],
 qc:[{q:"A variable has sensitive = true. Where can the password still be read?",o:["Nowhere","In the state file","In the plan's output","In the lock file"],a:1,e:"sensitive only affects the display. The state has it in plain text."},{q:"What's special about password_wo?",o:["It's encrypted","Terraform sends it, but stores it in neither state nor plan","It's only for tests","It's read-only"],a:1,e:"Write-only: goes in, isn't remembered. With password_wo_version, you say when it changes."}]},`
@@ -284,7 +283,7 @@ n: | r | | One password, six places. And every one of them has other readers
 g: the only one that needs it | t
 n: | t | | If it has already happened: change the password. Deleting isn't enough
 `),
-anim("Covered is not forgotten","sensitive and ephemeral side by side",`
+anim("=sensitive and ephemeral side by side","sensitive and ephemeral side by side",`
 box v 0,0.5,3.2 variable "pw" | | v
 box s 4.4,0.5,3 Screen | | x
 disk m 8.8,0.5,3 State | | x
@@ -345,7 +344,7 @@ d: new password set | t
 m: password_wo_version = 2 | t
 n: | t | | Number the same: nothing is sent. Number higher: send again
 `),
-anim("Best of all: never see it","The service looks after its own password",`
+anim("=manage_master_user_password on RDS","The service looks after its own password",`
 box t 0,0.5,3 Terraform | | a
 box d 4.4,0.5,3 RDS database | | x
 disk q 8.8,0.5,3 Secrets Manager | | x
@@ -399,7 +398,6 @@ ask("ops","password_wo has a new value, but the plan says: No changes. Why?",["A
 mod("secrets","team",{id:"testing",title:"Testing and policy: finding mistakes before they cost money",short:"Testing & policy",blurb:"From fmt to a real test server: which check finds which mistake.",
 lede:"With infrastructure, a mistake isn't only a red line. It can open a door for strangers or cost 4,000 dollars over a weekend. That's why there's a <b>chain of checks</b>: the fast and cheap ones first, the slow and real ones at the end. Here you see what each one catches.",
 tags:["fmt","validate","tflint","trivy","terraform test","mock_provider","OPA","Sentinel"],
-analogy:{icon:"🛫",t:"Before take-off",p:"First the pilot looks to see if all the papers are there (<b>validate</b>). Then a walk around the plane (<b>tflint, trivy</b>). Then the simulator (<b>test with mocks</b>). Then a short test flight without passengers (<b>a real test</b>). And the tower has rules that nobody may break (<b>policy</b>)."},
 remember:["Cheap checks first: fmt, validate, tflint, trivy take seconds.","command = plan with a mock tests your logic for free. command = apply builds for real, and tidies up.","Policy as code applies to everyone, also on a Friday evening."],
 traps:["Only testing that the code is valid. validate doesn't know whether an AMI exists.","Tests with apply in the production account."],
 qc:[{q:"Which tool finds that instance_type = \"t3.mikro\" doesn't exist, without calling AWS?",o:["terraform fmt","tflint with the AWS rules","terraform validate","terraform output"],a:1,e:"For validate, it's simply a text. The AWS rules of tflint know the list."},{q:"What does mock_provider \"aws\" {} do?",o:["Logs in to AWS","Replaces AWS with made-up answers, so that nothing real is created","Copies production","Speeds up apply"],a:1,e:"Computed values such as IDs are made up. Good for testing your own logic."}]},`
@@ -493,7 +491,7 @@ m>r | t
 r: 2 passed, 0 failed | t
 n: | t | | The test is green, because the error comes
 `),
-anim("Once for real","command = apply in a test account",`
+anim("=terraform test in a real account","command = apply in a test account",`
 box t 0,0.5,2.8 terraform test | | b
 zone z 3.8,0.2,8.1,2.6 Test account | | x
 box? s 4.2,0.95,2.3 Server | | t
@@ -591,7 +589,7 @@ ask("ops","terraform validate is green, but the apply fails with \"InvalidAMIID.
 ask("ops","How do you test that your validation really refuses a wrong value?",["You can't","With expect_failures = [var.name] in a run block","With -target","With a provisioner"],1,"The test passes exactly when the error comes.");
 
 into("team",
-anim("From the idea to the running thing","A change with two pairs of eyes",`
+anim("=Pull request, plan, review, apply","A change with two pairs of eyes",`
 box a 0,0.4,2.3 Ana | | b
 box g 3,0.4,2.6 Pull request | | x
 box p 6.3,0.4,2.6 Pipeline | | x

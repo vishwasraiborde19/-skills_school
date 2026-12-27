@@ -156,7 +156,6 @@ n: | t | | Risks, places where one screw moves two things, and things that are f
 mod("quant","mig",{id:"solfails",title:"Real failures: what went wrong for others",short:"Real failures",blurb:"A bank that locks its customers out, 45 minutes that cost 460 million, a website nobody was in charge of, and a council that can't close its books.",
 lede:"Four <b>true stories</b>. In none of them was a missing technology the problem. It was always something from this guide: <b>no way back, no clear responsibility, nobody who checked, or a product bent out of shape</b>.",
 tags:["cutover","deployment","governance","ERP","post-mortem"],
-analogy:{icon:"🧭",t:"Wrecks on the chart",p:"Sailors mark wrecks on their charts. Not to laugh at the captain, but so that <b>the next one steers around them</b>. Read these stories like that: at which point would you have asked a question?"},
 remember:["Before every big change: how do we get back, and who decides it?","One person must be in charge of the whole. Not of a part.","Signs of trouble are only useful if somebody may say stop."],
 traps:["\"We can't move the date any more.\" You nearly always can.","Believing that a supplier carries your risk for you."],
 qc:[{q:"New code has to go onto eight servers, by hand. What makes that safe?",o:["Working particularly carefully","An automatic check that all eight run the same version, and a second pair of eyes","Doing it at night","Fewer servers"],a:1,e:"People forget one of eight. A machine that compares doesn't."},{q:"What was named as the most critical cause in the review of HealthCare.gov?",o:["The wrong database","A lack of clear leadership","Too few servers","Hackers"],a:1,e:"The inspector general's case study names the absence of clear leadership first. Decisions came late, and nobody saw the whole."}]},`
@@ -284,7 +283,6 @@ n: | t | | And: what MUST work on the first day? For a city, that's knowing how 
 mod("solfails","role",{id:"solinterview",title:"Job and interview: thinking out loud",short:"Job & interview",blurb:"What interviewers look for, a case in 45 minutes, defending a decision, and a portfolio from paper.",
 lede:"In an architecture interview, nobody is looking for the right drawing. They want to see <b>how you think</b>: whether you ask, calculate, weigh up and can explain. You can practise that, on paper, without a single server.",
 tags:["whiteboard","case study","trade-offs","portfolio"],
-analogy:{icon:"🚗",t:"The driving test",p:"The examiner doesn't want to know whether you reach the station. They want to see that you <b>look in the mirror, indicate and brake in time</b>. So say out loud what you see and why you turn."},
 remember:["Ask, calculate, draw, weigh up, break it. In this order.","Say the price of every decision yourself, before somebody asks.","\"I don't know, but this is how I'd find out\" is a good answer."],
 traps:["Drawing for ten minutes in silence.","Naming products before anybody knows the problem."],
 qc:[{q:"\"Design a ticket shop for concerts.\" What do you do first?",o:["Draw a load balancer","Ask how many people, how many at once, and what must never happen","Choose a database","Talk about your last project"],a:1,e:"What must never happen: a seat sold twice. Such an answer shapes the entire design."},{q:"The interviewer says: \"I'd do it differently.\" What's the best reaction?",o:["Give in at once","Ask what they're thinking of, and compare both by the goals","Insist on it","Change the subject"],a:1,e:"It's usually a test of how you work with others. Compare, and change your mind if the reason is good."}]},`
@@ -383,7 +381,7 @@ box c 6.06,0.2,2.8 Calculator | | x
 box d 9.1,0.2,2.8 Report | | x
 box g 0,1.7,11.9 Convincing | | x | 0
 note n 0,3.1,11.8 "I've never been an architect." How are you supposed to show that you can do it? | | x
-# Take a real case | The bakery chain from the lab, or your sports club.
+# Take a real case | The bakery chain from the lab, or a system from your own company.
 a: 2 pages, C4 | t
 g: . | t | 25
 n: | t | | Not Netflix. Something small that you really understand
@@ -401,14 +399,14 @@ g: . | t | 100
 n: | t | | Ten pages in all. Take one of them along to the interview and tell it as a story in five minutes
 `));
 into("handson",
-anim("The bakery chain: what's coming","Ten steps on paper",`
+anim("120 stores, 40,000 orders: what's coming","Ten steps on paper",`
 box a 0,0.2,2.2 Questions | | x
 box b 2.42,0.2,2.2 Calculator | | x
 box c 4.84,0.2,2.2 Drawing | | x
 box d 7.26,0.2,2.2 Decision | | x
 box e 9.7,0.2,2.2 Threats | | x
 box t 0,1.7,11.9 Folder | your portfolio | x | 0
-note n 0,3.1,11.8 120 bakeries, 40,000 orders a day, two developers, 300,000 euros. You're the architect | | x
+note n 0,3.1,11.8 120 bakery stores, 40,000 orders a day, two developers, 300,000 euros. You're the architect | | x
 # Steps 1 and 2 | Ask, and set goals.
 a: 10 questions, 5 goals | b
 t: 2 pages | t | 20

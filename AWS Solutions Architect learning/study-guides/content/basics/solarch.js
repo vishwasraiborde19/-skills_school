@@ -26,7 +26,6 @@ h>c 7 | w
 zero("role",{title:"Start from zero: what does an architect do?",blurb:"Systems, parts, connections, and your first own drawing.",
 lede:"You don't have to be a programmer to understand this. An architect decides how the large parts of a software system fit together, and explains it so that everyone understands. Here you'll learn the basic words and design your first small system.",
 tags:["system","component","interface","trade-off"],
-analogy:{icon:"🏠",t:"Building a house",p:"The family says: \"We'd like it bright, and it mustn't cost more than 400,000.\" The architect doesn't lay bricks. They ask how the family lives, draw plans, know the rules, and say honestly: \"Large windows <b>or</b> a cellar. Both together is too expensive.\" They talk with the family and with the builders, each in their own language."},
 remember:["Understand the problem first, then talk about technology.","Every decision has a price. Name it.","A simple drawing that everyone understands beats a perfect one that nobody reads."],
 traps:["Choosing the most modern technology because it's interesting.","Deciding alone and then presenting it. Those who build it know things that you don't."],
 qc:[{q:"What's the most important first step?",o:["Choose the cloud provider","Understand the problem and the limits","Draw a diagram","Write code"],a:1,e:"Without that, you may build the wrong thing perfectly."},{q:"What is a trade-off?",o:["A mistake","You gain one thing and give up another","A contract","A kind of database"],a:1,e:"Faster but more expensive, safer but less convenient."}]},`
@@ -57,13 +56,13 @@ g>a 6 | v
 4. Developers need clear boundaries and reasons, not orders for each line.
 5. Operations must be able to look after it at night.
 6. The enterprise architect looks at all systems together and avoids building everything twice.`),
-fig("Your first design: booking at a hairdresser's","The smallest version that works",`
+fig("Your first design: booking for a group of clinics","The smallest version that works",`
 u 0,0 Customer | phone | b
 w 1,0 Website | shows free times | a
 s 2,0 Booking service | checks and stores | v
 d 3,0 Database | dates | g
 m 2,1 Text message service | from another company | x
-h 0,1 Salon | tablet at the desk | b
+h 0,1 Reception | screen at the desk | b
 q 3,1 What if …? | two click at the same time? | r
 u>w 1
 w>s 2
@@ -75,7 +74,7 @@ d-q 6 | w
 2. The website only shows things. The rules are in the service behind it.
 3. The dates must be kept safely, so there's a database.
 4. You don't build everything yourself. Sending text messages can be bought.
-5. The salon uses the same system with other rights.
+5. The reception uses the same system with other rights.
 6. Now ask at every arrow and box: what if it's slow, fails, or happens twice? These questions are the real work. Here the database makes sure that each time can be booked only once.`),
 fig("You can't have everything","Three ways for the same shop",`
 a 0,0 Ready-made service | rent it | b
@@ -232,7 +231,7 @@ C4 model: Four drawings from far to near: context, containers, components, code.
 Container (in C4): A program that runs by itself, such as a website or database. Not Docker.
 ADR: Architecture decision record: one page about one decision.
 Legend: Explains what colours and arrows mean.`,
-fig("Zooming in, as on a map","The C4 model at the hairdresser's",`
+fig("Zooming in, as on a map","The C4 model of the clinic booking",`
 a 0,0:1 1. Context | one box and everything around it | b
 a1 1,0:1 Customer → booking system → text messages | | x
 a2 2,0:1 For everyone | also the boss | t
@@ -240,7 +239,7 @@ b 0,1:2 2. Containers | which programs run? | v
 b1 1,1:2 Website, service, database | | x
 b2 2,1:2 For technical people | | t
 c 0,2:3 3. Components | what's inside the service? | a
-c1 1,2:3 Calendar, prices, messages | | x
+c1 1,2:3 Calendar, doctors, messages | | x
 c2 2,2:3 For the team | | t
 d 0,3,3:4 4. Code: you rarely draw this. The program shows it itself | | g
 a>b 2

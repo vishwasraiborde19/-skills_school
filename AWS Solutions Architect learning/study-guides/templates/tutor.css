@@ -25,7 +25,7 @@ body.tu-on .bk-sheet,body.tu-on .bk-foot{display:none}
 .tu-hello ul,.tu-list ul,.tu-mine ul{margin:0;padding-left:1.3em;display:grid;gap:10px;font-size:1.1rem;line-height:1.5}
 .tu-hello ul{list-style:none;padding:0}
 .tu-list,.tu-hello{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:14px;padding:24px 26px}.tu-list.red{border-top-color:var(--red)}.tu-list.good{border-top-color:var(--teal)}.tu-hello{border-top-color:var(--accent)}
-.tu-like{display:grid;justify-items:center;gap:20px;text-align:center}.tu-like span{font:800 clamp(4rem,11vw,8rem)/1 var(--font-display);color:var(--accent)}.tu-like h3{font-size:clamp(1.5rem,3.4vw,2.4rem)}
+.tu-like{display:grid;justify-items:center;gap:20px;text-align:center}.tu-like span{font:800 clamp(4rem,11vw,8rem)/1 var(--font-display);color:var(--accent)}.tu-like b{color:var(--accent);font-size:1.1rem}.tu-like h3{font-size:clamp(1.5rem,3.4vw,2.4rem)}
 .tu-words{display:grid;gap:14px}.tu-words div{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:12px;padding:16px 20px}.tu-words b{display:block;font:800 1.35rem var(--font-display)}.tu-words span{font-size:1.05rem;line-height:1.5}
 .tu-qt{font-size:1.25rem;line-height:1.5;margin-bottom:16px}.tu-q .opt{width:100%;font-size:1.05rem;color:var(--ink)}.tu-q .opts{display:grid;gap:10px}
 .tu-mine{margin-top:18px}

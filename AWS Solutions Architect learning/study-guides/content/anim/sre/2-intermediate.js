@@ -1,6 +1,6 @@
 // ===== INTERMEDIATE =====
 into("alerting",
-anim("The phone rings at 3","Symptom or cause?",`
+anim("=Page on symptoms, not causes","Symptom or cause?",`
 box m 0,1.2,2.8 CPU 95% | | g
 box c 0,2.4,2.8 Paying fails | | x
 box a 4.6,1.2,2.6 Alarm rule | | v
@@ -362,7 +362,7 @@ a: always has room | t
 k: whoever's inside can finish | t
 n: | t | | That's load shedding. Afterwards: switch everything on again, step by step, not all at once
 `),
-anim("Breaking it on purpose","A chaos experiment",`
+anim("=A chaos experiment","A chaos experiment",`
 box h 0,0.2,3.4 1 Assumption | | x
 box k 4.2,0.2,3.4 2 Small | | x
 box s 8.4,0.2,3.4 3 Emergency stop | | x
@@ -522,7 +522,6 @@ n: | g | | Use the numbers for your own team over time. Never for comparing peop
 mod("capacity","cap",{id:"releases",title:"Safe releases: canary, flags, databases and the way back",short:"Safe releases",blurb:"Why most outages come from changes, how to try something out on 1%, switch without delivering, change a table without stopping, and really get back.",
 lede:"Most outages don't come from broken machines, but from <b>changes</b>: new code, new settings, new certificates. Not changing anything isn't a solution. So you make every change <b>small</b>, <b>visible</b> and <b>reversible</b>.",
 tags:["canary","blue/green","feature flag","rollback","expand and contract","config change","freeze"],
-analogy:{icon:"🍲",t:"Tasting the soup",p:"A cook doesn't put a new spice into the whole pot for 300 guests. They take <b>one spoon</b> (canary), taste it against the old one (compare), and only then do they add more. And they keep the old recipe within reach, in case the guests pull a face (rollback)."},
 remember:["Going live and switching on are two different things.","Compare the canary with the old version at the same time, not with yesterday.","A setting is also a change. It needs the same steps as code."],
 traps:["\"Rollback\" is in the plan, but it has never been tried.","Changing the database and the code in the same step."],
 qc:[{q:"A new version needs the column full_name instead of name. What's the first step?",o:["Rename the column","Add the new column, leave the old one","Delete the old one","Stop the shop"],a:1,e:"Expand first. As long as old and new code run side by side, both columns have to be there."},{q:"The canary gets 1% of the traffic and has 3 errors in 200 requests. The old version: 100 errors in 19,800. What do you do?",o:["Roll out","Stop or look more closely: 1.5% against 0.5%","Nothing","More servers"],a:1,e:"Three times as many errors. Perhaps chance with these small numbers, so keep on collecting, but don't go on to more traffic."}]},`
@@ -708,7 +707,6 @@ ask("cap","You've renamed a database column and delivered the new code in the sa
 mod("resilience","res",{id:"onk8s",title:"Reliability on Kubernetes and in the cloud",short:"On Kubernetes",blurb:"Probes that help and probes that kill, stopping without errors, several zones, limits, and maintenance without an outage.",
 lede:"Kubernetes restarts what's broken and replaces what's dead. But only if you tell it properly <b>what \"broken\" means</b>. A wrong probe can turn a small hiccup into a total outage. Here are the settings that decide it.",
 tags:["readiness","liveness","SIGTERM","PodDisruptionBudget","topology spread","requests and limits","zones"],
-analogy:{icon:"🧑‍🍳",t:"The kitchen shift",p:"<b>Readiness</b>: \"Can you take an order right now?\" No? Then the waiter goes to somebody else. <b>Liveness</b>: \"Are you still conscious?\" No? Then a replacement comes. If you mix the two up, you send home every cook who's just <b>busy</b>, on the busiest evening."},
 remember:["Readiness takes it out of the traffic. Liveness restarts it.","A liveness probe must never ask the database.","On stopping: still serve for a few seconds, then finish cleanly."],
 traps:["Two copies on the same machine. If it goes, both go.","A CPU limit that's too tight makes it slow without any error message."],
 qc:[{q:"The database is down for a minute. All the pods have a liveness probe that asks the database. What happens?",o:["Nothing","All the pods are restarted, again and again, and the outage lasts longer","The database is restarted","The pods are moved"],a:1,e:"A restart doesn't repair the database, but it does empty all the caches and connections."},{q:"With every new version there are a few 502 errors. What's most likely missing?",o:["More memory","A clean end: keep serving briefly after the stop signal, then finish open requests","A larger cluster","An Ingress"],a:1,e:"Traffic still arrives for a few seconds, because everyone first has to hear that the pod is leaving."}]},`

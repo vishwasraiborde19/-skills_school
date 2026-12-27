@@ -58,7 +58,6 @@ const addAfter=(id,m)=>{const a=window.GUIDE.modules;a.splice(a.findIndex(x=>x.i
 addAfter("kafkasafe",{id:"kafkatopo",title:"Kafka: cluster topology",short:"Kafka cluster",blurb:"Brokers, controllers, zones, listeners, and what survives a failure.",
 lede:"Topology means: which machines are there, what does each one do, and where does it stand? A good layout keeps running when a server fails, and even when a whole data centre does. A bad one has three copies in the same burning building.",
 tags:["broker","controller","rack","zones","listeners","quorum"],
-analogy:{icon:"🏬",t:"Three branches of one library",p:"Each book exists three times, once in <b>each branch</b> (zone). The shelves are the <b>brokers</b>. The <b>controllers</b> are the small office that knows which branch has the main copy. If one branch burns down, the office names another copy as the main one, and people keep reading."},
 blocks:[...words("kafka",`
 Cluster: Several Kafka servers that work as one.
 Controller: A server that manages the cluster: who is alive, who leads which partition.
@@ -218,7 +217,6 @@ qc:[{q:"A client reaches the bootstrap server, but then it hangs. What do you ch
 addAfter("kafkatopo",{id:"kafkastrat",title:"Kafka: strategies for keys, groups, growth and regions",short:"Kafka strategies",blurb:"Partitioners, assignors, rebalancing, reassignment, rolling restarts and multi-cluster patterns.",
 lede:"The cluster is running. Now come the decisions: which partition gets an event, who reads what, how do you add brokers without a break, and what if a whole region fails? For each question there are only a few good answers.",
 tags:["partitioner","assignor","rebalance","reassignment","MirrorMaker 2","stretch cluster"],
-analogy:{icon:"🛒",t:"A supermarket with many tills",p:"Who goes to which till (<b>partitioner</b>)? Which cashier looks after which tills (<b>assignor</b>)? What happens when a cashier goes on a break (<b>rebalance</b>)? How do you open new tills while customers are queuing (<b>reassignment</b>)? And should there be a second shop in another town (<b>multi-cluster</b>)?"},
 blocks:[...words("kafka",`
 Partitioner: Decides in the producer which partition an event goes to.
 Hot partition: One partition gets far more than the others, usually because of one big key.

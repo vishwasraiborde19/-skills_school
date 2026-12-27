@@ -1,6 +1,6 @@
 // ===== ADVANCED =====   Every >>> line here is run by content/anim/pytest.py. Timings were measured with Python 3.15.2 on one Windows computer.
 into("concurrency",
-anim("Waiting or calculating?","The first question of all",`
+anim("=I/O-bound or CPU-bound?","The first question of all",`
 box a 0,0.3,4.4 Job A: fetch 20 web pages | | b
 box wa 5,0.3,6.8 CPU busy | | x | 0
 box b 0,2,4.4 Job B: resize 20 pictures | | v
@@ -14,11 +14,11 @@ n: | b | | I/O-bound: network, disk, database. Nearly everything in everyday lif
 b: calculates | v
 wb: 100% | r | 100
 n: | v | | CPU-bound: pictures, compressing, encrypting, large loops
-# For waiting: several at once | While one waits, the next one can start. One cook, many pots.
+# For waiting: several at once | While one waits, the next one can start. One thread, many open requests.
 a: threads or asyncio | t
 wa: 20 at once | t | 5
 n: | t | | It doesn't need more processors, only somebody who doesn't stand next to one pot
-# For calculating: more hands | One cook can't chop faster just by starting on ten onions.
+# For calculating: more processes | One core doesn't get faster by starting ten calculations.
 b: processes | t
 wb: 4 cores, each 100% | t | 100
 n: | t | | Find this out first. With the wrong tool, it gets slower instead of faster
@@ -65,7 +65,7 @@ box p1 5,0,3 Process 1 | own Python | x
 box p2 5,1.2,3 Process 2 | own Python | x
 box p3 5,2.4,3 Process 3 | own Python | x
 box r 9.4,1.2,2.4 Result | | x
-note n 0,3.9,11.8 Everyone gets a kitchen of their own, with a key of their own | | x
+note n 0,3.9,11.8 Every process gets an interpreter of its own, with a GIL of its own | | x
 # Start them | Each process is a complete Python, with memory of its own.
 m>p1 | b
 &m>p2 | b
@@ -99,8 +99,8 @@ m: with a main guard | t
 r: . | x
 n: | t | | Without it, processes start processes. Python stops that with a RuntimeError
 `),
-anim("One waiter, a thousand tables","asyncio and the event loop",`
-box w 4.6,1.4,2.8 Event loop | the waiter | a
+anim("=asyncio and the event loop","asyncio and the event loop",`
+box w 4.6,1.4,2.8 Event loop | one thread | a
 box a 0,0.2,2.8 Task 1 | | b
 box b 0,2.6,2.8 Task 2 | | v
 box n1 9,0.2,2.8 Network 1 | | x
@@ -110,7 +110,7 @@ note n 0,4.1,11.8 A single thread. And still a thousand connections at once | | 
 w>a your turn | b
 a>n1 request | b
 a: sleeping at await | x
-# The waiter doesn't wait | He goes straight on to the next table.
+# The loop doesn't wait | It goes straight on to the next task.
 w>b your turn | v
 b>n2 request | v
 b: sleeping at await | x
@@ -136,7 +136,7 @@ a: finished | t
 ~ 499500
 >>> time.perf_counter() - t0 < 1
 ~ True
-# If the waiter falls asleep | <b>time.sleep(5)</b> or a long calculation inside a task: then everyone stands still.
+# If the loop is blocked | <b>time.sleep(5)</b> or a long calculation inside a task: then everyone stands still.
 w: blocked! | r
 a: waiting | r
 b: waiting | r
@@ -191,7 +191,7 @@ c: 12 | t
 l: queue.Queue | t
 n: | t | | "I have a GIL, so I'm safe" isn't true: it can change over between the steps
 `),
-anim("Not all at once","Holding back with a semaphore",`
+anim("=Limiting concurrency with a semaphore","Holding back with a semaphore",`
 box t 0,1.2,2.6 1,000 tasks | | b
 box s 4,1.2,3 Door | Semaphore(10) | x
 box v 9,1.2,2.8 The service | can do 10 | t
@@ -374,7 +374,6 @@ n: | t | | And faster: 200 rows with single commits 0.52 s, in one transaction 0
 mod("realworld","adv",{id:"service",title:"A web service: from the request to the database and back",short:"A web service",blurb:"FastAPI, layers, transactions, N+1, login and background work, explained with one small shop.",
 lede:"An app on the phone, a website, another service: they all talk to a program that <b>waits for requests</b>. Here you see how such a program is put together in Python, so that it still makes sense after a year, and where beginners' services fall over.",
 tags:["FastAPI","ASGI","layers","dependency","transaction","N+1","JWT","worker"],
-analogy:{icon:"🍽️",t:"A restaurant",p:"The <b>waiter</b> (route) takes the order and checks whether it can be read. The <b>kitchen</b> (service) knows the recipes. The <b>storeroom</b> (repository) knows where the flour is. If the waiter cooks as well, it works with three tables, but not with thirty."},
 remember:["Route: translate. Service: decide. Repository: fetch and store.","One request, one database session, one transaction.","What takes longer than about a second goes into the background."],
 traps:["A blocking call in an async def route stops all the users.","Giving database rows straight out to the outside. Sooner or later, the password hash is among them."],
 qc:[{q:"You use the blocking package requests in a FastAPI route. How do you write the route?",o:["async def","def","Doesn't matter","lambda"],a:1,e:"FastAPI runs normal def routes in a thread pool. In async def, the call would block the event loop."},{q:"A page shows 50 orders and sends 51 queries. What's that called?",o:["Cache miss","N+1 problem","Deadlock","Index scan"],a:1,e:"One for the list, and then one more for each row."}]},`
@@ -593,7 +592,6 @@ ask("adv","A route <code>async def report(): time.sleep(10)</code>. What do the 
 mod("service","data",{id:"frames",title:"Working with data: NumPy and pandas",short:"Data: NumPy & pandas",blurb:"Whole columns instead of loops: filter, group, join, clean up, and what to do when it no longer fits into memory.",
 lede:"Excel with a million rows? Sales per month, per city, compared with last year? With <b>pandas</b>, that's a few lines. Underneath is <b>NumPy</b>: numbers packed tightly next to each other, on which the processor works whole rows at a time. The trick is to stop thinking in single values and start thinking in <b>whole columns</b>.",
 tags:["ndarray","DataFrame","vectorised","groupby","merge","missing values","Parquet"],
-analogy:{icon:"🏭",t:"Conveyor belt instead of craftsman",p:"A normal loop is a craftsman: takes a part, unwraps it, looks at what it is, works on it, wraps it up again. A column is a <b>conveyor belt</b> with a million identical parts. Nobody has to look any more: the machine just presses down."},
 remember:["No loop over rows. Ask: which operation on the whole column does that?","After every join, check the number of rows.","Look at the data first: head, info, describe, isna."],
 traps:["Numbers with leading zeros (postcodes) become numbers when read in. Use dtype=str.","A double key in a join multiplies your rows, and the total is too high."],
 qc:[{q:"Orders (1,000 rows) are joined with customers, and afterwards there are 1,040 rows. Why?",o:["pandas rounds","Some customers are in the table twice","Missing values","That's normal"],a:1,e:"Each order is matched with every customer row with this number. validate=\"many_to_one\" would have raised an error."},{q:"Which file format is better than CSV for large tables?",o:["TXT","Parquet","XLSX","JSON"],a:1,e:"It stores by column, compressed, with types, and only needed columns are read."}]},`
@@ -704,7 +702,7 @@ r: MergeError | t
 $ orders.merge(customers, on="cust_id", how="left", validate="many_to_one")
 n: | t | | And a look at len(df) before and after. Two seconds that save a lot of embarrassment
 `),
-anim("Clean first","What real data looks like",`
+anim("=Cleaning real data with pandas","What real data looks like",`
 box a 0,0.2,2.8 "1.299,00" | price | r
 box b 3,0.2,2.8 "03/04/26" | date | r
 box c 6,0.2,2.8 " Rome " | city | r
@@ -790,7 +788,6 @@ ask("data","The sum of all groups after a groupby is smaller than the total. Wha
 mod("frames","oop",{id:"design",title:"Good code: types, small parts and refactoring",short:"Good code",blurb:"What makes code easy to change: type hints that find errors, dependencies from outside, and reworking in small steps.",
 lede:"Code is written once and read dozens of times, often by you, six months later. Good code isn't clever, but <b>easy to change</b>. Here you see which few habits make the biggest difference, and how to rescue something that's already tangled.",
 tags:["type hints","mypy / pyright","dependency injection","Enum","composition","refactoring","pure functions"],
-analogy:{icon:"🔌",t:"Plug and socket",p:"A lamp with a <b>plug</b> can be put into any socket, and you can test it at the kitchen table. A lamp whose cable is walled in can't. In code, the plug is a <b>parameter</b>: whatever a function needs, it gets handed in, instead of fetching it itself."},
 remember:["Calculate in pure functions, talk to the outside at the edge.","Hand in what a part needs: database, clock, mail.","First a test, then rework, in small steps."],
 traps:["Building for the future: five layers for a script with 80 lines.","Any everywhere. Then the type checker is silent and finds nothing."],
 qc:[{q:"What do type hints do when the program is running?",o:["They stop wrong types","Nothing: they're checked beforehand, by a tool","They make it faster","They convert"],a:1,e:"Python ignores them when running. mypy, pyright or your editor check them. (pydantic reads them on purpose.)"},{q:"A function calls datetime.now() inside. Why is that hard to test?",o:["It's slow","The result is different every time. Better to hand the time in","datetime is old","It isn't"],a:1,e:"With a parameter now, the test gives a fixed time."}]},`
@@ -803,7 +800,7 @@ Refactoring: Reworking without changing what it does.
 Enum: A fixed choice: PAID, OPEN, CANCELLED.
 Invariant: Something that must always be true, for example: amount >= 0.`,
 {h:"Watch it happen"},
-anim("Found before it runs","Type hints and the type checker",`
+anim("=Type hints and the type checker","Type hints and the type checker",`
 box c 0,1.2,3.4 find(id) -> User | None | | b
 box u 5,1.2,3 find(7).name | your line | x
 box t 9.4,0.2,2.4 Type checker | | x
@@ -837,7 +834,7 @@ t: OK | t
 t: only beforehand | g
 n: | g | | So let the checker run in the editor and in CI. And start with the functions that others use
 `),
-anim("Put the cable outside","Hand in what's needed",`
+anim("=Dependency injection","Hand in what's needed",`
 box o 4.4,1.2,3 remind() | | b
 box c 0,0.2,3 Clock | | x
 box m 0,2.2,3 Mail server | | x
@@ -876,7 +873,7 @@ t: . | x
 $ remind(load_bills(), date.today(), mailer.send)
 n: | t | | It's called dependency injection, but it's only this: a parameter. You don't need a framework for it
 `),
-anim("Outside dirty, inside clean","Separate deciding from doing",`
+anim("=Separating logic from I/O","Separate deciding from doing",`
 zone z 3.4,0.2,5,2.8 Core: only calculating | | t
 box i 0,1.2,2.6 Read | file, web, database | b
 box k 4,1.1,3.8 Decide | pure functions | t
@@ -905,7 +902,7 @@ i: 2 tests | b
 o: 2 tests | g
 n: | t | | "Functional core, imperative shell". The idea that saves the most tests
 `),
-anim("Make the wrong thing impossible","Enum and types of your own",`
+anim("=Enum and one type per state against invalid states","Enum and types of your own",`
 box a 0,0.3,3.4 status: str | | x
 box v 4.6,0.3,3.4 "payed" | a typing error | x
 box r 9,0.3,2.8 Result | | x

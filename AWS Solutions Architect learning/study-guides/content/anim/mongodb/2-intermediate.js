@@ -1,7 +1,6 @@
 mod("mongo","mongo",{id:"mongomodel",title:"MongoDB: shaping documents and tuning queries",short:"MongoDB modelling",blurb:"Inside or beside it, growing arrays, the right order in an index (ESR), covered queries, and the slow query step by step.",
 lede:"In MongoDB, nobody forces you to design tables. That's pleasant, and it's the reason why many projects get slow after a year. There are only two questions that decide everything: <b>What do I read together?</b> And: <b>What keeps growing?</b> After that, you need the right index, and it has to be in the right order.",
 tags:["embed","reference","ESR","covered query","explain","unbounded array","$lookup"],
-analogy:{icon:"🧳",t:"Packing a suitcase",p:"What you need on the first evening goes <b>together</b> into one bag, even if it comes from different cupboards at home. But you don't pack your whole book collection: for that, a <b>note</b> saying which shelf it's on is enough."},
 remember:["Read together, store together, as long as it doesn't grow without limit.","Index order: equal, sort, range (ESR).","Documents looked at divided by documents found should be close to 1."],
 traps:["Arrays without an upper limit: comments, log entries, clicks.","Building an index for each field. MongoDB nearly always uses only one per query."],
 qc:[{q:"Query: status = \"paid\", total > 100, sorted by date. Which index?",o:["{ total: 1, status: 1, date: 1 }","{ status: 1, date: 1, total: 1 }","{ date: 1 }","three single ones"],a:1,e:"Equality first, then the sort, then the range."},{q:"A post can have 200,000 comments. Where do they go?",o:["As an array in the post","Into a collection of their own with post_id. The post holds the newest 3","Into the file name","Into a field as text"],a:1,e:"A document may be at most 16 MB, and every new comment would touch it as a whole."}]},`
@@ -14,7 +13,7 @@ Covered query: The answer is completely in the index. No document has to be open
 Selectivity: How much a condition sorts out.
 Working set: What you use regularly. It should fit into memory.`,
 {h:"Watch it happen"},
-anim("Inside, or beside it?","One question decides",`
+anim("=Embed or reference?","One question decides",`
 box p 0,1.2,3 Post | title, text | b
 box a 5,0,3.2 3 tags | | x
 box b 5,1.2,3.2 200,000 comments | | x

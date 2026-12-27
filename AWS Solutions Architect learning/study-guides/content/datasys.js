@@ -34,7 +34,6 @@ blocks:[
 {id:"choose",title:"Which system for which job",short:"Choosing",blurb:"Compare the four and their alternatives.",
 lede:"Each system is fast because it gave something up. Kafka gave up lookups by key, Redis gave up cheap storage, Elasticsearch gave up transactions. Choose by how you need to read the data.",
 tags:["access patterns","trade-offs","RabbitMQ","Cassandra","OpenSearch","Valkey"],
-analogy:{icon:"🍳",t:"Rooms in a restaurant",p:"Kafka is the order rail: tickets hang in order and every station reads them. MongoDB is the pantry. Redis is the counter beside the stove: tiny, but within reach. Elasticsearch is the menu index that finds every dish containing basil."},
 blocks:[
 {fig:{t:"One order in an online shop",sub:"Each system does the job it's good at",steps:["The order service saves the order in <b>MongoDB</b> with write concern majority. This is the source of truth.","A change stream connector publishes the change to the <b>Kafka</b> topic <code>orders</code>, keyed by order ID, so events for one order stay in sequence.","A search indexer reads the topic and updates <b>Elasticsearch</b>. Support staff can find the order about a second later.","A cache updater reads the same topic with its own offsets and refreshes <b>Redis</b>, which serves the order status page.","If Elasticsearch is down for an hour, nothing is lost. Its consumer falls behind (lag) and catches up from its last offset."],
 svg:S=>S.svg(820,320,
@@ -68,7 +67,6 @@ bank:[
 window.GUIDE.modules.push({id:"internals",title:"Under the hood: bytes, files and protocols",short:"Internals",blurb:"Segment files, WiredTiger, listpacks, Lucene and wire formats.",
 lede:"All four systems use the same handful of tricks: append to a log, sort in memory, write files that never change, and merge them later. See them once and you can predict how any of these systems behaves under pressure.",
 tags:["segments","zero-copy","WiredTiger","RESP","Lucene","B-tree vs LSM"],
-analogy:{icon:"✍️",t:"Notes first, tidy up later",p:"In a busy meeting you scribble notes in order (a log). Later you write them up neatly (sorted files), and now and then you combine several summaries into one (a merge). Writing stays fast because tidying never happens during the meeting."},
 blocks:[
 {fig:{t:"How Kafka finds and sends offset 1,004,200",sub:"Files in /data/payments-2/",steps:["A partition is a folder of <b>segments</b> (1 GB each by default), named after their first offset. A binary search picks the file that starts at 1,000,000.","The <b>.index</b> file has one entry per 4 KB of log. It's mapped into memory, and gives the nearest position before your offset.","The broker scans a few KB of the <b>.log</b> file from there. <b>.timeindex</b> does the same job for timestamps.","The data is usually already in the <b>page cache</b>. With <code>sendfile</code> it goes straight from there to the network card, never passing through Java. With TLS, this shortcut is lost.","Retention simply deletes whole old segment files. That's why deleting costs almost nothing, and why records can live longer than <code>retention.ms</code>."],
 svg:S=>S.svg(820,300,

@@ -138,7 +138,6 @@ n: | t | | p99 = 99 out of 100 are faster than that
 mod("pay","data",{id:"search",title:"Case study: search",short:"Search",blurb:"The inverted index, good order, typing errors, and how the index stays up to date.",
 lede:"\"red lamp\" in two million products, in 50 milliseconds, the best one at the top, and \"lmap\" should work too. An ordinary database can't do that. A <b>search engine</b> turns the thing around: it doesn't store which words are in a product, but <b>which products a word is in</b>.",
 tags:["inverted index","BM25","analyzer","scatter-gather","change data capture","reindex"],
-analogy:{icon:"📖",t:"The index at the back of the cookbook",p:"You have a lemon. You don't leaf through 400 pages, you look at the back: <b>Lemon: 12, 88, 203</b>. You've also got cream: 88, 140. Both are on page <b>88</b>. That's exactly how a search works. Somebody had to write the index first, and when the book changes, it has to change too."},
 remember:["Inverted index: word → list of documents. Several words: intersect the lists.","Rare words count for more than frequent ones.","The search index is a copy. The truth is in the database, and the index can be rebuilt from it."],
 traps:["LIKE '%lamp%' on millions of rows: no normal index helps with a wildcard at the beginning.","Writing to the database and the search index one after the other. One day, one of them fails."],
 qc:[{q:"Why is an inverted index fast?",o:["It's compressed","For each word, the list of documents is there already, nothing has to be searched through","It uses more servers","It leaves words out"],a:1,e:"The work was done when writing, not when searching."},{q:"How does the search index best find out about a changed price?",o:["The shop writes to both","From the database's change stream (or an outbox)","Once a year","Not at all"],a:1,e:"That way, the database remains the only truth, and nothing is lost between the two."}]},`
@@ -609,7 +608,6 @@ n: | t | | It doubles each time: 2 to the power of 10 = 1,024
 mod("distributed","id",{id:"sketch",title:"Tiny and nearly right: clever data structures",short:"Clever structures",blurb:"Bloom filter, HyperLogLog, Merkle trees and counters that merge by themselves.",
 lede:"Sometimes, \"about a billion, give or take one per cent\" is exactly as useful as the exact number, but needs a <b>hundred-thousandth of the memory</b>. This module shows four small inventions that are in nearly every large system. They look like magic. With small numbers, you can follow them with pencil and paper.",
 tags:["Bloom filter","HyperLogLog","Merkle tree","CRDT","Count-Min sketch"],
-analogy:{icon:"🪙",t:"Guessing from the lucky streak",p:"Somebody says: \"When I was tossing coins, I got <b>ten heads in a row</b>.\" You immediately know: they tossed it more than a few times. You can guess roughly 1,000 times, although they only told you one number. HyperLogLog counts a billion visitors with this trick."},
 remember:["Bloom filter: \"definitely not\" or \"perhaps\". Never a wrong no.","HyperLogLog: counts different things in 12 KB, about 1% off.","Merkle tree: compare two huge sets of data with a handful of fingerprints."],
 traps:["Using a Bloom filter where \"perhaps\" isn't checked afterwards.","You can't take anything out of an ordinary Bloom filter."],
 qc:[{q:"A Bloom filter says \"not there\". How certain is that?",o:["1% error","100% certain","50%","It depends"],a:1,e:"Every element that was put in has set its bits. If one is 0, it was never there."},{q:"You want to know how many different visitors came. What do you take with 100 million visitors?",o:["A list of all the names","HyperLogLog","A queue","A Merkle tree"],a:1,e:"About 12 KB instead of more than a gigabyte. The result is about 1% off."}]},`
@@ -774,7 +772,6 @@ ask("internals","Two copies of a huge table are to be compared with little data 
 mod("sketch","rel",{id:"evolve",title:"Running and changing: releases, migrations, alarms",short:"Run and change",blurb:"Canary releases, moving tables without a break, finding one slow request, alarms that make sense.",
 lede:"A design isn't finished when the boxes are drawn. Most faults don't come from broken hardware but from <b>our own changes</b>. A good architect always says three things too: how does it get out safely, how does it change later, and <b>how do we notice that something's wrong</b>?",
 tags:["canary","feature flag","expand and contract","trace ID","SLO","burn rate"],
-analogy:{icon:"🛣️",t:"Repairing the motorway while traffic flows",p:"Nobody closes the motorway for a year. First, a <b>second lane is built</b> next to it (expand). Then traffic is moved over, first one lane as a test (canary). Only when nobody uses the old one anymore is it removed (contract). At any time, you could go back."},
 remember:["Every change step by step, and with a quick way back.","Database: first add, then move, and only at the end remove.","Alarm when customers feel it, not when a processor is warm."],
 traps:["Renaming a column and releasing the program at the same time. For minutes, the old and the new version are running side by side.","A hundred alarms a day. Soon, nobody looks anymore."],
 qc:[{q:"You want to rename a column without a break. What's the first step?",o:["Rename it","Add the new column and write to both","Delete the old one","Switch off the shop"],a:1,e:"Expand, migrate, contract. Old and new programs both work at all times."},{q:"A new version goes to 1% of the users first. What's that called?",o:["Blue/green","Canary release","Saga","Sharding"],a:1,e:"Like the canary in the mine: the small part warns the large one."}]},`
@@ -933,7 +930,6 @@ ask("internals","Which tool tells you WHERE in a chain of ten services the time 
 mod("evolve","fund",{id:"mock",title:"The design interview, played through",short:"Mock interview",blurb:"One whole interview with good and bad answers, what's scored, and twelve exercises.",
 lede:"Now everything comes together. Knowing the building blocks isn't the same as <b>explaining them aloud in 45 minutes</b>. Here you see one interview from beginning to end (\"Design a chat\"), with typical mistakes and better answers. After that, there are twelve exercises, sorted by difficulty.",
 tags:["requirements","deep dive","trade-off","scoring","practice plan"],
-analogy:{icon:"🧑‍🍳",t:"Cooking in front of guests",p:"Nobody expects a five-course menu in 45 minutes. The guests want to see <b>how you work</b>: do you ask about allergies? Do you taste in between? What do you do when something burns? A simple dish, explained well, beats a burnt showpiece."},
 remember:["First questions, then numbers, then boxes. Never the other way round.","Say every decision with a reason and a price.","The interviewer's hints are help. Take them up."],
 traps:["Drawing for 30 minutes in silence.","Naming products instead of reasons: \"I'll take Kafka\" isn't an explanation."],
 qc:[{q:"The first thing you do after \"Design a chat\"?",o:["Draw a load balancer","Ask questions: one-to-one or groups? How many users? Is the history kept?","Choose a database","Calculate the storage"],a:1,e:"Two to five minutes of questions. Otherwise, you may be building the wrong thing."},{q:"You don't know something. What's best?",o:["Invent something","Say it openly, and explain how you'd find out or what you assume","Change the topic","Say nothing"],a:1,e:"An honest assumption is how real work is done too."}]},`
@@ -971,7 +967,7 @@ n: | t | | 2 billion ÷ 100,000 seconds. Rounded, in your head
 z: 400 GB a day = 146 TB a year. And 10 million lines open at once | t
 n: | t | | "So the open lines are the difficult part, not the space." That's what they want to hear
 `),
-anim("Minutes 10 to 25","The first picture has to work",`
+anim("=Interview, minutes 10 to 25: the first design","The first picture has to work",`
 box a 0,1.2,1.8 Ana | | b
 box g1 2.6,1.2,2 Gateway 1 | holds lines | t
 box s 5.4,1.2,2 Chat service | | v
@@ -1004,7 +1000,7 @@ n: | t | | And a push message. Also works after a tunnel: the same mechanism
 # Check it against the list | Groups? One by one to up to 100 people. Order? Number per chat. 500 ms? Yes.
 n: | t | | "Does this cover what we wanted? Then I'd go deeper into the open lines." Offer it
 `),
-anim("Minutes 25 to 45","Into the depths, and then it breaks",`
+anim("=Interview, minutes 25 to 45: deep dive and failure","Into the depths, and then it breaks",`
 box i 0,0.2,3.4 Interviewer | | v
 box y 0,2.2,3.4 You | | b
 box k 4.6,0.2,7.3 The system | | x

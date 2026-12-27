@@ -117,22 +117,22 @@ $ oomctl
 `),
 anim("Who gets the next milliseconds?","EEVDF, the scheduler since Linux 6.6",`
 box c 4.4,0.2,3.2 Processor core | | a
-box a 0,1.8,3.4 Compiler | 10 ms ahead | b
-box b 4.2,1.8,3.6 Music player | exactly right | t
+box a 0,1.8,3.4 Report job | 10 ms ahead | b
+box b 4.2,1.8,3.6 API server | exactly right | t
 box d 8.5,1.8,3.4 Backup (nice 10) | 2 ms behind | g
 note n 0,3.2,11.9 Everybody should get their fair share. But who's first? | | x
 # The account | The kernel keeps an account for everyone: did they get <b>more or less</b> than their fair share?
 !a b d
-# Rule 1: who has too much waits | The compiler is 10 ms ahead. It isn't allowed to take part right now.
+# Rule 1: who has too much waits | The report job is 10 ms ahead. It isn't allowed to take part right now.
 a: waits | x
 n: | g | | Only those whose account isn't overdrawn take part ("eligible")
 # Rule 2: the earliest deadline | Everyone gets a deadline: when their next slice should be finished. A <b>short</b> slice means an early deadline.
 b: slice 1 ms: deadline soon | t
 d: slice 3 ms: deadline later | g
 b>c | t
-c: Music player | t
-n: | t | | The music doesn't stutter
-# Then the next | The music is done after 0.3 ms and goes to sleep. The backup is next.
+c: API server | t
+n: | t | | The API answers at once, although the report is still running
+# Then the next | The request is done after 0.3 ms and goes to sleep. The backup is next.
 b: sleeping | x
 d>c | g
 c: Backup | g
@@ -242,7 +242,7 @@ n: | t | | The same idea as in databases (WAL), in Kafka and in etcd
 # But: your data? | The journal protects the <b>order</b> of the disk, not the last seconds of your file. For that, there's fsync.
 !j
 `),
-anim("A packet and its stops","Where rules, drops and counters are",`
+anim("=A packet through netfilter","Where rules, drops and counters are",`
 box n1 0,0.8,2 Card | ring buffer | x
 box a 2.5,0.8,2.1 PREROUTING | DNAT | v
 box r 5.1,0.8,2 Route? | | a
@@ -288,7 +288,6 @@ $ sudo nft monitor trace
 mod("kio","trace",{id:"trace",title:"Tracing: watching programs at work",short:"Tracing",blurb:"strace, perf and eBPF: seeing what a program really does.",
 lede:"Logs tell you what the programmer <b>wanted</b> to tell you. Tracing shows you what <b>really</b> happens: every file, every wait, every function. With it, you solve problems that nobody can explain, even in programs whose source code you don't have.",
 tags:["strace","perf","flame graph","bpftrace","eBPF"],
-analogy:{icon:"🩺",t:"At the doctor's",p:"Logs are what the patient says. strace is the stethoscope: what's going in and out? perf is the X-ray: where does the time go? And eBPF is a camera that you swallow: it shows everything from the inside, while life goes on."},
 remember:["Does it hang or fail? strace. Does it calculate too much? perf. In production, or across all programs? eBPF.","strace slows a program down a lot. Only briefly in production.","Read the width of a flame graph, not the height."],
 traps:["strace without -f doesn't see the children.","perf without symbols shows only numbers. Install the debug symbols."],
 qc:[{q:"A program ends with \"cannot open configuration\", without a name. How do you find the file?",o:["Reinstall","strace -f -e trace=openat and look for ENOENT","Restart the server","perf top"],a:1,e:"You see every file it tries, with the result."},{q:"What does the width of a box in a flame graph mean?",o:["How long a single call took","In how many samples this function was seen: its share of the time","The order","The memory"],a:1,e:"Wide = a lot of processor time in this function and what it calls."}]},`

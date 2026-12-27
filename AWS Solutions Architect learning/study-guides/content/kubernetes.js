@@ -21,7 +21,6 @@ blocks:[
 {id:"arch",title:"Cluster architecture: control plane and nodes",short:"Architecture",blurb:"API server, etcd, scheduler, controllers, kubelet.",
 lede:"A cluster has a control plane (the brain) and worker nodes (the muscle). Every change flows through the API server, is stored in etcd, and is acted on by controllers and kubelets watching for changes.",
 tags:["API server","etcd","scheduler","controller manager","kubelet"],
-analogy:{icon:"✈️",t:"Think of an airport",p:"The control tower (control plane) keeps the flight plan (etcd) and assigns gates (scheduler). Ground crews at each gate (kubelets) do the physical work and radio back status. Nobody talks to the crews directly: everything goes through the tower (API server)."},
 blocks:[
 {fig:{t:"What happens when you run kubectl apply -f deployment.yaml",sub:"Follow one Deployment of 3 replicas",steps:["kubectl sends the Deployment to the API server, which authenticates you, checks RBAC and admission policies, and validates the object.","The API server stores it in etcd, the cluster's consistent key-value database. Nothing else talks to etcd.","The Deployment controller (in the controller manager) sees the new Deployment and creates a ReplicaSet, which creates 3 Pod objects with no node yet.","The scheduler sees unscheduled pods and picks a node for each, based on requests, affinity, taints and spread.","The kubelet on each chosen node sees its pod, asks the container runtime (containerd) to pull the image and start containers, then reports status back. kube-proxy / the CNI make it reachable."],
 svg:S=>S.svg(820,350,
@@ -52,7 +51,6 @@ qc:[{q:"Which component decides which node a new pod runs on?",o:["kubelet","kub
 {id:"pods",title:"Pods: the smallest unit",short:"Pods",blurb:"Containers that share a network and volumes.",
 lede:"Kubernetes doesn't run containers directly; it runs pods. A pod is one or more containers that always run together on the same node, share one IP address and can share volumes.",
 tags:["pod","sidecar","init container","namespace"],
-analogy:{icon:"🫛",t:"Peas in a pod",p:"Containers in a pod are peas in one pod: they travel together, share the same address, and can pass things to each other through a shared drawer (volume). Most pods hold just one pea."},
 blocks:[
 {fig:{t:"Inside a pod",sub:"An app container with a logging sidecar and an init container",steps:["Init containers run first, one at a time, to completion. Here one waits for the database and runs migrations.","Then the main containers start together. They share one network namespace: same IP, and they can reach each other on localhost.","They can share volumes. The app writes logs to an emptyDir volume; the sidecar ships them.","The pod gets one cluster IP from the CNI. When the pod is replaced, the new one gets a different IP, which is why we need Services."],
 svg:S=>S.svg(820,300,
@@ -76,7 +74,6 @@ qc:[{q:"Two containers in the same pod need to talk. What address does one use t
 {id:"deploy",title:"Deployments, ReplicaSets and other controllers",short:"Deployments",blurb:"Scaling, rolling updates, rollbacks, StatefulSets, Jobs.",
 lede:"A Deployment manages ReplicaSets, which manage pods. Changing the image creates a new ReplicaSet and gradually shifts pods to it: a rolling update with zero downtime, and one-command rollback.",
 tags:["Deployment","ReplicaSet","rolling update","StatefulSet","DaemonSet","Job"],
-analogy:{icon:"🔁",t:"Changing the tyres while driving",p:"A rolling update swaps a few pods at a time, making sure enough healthy ones are always serving, like replacing a car's tyres one by one without stopping the car."},
 blocks:[
 {widget:{t:"Rolling update simulator",sub:"Update a Deployment from v1 to v2. Tune maxSurge and maxUnavailable, then press Step to watch the controller.",
 html:`<div class="wg-row"><label for="ruR">Replicas <b id="ruRv">4</b></label><input id="ruR" type="range" min="2" max="8" value="4"><label for="ruS">maxSurge <b id="ruSv">1</b></label><input id="ruS" type="range" min="0" max="4" value="1" style="width:120px"><label for="ruU">maxUnavailable <b id="ruUv">0</b></label><input id="ruU" type="range" min="0" max="4" value="0" style="width:120px"></div><div id="ruPods" style="display:flex;flex-wrap:wrap;gap:8px;min-height:64px"></div><div class="wg-row"><button class="btn" type="button" id="ruStep">Step ›</button><button class="btn ghost" type="button" id="ruAuto">▶ Auto</button><button class="btn ghost" type="button" id="ruReset">Reset</button><span id="ruStat" class="pill info"></span></div><div class="out" id="ruLog"></div>`,
@@ -112,7 +109,6 @@ qc:[{q:"replicas: 4, maxSurge: 1, maxUnavailable: 0. What is guaranteed during t
 {id:"svc",title:"Services and cluster networking",short:"Services",blurb:"Stable virtual IPs, label selectors, DNS, Service types.",
 lede:"Pods come and go with new IPs. A Service gives a set of pods (chosen by label) one stable name and virtual IP, and load-balances across whichever of them are Ready.",
 tags:["ClusterIP","NodePort","LoadBalancer","DNS","EndpointSlice"],
-analogy:{icon:"☎️",t:"A company switchboard number",p:"Customers call one number (the Service). The switchboard forwards each call to whoever is on shift and available (Ready pods with matching labels). Staff change; the number never does."},
 blocks:[
 {fig:{t:"How a Service finds and balances pods",sub:"Service orders selecting app=orders",steps:["The Service has a selector app=orders and a stable ClusterIP (10.96.40.12) and DNS name orders.shop.svc.cluster.local.","The EndpointSlice controller keeps a list of IPs of pods that match the selector AND are Ready.","A client pod calls http://orders. CoreDNS resolves it to the ClusterIP.","kube-proxy (iptables/IPVS) or an eBPF CNI on the node rewrites the ClusterIP to one of the endpoint pod IPs.","A pod failing its readiness probe is removed from the endpoints and gets no traffic. A pod with a different label (app=payments) is never selected."],
 svg:S=>S.svg(820,320,
@@ -143,7 +139,6 @@ qc:[{q:"A Service returns connection errors and its EndpointSlice is empty. Most
 {id:"ingress",title:"Ingress and the Gateway API",short:"Ingress",blurb:"HTTP routing by host and path behind one load balancer.",
 lede:"An Ingress (or its successor, the Gateway API) routes external HTTP(S) traffic to Services by hostname and path, handling TLS, so dozens of apps can share one load balancer.",
 tags:["Ingress","IngressClass","Gateway API","TLS","cert-manager"],
-analogy:{icon:"🛎️",t:"A hotel reception desk",p:"One entrance (load balancer) for everyone. The receptionist (Ingress controller) reads the booking (host and path) and sends each guest to the right room (Service)."},
 blocks:[
 {fig:{t:"One load balancer, many apps",sub:"shop.example.com/ and /api, plus admin.example.com",steps:["DNS points shop.example.com and admin.example.com at one cloud load balancer created for the Ingress controller (e.g. AWS ALB via the Load Balancer Controller, or NGINX behind an NLB).","TLS is terminated with a certificate (from ACM, or cert-manager + Let's Encrypt stored as a Secret).","The controller reads Ingress rules: host shop.example.com, path /api → Service api; path / → Service web.","Host admin.example.com → Service admin. Each Service then balances across its Ready pods."],
 svg:S=>S.svg(820,290,
@@ -169,7 +164,6 @@ qc:[{q:"You created an Ingress but no load balancer or routing appears. What's m
 {id:"config",title:"Configuration, secrets and storage",short:"Config & storage",blurb:"ConfigMaps, Secrets, PV, PVC and StorageClass.",
 lede:"Keep images generic: inject configuration with ConfigMaps and Secrets. For data that must outlive pods, claim storage with a PersistentVolumeClaim and let a StorageClass provision a disk on demand.",
 tags:["ConfigMap","Secret","PVC","PV","StorageClass","CSI"],
-analogy:{icon:"🅿️",t:"Booking a parking space",p:"A pod doesn't build its own garage. It fills in a request form (PVC: \"20 GiB, fast\"). The parking operator (StorageClass + CSI driver) finds or creates a space (PV, e.g. an EBS volume) and reserves it for that request."},
 blocks:[
 {fig:{t:"Dynamic storage provisioning",sub:"A Postgres StatefulSet asking for 20 GiB",steps:["The pod (via a StatefulSet volumeClaimTemplate) references a PersistentVolumeClaim: 20Gi, ReadWriteOnce, storageClassName gp3.","The StorageClass names a CSI driver (e.g. ebs.csi.aws.com) and parameters (type gp3, encrypted).","The CSI driver creates a real disk in the cloud (an EBS volume) and a PersistentVolume object representing it.","The PV is bound to the PVC, and the volume is attached to the node and mounted into the container at /var/lib/postgresql/data.","If the pod moves, the volume follows it (in the same AZ for EBS). reclaimPolicy decides whether deleting the PVC deletes the disk."],
 svg:S=>S.svg(820,300,
@@ -196,7 +190,6 @@ qc:[{q:"A PVC stays Pending forever. Which is a likely cause?",o:["The pod has n
 {id:"scale",title:"Scheduling, resources and autoscaling",short:"Scaling",blurb:"Requests and limits, HPA, cluster autoscaling, affinity, taints.",
 lede:"Kubernetes schedules by resource requests, enforces limits at run time, and scales at two levels: more pods (HPA) and more nodes (Cluster Autoscaler or Karpenter).",
 tags:["requests","limits","HPA","Karpenter","taints","affinity"],
-analogy:{icon:"🧳",t:"Packing suitcases",p:"Requests are the space each item reserves in the suitcase (node); the scheduler packs by reservations, not by actual size. Limits are the maximum an item can expand to. When suitcases are full, you buy another (node autoscaling)."},
 blocks:[
 {fig:{t:"Two-level autoscaling under load",sub:"Black Friday traffic on the orders Deployment",steps:["metrics-server reports pod CPU. The HorizontalPodAutoscaler targets 60% average CPU utilization (measured against requests).","Utilization reaches 90%, so the HPA raises the Deployment's replicas: desired = ceil(current × 90 / 60), here ceil(3 × 1.5) = 5.","New pods can't fit on existing nodes and stay Pending (insufficient cpu).","Karpenter (or Cluster Autoscaler) sees Pending pods and launches right-sized nodes, often Spot, within about a minute.","The scheduler places the pending pods on the new nodes. When load drops, the HPA scales in and empty nodes are consolidated away."],
 svg:S=>S.svg(820,310,
@@ -227,7 +220,6 @@ qc:[{q:"Pods are stuck Pending with \"0/5 nodes available: insufficient cpu\". W
 {id:"health",title:"Health checks, observability and troubleshooting",short:"Health & debugging",blurb:"Probes, pod states, logs, events and a debugging flow.",
 lede:"Probes tell Kubernetes when to restart a container and when to send it traffic. When things go wrong, a fixed order of kubectl commands finds the cause quickly.",
 tags:["liveness","readiness","startup","CrashLoopBackOff","events"],
-analogy:{icon:"🩺",t:"A nurse's checks",p:"Liveness asks \"is the patient alive?\" (if not, resuscitate: restart). Readiness asks \"can they see visitors?\" (if not, keep visitors away: no traffic). Startup gives a slow patient time to wake up before the other checks begin."},
 blocks:[
 {table:{head:["Probe","Question","On failure"],rows:[["<b>startupProbe</b>","Has the app finished starting?","Keeps liveness/readiness paused; eventually restarts"],["<b>livenessProbe</b>","Is it stuck or dead?","Container restarted"],["<b>readinessProbe</b>","Can it serve traffic right now?","Removed from Service endpoints (no restart)"]]}},
 {fig:{t:"The debugging flow",sub:"Start at the top and stop when you find the cause",steps:["<code>kubectl get pods</code>: read STATUS and RESTARTS. Pending, ImagePullBackOff, CrashLoopBackOff and OOMKilled each point somewhere different.","<code>kubectl describe pod</code>: the Events at the bottom explain scheduling failures, image pull errors, failed probes and OOM kills.","<code>kubectl logs pod</code> (add <code>--previous</code> for the crashed attempt): the application's own error.","<code>kubectl get endpointslices</code> / <code>describe svc</code>: is traffic reaching Ready pods? Then check Ingress and NetworkPolicies.","<code>kubectl exec</code> or <code>kubectl debug</code> to test from inside, and <code>kubectl get events -A --sort-by=.lastTimestamp</code> for the cluster view."],
@@ -247,7 +239,6 @@ qc:[{q:"A pod is Running but receives no traffic, and its readiness probe fails.
 {id:"security",title:"Security, RBAC and delivery",short:"Security & GitOps",blurb:"RBAC, ServiceAccounts, NetworkPolicy, Pod Security, Helm, GitOps.",
 lede:"Lock down who can do what (RBAC), what pods can reach (NetworkPolicy) and what pods may do (Pod Security). Then deliver changes reproducibly with Helm or Kustomize, through GitOps.",
 tags:["RBAC","ServiceAccount","NetworkPolicy","Pod Security","Helm","Argo CD"],
-analogy:{icon:"🛡️",t:"Badges, doors and house rules",p:"RBAC is the badge system (who may open which doors), NetworkPolicy is the walls between rooms (who can talk to whom), and Pod Security is the house rules (no running as root, no host access)."},
 blocks:[
 {fig:{t:"How RBAC grants permissions",sub:"Letting a CI pipeline deploy to one namespace only",steps:["A subject makes the request: a user, a group, or a ServiceAccount (identity for pods and automation).","A Role lists allowed verbs on resources in one namespace (get, list, create, update, patch on deployments). A ClusterRole is the cluster-wide version.","A RoleBinding connects the subject to the Role in that namespace.","The API server allows the request only if some binding grants it. Everything else is denied: RBAC is allow-only, there are no deny rules.","On EKS, a pod's ServiceAccount can also map to an AWS IAM role (IRSA / Pod Identity) to reach S3, DynamoDB and so on."],
 svg:S=>S.svg(820,280,

@@ -37,7 +37,7 @@ function tuRead(o,s){
   const anims=$$("[data-an]",root).filter(e=>e.__an&&$(".an-all li",e)).map(el=>({el,t:tuText(T(".fig-head h3",el)).replace(/^▶\s*/,""),steps:$$(".an-all li",el).map(li=>{const c=li.cloneNode(true);$$(".an-nt",c).forEach(e=>e.remove());return c.innerHTML;})}));
   const G=s.p.aws?null:((o.win.GUIDE||{}).modules||[]).find(m=>m.id===s.c.id);
   const qs=(s.p.aws?s.c.q||[]:G&&G.qc||[]).map((q,i)=>({id:`${s.p.id}/${s.c.id}/${i}`,q:q.q,o:q.o,a:[].concat(q.a)[0],e:q.e}));
-  return{root,title:tuText(T(".mod-head h2")),lede:T(".mod-head .lede"),an:$(".analogy",root)?{i:T(".analogy-ico"),t:T(".analogy h3"),p:T(".analogy p")}:null,
+  return{root,title:tuText(T(".mod-head h2")),lede:T(".mod-head .lede"),an:$(".analogy",root)?{t:T(".analogy h3"),p:T(".analogy p")}:null,
     words,anims,qs,rem:$$(".box-rem li",root).map(e=>e.innerHTML),trap:$$(".box-trap li",root).map(e=>e.innerHTML),pz:$(".pz",root)};}
 const tuWordQ=(w,all)=>{const hide=w.x.replace(new RegExp(w.w.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"gi"),"…");
   return{q:`Which word is this? <br><b>${esc(hide)}</b>`,o:[w.w,...tuMix(all.filter(x=>x.w!==w.w).map(x=>x.w)).slice(0,2)].map(esc),a:0,e:`<b>${esc(w.w)}</b>: ${esc(w.x)}`,word:w};};
@@ -91,7 +91,7 @@ function tuShow(){
   if(c.k==="hello"){
     board.innerHTML=`<div class="tu-hello"><h3>In this lesson</h3><ul>${L.m.anims.map(a=>`<li>▶ ${esc(a.t)}</li>`).join("")}${L.m.words.length?`<li>${Math.min(9,L.m.words.length)} words you need</li>`:""}${L.m.qs.length?`<li>${L.m.qs.length} question${L.m.qs.length>1?"s":""} at the end</li>`:""}</ul></div>`;
     if(tuCanSpeak())btn("Start, and read to me",()=>{TU.set(s=>s.voice=true);tuVoiceBtn();tuGo(1);});btn(tuCanSpeak()?"Start, I'll read":"Start",()=>{TU.set(s=>s.voice=false);tuVoiceBtn();tuGo(1);},tuCanSpeak()?"btn ghost":"btn");
-  }else if(c.k==="like"){board.innerHTML=`<div class="tu-like"><span aria-hidden="true">${L.m.an.i}</span><h3>${L.m.an.t}</h3></div>`;next();}
+  }else if(c.k==="like"){board.innerHTML=`<div class="tu-like"><b>In production</b><h3>${L.m.an.t}</h3></div>`;next();}
   else if(c.k==="words"){board.innerHTML=`<div class="tu-words">${c.g.map(w=>`<div><b>${esc(w.w)}</b><span>${esc(w.x)}</span></div>`).join("")}</div>`;next();}
   else if(c.k==="an"){
     if(!L.on){const el=c.a.el,mark=document.createComment("tutor");L.on={el,mark,cls:el.className};el.before(mark);el.classList.remove("bk-off");board.append(el);}
@@ -141,7 +141,7 @@ function tuTools(){
   const box=$(".tu-more",tuEl);if(!box||!LS)return;const c=tuCard();box.innerHTML="";if(/^(hello|end)$/.test(c.k))return;
   if(/^(an|list|like|words)$/.test(c.k)&&(LS.m.words.length||LS.m.an)){const b=document.createElement("button");b.type="button";b.className="tu-link";b.textContent="Explain it another way";box.append(b);
     b.addEventListener("click",()=>{clearTimeout(LS.timer);const t=tuText(c.say).toLowerCase(),hit=LS.m.words.filter(w=>t.includes(w.w.toLowerCase().replace(/\s*\(.*/,""))).slice(0,3),out=document.createElement("div");out.className="tu-ans";
-      const say=(hit.length?hit.map(w=>`<b>${esc(w.w)}</b> means: ${esc(w.x)}`).join("<br>"):"")+(LS.m.an&&c.k!=="like"?`${hit.length?"<br><br>":""}<b>Think of it like this:</b> ${LS.m.an.p}`:!hit.length?LS.m.rem.join("<br>"):"");
+      const say=(hit.length?hit.map(w=>`<b>${esc(w.w)}</b> means: ${esc(w.x)}`).join("<br>"):"")+(LS.m.an&&c.k!=="like"?`${hit.length?"<br><br>":""}<b>In production:</b> ${LS.m.an.p}`:!hit.length?LS.m.rem.join("<br>"):"");
       out.innerHTML=say;b.replaceWith(out);if(TU.get().voice)tuSpeak(say);});}
   if(tuAsk){const f=document.createElement("form");f.className="tu-form";f.innerHTML=`<label for="tuQ">Ask me about this lesson</label><div><input id="tuQ" type="text" maxlength="500" autocomplete="off" placeholder="Why does …?"><button class="btn ghost">Ask</button></div>`;box.append(f);
     $("input",f).addEventListener("focus",()=>clearTimeout(LS&&LS.timer));

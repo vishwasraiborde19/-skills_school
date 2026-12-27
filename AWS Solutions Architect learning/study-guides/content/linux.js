@@ -22,7 +22,6 @@ blocks:[
 {id:"arch",title:"How Linux is put together",short:"Architecture & boot",blurb:"Kernel, shell, system calls and the boot sequence.",
 lede:"Linux is a kernel plus thousands of small programs. Understanding the layers tells you where a problem lives, and the boot sequence tells you where to look when a machine won't start.",
 tags:["kernel","system calls","GRUB","systemd"],
-analogy:{icon:"🏢",t:"Think of a hotel",p:"Guests (your programs) never walk into the kitchen or the boiler room (the hardware). They ask the front desk (the kernel) through a fixed list of requests (system calls). The shell is the concierge you talk to."},
 blocks:[
 {fig:{t:"The layers: from your command to the hardware",sub:"Follow one ls command down the stack",steps:["You type <code>ls -l</code> in a terminal. The shell (bash or zsh) parses it and finds the program /usr/bin/ls.","The shell asks the kernel to start a new process: fork() makes a copy, exec() loads ls into it.","ls calls C library functions, which turn into system calls such as openat() and getdents64() to read the directory.","The kernel checks permissions, then the filesystem and disk drivers read the data from hardware.","Results travel back up. ls formats them and writes to stdout, which the terminal shows you."],
 svg:S=>S.svg(820,360,
@@ -65,7 +64,6 @@ qc:[{q:"A server hangs during boot before any systemd messages appear. Which sta
 {id:"fs",title:"The filesystem: one tree to rule them all",short:"Files & navigation",blurb:"The directory tree, paths, inodes and links.",
 lede:"There are no drive letters. Every disk, USB stick and network share is attached (mounted) somewhere inside a single tree that starts at <code>/</code>.",
 tags:["FHS","paths","inodes","links"],
-analogy:{icon:"🌳",t:"Think of a library catalogue",p:"The tree of directories is the catalogue. The inode is the catalogue card that says where the book's pages actually sit on the shelf. A filename is just a label pointing at a card, which is why one book can have two labels (hard links)."},
 blocks:[
 {fig:{t:"The standard directory tree",sub:"Where to look for what (Filesystem Hierarchy Standard)",svg:S=>{let o=S.box(360,16,100,40,"/","root","node-acc",null,{mono:true});
 const d=[["/etc","config files","node-gold"],["/var","logs, caches","node-blue"],["/home","users' files","node-teal"],["/usr","programs","node-vio"],["/tmp","temporary","node"],["/proc","live processes","node-red"],["/dev","devices","node"],["/opt","3rd-party apps","node"]];
@@ -99,7 +97,6 @@ qc:[{q:"You delete the original file that a symbolic link points to. What happen
 {id:"perm",title:"Users, groups and permissions",short:"Permissions",blurb:"rwx, chmod, chown, sudo and special bits.",
 lede:"Every file has an owner, a group and three sets of permissions. Reading <code>-rwxr-x---</code> fluently will solve half the problems you meet on a server.",
 tags:["rwx","chmod","chown","sudo","umask"],
-analogy:{icon:"🔑",t:"Think of an office building",p:"The owner has their own key, the team (group) shares a key, and everyone else (others) gets a visitor badge. Each key can allow reading, writing or entering (execute). Root is the building manager with a master key."},
 blocks:[
 {fig:{t:"Reading a permission string",sub:"ls -l output, decoded",steps:["The first character is the file type: - regular file, d directory, l symlink.","The next three are the owner's permissions (here rwx = read, write, execute).","The middle three are the group's (r-x = read and execute, no write).","The last three are for everyone else (--- = nothing).","Each triplet is also a number: r=4, w=2, x=1. So rwx r-x --- is 750."],
 svg:S=>{let o="";const ch=["-","r","w","x","r","-","x","-","-","-"],cls=["node-gold","node-acc","node-acc","node-acc","node-teal","node-teal","node-teal","node-blue","node-blue","node-blue"],st=["1","2","2","2","3","3","3","4","4","4"];
@@ -131,7 +128,6 @@ qc:[{q:"Which command makes a script runnable by its owner and readable by every
 {id:"proc",title:"Processes, signals and jobs",short:"Processes",blurb:"fork/exec, PIDs, states, signals and priorities.",
 lede:"Every running program is a process with a number (PID), a parent, an owner and a state. Learning to find, inspect and stop processes is daily work.",
 tags:["ps","top","kill","signals","nice"],
-analogy:{icon:"🍳",t:"Think of a restaurant kitchen",p:"Each order is a process. The head chef (the scheduler) gives each cook a few milliseconds at the stove in turn. Signals are the shouts across the kitchen: \"stop\", \"start again\", \"reload the menu\"."},
 blocks:[
 {fig:{t:"The life of a process",sub:"From fork to exit",steps:["A parent (here bash, PID 1200) calls fork(). The kernel makes a near-identical child with a new PID (1201).","The child calls exec() to replace itself with the new program, for example python app.py.","The process runs, waits for I/O (sleeping) or is runnable, and the scheduler shares CPU time between all runnable processes.","It finishes and calls exit(code). Until the parent reads that code with wait(), it is a zombie (state Z), which uses no memory, just a table entry.","If the parent dies first, the orphan is adopted by PID 1 (systemd), which cleans it up."],
 svg:S=>S.svg(820,300,
@@ -156,7 +152,6 @@ qc:[{q:"A process ignores <code>kill 4321</code>. What is the correct next step?
 {id:"text",title:"Streams, pipes and text tools",short:"Pipes & text",blurb:"stdin/stdout/stderr, redirection, grep, sed, awk.",
 lede:"The real power of Linux is combining small tools. Learn three streams, four redirections and six text tools and you can answer almost any question about a log file in one line.",
 tags:["pipes","redirection","grep","awk","sed"],
-analogy:{icon:"🏭",t:"Think of a factory assembly line",p:"Each tool is one station. Raw material (text) flows in from the left on a conveyor belt (the pipe), each station does one small job, and the finished product comes out at the end."},
 blocks:[
 {fig:{t:"Every process has three streams",sub:"And a pipe connects one process's stdout to the next one's stdin",steps:["Every process starts with three open streams: 0 stdin (input), 1 stdout (normal output) and 2 stderr (errors).","A pipe <code>|</code> connects the stdout of the left command to the stdin of the right command. Both run at the same time.","<code>&gt;</code> sends stdout to a file (overwrite), <code>&gt;&gt;</code> appends.","<code>2&gt;</code> redirects only the errors. <code>2&gt;&amp;1</code> sends errors to wherever stdout is going. <code>/dev/null</code> throws output away."],
 svg:S=>S.svg(820,300,
@@ -198,7 +193,6 @@ qc:[{q:"Which command saves both normal output and errors of <code>./build.sh</c
 {id:"svc",title:"Packages, services and logs",short:"Services & logs",blurb:"apt/dnf, systemd units, journalctl and cron.",
 lede:"Installing software, keeping it running across reboots, and reading its logs is the heart of server administration. On modern distributions systemd does the last two.",
 tags:["apt","dnf","systemctl","journalctl","cron"],
-analogy:{icon:"🎛️",t:"Think of a stage manager",p:"systemd is the stage manager with a script (unit files): who goes on in which order, who must be ready first, and who to restart if they trip. The journal is the stage manager's notebook of everything that happened."},
 blocks:[
 {fig:{t:"How systemd runs a service",sub:"Example: a Python API that must start after the network and restart if it crashes",steps:["You write a unit file in /etc/systemd/system/api.service describing the command, user and dependencies.","<code>systemctl daemon-reload</code> makes systemd read it, and <code>systemctl enable --now api</code> starts it and links it into multi-user.target so it starts at boot.","<code>Wants=</code> asks for network-online.target, and <code>After=</code> makes systemd wait for it. You need both lines. Then it starts the process as the api user and tracks it in its own cgroup.","stdout and stderr go to the journal. Read them with <code>journalctl -u api -f</code>.","If the process crashes, Restart=on-failure brings it back after RestartSec. <code>systemctl status api</code> shows the restarts."],
 svg:S=>S.svg(820,310,
@@ -227,7 +221,6 @@ qc:[{q:"You edited /etc/systemd/system/api.service but systemd still uses the ol
 {id:"net",title:"Networking and SSH",short:"Networking & SSH",blurb:"IP, ports, DNS, curl, firewalls and SSH keys.",
 lede:"Most server problems are really \"can A talk to B?\" problems. Learn to check each layer in order: interface → route → DNS → port → firewall → application.",
 tags:["ip","ss","dig","curl","ssh"],
-analogy:{icon:"📬",t:"Think of the postal system",p:"The IP address is the building, the port is the apartment number, DNS is the phone book that turns a name into an address, and the firewall is the doorman who decides who gets in."},
 blocks:[
 {fig:{t:"What happens when you run curl https://api.example.com",sub:"Each step is a place things can break, with the command that checks it",steps:["curl asks the resolver for the IP. It checks /etc/hosts, then the DNS server in /etc/resolv.conf. Check with <code>dig api.example.com</code>.","The kernel looks up the route to that IP: usually the default gateway. Check with <code>ip route</code>.","A TCP connection opens to port 443 (SYN, SYN-ACK, ACK). A firewall on either side may drop it. Check with <code>nc -zv host 443</code>.","TLS is negotiated and the certificate checked, then the HTTP request is sent. Check with <code>curl -v</code>.","On the server, a process must be listening on 443. Check with <code>ss -tlnp</code>."],
 svg:S=>S.svg(820,300,
@@ -267,7 +260,6 @@ qc:[{q:"<code>curl http://10.0.2.15:8080</code> immediately returns \"Connection
 {id:"disk",title:"Disks, filesystems and mounts",short:"Storage",blurb:"Block devices, partitions, mount, fstab, LVM, df/du.",
 lede:"Running out of disk space is the most common production outage on Linux. Learn how disks become directories and how to find what is eating space.",
 tags:["lsblk","mount","fstab","LVM","df / du"],
-analogy:{icon:"🧱",t:"Think of LEGO",p:"A disk is a baseplate, partitions divide it, LVM lets you snap several plates into one big flexible area, a filesystem draws the grid lines, and mounting places the finished piece somewhere in the directory tree."},
 blocks:[
 {fig:{t:"From raw disk to a directory you can use",sub:"Example: adding a data volume to a server, with LVM for flexibility",steps:["The kernel sees block devices: /dev/sda (root disk) and /dev/nvme1n1 (a new EBS volume). List them with <code>lsblk</code>.","Optionally partition the disk (fdisk / parted), or use the whole device.","LVM turns disks into physical volumes (PV), pools them into a volume group (VG) and carves logical volumes (LV) you can grow later.","A filesystem (ext4 or xfs) is created on the LV with mkfs.","The filesystem is mounted on a directory, and an /etc/fstab line (by UUID) mounts it at every boot."],
 svg:S=>{let o="";
@@ -290,7 +282,6 @@ qc:[{q:"<code>df -h</code> says /var is 100% full, but <code>du -sh /var</code> 
 {id:"script",title:"Shell scripting and troubleshooting",short:"Scripting & debugging",blurb:"Variables, tests, loops, exit codes, and finding bottlenecks.",
 lede:"Once you've typed the same commands three times, script them. And when a server is slow, a short checklist finds the bottleneck in minutes.",
 tags:["bash","exit codes","set -euo pipefail","top / vmstat"],
-analogy:{icon:"📋",t:"Think of a pilot's checklist",p:"A script is a checklist the computer follows exactly, every time. Good scripts, like good checklists, stop the moment something unexpected happens instead of carrying on blindly."},
 blocks:[
 {code:{t:"A safe, real-world bash script",lang:"bash",src:"#!/usr/bin/env bash\n# backup.sh: compress a directory and upload it, keeping 7 days locally\nset -euo pipefail          # stop on errors, unset variables and failed pipes\n\nSRC=\"${1:?usage: backup.sh <dir>}\"     # first argument, required\nDEST=/var/backups\nSTAMP=$(date +%F)          # e.g. 2026-12-17\nFILE=\"$DEST/$(basename \"$SRC\")-$STAMP.tar.gz\"\n\nlog() { echo \"[$(date +%T)] $*\" >&2; }\n\nif [[ ! -d \"$SRC\" ]]; then\n  log \"no such directory: $SRC\"; exit 1\nfi\n\ntar -czf \"$FILE\" -C \"$(dirname \"$SRC\")\" \"$(basename \"$SRC\")\"\nlog \"created $FILE ($(du -h \"$FILE\" | cut -f1))\"\n\nfor f in \"$DEST\"/*.tar.gz; do          # loop over files\n  if [[ $(find \"$f\" -mtime +7) ]]; then rm -- \"$f\"; log \"pruned $f\"; fi\ndone\n\naws s3 cp \"$FILE\" \"s3://my-backups/\" || { log 'upload failed'; exit 2; }",note:"Run it with <code>bash -x backup.sh /srv/app</code> to see every command as it executes."}},
 {cards:[{h:"Variables and quoting",c:"accent",li:["<code>NAME=ana</code> no spaces around =","Always quote: <code>\"$FILE\"</code>, or spaces split it","<code>$(cmd)</code> captures output","<code>${VAR:-default}</code> fallback value"]},{h:"Tests",c:"teal",li:["<code>[[ -f f ]]</code> file exists, <code>-d</code> directory","<code>[[ $a == $b ]]</code> strings, <code>-eq -lt -gt</code> numbers","<code>&&</code> run next if success, <code>||</code> if failure","<code>$?</code> last exit code (0 = success)"]},{h:"Loops",c:"blue",li:["<code>for h in web1 web2; do ssh $h uptime; done</code>","<code>while read -r line; do …; done &lt; file</code>","<code>for i in {1..5}</code>","<code>case $1 in start) …;; esac</code>"]}]},

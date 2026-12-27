@@ -1,36 +1,36 @@
 // ===== ADVANCED =====
 into("content",
-anim("The folder, the page and the brick","Deliverable, artifact, building block",`
-box d 0,0.2,3.2 Folder | | x
-box a 4.35,0.2,3.2 Drawing page | | x
-box b 8.7,0.2,3.2 Parcel brick | | x
-box e 0,1.7,11.9 Example | | x
+anim("Document, diagram, component","Deliverable, artifact, building block",`
+box d 0,0.2,3.2 Signed document | | x
+box a 4.35,0.2,3.2 Diagram | | x
+box b 8.7,0.2,3.2 Component | | x
+box e 0,1.7,11.9 In the claims project | | x
 note n 0,3.1,11.8 Three words that are mixed up in every exam. Look at what's inside what | | x
 # What you hand over | It gets a signature.
 d: deliverable | v
 e: Architecture Definition Document, signed on 3 May | v
 n: | v | | Deliverable: agreed beforehand, checked, signed off. When the project ends, it goes into the archive
-# What's inside | Pages, each with one point of view.
+# What's inside | Each with one point of view.
 a: artifact | t
 d>a | v
-e: page 12: which department uses which program | t
+e: page 12: matrix of applications and business functions | t
 n: | t | | Artifact: a list (catalog), a table with two sides (matrix) or a drawing (diagram). There are only these three kinds
-# What the pages are about | The real parts.
+# What the artifacts are about | The real parts.
 b: building block | g
 a>b | t
-e: "customer management": a part of the company | g
+e: "document storage": used by claims, contracts and the portal | g
 n: | g | | Building block: a part you can use again. It isn't paper. It's what the paper describes
 # In one sentence | Say it aloud.
-e: a folder contains pages, and pages describe bricks | b
+e: the document contains diagrams, the diagrams describe components | b
 n: | b | | Deliverables contain artifacts, and artifacts describe building blocks. If you know that, three exam questions are yours
 `),
 anim("From the general to your own","The Enterprise Continuum",`
-box a 0,0.2,2.6 Shelf 1 | foundation | x
-box b 3.1,0.2,2.6 Shelf 2 | common systems | x
-box c 6.2,0.2,2.6 Shelf 3 | industry | x
-box d 9.3,0.2,2.6 Shelf 4 | your organisation | x
+box a 0,0.2,2.6 TOGAF TRM | foundation | x
+box b 3.1,0.2,2.6 Security patterns | common systems | x
+box c 6.2,0.2,2.6 BIAN | industry | x
+box d 9.3,0.2,2.6 Our bank | your organisation | x
 box s 0,1.7,11.9 Fits exactly | | x | 0
-note n 0,3.1,11.8 You need a plan for payments in your bank. Do you begin on a white sheet? | | x
+note n 0,3.1,11.8 You need a plan for payments in your bank. Which of these already exists, and where? | | x
 # Far left | True for everybody.
 a: network, storage, login | b
 s: a little | b | 10
@@ -41,7 +41,7 @@ a>b | b
 s: more | t | 35
 n: | t | | Ready-made patterns, such as "secure login". A bank and a hospital can both use them
 # Your industry | Others have already thought about it.
-c: BIAN, a plan for banks | v
+c: a model for banks | v
 b>c | t
 s: a lot | v | 70
 n: | v | | Banks, telecoms, insurance: there are ready-made models. Two years of work that you needn't do
@@ -53,13 +53,13 @@ n: | g | | From left to right it gets more specific. From right to left: what co
 `),
 anim("Where's everything kept?","The Architecture Repository",`
 box q 0,1.2,2.6 New colleague | | b
-box l 4,0,3.4 Shelf landscape | | x
-box s 4,1.2,3.4 Shelf standards | | x
-box r 4,2.4,3.4 Shelf reference | | x
-box g 8.6,0,3.3 Shelf governance log | | x
-box c 8.6,1.2,3.3 Shelf capability | | x
-box m 8.6,2.4,3.3 Shelf metamodel | | x
-note n 0,3.8,11.8 First day at work. "Where do I find …?" There are six shelves in this library | | x
+box l 4,0,3.4 Landscape | | x
+box s 4,1.2,3.4 Standards library | | x
+box r 4,2.4,3.4 Reference library | | x
+box g 8.6,0,3.3 Governance log | | x
+box c 8.6,1.2,3.3 Capability | | x
+box m 8.6,2.4,3.3 Metamodel | | x
+note n 0,3.8,11.8 First day at work. "Where do I find …?" Six areas of the repository answer six questions | | x
 # "What do we have?" | Today and tomorrow.
 q>l | b
 l: all plans, 3 levels | b
@@ -76,14 +76,14 @@ n: | v | | Governance Log: with date and reason. Your best friend in the second 
 # "How do we work here?" | About ourselves.
 c: roles, skills, processes | g
 m: which words we use | g
-n: | g | | Capability: who can and does what. Metamodel: the adapted framework. The standard also lists requirements and solutions as extra shelves
+n: | g | | Capability: who can and does what. Metamodel: the adapted framework. The standard also lists requirements and solutions as extra areas
 `),
 anim("First what, then which","ABB and SBB",`
 box w 0,1.2,2.8 Need | everybody logs in | b
-box a 4.4,1.2,3 Drawing lock | | x
-box p 9,0,2.9 Lock product 1 | | x
-box q 9,2.4,2.9 Lock product 2 | | x
-note n 0,3.8,11.8 "We need Entra ID!" Really? Or do you need a login? | | x
+box a 4.4,1.2,3 Login service | | x
+box p 9,0,2.9 Entra ID | | x
+box q 9,2.4,2.9 Keycloak | | x
+note n 0,3.8,11.8 "We need Entra ID!" Really? Or do you need a login service for 9,000 people? | | x
 # First the idea | What must it be able to do? No name!
 w>a | b
 a: login, 2 proofs, 9,000 people | v
@@ -91,12 +91,12 @@ n: | v | | An ABB: Architecture Building Block. It's created in phases B, C and 
 # Then the product | Compare what's available.
 a>p | t
 a>q | r
-p: can do all of it | t
-q: only 5,000 people | r
+p: meets all of it | t
+q: no team to run it | r
 n: | t | | An SBB: Solution Building Block. From phase E onwards. A name, a version, a price
 # The product goes away | Five years later.
 p: gets too expensive | r
-q: new version: 50,000 | t
+q: team now in place | t
 a>q | t
 n: | t | | The idea stays, the product changes. That's why the two are kept apart
 # The exam question | Which one is it?
@@ -105,7 +105,7 @@ q: SBB: "PostgreSQL 17" | t
 n: | t | | Is there a manufacturer or a version in it? Then it's an SBB. If it describes a need, it's an ABB
 `));
 into("practice",
-anim("Four drawers for 300 programs","TIME: tolerate, invest, migrate, eliminate",`
+anim("Four quadrants for 300 programs","TIME: tolerate, invest, migrate, eliminate",`
 zone z1 0,0.1,5.7,1.6 Migrate | | g
 zone z2 6.1,0.1,5.7,1.6 Invest | | t
 zone z3 0,2.1,5.7,1.6 Eliminate | | r
@@ -122,7 +122,7 @@ n: | t | | Invest. Here every euro pays off twice
 # Useful, but sick | Top left.
 +a
 a: Java 6, nobody knows it | g
-n: | g | | Migrate: the function stays, the technology underneath is new. The most urgent drawer
+n: | g | | Migrate: the function stays, the technology underneath is new. The most urgent quadrant
 # Healthy, but not important | Bottom right.
 +d
 d: runs, leave it alone | b
@@ -130,7 +130,7 @@ n: | b | | Tolerate. Not nice, not bad. The hardest thing here is to do nothing
 # Neither | Bottom left.
 +c
 c: 3 users, 40,000 a year | r
-n: | r | | Eliminate. Pays for the other drawers. But first ask the three what they do with it!
+n: | r | | Eliminate. Pays for the other quadrants. But first ask the three what they do with it!
 # In a year | Everything has moved.
 b @1.6,0.5
 a @7.6,0.5
@@ -160,7 +160,7 @@ n: | r | | For the same thing, three times. In thousands of euros, made-up figur
 c: can do 80%, cheapest | t
 a: closes in June | x
 b: closes in December | x
-n: | t | | By usefulness and technology, as with the four drawers. And with a date, otherwise all three are still there in three years
+n: | t | | By usefulness and technology, as with the four quadrants. And with a date, otherwise all three are still there in three years
 # The other way round, too | A capability without any program.
 k: detect fraud | v
 a: . | x
@@ -244,11 +244,11 @@ v: enough for the rest | t | 90
 n: | t | | Most do it the other way round: first 60 pages of rules, then nobody comes. Nobody has earned trust with a framework yet
 `));
 into("largeea",
-anim("A map for each distance","Strategic, segment, capability",`
-box a 0,0.2,3.4 Globe | strategic | x
-box b 4.25,0.2,3.4 Map of the city | segment | x
-box c 8.5,0.2,3.4 Map of the house | capability | x
-box q 0,1.7,5.7 Boss | | b
+anim("One page for the board, one for the team","Strategic, segment, capability",`
+box a 0,0.2,3.4 Whole group | strategic | x
+box b 4.25,0.2,3.4 Claims division | segment | x
+box c 8.5,0.2,3.4 Photo claims app | capability | x
+box q 0,1.7,5.7 Board | | b
 box r 6.2,1.7,5.7 Team | | b
 note n 0,3.1,11.8 80,000 people work here. One plan for everybody? It would have 4,000 pages | | x
 # From very far away | 10 boxes, 5 years.
@@ -354,7 +354,6 @@ n: | t | | Not the architect, but the one who's responsible for the business. An
 mod("largeea","prac",{id:"fullround",title:"Once round the circle: two bus companies merge",short:"A whole round",blurb:"From the first letter to the first change: every phase of the ADM, on one small case that you can remember.",
 lede:"Now you go <b>once round the whole circle</b> with a single story. Two bus companies become one. Passengers should only need one ticket. The companies and all their numbers are made up, but each step is what really happens in that phase.",
 tags:["ADM","case study","phase by phase","roadmap"],
-analogy:{icon:"🚌",t:"A bus route",p:"You already know the stops, one by one. Now you <b>ride the whole line once</b>. After that, each stop has a place in your head, and you know what comes next."},
 remember:["Each phase hands the next one a result. Without it, the next one can't begin.","The goal has a number, and you measure the same number at the end.","H isn't the end, but the door to the next round."],
 traps:["Beginning with D because technology is more fun.","Planning the big switchover on the first day of school."],
 qc:[{q:"In the bus case, you notice in phase E that the login needs to come before the app. Where does that belong?",o:["In the principles","In the dependencies between the work packages","In the stakeholder map","In the governance log"],a:1,e:"Dependencies are worked out in E. In F, they determine the order."},{q:"After the merger, a third company wants to join. What does phase H do?",o:["Nothing, the project's finished","Assess the change. It's large, so a new round begins with a request","Sign a dispensation","Change the vision secretly"],a:1,e:"A third company changes the basis: a re-architecting change, so a new Request for Architecture Work."}]},`
@@ -364,12 +363,12 @@ Requirements specification: What the solution has to fulfil, in a form that you 
 Lessons learned: What you'd do differently next time, written down for others.`,
 {h:"Watch it happen"},
 anim("The first weeks","Preliminary and A",`
-box s 0,1.2,2.8 Boss | of both companies | b
+box s 0,1.2,2.8 Sponsor | of both companies | b
 box a 4.5,1.2,2.8 You | | v
-box p 9,0,2.9 Rules | | x
+box p 9,0,2.9 Principles | | x
 box v 9,1.2,2.9 Goal | | x
 box w 9,2.4,2.9 Contract | | x
-note n 0,3.8,11.8 Bus North and Bus South are merging. 600 buses, two apps, two kinds of ticket | | x
+note n 0,3.8,11.8 Two transport companies are merging: 600 buses, two apps, two ticket systems, two customer databases | | x
 # Preliminary: the rules of the game | Before anybody draws anything.
 a>p | v
 p: passenger first, 1 truth | v
@@ -418,11 +417,11 @@ t: paper tickets are missing! | r
 g: 5 gaps | r | 100
 n: | r | | 9% of the passengers pay in cash. They'd simply been forgotten. The table found them
 `),
-anim("Three stops to the goal","E and F",`
-box a 0,0.2,2.7 Bus stop 1 | | x
-box b 3.07,0.2,2.7 Bus stop 2 | | x
-box c 6.14,0.2,2.7 Bus stop 3 | | x
-box d 9.2,0.2,2.7 Goal | 1 ticket for all | v
+anim("Three releases to one ticket","E and F",`
+box a 0,0.2,2.7 Release 1 | | x
+box b 3.07,0.2,2.7 Release 2 | | x
+box c 6.14,0.2,2.7 Release 3 | | x
+box d 9.2,0.2,2.7 Target | 1 ticket for all | v
 box k 0,1.7,11.9 Benefit for passengers | | x | 0
 note n 0,3.1,11.8 5 gaps, 600 buses, 8 months. All on one weekend? | | x
 # E: what belongs together? | Packages, and what they need.
@@ -430,7 +429,7 @@ a: price rule | t
 b: 1 customer list, login | t
 c: new app, new devices | t
 n: | t | | The app needs the login, the login needs the list, and everything needs the price rule. So the order is already clear
-# The first stop | A small thing that already helps.
+# Release 1 | A small thing that already helps.
 a: "both tickets are valid" | t
 k: a lot, with no technology | t | 40
 n: | t | | From February, North simply accepts tickets from South. An agreement, no app. The best step is often the simplest one
@@ -439,16 +438,16 @@ b: March, 180,000 | g
 c: May, 600,000 | g
 k: more and more | t | 75
 n: | g | | Not in September: that's when school starts, and the buses are full. That was in no drawing, it came from a driver
-# Every stop works | In case the money runs out.
+# Every release works by itself | In case the money runs out.
 c>d | t
 k: the goal | t | 100
-n: | t | | After each stop you could stop. That's what the transition architectures are for
+n: | t | | After each release you could stop. That's what the transition architectures are for
 `),
-anim("On the building site","G: and then came the devices",`
+anim("An exception with an end date","G: and then came the devices",`
 box t 0,1.2,2.6 Team | builds the app | b
 box v 4.2,0,3 Contract | 5 points | v
 box b 4.2,1.2,3 People of the board | | v
-box g 4.2,2.4,3 Old bus | device from 2009 | x
+box g 4.2,2.4,3 Ticket validators | 200 devices from 2009 | x
 box k 9.2,1.2,2.7 Calendar | | x
 note n 0,3.8,11.8 The team's been building since March. You sit in on Tuesdays, and listen | | x
 # The deal | Half a page, both sign.
@@ -469,17 +468,17 @@ k: exception until 31 August | t
 b: yes, with a date | t
 n: | t | | On 1 September the calendar asks. A dispensation, as it should be
 `),
-anim("It's running. And now?","H: the next letter",`
+anim("It's running. And now?","H: which change needs which process",`
 box z 0,1.2,2.8 Goal | 10 seconds, all buses | v
-box m 4.5,1.2,2.8 Clock | | x
-box w 4.5,2.6,2.8 Letter | | x
+box m 4.5,1.2,2.8 Measurement | | x
+box w 4.5,2.6,2.8 Change request | | x
 box e 9.2,1.2,2.7 Decision | | x
 note n 0,4,11.8 It's June. Everybody's celebrating. Is phase G over now, and the circle, too? | | x
 # Measure | The number from phase A.
 z>m | v
 m: 12 seconds, all buses | g
 n: | g | | Nearly. Nobody talks about "app delivered", but about 12 instead of 10 seconds
-# A small letter | "Could the button be larger?"
+# A small request | "Could the button be larger?"
 w: larger button | b
 w>e | b
 e: just do it | t
@@ -491,7 +490,7 @@ n: | g | | Incremental: a new product within the same plan
 # A large one | "The railway would like to join in."
 w: the railway wants to join | r
 e: a new request | v
-n: | v | | Re-architecting. Back to the start, with a new letter. But this time you've got a repository, a board that works, and people who trust you
+n: | v | | Re-architecting. Back to the start, with a new request. But this time you've got a repository, a board that works, and people who trust you
 `));
 ask("gov","A project has implemented 6 of 10 features from the specification. All 6 follow it exactly, and nothing extra was built. Which level is that?",["Conformant","Compliant","Consistent","Non-conformant"],1,"Something's still missing, but everything that's there is covered by the specification and follows it: compliant.");
 ask("adm","The CFO has much power but little interest in your project. How do you deal with them?",["Invite them to every workshop","Keep them satisfied: brief, relevant, no surprises","Ignore them","Send all the documents"],1,"High power and low interest: keep satisfied.");

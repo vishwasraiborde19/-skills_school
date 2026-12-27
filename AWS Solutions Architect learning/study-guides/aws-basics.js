@@ -380,10 +380,10 @@ a1 0,1:1 Hours | € | x
 b1 1,1:2 Tens of minutes | €€ | x
 c1 2,1:3 Minutes | €€€ | x
 d1 3,1:4 Nearly nothing | €€€€ | x
-a2 0,2:1 A spare key at a friend's | | g
-b2 1,2:2 The stove's pilot flame | | b
-c2 2,2:3 A small second kitchen | | v
-d2 3,2:4 Two restaurants | | t
+a2 0,2:1 Snapshots copied to Region 2 | | g
+b2 1,2:2 Aurora replica, no app servers | | b
+c2 2,2:3 2 app servers instead of 12 | | v
+d2 3,2:4 12 app servers in each Region | | t
 a>b 2
 b>c 3
 c>d 4

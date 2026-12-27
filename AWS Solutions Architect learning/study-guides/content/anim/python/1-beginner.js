@@ -1,6 +1,6 @@
 // ===== BEGINNER =====   Every >>> line here is run by content/anim/pytest.py
 into("zero",
-anim("Line by line","What the computer does with three lines",`
+anim("=How Python runs three lines","What the computer does with three lines",`
 box l1 0,0.2,4.6 price = 4 | line 1 | x
 box l2 0,1.2,4.6 total = price * 3 | line 2 | x
 box l3 0,2.2,4.6 print(total) | line 3 | x
@@ -112,7 +112,6 @@ n: | t | | Everybody makes these mistakes, every day, even after twenty years
 mod("zero","basics",{id:"flow",title:"Decisions and loops: the program takes turnings",short:"Decisions & loops",blurb:"if, for, while, break, and match. With these five, you can build any process.",
 lede:"So far, a program ran from top to bottom. Now it can <b>decide</b> (if this, then that) and <b>repeat</b> (for each one, do this). That's all it takes: every program in the world, however large, consists of instructions, decisions and repetitions.",
 tags:["if / elif / else","for","while","break","range","match"],
-analogy:{icon:"🚦",t:"A walk with turnings",p:"At every <b>if</b>, the path forks, and you only go one way. A <b>for</b> loop is a round: once past each house in the street. A <b>while</b> loop is a round that you walk as long as it isn't raining. And <b>break</b> means: I've found it, I'm going home."},
 remember:["Indentation belongs to the language: four spaces in = belongs to it.","for when you know over what. while when you only know until when.","From several elif, only the first one that fits is run."],
 traps:["= gives a name, == compares.","Deleting from a list while you're going through it. Then elements are skipped."],
 qc:[{q:"How often does <code>for i in range(3)</code> run, and with which values?",o:["3 times: 1, 2, 3","3 times: 0, 1, 2","4 times: 0 to 3","2 times"],a:1,e:"range starts at 0 and stops before the end."},{q:"age is 70. <code>if age >= 18: a … elif age >= 65: b</code>. What runs?",o:["a","b","a and b","Nothing"],a:0,e:"The first one that fits wins. So put the stricter condition first."}]},`
@@ -124,58 +123,63 @@ continue: Skip the rest of this round and go on with the next one.
 range: Numbers in order. range(3) is 0, 1, 2.
 match: Compares one value with several patterns (since Python 3.10).`,
 {h:"Watch it happen"},
-anim("Which way?","if, elif, else",`
-box a 0,1.4,2.2 age | 70 | b
-box q1 3.2,0.2,3.2 age >= 65? | | x
-box q2 3.2,1.4,3.2 age >= 18? | | x
+anim("Retry, fail or go on?","if, elif, else in an HTTP client",`
+box a 0,1.4,2.2 status | 503 | b
+box q1 3.2,0.2,3.2 status >= 500? | | x
+box q2 3.2,1.4,3.2 status >= 400? | | x
 box q3 3.2,2.6,3.2 else | | x
-box r1 8.4,0.2,3.4 price = 5 | reduced | x
-box r2 8.4,1.4,3.4 price = 10 | full | x
-box r3 8.4,2.6,3.4 price = 0 | child | x
-note n 0,4,11.9 What does the ticket cost? | | x
-# The first question | Is 70 at least 65? Yes. So this way.
+box r1 8.4,0.2,3.4 "retry" | their fault | x
+box r2 8.4,1.4,3.4 "fail" | our fault | x
+box r3 8.4,2.6,3.4 "ok" | go on | x
+note n 0,4,11.9 The payment provider has answered. What does our service do now? | | x
+# The first question | Is 503 at least 500? Yes. So this way.
 a>q1 | b
 q1: True | t
 q1>r1 | t
-r1: reduced | t
->>> age = 70
->>> if age >= 65:
-...     price = 5
-... elif age >= 18:
-...     price = 10
-... else:
-...     price = 0
->>> price
-~ 5
-# The rest isn't even looked at | 70 is also at least 18. But it's already decided.
+r1: try again later | t
+>>> def decide(status):
+...     if status >= 500:
+...         return "retry"
+...     elif status >= 400:
+...         return "fail"
+...     else:
+...         return "ok"
+>>> decide(503)
+~ 'retry'
+# The rest isn't even looked at | 503 is also at least 400. But it's already decided.
 q2: not asked | x
 q3: not asked | x
 n: | t | | From top to bottom, and the first one that fits wins
-# Another age | 12: not 65, not 18. Then what's under else applies.
+# Another answer | 200: not 500, not 400. Then what's under else applies.
 n: | b | | Three questions, and only else is left
-a: 12 | b
+a: 200 | b
 q1: False | r
-r1: reduced | x
+r1: their fault | x
 a>q2 | b
 q2: False | r
 q2>q3 | g
 q3>r3 | t
 q3: else | t
-r3: child | t
-# The wrong order | If "at least 18" comes first, a 70-year-old also pays 10. The reduced price never applies.
-a: 70 | b
-q1: asked 2nd | x | | age >= 65?
+r3: go on | t
+>>> decide(200), decide(422)
+~ ('ok', 'fail')
+# The wrong order | If "at least 400" comes first, a 503 also fails. Nobody ever retries.
+a: 503 | b
+q1: asked 2nd | x | | status >= 500?
 q2: asked 1st: True | r
 q3: . | x
-r3: child | x
+r3: go on | x
 a>q2 | r
 q2>r2 | r
-r2: full | r
->>> "full" if age >= 18 else "reduced" if age >= 65 else "child"
-~ 'full'
-n: | r | | No error message, only a wrong price. Always put the strictest question first
+r2: payment lost | r
+>>> status = 503
+>>> "fail" if status >= 400 else "retry" if status >= 500 else "ok"
+~ 'fail'
+n: | r | | No error message, only lost payments during the next short outage. Put the strictest question first
+# One exception | 429 means "too many requests". It's below 500, but a retry is right.
+n: | g | | Real clients list it: if status == 429 or status >= 500. And wait longer before each new try, as long as Retry-After says
 `),
-anim("Once round for each","A for loop in slow motion",`
+anim("=A for loop in slow motion","A for loop in slow motion",`
 box i0 0,0.3,2 4 | place 0 | b
 box i1 2.2,0.3,2 7 | place 1 | b
 box i2 4.4,0.3,2 5 | place 2 | b
@@ -215,48 +219,48 @@ n: | t | | It works in the same way with 3 and with 3 million prices
 n: | t | | And for adding up, there's already something ready-made: sum(prices)
 `),
 anim("Found it: stop!","break, continue, and while",`
-box a 0,0.3,2.2 lamp | | x
+box a 0,0.3,2.2 db-1 | | x
 box b 2.4,0.3,2.2 (empty) | | x
-box c 4.8,0.3,2.2 key | | x
-box d 7.2,0.3,2.2 book | | x
-box e 9.6,0.3,2.2 pen | | x
-box p 0,1.9,11.9 You | are looking for the key | b
-note n 0,3.3,11.9 Five drawers. Do you have to open all of them? | | x
-# Look into the first one | A lamp. Not what you're looking for.
+box c 4.8,0.3,2.2 db-2 | | x
+box d 7.2,0.3,2.2 db-3 | | x
+box e 9.6,0.3,2.2 db-4 | | x
+box p 0,1.9,11.9 Your script | looks for the primary database, here db-2 | b
+note n 0,3.3,11.9 Five hosts. Do you have to check all of them? | | x
+# Look into the first one | db-1 is a replica. Not what you're looking for.
 a: no | g
 # Skip the empty one | <b>continue</b>: forget this round, on to the next one.
 b: continue | x
 n: | g | | Saves you a deeply indented if
-# There it is | <b>break</b>: leave the loop. Drawers 4 and 5 stay closed.
+# There it is | <b>break</b>: leave the loop. Hosts 4 and 5 are never asked.
 n: | t | | Whoever has found it doesn't have to go on searching
 c: here! break | t
-d: not opened | x
-e: not opened | x
->>> drawers = ["lamp", "", "key", "book", "pen"]
->>> for i, thing in enumerate(drawers):
-...     if not thing:
+d: not asked | x
+e: not asked | x
+>>> hosts = ["db-1", "", "db-2", "db-3", "db-4"]
+>>> for i, host in enumerate(hosts):
+...     if not host:
 ...         continue
-...     if thing == "key":
+...     if host == "db-2":
 ...         print("found in", i)
 ...         break
 ~ found in 2
-# If you don't know how often | <b>while</b>: as long as the condition is true. For example, until there's 100 in the piggy bank.
+# If you don't know how often | <b>while</b>: as long as the condition is true. For example: when does a 100 GB disk fill up at 30 GB a month?
 a: . | x
 b: . | x
 c: . | x
-p: 30 more each month | b
->>> money, months = 0, 0
->>> while money < 100:
-...     money += 30
+p: 30 GB more each month | b
+>>> used, months = 0, 0
+>>> while used < 100:
+...     used += 30
 ...     months += 1
 >>> months
 ~ 4
-n: | t | | After 4 months it's 120. After 3, only 90
+n: | t | | After 3 months it's 90 GB. In the 4th, the disk is full
 # The classic | If nothing changes inside, it runs forever.
-p: while money < 100: print(money) | r
+p: while used < 100: print(used) | r
 n: | r | | Ctrl + C stops it. Then look: what should change in each round?
 `),
-anim("Don't saw off the branch","Deleting while you're going through",`
+anim("=Changing a list while looping over it","Deleting while you're going through",`
 box a 0,0.4,2.2 1 | | b
 box b 2.4,0.4,2.2 2 | | g
 box c 4.8,0.4,2.2 4 | | g
@@ -314,7 +318,6 @@ ask("basics","What does <code>[]</code> do in <code>if []: print(\"a\") else: pr
 mod("flow","basics",{id:"text",title:"Text, numbers and time: the three everyday traps",short:"Text, numbers, time",blurb:"Slicing, f-strings, Unicode, why 0.1 + 0.2 isn't 0.3, and time zones.",
 lede:"Text, numbers and dates look simple, and that's why the most embarrassing mistakes hide here: a cent that's missing from the bill, an <b>é</b> that turns into <b>Ã©</b>, an appointment that's an hour off. Once you know what's behind it, they're easy to avoid.",
 tags:["slicing","f-string","Unicode","UTF-8","Decimal","datetime","regex"],
-analogy:{icon:"🧵",t:"A string of beads",p:"A <b>text</b> is a string of beads, each with a number, beginning with 0. You can look at each one and copy a piece of it, but you can't exchange a bead. If you want a different one, you thread a new string."},
 remember:["Text can't be changed. Every change makes a new one.","For money: whole cents or Decimal, never float.","Store times in UTC, and only convert for showing."],
 traps:["Opening files without encoding=\"utf-8\". Before Python 3.15, Windows then uses another character set.","Comparing a time with and a time without a time zone: TypeError."],
 qc:[{q:"What's <code>\"python\"[1:4]</code>?",o:["pyt","yth","ytho","pyth"],a:1,e:"From place 1 up to but not including place 4: y, t, h."},{q:"How do you store 19.99 dollars?",o:["as the float 19.99","as 1999 cents or Decimal(\"19.99\")","as text with a comma","rounded to 20"],a:1,e:"Floats can't represent most decimal fractions exactly."}]},`
@@ -546,7 +549,7 @@ ask("basics","<code>s = \"hi\"; s.upper(); print(s)</code>. What appears?",["HI"
 ask("basics","A website shows \"CafÃ©\". What probably happened?",["The font is missing","UTF-8 bytes were read with another character set","Somebody made a typing error","The é was deleted"],1,"é consists of two bytes in UTF-8. Read as cp1252 or latin-1, they become Ã and ©.");
 
 into("model",
-anim("Two labels, one list","What an assignment really does",`
+anim("=Assignment binds a name, it doesn't copy","What an assignment really does",`
 box a 0,0.3,1.8 a | name | b
 box b 0,2.1,1.8 b | name | v
 box l 5,1.2,4.4 [1, 2] | list | t
@@ -615,42 +618,42 @@ n: | b | | Changeable = mutable. Not changeable = immutable
 ~ (1,)
 n: | g | | So with +=, you have to know what kind of thing it is
 `),
-anim("The box with the memory","A list as a default value",`
-box f 0,1.2,3.4 def add(x, box=[]) | function | b
+anim("The tags of another customer","A list as a default value",`
+box f 0,1.2,3.4 def tag(x, tags=[]) | function | b
 box d 5,1.2,2.6 [] | default value | g
 box r 9.2,1.2,2.6 Result | | x
-note n 0,2.9,11.9 A function that puts something into a box. If you don't give it one, it takes an empty one | | x
-# First call | As expected.
->>> def add(x, box=[]):
-...     box.append(x)
-...     return box
->>> add("apple")
-~ ['apple']
-f>d apple | b
-d: default value | g | | ['apple']
+note n 0,2.9,11.9 A web service collects tags for each request. The process runs for weeks and serves everybody | | x
+# First request | As expected.
+>>> def tag(x, tags=[]):
+...     tags.append(x)
+...     return tags
+>>> tag("customer:acme")
+~ ['customer:acme']
+f>d | b
+d: default value | g | | ['customer:acme']
 d>r | t
-r: ['apple'] | t
-# Second call | Where does the apple come from?
->>> add("pear")
-~ ['apple', 'pear']
-f>d pear | r
-d: default value | r | | ['apple', 'pear']
+r: customer:acme | t
+# Second request, another customer | Where does acme come from?
+>>> tag("customer:beta")
+~ ['customer:acme', 'customer:beta']
+f>d | r
+d: default value | r | | 2 customers
 d>r | r
-r: ['apple', 'pear'] | r
-n: | r | | The empty list was made only once: when reading def, not at each call
+r: acme AND beta | r
+n: | r | | The empty list was made only once: when def was read, not at each call. The data of one customer show up for another, and memory grows
 # The cure | None as a sign for "nothing given". And make the list inside.
->>> def add(x, box=None):
-...     if box is None:
-...         box = []
-...     box.append(x)
-...     return box
->>> add("apple"), add("pear")
-~ (['apple'], ['pear'])
+>>> def tag(x, tags=None):
+...     if tags is None:
+...         tags = []
+...     tags.append(x)
+...     return tags
+>>> tag("customer:acme"), tag("customer:beta")
+~ (['customer:acme'], ['customer:beta'])
 d: default value | t | | None
-r: ['pear'] | t
-n: | t | | Never put a list, dict or set behind the = of a parameter
+r: only beta | t
+n: | t | | In a dataclass: field(default_factory=list). The linter ruff finds the mistake with rule B006
 # The same thing with the time | <code>def log(t=datetime.now())</code>: always the time at which the program started.
-n: | g | | Default values are calculated once. Remember this sentence
+n: | g | | Default values are calculated once. A unit test with a single call doesn't notice either of these mistakes
 `),
 anim("Only the cover was copied","Shallow and deep copies",`
 box a 0,0.3,1.8 a | name | b
@@ -696,7 +699,7 @@ n: | r | | Better: [[0, 0] for _ in range(3)]. Then there are three real rows
 `));
 
 into("collections",
-anim("Four containers","Which one do I take?",`
+anim("=list, tuple, dict or set?","Which one do I take?",`
 box q 0,1.4,2.8 What matters? | | b
 box l 4.4,0.1,3.4 list [ ] | | x
 box t 4.4,1.1,3.4 tuple ( ) | | x
@@ -735,25 +738,25 @@ e: who was there? | t
 ~ ({'ben'}, 3)
 n: | t | | And they can be nested: a list of dicts is the most common form of data there is
 `),
-anim("Straight to the right drawer","How a dict finds something at once",`
+anim("Straight to the right slot","How a dict finds something at once",`
 box k 0,1.2,2.4 "ana" | key | b
 box h 3.4,1.2,2.4 hash() | makes a number | v
-box d0 7.4,0,4.4 drawer 0 | | x
-box d1 7.4,0.9,4.4 drawer 1 | | x
-box d2 7.4,1.8,4.4 drawer 2 | | x
-box d3 7.4,2.7,4.4 drawer 3 | | x
+box d0 7.4,0,4.4 slot 0 | | x
+box d1 7.4,0.9,4.4 slot 1 | | x
+box d2 7.4,1.8,4.4 slot 2 | | x
+box d3 7.4,2.7,4.4 slot 3 | | x
 note n 0,4,11.9 A million names. How does the dict find one without searching? | | x
-# Putting in | Out of the key comes a number, and the number says which drawer.
+# Putting in | Out of the key comes a number, and the number says which slot.
 k>h | b
 h: number, ends in 2 | v
 h>d2 | t
 d2: ana: 4711 | t
-# Looking up | The same key gives the same number. So go straight to drawer 2.
+# Looking up | The same key gives the same number. So go straight to slot 2.
 k>h | b
 h>d2 | t
 d2>k 4711 | t
 n: | t | | One step, with ten entries and with ten million
-# The same drawer | "ben" also belongs in 2. Occupied: then the next free one, by a fixed rule.
+# The same slot | "ben" also belongs in 2. Occupied: then the next free one, by a fixed rule.
 k: key | b | | "ben"
 k>h | b
 h>d2 | r
@@ -761,7 +764,7 @@ d2: ana: 4711, taken | g
 h>d3 | t
 d3: ben: 4712 | t
 n: | g | | That's a collision. When looking up, the key is compared as well
-# It gets crowded | When two thirds are full, the dict gets a larger cupboard and sorts everything again.
+# It gets crowded | When two thirds are full, the dict gets a larger table and sorts everything again.
 d0: | x
 d0: eva: 4713 | t
 n: | g | | That's rare. On average, inserting stays just as quick
@@ -797,49 +800,51 @@ n: | r | | On average, half of the list: 0.46 ms x 100,000
 l: set(...) once | t
 n: | t | | Rule of thumb: if you write "in" inside a loop, it should be a set or dict
 `),
-anim("Count and sort into groups","Counter, defaultdict and comprehensions",`
-box w 0,1.2,3 Words | tea, jam, tea, oil, tea | b
-box a 5,0,3 tea | | x
-box b 5,1.2,3 jam | | x
-box c 5,2.4,3 oil | | x
+anim("Which errors are in the log?","Counter, defaultdict and comprehensions",`
+box w 0,1.2,3 Status codes | 200, 502, 200, 404, 200 | b
+box a 5,0,3 200 | | x
+box b 5,1.2,3 502 | | x
+box c 5,2.4,3 404 | | x
 box r 9.2,1.2,2.6 Result | | x
-note n 0,3.9,11.9 How often does each word occur? | | x
-# By hand | For each word: is it already in there? If not, begin with 0. Then add 1.
+note n 0,3.9,11.9 The last lines of an access log. How often does each status occur? | | x
+# By hand | For each code: is it already in there? If not, begin with 0. Then add 1.
 w>a | b
 a: 1 | g
->>> words = ["tea", "jam", "tea", "oil", "tea"]
+>>> codes = [200, 502, 200, 404, 200]
 >>> n = {}
->>> for w in words:
-...     n[w] = n.get(w, 0) + 1
+>>> for c in codes:
+...     n[c] = n.get(c, 0) + 1
 >>> n
-~ {'tea': 3, 'jam': 1, 'oil': 1}
+~ {200: 3, 502: 1, 404: 1}
 a: 3 | t
 b: 1 | t
 c: 1 | t
-n: | g | | get(w, 0): give me the value, or 0 if there isn't one
+n: | g | | get(c, 0): give me the value, or 0 if there isn't one
 # Ready-made | Counter does exactly that. And knows the most common ones.
 n: | t | | Four lines become one
 >>> from collections import Counter
->>> Counter(words).most_common(1)
-~ [('tea', 3)]
-r: tea, 3 times | t
-# Groups instead of numbers | Sort by first letter. A defaultdict makes the empty list by itself.
+>>> Counter(codes).most_common(1)
+~ [(200, 3)]
+r: 200, 3 times | t
+# Groups instead of numbers | Which paths fail? A defaultdict makes the empty list by itself.
 n: | t | | If the key is missing, list() makes an empty list
-w: tea, jam, toast | b
+w: path and status | b
 >>> from collections import defaultdict
->>> groups = defaultdict(list)
->>> for w in ["tea", "jam", "toast"]:
-...     groups[w[0]].append(w)
->>> dict(groups)
-~ {'t': ['tea', 'toast'], 'j': ['jam']}
-a: tea, toast | t | | t
-b: jam | t | | j
+>>> log = [("/pay", 502), ("/cart", 200), ("/pay", 504), ("/img", 404)]
+>>> bad = defaultdict(list)
+>>> for path, status in log:
+...     if status >= 400:
+...         bad[path].append(status)
+>>> dict(bad)
+~ {'/pay': [502, 504], '/img': [404]}
+a: 502, 504 | r | | /pay
+b: 404 | g | | /img
 c: . | x | | (none)
-r: 2 groups | t
+r: /pay is broken | r
 # In one line | Comprehensions also exist for dicts and sets.
->>> {w: len(w) for w in ["tea", "toast"]}
-~ {'tea': 3, 'toast': 5}
-n: | t | | Count, group, turn round: half of all programs consist of this
+>>> {path: len(s) for path, s in bad.items()}
+~ {'/pay': 2, '/img': 1}
+n: | t | | For a log of 50 GB, don't read it into a list first: "for line in file" keeps only one line in memory
 `),
 anim("Sort, but by what?","key, and several criteria",`
 box a 0,0.3,3 Ana | 31, Rome | b
@@ -877,7 +882,7 @@ n: | r | | The classic: nums = nums.sort(). And then your list is gone
 `));
 
 into("functions",
-anim("In at the front, out at the back","What happens in a call",`
+anim("=What happens in a function call","What happens in a call",`
 box c 0,1.2,3 Your program | | b
 zone z 4.4,0.2,7.4,2.9 Function net(price, rate) | | x
 box p 4.8,0.9,2 price | | x

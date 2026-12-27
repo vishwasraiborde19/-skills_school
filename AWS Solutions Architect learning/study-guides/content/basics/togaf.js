@@ -26,7 +26,6 @@ r-c 7 | w
 zero("ea",{title:"Start from zero: why does a company need a plan?",blurb:"Chaos that grows by itself, four views of a company, and the idea behind TOGAF.",
 lede:"TOGAF sounds dry, with its many terms. But the idea is simple: a large company is like a city, and a city needs a development plan. Once you know why, the terms are only names for things that make sense.",
 tags:["enterprise","four domains","baseline","target","gap"],
-analogy:{icon:"🏙️",t:"A city plan",p:"No single person builds a city. Many people build many houses over decades. The city plan says where streets run, where factories may be and where a park will be. It shows today's map and the one for 2035, and a list of what's built when. The <b>enterprise architect</b> is the city planner. TOGAF is a handbook for city planners."},
 remember:["Baseline = today, target = tomorrow, gap = what's missing.","Four views: business, data, applications, technology.","TOGAF is a toolbox. You're allowed to adapt it."],
 traps:["Drawing everything exactly as it is today. Draw only what you need for a decision.","Seeing TOGAF as a rigid list that you have to work through."],
 qc:[{q:"What is a gap?",o:["An error in the program","The difference between today and the target","A break in the project","A missing document"],a:1,e:"From the gaps come the projects."},{q:"\"Which system stores customer addresses?\" Which domain is it about?",o:["Business","Data and applications","Technology","None"],a:1,e:"Data describes the address, and applications the system."}]},`

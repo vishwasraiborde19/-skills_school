@@ -75,14 +75,14 @@ w: 12 | t
 e: finished | t
 n: | t | | Using it is called inference. Training: hours, now and then. Inference: milliseconds, millions of times
 `),
-anim("Learned by heart, or understood?","Three piles of data",`
+anim("Overfitting: train, validation, test","Three piles of data",`
 box t 0,0,3.4 Training | 70% | b
 box v 0,1.2,3.4 Validation | 15% | v
 box s 0,2.4,3.4 Test | 15%, sealed | g
 box m 5.4,1.2,2.6 Model | | x
 box r 9.4,1.2,2.4 Result | | x
-note n 0,3.9,11.8 A pupil gets the exam with all the answers beforehand. In the exam: 100%. How good are they? | | x
-# Learn by heart | This "model" simply remembers everything.
+note n 0,3.9,11.8 A fraud model reaches 100% on the data it was trained with. How good is it on Monday's payments? | | x
+# Memorising | This "model" simply remembers everything.
 >>> import random
 >>> random.seed(1)
 >>> data = [(x, (x > 50) != (random.random() < 0.1)) for x in (random.randrange(100) for _ in range(400))]
@@ -92,14 +92,14 @@ note n 0,3.9,11.8 A pupil gets the exam with all the answers beforehand. In the 
 >>> sum(memory[(i, x)] == y for i, (x, y) in enumerate(train)) / len(train)
 ~ 1.0
 t>m | b
-m: learnt by heart | r
+m: memorised | r
 r: 100% | r
 n: | r | | 100%! And no idea of anything. On data that it's already seen, every model looks good
 # New questions | It doesn't know them, so it has to guess.
 >>> sum((random.random() < 0.5) == y for x, y in test) / len(test)
 ~ 0.46
 s>m | g
-r: like tossing a coin | r
+r: no better than chance | r
 n: | r | | That's called overfitting. Only data it's never seen tell you the truth
 # A simple rule | "Greater than 50?" That isn't perfect, but it's understood.
 >>> acc = lambda part: round(sum((x > 50) == y for x, y in part) / len(part), 2)
@@ -201,12 +201,12 @@ n: | g | | One more point. Is that worth 400 features that can all break?
 q: who can we KEEP? | v
 n: | v | | A forecast without an action is worth nothing. Ask this question first, not last
 `),
-anim("Two kitchens, one recipe","Training-serving skew",`
+anim("Two pipelines, one feature","Training-serving skew",`
 box t 0,0.2,3.4 Training | at night, all the data | b
 box s 0,2.2,3.4 Live | now, one customer | t
 box f 5,1.2,2.8 "Average basket" | | x
 box r 9.4,1.2,2.4 Result | | x
-note n 0,3.7,11.8 The model learns with numbers from one kitchen, and has to work with numbers from another | | x
+note n 0,3.7,11.8 The model learns with features from the SQL pipeline, and has to work with features from the shop's Java service | | x
 # Written twice | Once in SQL for training, once in Java for the shop.
 >>> def training(orders): return sum(orders) / len(orders)
 >>> def live(orders): return sum(orders) / max(1, len([o for o in orders if o > 0]))
@@ -215,14 +215,14 @@ note n 0,3.7,11.8 The model learns with numbers from one kitchen, and has to wor
 t: 25 | b
 s: 50 | r
 f: two meanings | r
-n: | r | | A cancelled order counts as 0. One kitchen counts it, the other doesn't. Nobody's noticed
+n: | r | | A cancelled order counts as 0. The SQL job counts it, the Java service doesn't. Nobody's noticed
 # What the model makes of it | It learned: 50 = good customer.
 t>f | b
 s>f | r
 f>r | r
 r: wrong, quietly | r
 n: | r | | No error message. It simply forecasts a bit worse, and only live
-# One recipe | One function that both use.
+# One definition | One function that both use.
 f: one function | t
 t: 25 | t
 s: 25 | t
@@ -232,7 +232,7 @@ n: | t | | A library, or a feature store: see "Data and features"
 s: writes down 25 | t
 s>f | t
 n: | t | | Google's advice: save the features used when serving. Then training and live can't drift apart
-# And check it | Every night, 1,000 cases through both kitchens.
+# And check it | Every night, 1,000 cases through both pipelines.
 r: 1,000 of 1,000 the same | t
 n: | t | | A cheap test that finds one of the most expensive faults of all
 `));
@@ -400,7 +400,6 @@ n: | t | | The average hardly notices it. For the people concerned, it's everyth
 mod("mlbasics","life",{id:"mldata",title:"Data and features: where models really break",short:"Data & features",blurb:"Checking data, answers that give themselves away, labels, the feature store and why the past must stay the past.",
 lede:"Ask people who do this for a living what goes wrong, and hardly anybody will say \"the algorithm\". It's <b>the data</b>: a column that's suddenly empty, an answer hidden in the question, two people who understand \"cancelled\" differently. Here you see the five most frequent traps, and how to build a net under them.",
 tags:["data validation","leakage","labels","feature store","point-in-time"],
-analogy:{icon:"🥕",t:"A restaurant kitchen",p:"The best cook can't do anything with bad vegetables. So a good kitchen <b>checks at delivery</b>, writes <b>dates on the boxes</b>, prepares things <b>once for all the cooks</b>, and doesn't use anything for lunch that's only delivered in the afternoon."},
 remember:["Check the data automatically before training, and stop if something's odd.","If a result is too good to be true, look for the answer in the question.","Every feature as it was known AT THAT MOMENT, not as it is today."],
 traps:["Working out averages or filling gaps over ALL the data, before dividing it into training and test.","Believing labels without ever having looked at 100 of them yourself."],
 qc:[{q:"Your model forecasts cancellations with 99.8%. What do you do first?",o:["Celebrate","Look for a feature that only exists after the cancellation","Buy a bigger GPU","Train for longer"],a:1,e:"Such numbers nearly always mean leakage, such as a field \"reason for cancellation\"."},{q:"What's the main point of a feature store?",o:["Saving disk space","The same definition for training and live, and values as they were at the time","Training faster","Labels"],a:1,e:"One recipe, two kitchens."}]},`
@@ -453,11 +452,11 @@ p: OK | t
 m: trains | t
 n: | t | | A data contract. Cheaper than any clever check
 `),
-anim("The answer's in the question","Leakage",`
+anim("A column from the future","Leakage",`
 box t 0,1.2,3.4 Training data | | b
 box m 5,1.2,2.6 Model | | v
 box r 9.2,1.2,2.6 Result | | x
-note n 0,2.9,11.8 "Who's going to cancel?" The new model is right in 99.8% of cases. Ben has already ordered a cake | | x
+note n 0,2.9,11.8 "Who's going to cancel?" The new model is right in 99.8% of cases. Going live is planned for Monday | | x
 # Too good to be true | Which column is so clever?
 t: 42 columns | b
 r: 99.8% | g
@@ -484,7 +483,7 @@ r: too good again | r
 t: 41 columns, divided by person | t
 m: has to think | t
 r: 78%, live too | t
-n: | t | | 78% that are right are worth more than 99.8% that aren't. The cake can wait
+n: | t | | 78% that are right are worth more than 99.8% that aren't.
 `),
 anim("Yesterday must stay yesterday","Point-in-time join",`
 box e 0,0.2,3.4 Event | 10 March: cancelled | b

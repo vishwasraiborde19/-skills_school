@@ -93,7 +93,7 @@ code,.mono{font-family:var(--font-mono);font-size:.86em}
 .analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
 .analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
 .analogy h3{font-size:1.05rem;margin-bottom:4px}
-.analogy p{max-width:68ch}
+.analogy p{max-width:76ch}.analogy .prod{display:block;font-size:.8rem;color:var(--accent);margin-bottom:2px}
 
 .figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -602,7 +602,7 @@ a.chip-btn{color:var(--ink);text-decoration:none;min-height:32px}@media(max-widt
 </section><!--DEEP-->
 <section class="module" id="m-start" data-title="Start from zero" hidden>
 <div class="mod-head"><div class="eyebrow">Before module 1 · No background needed</div><h2>What is the cloud, and what is AWS?</h2><div class="domain-tags"></div><p class="lede">You don't need any IT experience for this page. You'll see what a server is, what it means to rent one, how the parts of AWS are nested inside each other, and how a complete website looks in AWS. After that, the other modules have a place in your head.</p></div>
-<div class="analogy"><div class="analogy-ico">⚡</div><div><h3>Think of electricity</h3><p>Long ago, every factory had its own power plant. It was expensive, and someone had to repair it. Today you plug something in and pay for what you use. The cloud does the same with computers: Amazon runs the huge machine halls, and you take as much as you need, by the second, and <b>switch it off again</b>.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>16 November, traffic times twelve</h3><p>An online shop has bought servers for the Christmas peak, and for ten months they stand at 6% load. On AWS, the same shop runs with 3 servers in summer and 36 on Black Friday, and pays by the second. In return, somebody has to watch the bill: a forgotten test server costs money, too.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Server</b><span>A computer that works for others, for example shows your website. It usually has no screen.</span></div><div class="dec"><b>Data centre</b><span>A building full of servers, with power, cooling and guards.</span></div><div class="dec"><b>Cloud</b><span>Servers, storage and more that you rent over the internet.</span></div><div class="dec"><b>AWS</b><span>Amazon Web Services, the cloud from Amazon. It has more than 200 services.</span></div><div class="dec"><b>Service</b><span>One ready-made building block, such as S3 for files.</span></div><div class="dec"><b>Account</b><span>Your own closed area at AWS, with its own bill.</span></div><div class="dec"><b>Managed</b><span>AWS looks after it: updates, repairs, copies.</span></div><div class="dec"><b>Serverless</b><span>You don't see any servers at all, and pay only when something runs.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="0"></div>
@@ -639,10 +639,7 @@ aws ec2 describe-availability-zones --query 'AvailabilityZones[].[ZoneName,ZoneI
     <div class="domain-tags"><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span></div>
     <p class="lede">Everything in AWS lives somewhere physical. Knowing <i>where</i> things live is how you make them survive failures and feel fast.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">A</div>
-    <div><h3>Think of a pizza chain</h3><p>A <b>Region</b> is a city where the chain operates (Ireland, Tokyo). Inside each city there are several <b>kitchens</b> in different neighbourhoods. Those are <b>Availability Zones</b>: if one kitchen floods, the others keep cooking. <b>Edge locations</b> are the little pickup counters all over the world that keep popular items warm, so you don't have to wait for the kitchen.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>us-east-1 has problems, and so do you</h3><p>A shop for European customers runs in Virginia, because that was the default setting. 90 ms more per request, trouble with data protection, and in October 2025 a day-long disruption. Frankfurt, spread over three Availability Zones, survives the loss of a data centre.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Region</b><span>A place in the world with several data centres, such as Frankfurt (eu-central-1).</span></div><div class="dec"><b>Availability Zone (AZ)</b><span>One or more data centres with their own power and network.</span></div><div class="dec"><b>Edge location</b><span>A small site near users that keeps copies.</span></div><div class="dec"><b>Latency</b><span>How long a request takes. The further away, the longer.</span></div><div class="dec"><b>High availability</b><span>It goes on even if something fails.</span></div><div class="dec"><b>Disaster recovery</b><span>Coming back after a very big failure.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -700,10 +697,7 @@ aws ec2 describe-availability-zones --query 'AvailabilityZones[].[ZoneName,ZoneI
     <div class="domain-tags"><span class="dtag d-S">Secure</span></div>
     <p class="lede">IAM answers one question on every single API call: <i>is this identity allowed to do this action on this resource?</i></p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">B</div>
-    <div><h3>Think of an office building</h3><p><b>Users</b> are employees with their own badge. <b>Groups</b> are departments: give the department access and everyone in it gets it. <b>Roles</b> are visitor badges you borrow for a while and hand back; apps on EC2 and Lambda wear these. <b>Policies</b> are the written rules on each badge: which doors, which floors.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>Access denied, though the policy allows it</h3><p>The role allows <code>s3:GetObject</code>, and it still fails. Five places can say no: a service control policy, the bucket policy, a permissions boundary, a session policy, and the KMS key. One explicit <b>deny</b> beats every allow. CloudTrail and the error message name the kind of policy that refused.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>User</b><span>A person with a fixed login.</span></div><div class="dec"><b>Group</b><span>Several users with the same rights.</span></div><div class="dec"><b>Role</b><span>A hat with rights that you put on for a short time. It has no password.</span></div><div class="dec"><b>Policy</b><span>A text that says what is allowed.</span></div><div class="dec"><b>Principal</b><span>Who is asking: a user, a role or a service.</span></div><div class="dec"><b>ARN</b><span>The full name of a thing in AWS.</span></div><div class="dec"><b>Root user</b><span>The owner of the account. Can do everything, so use it almost never.</span></div><div class="dec"><b>MFA</b><span>A second proof, such as a code on your phone.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -789,10 +783,7 @@ aws iam list-role-policies --role-name NAME</code></pre></div></details></sectio
     <div class="domain-tags"><span class="dtag d-S">Secure</span><span class="dtag d-R">Resilient</span></div>
     <p class="lede">A VPC is your own fenced-off slice of the AWS network. This is the most-tested topic, so take it slowly and trace each dot.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">C</div>
-    <div><h3>Think of a gated community</h3><p>The <b>VPC</b> is the community with a wall around it. <b>Subnets</b> are streets. A <b>public subnet</b> has a gate to the main road (the <b>Internet Gateway</b>). A <b>private subnet</b> has no gate in, but residents can send things out through a mail room (the <b>NAT gateway</b>) that never lets strangers walk back in. <b>Route tables</b> are the street signs telling traffic where to go.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>A database with a public address</h3><p>RDS stood in a public subnet with <code>0.0.0.0/0</code> on port 5432. 40,000 login attempts a day. Move it into private subnets, let only the security group of the app servers in, and give it no route to the internet gateway. The app doesn't notice any difference.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>VPC</b><span>Your private network in one Region.</span></div><div class="dec"><b>CIDR</b><span>A range of addresses, such as 10.0.0.0/16. The smaller the number after the slash, the more addresses.</span></div><div class="dec"><b>Subnet</b><span>One part of it, in one Availability Zone.</span></div><div class="dec"><b>Route table</b><span>The signposts: where does which address go?</span></div><div class="dec"><b>Internet gateway</b><span>The door to the internet, in both directions.</span></div><div class="dec"><b>NAT gateway</b><span>A one-way door: from inside to outside only.</span></div><div class="dec"><b>Security group</b><span>A guard at each server. Remembers connections.</span></div><div class="dec"><b>Network ACL</b><span>A guard at each subnet. Forgets everything at once.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -889,10 +880,7 @@ aws ec2 delete-subnet --subnet-id $SUB; aws ec2 delete-vpc --vpc-id $VPC</code><
     <div class="domain-tags"><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span></div>
     <p class="lede">EC2 gives you virtual servers. A load balancer spreads traffic across them. Auto Scaling adds or removes servers as demand changes, so you pay for what you use.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">D</div>
-    <div><h3>Think of a supermarket checkout</h3><p>The <b>load balancer</b> is the person waving you to the next free till. <b>Auto Scaling</b> is the manager who opens more tills when queues grow and closes them when the store is quiet. If a cashier faints (an unhealthy instance), the manager replaces them.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>9:00, and the site is slow until 9:08</h3><p>Auto Scaling reacts to CPU above 60%, but a new server needs 6 minutes until it's ready: installing packages at the start. With a finished AMI, it's 50 seconds. And a <b>scheduled</b> action at 8:45 already has the servers there, because the load comes every morning.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>EC2</b><span>A rented virtual server.</span></div><div class="dec"><b>Instance type</b><span>How big it is, such as t3.micro or m7g.large.</span></div><div class="dec"><b>AMI</b><span>A template from which servers are started.</span></div><div class="dec"><b>Load balancer (ALB, NLB)</b><span>Spreads requests over several servers.</span></div><div class="dec"><b>Auto Scaling group</b><span>Makes sure that the right number of servers is running.</span></div><div class="dec"><b>Container</b><span>A packed program that runs the same everywhere.</span></div><div class="dec"><b>Lambda</b><span>Only your function runs, when something happens. No server to look after.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -952,10 +940,7 @@ aws ec2 wait instance-terminated --instance-ids $ID &amp;&amp; echo gone</code><
     <div class="domain-tags"><span class="dtag d-P">High-performing</span><span class="dtag d-C">Cost</span></div>
     <p class="lede">Three shapes of storage: <b>object</b> (S3), <b>block</b> (EBS), and <b>file</b> (EFS, FSx). The exam constantly asks you to pick the right shape and the cheapest tier.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">E</div>
-    <div><h3>Think of your home</h3><p><b>EBS</b> is the hard drive inside your laptop: fast, but plugged into one machine. <b>EFS</b> is the shared family drive everyone in the house can open at once. <b>S3</b> is a giant self-storage warehouse: unlimited boxes, each with a label, fetched over the web. And <b>Glacier</b> is the cheap storage unit out of town: you pay almost nothing, but it takes hours to get your stuff back.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>480 TB of old camera pictures</h3><p>In S3 Standard, that's about 11,000 dollars a month. Nobody looks at anything older than 90 days, but it has to be kept for 7 years. A lifecycle rule to Glacier Deep Archive brings the old part down to under 500 dollars. Getting something back then takes up to 12 hours: agree on that beforehand.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Object</b><span>A file with a name and details. You read or write it as a whole.</span></div><div class="dec"><b>Bucket</b><span>A container for objects in S3. Its name is unique in the world.</span></div><div class="dec"><b>Block storage (EBS)</b><span>A hard disk for one server.</span></div><div class="dec"><b>File storage (EFS)</b><span>A shared folder for many servers.</span></div><div class="dec"><b>Snapshot</b><span>A backup of a disk at one moment.</span></div><div class="dec"><b>Storage class</b><span>How quickly you need the data back. Slower is cheaper.</span></div><div class="dec"><b>Lifecycle rule</b><span>"After 90 days, move it to somewhere cheaper."</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -1057,10 +1042,7 @@ aws s3 rb s3://$B; rm a.txt</code></pre></div></div><details><summary>Your turn:
     <div class="domain-tags"><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span></div>
     <p class="lede">Two questions decide most database answers: <b>relational or not?</b> and <b>do you need availability (Multi-AZ) or read speed (read replicas)?</b></p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">F</div>
-    <div><h3>Think of a library</h3><p><b>Multi-AZ</b> is a backup librarian in another building who copies every change instantly and takes over if the main one gets sick. You never talk to the backup directly. <b>Read replicas</b> are photocopies of the books placed in reading rooms, so more people can read at once. The copies may be a few seconds behind.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>The report that slows the shop down</h3><p>Every morning at 8:00, accounting starts a large query, and the checkout gets slow. A <b>read replica</b> takes the reports. Multi-AZ wouldn't help here: with one standby, it's for failures and doesn't answer queries. Confusing these two is the most common mistake in the exam, and an expensive one in practice.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Relational database</b><span>Tables with rows and columns, linked by keys. You ask with SQL.</span></div><div class="dec"><b>NoSQL</b><span>Other shapes, such as key and value. Very fast for simple questions.</span></div><div class="dec"><b>RDS</b><span>AWS looks after a normal database for you.</span></div><div class="dec"><b>Aurora</b><span>AWS's own, faster version that understands MySQL and PostgreSQL.</span></div><div class="dec"><b>DynamoDB</b><span>A key-value database without servers.</span></div><div class="dec"><b>Multi-AZ</b><span>A second copy in another zone that takes over if needed.</span></div><div class="dec"><b>Read replica</b><span>A copy that answers read requests.</span></div><div class="dec"><b>Cache (ElastiCache)</b><span>Keeps frequent answers in memory.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -1124,10 +1106,7 @@ aws s3 rb s3://$B; rm a.txt</code></pre></div></div><details><summary>Your turn:
     <div class="domain-tags"><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span></div>
     <p class="lede">When one part of your app calls another directly, a slowdown in one breaks both. Put a message service in between and each part can fail, scale and recover on its own.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">G</div>
-    <div><h3>Think of a restaurant</h3><p><b>SQS</b> is the ticket rail in the kitchen: waiters pin orders, cooks take them when ready, nothing gets lost if the kitchen is slammed. <b>SNS</b> is the PA announcement: one message, everyone subscribed hears it at once. <b>EventBridge</b> is a smart receptionist who reads each message and forwards it to the right person based on rules.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>The warehouse is offline, 2,300 orders wait safely</h3><p>The shop puts each order into SQS and confirms at once. The warehouse system comes back after 40 minutes and works through the queue. Messages stay for 4 days by default, 14 at most. After 5 failed tries, one goes to the dead-letter queue and raises an alarm.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Decouple</b><span>Separate two parts so that one can go on without the other.</span></div><div class="dec"><b>Queue (SQS)</b><span>A waiting line. Each message is meant for one worker.</span></div><div class="dec"><b>Topic (SNS)</b><span>An announcement. All subscribers get a copy.</span></div><div class="dec"><b>Event bus (EventBridge)</b><span>A switchboard that passes events on by rules.</span></div><div class="dec"><b>Stream (Kinesis)</b><span>A conveyor belt that several readers can read, again if they like.</span></div><div class="dec"><b>Visibility timeout</b><span>A message is hidden while someone works on it.</span></div><div class="dec"><b>Dead-letter queue</b><span>Where messages go that fail again and again.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -1190,17 +1169,14 @@ for i in 1 2 3; do aws sqs receive-message --queue-url $Q --wait-time-seconds 5 
     <div class="domain-tags"><span class="dtag d-R">Resilient</span><span class="dtag d-C">Cost</span></div>
     <p class="lede"><b>RPO</b> (Recovery Point Objective): how much data can you afford to lose? <b>RTO</b> (Recovery Time Objective): how long can you be offline? Smaller numbers cost more money.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">H</div>
-    <div><h3>Think of a spare home</h3><p><b>Backup &amp; restore</b>: you keep photos of your furniture and rebuild from scratch. <b>Pilot light</b>: the spare house has water and power on, but the furniture is in storage. <b>Warm standby</b>: the spare house is furnished but small, ready to expand. <b>Multi-site</b>: you live in both houses at once.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>"How long may we be down?"</h3><p>The answer costs money: backup and restore, hours, almost free. Pilot light, tens of minutes, a small database copy runs all the time. Warm standby, minutes, a small copy of everything. Two active regions, seconds, double the price. A bank and a blog choose differently, and both are right.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>RPO</b><span>How much data may be lost? "At most 15 minutes."</span></div><div class="dec"><b>RTO</b><span>How long may it take until it works again? "At most 1 hour."</span></div><div class="dec"><b>Backup</b><span>A copy for an emergency.</span></div><div class="dec"><b>Failover</b><span>Switching over to the spare.</span></div><div class="dec"><b>Failback</b><span>Switching back later.</span></div><div class="dec"><b>Replication</b><span>Copying all the time, not only at night.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="32"></div>
 <div class="figure" data-anim="33"></div>
 <div class="figure" data-anim="34"></div>
-<div class="figure dfig"><div class="fig-head"><div><h3>Four ways, from cheap to fast</h3><div class="fig-sub">What's already running in the second Region?</div></div><div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div></div><div class="fig-body"><svg viewBox="0 0 820 266" role="img" aria-label="Four ways, from cheap to fast. What's already running in the second Region?"><path d="M187,41 L218,41" class="flow" marker-end="url(#m-a)" data-s="2"/><path d="M393,41 L424,41" class="flow" marker-end="url(#m-a)" data-s="3"/><path d="M599,41 L630,41" class="flow" marker-end="url(#m-a)" data-s="4"/><path d="M101,68 L101,103" class="wire" data-s="1"/><path d="M101,160 L101,195" class="wire" data-s="1"/><path d="M307,68 L307,103" class="wire" data-s="2"/><path d="M307,160 L307,195" class="wire" data-s="2"/><path d="M513,68 L513,103" class="wire" data-s="3"/><path d="M513,160 L513,195" class="wire" data-s="3"/><path d="M719,68 L719,103" class="wire" data-s="4"/><path d="M719,160 L719,195" class="wire" data-s="4"/><g data-s="1 2"><rect x="15.0" y="14" width="172.0" height="54" rx="9" class="node-gold"/><text x="101.0" y="38.25" text-anchor="middle" class="t-m">Backup and restore</text><text x="101.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">only copies</text></g><g data-s="2 3"><rect x="221.0" y="14" width="172.0" height="54" rx="9" class="node-blue"/><text x="307.0" y="38.25" text-anchor="middle" class="t-m">Pilot light</text><text x="307.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">database runs along</text></g><g data-s="3 4"><rect x="427.0" y="14" width="172.0" height="54" rx="9" class="node-vio"/><text x="513.0" y="38.25" text-anchor="middle" class="t-m">Warm standby</text><text x="513.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">everything, but small</text></g><g data-s="4"><rect x="633.0" y="14" width="172.0" height="54" rx="9" class="node-teal"/><text x="719.0" y="38.25" text-anchor="middle" class="t-m">Active-active</text><text x="719.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">everything, full size</text></g><g data-s="1"><rect x="15.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="101.0" y="130.25" text-anchor="middle" class="t-m">Hours</text><text x="101.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€</text></g><g data-s="2"><rect x="221.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="307.0" y="130.25" text-anchor="middle" class="t-m">Tens of minutes</text><text x="307.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€</text></g><g data-s="3"><rect x="427.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="513.0" y="130.25" text-anchor="middle" class="t-m">Minutes</text><text x="513.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€€</text></g><g data-s="4"><rect x="633.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="719.0" y="130.25" text-anchor="middle" class="t-m">Nearly nothing</text><text x="719.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€€€</text></g><g data-s="1"><rect x="15.0" y="198" width="172.0" height="54" rx="9" class="node-gold"/><text x="101.0" y="221.5" text-anchor="middle" class="t-m">A spare key at a</text><text x="101.0" y="237.5" text-anchor="middle" class="t-m">friend's</text></g><g data-s="2"><rect x="221.0" y="198" width="172.0" height="54" rx="9" class="node-blue"/><text x="307.0" y="221.5" text-anchor="middle" class="t-m">The stove's pilot</text><text x="307.0" y="237.5" text-anchor="middle" class="t-m">flame</text></g><g data-s="3"><rect x="427.0" y="198" width="172.0" height="54" rx="9" class="node-vio"/><text x="513.0" y="221.5" text-anchor="middle" class="t-m">A small second</text><text x="513.0" y="237.5" text-anchor="middle" class="t-m">kitchen</text></g><g data-s="4"><rect x="633.0" y="198" width="172.0" height="54" rx="9" class="node-teal"/><text x="719.0" y="229.5" text-anchor="middle" class="t-m">Two restaurants</text></g><g data-s="2"><circle cx="203.5" cy="41" r="8.5" class="nbadge"/><text x="203.5" y="44.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="409.5" cy="41" r="8.5" class="nbadge"/><text x="409.5" y="44.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="615.5" cy="41" r="8.5" class="nbadge"/><text x="615.5" y="44.7" text-anchor="middle" class="nbt">4</text></g><g data-s="1"><circle cx="100.5" cy="87" r="8.5" class="nbadge"/><text x="100.5" y="90.7" text-anchor="middle" class="nbt">1</text></g><g data-s="1"><circle cx="100.5" cy="179" r="8.5" class="nbadge"/><text x="100.5" y="182.7" text-anchor="middle" class="nbt">1</text></g><g data-s="2"><circle cx="306.5" cy="87" r="8.5" class="nbadge"/><text x="306.5" y="90.7" text-anchor="middle" class="nbt">2</text></g><g data-s="2"><circle cx="306.5" cy="179" r="8.5" class="nbadge"/><text x="306.5" y="182.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="512.5" cy="87" r="8.5" class="nbadge"/><text x="512.5" y="90.7" text-anchor="middle" class="nbt">3</text></g><g data-s="3"><circle cx="512.5" cy="179" r="8.5" class="nbadge"/><text x="512.5" y="182.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="718.5" cy="87" r="8.5" class="nbadge"/><text x="718.5" y="90.7" text-anchor="middle" class="nbt">4</text></g><g data-s="4"><circle cx="718.5" cy="179" r="8.5" class="nbadge"/><text x="718.5" y="182.7" text-anchor="middle" class="nbt">4</text></g></svg></div><ol class="steps"><li><button type="button" data-k="1"><span class="sn">1</span><span>You have only backups. In an emergency you build everything from them.</span></button></li><li><button type="button" data-k="2"><span class="sn">2</span><span>The data is copied all the time. Servers are started only when needed.</span></button></li><li><button type="button" data-k="3"><span class="sn">3</span><span>A small version runs all the time. In an emergency it's made bigger.</span></button></li><li><button type="button" data-k="4"><span class="sn">4</span><span>Both work all the time. If one fails, hardly anyone notices. In the exam: find RTO and RPO in the text, then take the <b>cheapest</b> way that fits.</span></button></li></ol></div>
+<div class="figure dfig"><div class="fig-head"><div><h3>Four ways, from cheap to fast</h3><div class="fig-sub">What's already running in the second Region?</div></div><div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div></div><div class="fig-body"><svg viewBox="0 0 820 266" role="img" aria-label="Four ways, from cheap to fast. What's already running in the second Region?"><path d="M187,41 L218,41" class="flow" marker-end="url(#m-a)" data-s="2"/><path d="M393,41 L424,41" class="flow" marker-end="url(#m-a)" data-s="3"/><path d="M599,41 L630,41" class="flow" marker-end="url(#m-a)" data-s="4"/><path d="M101,68 L101,103" class="wire" data-s="1"/><path d="M101,160 L101,195" class="wire" data-s="1"/><path d="M307,68 L307,103" class="wire" data-s="2"/><path d="M307,160 L307,195" class="wire" data-s="2"/><path d="M513,68 L513,103" class="wire" data-s="3"/><path d="M513,160 L513,195" class="wire" data-s="3"/><path d="M719,68 L719,103" class="wire" data-s="4"/><path d="M719,160 L719,195" class="wire" data-s="4"/><g data-s="1 2"><rect x="15.0" y="14" width="172.0" height="54" rx="9" class="node-gold"/><text x="101.0" y="38.25" text-anchor="middle" class="t-m">Backup and restore</text><text x="101.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">only copies</text></g><g data-s="2 3"><rect x="221.0" y="14" width="172.0" height="54" rx="9" class="node-blue"/><text x="307.0" y="38.25" text-anchor="middle" class="t-m">Pilot light</text><text x="307.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">database runs along</text></g><g data-s="3 4"><rect x="427.0" y="14" width="172.0" height="54" rx="9" class="node-vio"/><text x="513.0" y="38.25" text-anchor="middle" class="t-m">Warm standby</text><text x="513.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">everything, but small</text></g><g data-s="4"><rect x="633.0" y="14" width="172.0" height="54" rx="9" class="node-teal"/><text x="719.0" y="38.25" text-anchor="middle" class="t-m">Active-active</text><text x="719.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">everything, full size</text></g><g data-s="1"><rect x="15.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="101.0" y="130.25" text-anchor="middle" class="t-m">Hours</text><text x="101.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€</text></g><g data-s="2"><rect x="221.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="307.0" y="130.25" text-anchor="middle" class="t-m">Tens of minutes</text><text x="307.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€</text></g><g data-s="3"><rect x="427.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="513.0" y="130.25" text-anchor="middle" class="t-m">Minutes</text><text x="513.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€€</text></g><g data-s="4"><rect x="633.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="719.0" y="130.25" text-anchor="middle" class="t-m">Nearly nothing</text><text x="719.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€€€</text></g><g data-s="1"><rect x="15.0" y="198" width="172.0" height="54" rx="9" class="node-gold"/><text x="101.0" y="221.5" text-anchor="middle" class="t-m">Snapshots copied to</text><text x="101.0" y="237.5" text-anchor="middle" class="t-m">Region 2</text></g><g data-s="2"><rect x="221.0" y="198" width="172.0" height="54" rx="9" class="node-blue"/><text x="307.0" y="221.5" text-anchor="middle" class="t-m">Aurora replica, no</text><text x="307.0" y="237.5" text-anchor="middle" class="t-m">app servers</text></g><g data-s="3"><rect x="427.0" y="198" width="172.0" height="54" rx="9" class="node-vio"/><text x="513.0" y="221.5" text-anchor="middle" class="t-m">2 app servers</text><text x="513.0" y="237.5" text-anchor="middle" class="t-m">instead of 12</text></g><g data-s="4"><rect x="633.0" y="198" width="172.0" height="54" rx="9" class="node-teal"/><text x="719.0" y="221.5" text-anchor="middle" class="t-m">12 app servers in</text><text x="719.0" y="237.5" text-anchor="middle" class="t-m">each Region</text></g><g data-s="2"><circle cx="203.5" cy="41" r="8.5" class="nbadge"/><text x="203.5" y="44.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="409.5" cy="41" r="8.5" class="nbadge"/><text x="409.5" y="44.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="615.5" cy="41" r="8.5" class="nbadge"/><text x="615.5" y="44.7" text-anchor="middle" class="nbt">4</text></g><g data-s="1"><circle cx="100.5" cy="87" r="8.5" class="nbadge"/><text x="100.5" y="90.7" text-anchor="middle" class="nbt">1</text></g><g data-s="1"><circle cx="100.5" cy="179" r="8.5" class="nbadge"/><text x="100.5" y="182.7" text-anchor="middle" class="nbt">1</text></g><g data-s="2"><circle cx="306.5" cy="87" r="8.5" class="nbadge"/><text x="306.5" y="90.7" text-anchor="middle" class="nbt">2</text></g><g data-s="2"><circle cx="306.5" cy="179" r="8.5" class="nbadge"/><text x="306.5" y="182.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="512.5" cy="87" r="8.5" class="nbadge"/><text x="512.5" y="90.7" text-anchor="middle" class="nbt">3</text></g><g data-s="3"><circle cx="512.5" cy="179" r="8.5" class="nbadge"/><text x="512.5" y="182.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="718.5" cy="87" r="8.5" class="nbadge"/><text x="718.5" y="90.7" text-anchor="middle" class="nbt">4</text></g><g data-s="4"><circle cx="718.5" cy="179" r="8.5" class="nbadge"/><text x="718.5" y="182.7" text-anchor="middle" class="nbt">4</text></g></svg></div><ol class="steps"><li><button type="button" data-k="1"><span class="sn">1</span><span>You have only backups. In an emergency you build everything from them.</span></button></li><li><button type="button" data-k="2"><span class="sn">2</span><span>The data is copied all the time. Servers are started only when needed.</span></button></li><li><button type="button" data-k="3"><span class="sn">3</span><span>A small version runs all the time. In an emergency it's made bigger.</span></button></li><li><button type="button" data-k="4"><span class="sn">4</span><span>Both work all the time. If one fails, hardly anyone notices. In the exam: find RTO and RPO in the text, then take the <b>cheapest</b> way that fits.</span></button></li></ol></div>
 <!--/DEEP-->
   <div class="figure">
     <div class="fig-head"><h3>Try it: pick a strategy</h3><span class="fig-sub">See what's running in the DR Region and what it costs you.</span></div>
@@ -1250,10 +1226,7 @@ aws backup list-protected-resources --query 'Results[].[ResourceType,LastBackupT
     <div class="domain-tags"><span class="dtag d-P">High-performing</span><span class="dtag d-R">Resilient</span></div>
     <p class="lede">Bring content closer to users and send them to the healthiest, nearest endpoint.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">I</div>
-    <div><h3>Think of a vending machine in your office</h3><p>The first person to want a snack has to walk to the shop (origin) and stock the machine. Everyone after grabs it from the machine in seconds. That's <b>CloudFront</b>: the first request is a <b>cache miss</b>, later ones are <b>hits</b> until the item expires (TTL).</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>Customers in Australia wait 4 seconds</h3><p>60 pictures from Frankfurt, each with 280 ms on the way. CloudFront delivers them from Sydney: 0.6 seconds. The bucket stays private (<b>origin access control</b>), the certificate is free, and the load at the origin falls by 90%. Dynamic requests get faster, too, because the connection ends nearby.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>DNS</b><span>The phone book of the internet: from name to address.</span></div><div class="dec"><b>Route 53</b><span>The DNS service of AWS.</span></div><div class="dec"><b>CDN</b><span>A network of places that keep copies near users.</span></div><div class="dec"><b>CloudFront</b><span>The CDN of AWS.</span></div><div class="dec"><b>Origin</b><span>Where the original is, such as an S3 bucket.</span></div><div class="dec"><b>TTL</b><span>How long a copy may be used.</span></div><div class="dec"><b>Health check</b><span>A regular question: "Are you still there?"</span></div><div class="dec"><b>Global Accelerator</b><span>Brings requests onto AWS's own fast network early.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -1309,10 +1282,7 @@ aws cloudfront list-distributions --query 'DistributionList.Items[].[Id,DomainNa
     <div class="domain-tags"><span class="dtag d-S">Secure</span></div>
     <p class="lede">Encrypt data <b>at rest</b> (stored) and <b>in transit</b> (moving). Then use the right guard service for each kind of threat.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">J</div>
-    <div><h3>Think of a safe deposit box</h3><p>Your valuables (data) go in a locked box with a small key (the <b>data key</b>). You then put that small key inside the bank's master vault, locked with the <b>KMS key</b> that never leaves the bank. This is called <b>envelope encryption</b>: big data, small key, and the master key stays safe in KMS.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>The password in the environment variable</h3><p>It was readable for everybody who may open the Lambda console, and unchanged for three years. In <b>Secrets Manager</b>, it's encrypted with KMS, changed by itself every 30 days, and each access is in CloudTrail. The function fetches it at the start and remembers it for some minutes.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Encryption at rest</b><span>Data on the disk is locked.</span></div><div class="dec"><b>Encryption in transit</b><span>Data on its way is locked (HTTPS, TLS).</span></div><div class="dec"><b>KMS</b><span>Looks after keys and records each use.</span></div><div class="dec"><b>CloudHSM</b><span>Your own key device that only you control.</span></div><div class="dec"><b>Secrets Manager</b><span>Keeps passwords and changes them regularly.</span></div><div class="dec"><b>ACM</b><span>Issues certificates for HTTPS.</span></div><div class="dec"><b>WAF</b><span>A filter against attacks on websites.</span></div><div class="dec"><b>Shield</b><span>Protection against floods of requests.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -1371,10 +1341,7 @@ aws ssm get-parameter --name /practice/db --with-decryption --query Parameter.Va
     <div class="domain-tags"><span class="dtag d-C">Cost</span></div>
     <p class="lede">A fifth of the exam is about paying less for the same result. Match the pricing model to how the workload behaves.</p>
   </div>
-  <div class="analogy">
-    <div class="analogy-ico">K</div>
-    <div><h3>Think of getting around a city</h3><p><b>On-Demand</b> is a taxi: flexible, priciest. <b>Savings Plans / Reserved</b> are a monthly transit pass: commit for 1–3 years and save a lot. <b>Spot</b> is a standby airline seat: huge discount, but you may get bumped with a 2-minute warning. <b>Dedicated Hosts</b> are owning your own car: needed when licences or rules say the hardware must be yours.</p></div>
-  </div>
+  <div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>31,000 dollars, and nobody knows for what</h3><p>Cost Explorer by service, then by tag: 9,000 for NAT gateways (S3 traffic, an endpoint is free), 6,000 for disks that aren't attached to anything, 8,000 for servers with 7% load. After two weeks, it's 17,000. Only then is a <b>Savings Plan</b> worth it, for what's left.</p></div></div>
 <!--DEEP-->
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>On-Demand</b><span>Pay for what runs, without a commitment. Most expensive per hour.</span></div><div class="dec"><b>Savings Plan</b><span>Commit to an amount per hour for 1 or 3 years, and pay less.</span></div><div class="dec"><b>Reserved Instance</b><span>Commit to certain servers or databases.</span></div><div class="dec"><b>Spot</b><span>Leftover servers, very cheap. AWS may take them back with 2 minutes' notice.</span></div><div class="dec"><b>Right-sizing</b><span>Don't rent bigger than you need.</span></div><div class="dec"><b>Cost Explorer</b><span>Shows where the money goes.</span></div><div class="dec"><b>Budget</b><span>Warns you before it gets expensive.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
@@ -1409,7 +1376,7 @@ aws ec2 describe-addresses --query 'Addresses[?AssociationId==null].PublicIp' --
 <!--DEEP--><svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><marker id="m-a" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-a"/></marker><marker id="m-t" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-t"/></marker><marker id="m-b" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-b"/></marker><marker id="m-v" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-v"/></marker><marker id="m-r" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-r"/></marker><marker id="m-m" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-m"/></marker><marker id="m-g" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" orient="auto"><path d="M0,0 L10,5 L0,10 z" class="mk-g"/></marker></defs></svg>
 <section class="module" id="m-serverless" data-title="Serverless &amp; APIs" hidden>
 <div class="mod-head"><div class="eyebrow">Module 12 · Code without servers</div><h2>Lambda, API Gateway and Step Functions</h2><div class="domain-tags"><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span><span class="dtag d-C">Cost</span></div><p class="lede">You hand over a function, and AWS runs it whenever something happens. No server to patch, nothing to pay while nobody calls. Here you see what happens during a call, how an API gets a front door, and how several steps become one reliable process.</p></div>
-<div class="analogy"><div class="analogy-ico">🚕</div><div><h3>Taxi instead of your own car</h3><p>Your own car costs money even in the garage. A taxi comes when you call, and you pay only for the trip. If a hundred people call at once, a hundred taxis come, up to the number the town has. That number is the <b>concurrency limit</b>.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>From 0 to 3,000 requests a second</h3><p>A TV programme mentions the site. API Gateway and Lambda grow along without anybody doing anything. But each of the 1,000 Lambda copies opens a connection to PostgreSQL, which allows 400. <b>RDS Proxy</b> in between, or DynamoDB. Something always has a limit: find it before the TV does.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Function</b><span>A piece of code that does one job and then stops.</span></div><div class="dec"><b>Trigger</b><span>What starts it: a web request, a new file, a message, the clock.</span></div><div class="dec"><b>Concurrency</b><span>How many copies of your function are running at this moment.</span></div><div class="dec"><b>API Gateway</b><span>The front door for an API: checks who is calling and how often, then passes the call on.</span></div><div class="dec"><b>Throttling</b><span>Too many calls at once are turned away with error 429.</span></div><div class="dec"><b>Step Functions</b><span>A flow chart that AWS runs for you, with retries and waiting.</span></div><div class="dec"><b>Synchronous</b><span>The caller waits for the answer. Asynchronous means: hand it over and carry on.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="45"></div>
@@ -1440,7 +1407,7 @@ aws iam detach-role-policy --role-name practice-fn --policy-arn arn:aws:iam::aws
 
 <section class="module" id="m-containers" data-title="Containers on AWS" hidden>
 <div class="mod-head"><div class="eyebrow">Module 13 · ECR, ECS, Fargate and EKS</div><h2>Containers: ECS, Fargate and EKS</h2><div class="domain-tags"><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span><span class="dtag d-C">Cost</span></div><p class="lede">A container is your program in a box with everything it needs. AWS offers two managers for these boxes, ECS and EKS, and two kinds of floor to put them on: your own EC2 servers, or Fargate, where you see no server at all.</p></div>
-<div class="analogy"><div class="analogy-ico">🚢</div><div><h3>Think of a harbour</h3><p>The containers are always the same shape, so every crane can lift them. <b>ECR</b> is the storage yard. <b>ECS</b> and <b>EKS</b> are two harbour masters who decide what goes where. <b>Fargate</b> is a quay you rent per container, instead of buying the ship.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>ECS, EKS or Fargate?</h3><p>Five developers, 8 services, nobody knows Kubernetes: ECS on Fargate, live in a week, no servers to patch. A company with 200 services, its own platform team and Helm charts: EKS. The question isn't which is better, but who looks after it at night.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Image</b><span>The packed program, stored and ready to start.</span></div><div class="dec"><b>Container</b><span>An image that is running.</span></div><div class="dec"><b>ECR</b><span>The private store for your images.</span></div><div class="dec"><b>Task definition</b><span>The recipe in ECS: which image, how much CPU, which ports.</span></div><div class="dec"><b>Task</b><span>One running copy of that recipe.</span></div><div class="dec"><b>Service</b><span>Keeps a number of tasks alive and connects them to the load balancer.</span></div><div class="dec"><b>Fargate</b><span>Runs tasks without you seeing a server.</span></div><div class="dec"><b>EKS</b><span>Kubernetes, with the control plane run by AWS.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="49"></div>
@@ -1455,7 +1422,7 @@ docker pull public.ecr.aws/nginx/nginx:1.27-alpine &amp;&amp; docker tag public.
 
 <section class="module" id="m-ops" data-title="Operations &amp; monitoring" hidden>
 <div class="mod-head"><div class="eyebrow">Module 14 · See, record, repair, rebuild</div><h2>CloudWatch, CloudTrail, Config, Systems Manager and CloudFormation</h2><div class="domain-tags"><span class="dtag d-S">Secure</span><span class="dtag d-R">Resilient</span><span class="dtag d-C">Cost</span></div><p class="lede">Four questions come up in every company. Is it healthy? Who did that? Is it set up the way we agreed? Can we build it again? AWS has one tool for each, and the exam loves to swap them around.</p></div>
-<div class="analogy"><div class="analogy-ico">🏥</div><div><h3>Think of a hospital</h3><p><b>CloudWatch</b> is the monitor beside the bed. <b>CloudTrail</b> is the visitors' book at the door. <b>Config</b> is the inspector who compares every room with the rules. <b>Systems Manager</b> is the nurse who goes in and does something. <b>CloudFormation</b> is the building plan.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>"Who opened port 22?"</h3><p>14:02, and the security group has been changed. <b>CloudTrail</b> says who and from where. <b>Config</b> says what it looked like before and marks it as a violation. <b>CloudWatch</b> would only have shown the traffic. Three services, three questions: who, what, how much.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Metric</b><span>A number over time, such as CPU use.</span></div><div class="dec"><b>Alarm</b><span>Watches a metric and acts when it crosses a line.</span></div><div class="dec"><b>Log group</b><span>The place where the lines from one application end up.</span></div><div class="dec"><b>Audit log</b><span>A record of who did what, and when.</span></div><div class="dec"><b>Drift</b><span>Someone changed something by hand, and it no longer matches the plan.</span></div><div class="dec"><b>Infrastructure as code</b><span>The whole setup written down in a file, so it can be built again.</span></div><div class="dec"><b>Stack</b><span>Everything that was built from one such file.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="52"></div>
@@ -1472,7 +1439,7 @@ aws cloudformation describe-stack-resource-drifts --stack-name NAME --query 'Sta
 
 <section class="module" id="m-accounts" data-title="Many accounts" hidden>
 <div class="mod-head"><div class="eyebrow">Module 15 · Organizations and cross-account access</div><h2>Organizations, SCPs, Identity Center and roles between accounts</h2><div class="domain-tags"><span class="dtag d-S">Secure</span><span class="dtag d-C">Cost</span></div><p class="lede">Companies don't have one AWS account, but dozens. Each one is a wall: a mistake in the test account can't delete production. Here you learn how the accounts are managed together, how people get in, and how one account lets another one do something.</p></div>
-<div class="analogy"><div class="analogy-ico">🏢</div><div><h3>Think of an office building</h3><p>Every company floor has its own key. The owner of the building sets house rules that apply on every floor: no open fire, not even for the boss of a floor. That's an <b>SCP</b>. A rule like this never opens a door, it only forbids. Reception gives out day passes: that's <b>Identity Center</b>.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>The intern deletes the production database</h3><p>Dev and production were in the same account, and the rights were set by name. In separate accounts under AWS Organizations, it isn't possible: a role in dev can't reach production at all. A service control policy also forbids switching off CloudTrail, even for administrators.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Organization</b><span>All accounts of a company, managed together, with one bill.</span></div><div class="dec"><b>Management account</b><span>The first account. It pays and sets the rules.</span></div><div class="dec"><b>OU</b><span>A folder for accounts, such as Production or Test.</span></div><div class="dec"><b>SCP</b><span>A house rule: the most that anyone in an account may ever do.</span></div><div class="dec"><b>Identity Center</b><span>One login for people, for all accounts.</span></div><div class="dec"><b>Assume a role</b><span>Put on another hat for an hour, with temporary keys.</span></div><div class="dec"><b>Trust policy</b><span>Says who may put on this hat.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="56"></div>
@@ -1487,7 +1454,7 @@ aws organizations list-policies --filter SERVICE_CONTROL_POLICY --query 'Policie
 
 <section class="module" id="m-hybrid" data-title="Hybrid &amp; migration" hidden>
 <div class="mod-head"><div class="eyebrow">Module 16 · Connecting and moving</div><h2>From your data centre to AWS</h2><div class="domain-tags"><span class="dtag d-S">Secure</span><span class="dtag d-R">Resilient</span><span class="dtag d-C">Cost</span></div><p class="lede">Hardly any company starts with an empty sheet. There's an old data centre, 40 networks, a database that mustn't stop, and 70 TB of files. You learn how to connect both worlds and how to move without closing the shop.</p></div>
-<div class="analogy"><div class="analogy-ico">🚚</div><div><h3>Think of moving house</h3><p>First you look for a way there: the public road with a locked van (<b>VPN</b>) or a private road (<b>Direct Connect</b>). Then you decide for each piece: take it along as it is, repair it, replace it, or throw it away. These decisions are called the <b>7 Rs</b>.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>80 TB and a line of 200 Mbit/s</h3><p>Calculated: 37 days, if nothing else uses the line. The exam likes the answer Snowball, but since November 2025, AWS only offers it to existing customers. Otherwise: a Direct Connect line (weeks to months), or move the bulk by DataSync overnight and the changes in the end. The database moves with DMS while it's running, and the switch takes minutes.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>On-premises</b><span>In your own building, not in the cloud.</span></div><div class="dec"><b>Site-to-Site VPN</b><span>An encrypted tunnel through the internet.</span></div><div class="dec"><b>Direct Connect</b><span>Your own line to AWS. Takes weeks to set up.</span></div><div class="dec"><b>Transit Gateway</b><span>A roundabout for networks: everyone connects once.</span></div><div class="dec"><b>PrivateLink</b><span>Offers one single service into another network, without joining the networks.</span></div><div class="dec"><b>DMS</b><span>Copies a database while it keeps running.</span></div><div class="dec"><b>DataSync</b><span>Copies files over the network, with checking.</span></div><div class="dec"><b>Storage Gateway</b><span>Looks like a normal file server, but stores in S3.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="59"></div>
@@ -1504,7 +1471,7 @@ aws directconnect describe-connections --query 'connections[].[connectionName,ba
 
 <section class="module" id="m-analytics" data-title="Data &amp; analytics" hidden>
 <div class="mod-head"><div class="eyebrow">Module 17 · Streams, data lakes and reports</div><h2>Kinesis, Glue, Athena, Redshift and friends</h2><div class="domain-tags"><span class="dtag d-P">High-performing</span><span class="dtag d-C">Cost</span></div><p class="lede">Every click, every order and every sensor leaves data behind. First you collect it, then you keep it cheaply, then you ask questions. For each of these three steps AWS has a few services, and the exam mostly asks which one fits.</p></div>
-<div class="analogy"><div class="analogy-ico">🏭</div><div><h3>Think of a juice factory</h3><p>Fruit arrives on a conveyor belt all day long (<b>Kinesis</b>). It's put into boxes and stored in the cold room (<b>Firehose</b> into <b>S3</b>). A label says what's in each box (<b>Glue</b>). If someone asks, you open just the right box (<b>Athena</b>). And the big press for the daily report is <b>Redshift</b>.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>One query over the logs of a year</h3><p>14 TB as JSON in S3. Athena reads everything and charges 70 dollars per query. As Parquet, divided by day, the same question reads 40 GB: 20 cents. No server, no cluster. For hundreds of dashboards with thousands of users, Redshift pays off.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Stream</b><span>An endless belt of small messages, in order.</span></div><div class="dec"><b>Shard</b><span>One lane of the belt, with a fixed speed.</span></div><div class="dec"><b>Data lake</b><span>All data in S3, in its original form.</span></div><div class="dec"><b>Data catalog</b><span>A list of what is where: tables, columns, types.</span></div><div class="dec"><b>ETL</b><span>Fetch, clean, store: prepare data for questions.</span></div><div class="dec"><b>Parquet</b><span>A file format stored by column. Small and quick to search.</span></div><div class="dec"><b>Data warehouse</b><span>A database built for big evaluations.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="63"></div>
@@ -1520,7 +1487,7 @@ ask "ALTER TABLE practice.sales ADD PARTITION (day='2027-01-05')"</code></pre></
 
 <section class="module" id="m-deepnet" data-title="Under the hood: packets" hidden>
 <div class="mod-head"><div class="eyebrow">Module 18 · Deep dive · follow the packet</div><h2>What really happens to a packet in a VPC</h2><div class="domain-tags"><span class="dtag d-S">Secure</span><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span></div><p class="lede">A VPC has no physical router you can point at. The network around each instance checks every packet against security groups, network ACLs and route tables. Follow one packet through those checks and most networking questions answer themselves.</p></div>
-<div class="analogy"><div class="analogy-ico">L</div><div><h3>Think of posting a parcel from a secure office</h3><p>A guard at your desk notes what you send, so the reply is let back in without questions (<b>security group</b>). The guard at the floor exit has no memory and checks the list in both directions (<b>network ACL</b>). The mail room swaps your desk number for the office's street address (<b>NAT gateway</b>), and swaps it back when the reply arrives.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>The connection hangs after exactly 350 seconds</h3><p>A long-running report through a NAT gateway breaks off. NAT gateways forget idle connections after 350 seconds. TCP keep-alive every 60 seconds solves it. You find such faults only if you know which stations a packet passes, and what each one remembers.</p></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="66"></div>
 <div class="figure" data-anim="67"></div>
@@ -1547,7 +1514,7 @@ nc -vz db.internal 5432                   # timeout = filtered, refused = nothin
 
 <section class="module" id="m-deepdata" data-title="Under the hood: data" hidden>
 <div class="mod-head"><div class="eyebrow">Module 19 · Deep dive · storage engines</div><h2>How S3, EBS, Aurora and DynamoDB work inside</h2><div class="domain-tags"><span class="dtag d-P">High-performing</span><span class="dtag d-R">Resilient</span></div><p class="lede">Storage questions hide arithmetic: requests per prefix, IOPS per volume, copies per write, capacity per partition. Learn the handful of numbers behind each service and you can rule out wrong answers by calculating.</p></div>
-<div class="analogy"><div class="analogy-ico">M</div><div><h3>Think of a committee keeping the minutes</h3><p>Aurora has six secretaries in three buildings. A decision counts once <b>four of them</b> have written it down, and <b>three</b> are enough to prove what was decided. Lose a whole building (two secretaries) and work goes on. Lose one more and you can still read the minutes, but not add to them until someone is replaced.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>DynamoDB slows down, though 80% is unused</h3><p>The table can do 40,000 writes a second. But all of today's orders have the same key, <code>2026-12-27</code>, and one partition does 1,000. Add a random suffix (<code>2026-12-27#07</code>), or use the customer as the key. More capacity would only have made it more expensive.</p></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="69"></div>
 <div class="figure" data-anim="70"></div>
@@ -1571,7 +1538,7 @@ print('RCU strong', reads*ceil(size/4), '| eventual', reads*ceil(size/4)/2, '| W
 
 <section class="module" id="m-deepevents" data-title="Under the hood: events &amp; scaling" hidden>
 <div class="mod-head"><div class="eyebrow">Module 20 · Deep dive · time and concurrency</div><h2>How Lambda, SQS, Kinesis and Auto Scaling behave under load</h2><div class="domain-tags"><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span></div><p class="lede">Event-driven systems fail through timing: a timeout a little too short, a retry too eager, a database with too few connections. These are the clocks and counters that decide whether a traffic spike is a non-event or an outage.</p></div>
-<div class="analogy"><div class="analogy-ico">N</div><div><h3>Think of a restaurant on a busy night</h3><p>Customers queue outside (<b>SQS</b>). Each chef cooks one order at a time (<b>a Lambda environment</b>). A new chef needs a moment to put on an apron (<b>cold start</b>). If an order takes too long, the waiter assumes it was forgotten and gives it to a second chef (<b>visibility timeout</b>), and the dish gets cooked twice.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>Every order is processed twice</h3><p>The Lambda function runs for 50 seconds, the queue's visibility timeout is 30. After 30 seconds, the message becomes visible again, and a second copy starts. AWS recommends <b>six times</b> the function's timeout. And make the processing idempotent anyway, because standard queues deliver at least once.</p></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="72"></div>
 <div class="figure" data-anim="73"></div>
@@ -1601,7 +1568,7 @@ aws events test-event-pattern --event file://e.json --event-pattern '{"detail":{
 
 <section class="module" id="m-finetune" data-title="Fine-tuning: the details" hidden>
 <div class="mod-head"><div class="eyebrow">Module 21 · The details that decide a question</div><h2>Small settings that decide exam questions</h2><div class="domain-tags"><span class="dtag d-S">Secure</span><span class="dtag d-P">High-performing</span><span class="dtag d-C">Cost</span></div><p class="lede">Two answers often look almost the same, and one small feature makes the difference. Here are the ones that come up again and again: fast starts for Lambda, scaling ahead of time, access between accounts, and three lesser-known S3 features.</p></div>
-<div class="analogy"><div class="analogy-ico">🎛️</div><div><h3>The sound desk</h3><p>The band is playing, and everything works. Now somebody turns the small knobs: a bit earlier here, a bit cheaper there. None of these settings builds a system. But they decide whether it's <b>good</b>.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>Two answers left, 40 seconds</h3><p>"Least operational overhead" rules out everything with EC2. "Existing Kafka clients" means MSK, not Kinesis. "Shared POSIX file system" is EFS, "Windows file shares" is FSx. This chapter collects the small words in the question that decide between two good answers.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Cold start</b><span>Lambda must first prepare an environment before your code runs.</span></div><div class="dec"><b>Provisioned concurrency</b><span>A fixed number of prepared environments. You pay for them all the time.</span></div><div class="dec"><b>SnapStart</b><span>Lambda saves a picture of the prepared environment and starts from it.</span></div><div class="dec"><b>Warm pool</b><span>Servers that are already set up but stopped, ready for the next peak.</span></div><div class="dec"><b>Predictive scaling</b><span>Scaling before the peak, learned from the past.</span></div><div class="dec"><b>Resource-based policy</b><span>A permission attached to the thing itself, such as a bucket.</span></div><div class="dec"><b>Requester Pays</b><span>Whoever downloads pays, not the owner of the bucket.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="75"></div>
@@ -1631,7 +1598,7 @@ aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::111122223333:
 
 <section class="module" id="m-design" data-title="Design like an architect" hidden>
 <div class="mod-head"><div class="eyebrow">Module 22 · Put it all together</div><h2>From one server to a design you can defend</h2><div class="domain-tags"><span class="dtag d-S">Secure</span><span class="dtag d-R">Resilient</span><span class="dtag d-P">High-performing</span><span class="dtag d-C">Cost</span></div><p class="lede">You know the building blocks. An architect's job is to choose: what is enough, what is too much, and what does it cost? You'll follow one shop from its first server to two Regions, and you'll learn how to take an exam question apart.</p></div>
-<div class="analogy"><div class="analogy-ico">📐</div><div><h3>Think of building a house</h3><p>Nobody starts with the colour of the door. First you ask: who will live here, what may it cost, how bad is it if the water fails for a day? Only then do you draw. And you build no second staircase that nobody needs.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>From a sketch to a design that survives questions</h3><p>A ticket shop: 50,000 people at 10:00, no seat sold twice, payment by a partner. CloudFront, a waiting room, API Gateway, Lambda, DynamoDB with conditional writes, SQS for the payment. For each part, you say what happens when it fails, and what it costs when nobody's there.</p></div></div>
 <div class="stack pwords"><h3 class="sec-title">In plain words</h3><div class="decoder"><div class="dec"><b>Requirement</b><span>What the customer really needs, with a number.</span></div><div class="dec"><b>Trade-off</b><span>You gain something and pay for it somewhere else.</span></div><div class="dec"><b>Single point of failure</b><span>One part that takes everything down when it breaks.</span></div><div class="dec"><b>Blast radius</b><span>How much is affected when something goes wrong.</span></div><div class="dec"><b>Well-Architected Framework</b><span>AWS's questions for a good design, in six pillars.</span></div><div class="dec"><b>Static stability</b><span>The system keeps running during a failure without having to start anything new.</span></div></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="78"></div>
@@ -1649,7 +1616,7 @@ aws rds describe-db-instances --query 'DBInstances[?!MultiAZ].DBInstanceIdentifi
 
 <section class="module" id="m-lab" data-title="Hands-on lab" hidden>
 <div class="mod-head"><div class="eyebrow">Module 23 · Practice</div><h2>Build it, break it, repair it</h2><div class="domain-tags"><span class="dtag d-S">Secure</span><span class="dtag d-R">Resilient</span><span class="dtag d-C">Cost</span></div><p class="lede">Reading gets you to the exam. Building makes you good. These steps build one small shop, step by step, in your own account. Do one per evening, and always delete everything at the end.</p></div>
-<div class="analogy"><div class="analogy-ico">🛠️</div><div><h3>Learning to swim</h3><p>You can read every book about swimming and still go under. This lab is the pool: small steps, shallow water first. <b>Set a budget alert before you begin.</b> NAT gateways, load balancers, RDS and public IPv4 addresses cost money by the hour, even when nobody uses them.</p></div></div>
+<div class="analogy"><div class="analogy-ico" aria-hidden="true">⚙</div><div><b class="prod">In production</b><h3>Build it, break it, delete it</h3><p>You build the classic three-layer shop in a test account, switch off a zone, and watch the site stay up. Set a <b>budget alarm</b> first, and in the end check that everything's gone: load balancers, NAT gateways and disks cost money, even if nobody uses them.</p></div></div>
 <h3 class="sec-title">Watch it happen</h3>
 <div class="figure" data-anim="82"></div>
 <div class="figure dfig"><div class="fig-head"><div><h3>What you'll have at the end</h3><div class="fig-sub">The shop in two zones</div></div><div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div></div><div class="fig-body"><svg viewBox="0 0 820 210" role="img" aria-label="What you'll have at the end. The shop in two zones"><g data-s="1"><rect x="211.5" y="15" width="189.5" height="184" rx="12" class="zn zn-blue"/><rect x="221.5" y="7" width="100" height="16" rx="8" class="zchip zn-blue" style="fill:var(--surface);fill-opacity:1"/><text x="271.5" y="18.8" text-anchor="middle" class="zt">Public subnets</text></g><g data-s="1"><rect x="419" y="15" width="189.5" height="184" rx="12" class="zn zn-teal"/><rect x="429" y="7" width="106" height="16" rx="8" class="zchip zn-teal" style="fill:var(--surface);fill-opacity:1"/><text x="482" y="18.8" text-anchor="middle" class="zt">Private subnets</text></g><path d="M182.5,61 L219.5,61" class="flow" marker-end="url(#m-a)" data-s="2"/><path d="M390,61 L427,61" class="flow" marker-end="url(#m-a)" data-s="2"/><path d="M597.5,61 L634.5,61" class="flow flow-vio" marker-end="url(#m-v)" data-s="3"/><path d="M485.8333333333333,88 L309.1561745370121,133.25558777520618" class="flow flow-gold" marker-end="url(#m-g)" data-s="4"/><path d="M541.6666666666666,88 L718.3438254629879,133.25558777520618" class="flow flow-gold" marker-end="url(#m-g)" data-s="4"/><path d="M98.75,134 L303.3211070797103,88.64929674377507" class="wire" data-s="5"/><g data-s="2"><rect x="15.0" y="34" width="167.5" height="54" rx="9" class="node-blue"/><text x="98.8" y="58.25" text-anchor="middle" class="t-m">You</text><text x="98.8" y="73.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">browser</text></g><g data-s="2 5"><rect x="222.5" y="34" width="167.5" height="54" rx="9" class="node-acc"/><text x="306.3" y="58.25" text-anchor="middle" class="t-m">Load balancer</text><text x="306.3" y="73.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">in 2 zones</text></g><g data-s="2 3 4"><rect x="430.0" y="34" width="167.5" height="54" rx="9" class="node-teal"/><text x="513.8" y="58.25" text-anchor="middle" class="t-m">2 servers</text><text x="513.8" y="73.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">Auto Scaling</text></g><g data-s="3"><rect x="637.5" y="34" width="167.5" height="54" rx="9" class="node-vio"/><text x="721.3" y="58.25" text-anchor="middle" class="t-m">RDS</text><text x="721.3" y="73.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">Multi-AZ</text></g><g data-s="4"><rect x="222.5" y="134" width="167.5" height="54" rx="9" class="node-gold"/><text x="306.3" y="158.25" text-anchor="middle" class="t-m">NAT gateway</text><text x="306.3" y="173.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">for updates</text></g><g data-s="4"><rect x="637.5" y="134" width="167.5" height="54" rx="9" class="node-gold"/><text x="721.3" y="158.25" text-anchor="middle" class="t-m">S3</text><text x="721.3" y="173.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">through an endpoint</text></g><g data-s="5"><rect x="15.0" y="134" width="167.5" height="54" rx="9" class="node-ghost"/><text x="98.8" y="158.25" text-anchor="middle" class="t-m">CloudWatch</text><text x="98.8" y="173.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">alarm by mail</text></g><g data-s="2"><circle cx="202" cy="61" r="8.5" class="nbadge"/><text x="202" y="64.7" text-anchor="middle" class="nbt">2</text></g><g data-s="2"><circle cx="409.5" cy="61" r="8.5" class="nbadge"/><text x="409.5" y="64.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="617" cy="61" r="8.5" class="nbadge"/><text x="617" y="64.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="395.54166666666663" cy="111" r="8.5" class="nbadge"/><text x="395.54166666666663" y="114.7" text-anchor="middle" class="nbt">4</text></g><g data-s="4"><circle cx="630.9583333333333" cy="111" r="8.5" class="nbadge"/><text x="630.9583333333333" y="114.7" text-anchor="middle" class="nbt">4</text></g><g data-s="5"><circle cx="202" cy="111" r="8.5" class="nbadge"/><text x="202" y="114.7" text-anchor="middle" class="nbt">5</text></g></svg></div><ol class="steps"><li><button type="button" data-k="1"><span class="sn">1</span><span>Begin with the network: one VPC, four subnets, two zones.</span></button></li><li><button type="button" data-k="2"><span class="sn">2</span><span>The load balancer is public, the servers aren't.</span></button></li><li><button type="button" data-k="3"><span class="sn">3</span><span>The database accepts connections only from the security group of the servers.</span></button></li><li><button type="button" data-k="4"><span class="sn">4</span><span>Updates go out through the NAT gateway, and S3 through a free gateway endpoint.</span></button></li><li><button type="button" data-k="5"><span class="sn">5</span><span>An alarm tells you when something is wrong.</span></button></li></ol></div>
@@ -2280,7 +2247,10 @@ function inner(e,s,uid){const R=rect(e,s);
   if(s.b>=0)o+=`<rect x="10" y="${R.h-9}" width="${R.w-20}" height="5" rx="2.5" class="an-bar"/><rect data-bar x="10" y="${R.h-9}" width="0" height="5" rx="2.5"/>`;
   return o;}
 const LIST=[];
-const anim=(t,sub,src)=>{const c=compile(t,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
+const TECH=/\b([A-Z]{2,}\w*|[a-z]+[A-Z]\w+|\w*\d\w*|SQL|Kafka|Redis|Lambda|DynamoDB|CloudFront|Kerberos|\w+\.\w+)\b|[-/_][a-z-]+|\b(server|cache|queue|index|replica|shard|partition|container|image|kernel|process|thread|token|login|key|hash|network|router|packet|port|firewall|module|state|plan|stream|batch|query|join|table|topic|broker|pod|node|volume|layer|class|list|dict|function|decorator|generator|model|prompt|agent|alert|backup|lock|transaction|consumer|producer|architecture|error|load|database|bucket|role|policy|log|disk|memory)s?\b/g;
+const CAP=s=>/^(mTLS|eBPF|acks|stdin|createdAt|x|epoll|strace|tcpdump|iptables|heapq|rsync|chrony|fsync|fork|exec|runc|cgroup|seccomp|bpftrace|perf|iter|set|bash|ssh|trap|export|if|break|yield|docker|ref|rate|iptables)\b|^\S*[._(\[=*&]/.test(s)?s:s[0].toUpperCase()+s.slice(1);
+const heading=(t,s)=>{const n=x=>(x.match(TECH)||[]).length;if(t[0]==="=")return[t.slice(1),s];if(!s||((W.GUIDE||{}).id||"")==="k8s-guide")return[t,s];if(s.split(' ').length<5&&!/^(Three|Five|Four|Two|Your|Which|Who|Where|Slow|The best|The right|The same|And|With|This|Once|Other|Left|Cross|Page by|Both|When|Getting|What|An?) |\?$/.test(s))return[CAP(s),""];if(/^(And|The same|Your|That|What you|Both|Once|With|After|Even|Then|This|How you|In )\b/.test(s)||n(t)>n(s)||s.length>62)return[t,s];return n(s)||/[?!…]|^(A|The|One|Two|Three|Four|Five) /.test(t)?[CAP(s),""]:[t,s];};
+const anim=(t0,sub0,src)=>{const[t,sub]=heading(t0,sub0),c=compile(t0,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
   const b={anim:meta,widget:{t:"▶ "+t,sub,html:`<div class="an"><div class="an-stage" tabindex="0" role="group" aria-label="${esc(t).replace(/"/g,"&quot;")}. Animation with ${c.scenes.length} steps"></div><div class="an-seg"></div><div class="an-ctl"><button class="btn" type="button" data-p>▶ Play</button><button class="btn ghost" type="button" data-b aria-label="Previous step">‹ Back</button><button class="btn ghost" type="button" data-f aria-label="Next step">Next ›</button><button class="btn ghost" type="button" data-v aria-label="Speed">Speed 1×</button><span class="an-cnt"></span></div><div class="an-cap" aria-live="polite"></div><pre class="an-term" hidden></pre><details class="an-all"><summary>Read all steps as text</summary>${intro?`<p class="an-in">${esc(intro)}</p>`:""}<ol>${c.scenes.map(s=>`<li><b>${s.t}${/[?!.…]$/.test(s.t)?"":"."}</b> ${s.x}${said(s)?` <span class="an-nt">${esc(said(s))}</span>`:""}</li>`).join("")}</ol></details></div>`,
     init:(root,x)=>mount(root,c,meta,x)}};return b;};
 function mount(root,c,meta,{$,$$}){
@@ -2700,10 +2670,10 @@ m: switched on | t
 t>r password | r
 r/t code missing
 n: | t | | First step: MFA for root. And no access keys for root
-# Work with something else | For everyday work you use a role through <b>Identity Center</b>. Root stays in the drawer.
+# Work with something else | For everyday work you use a role through <b>Identity Center</b>. Root stays locked away.
 a: for every day | t
 y>a sign in | t
-r: in the drawer | x
+r: locked away | x
 n: | t | | Root only for a few jobs, such as closing the account
 # An alarm for the bill | A budget sends you a mail before it gets expensive.
 b: mail at $5 | t
@@ -2714,7 +2684,7 @@ n: | t | | MFA, no root keys, a role for every day, a budget
 `));
 
 into("vpc",
-anim("Build your own network","From an empty field to a small town",`
+anim("=A VPC with six subnets, built step by step","From an empty field to a small town",`
 zone v 0,0,12,4.4 VPC 10.0.0.0/16 | | b
 box? i 4.8,0.4,2.4 Internet gateway | the gate | a
 zone? a 0.3,1.6,5.5,2.6 Subnet A 10.0.1.0/24 | | x
@@ -2806,7 +2776,7 @@ a: rule 50: deny 198.51.100.7 | r
 u/a 198.51.100.7
 n: | g | | Rules are checked by number. The first one that fits decides
 `),
-anim("Only my friends","A security group as an address",`
+anim("=A security group as source instead of an IP range","A security group as an address",`
 zone v 0,0,12,3 VPC | | b
 box l 0.4,0.5,2.6 Load balancer | group: lb | a
 pod a1 4.6,0.5,2.4 App 1 | group: app | t
@@ -3080,7 +3050,7 @@ n: | r | | Many tiny files? Below 128 KB, you pay for 128 KB in IA
 p: who knows? | g
 n: | t | | "Unpredictable access" in a question → Intelligent-Tiering
 `),
-anim("Oops, deleted","Versioning, delete markers and Object Lock",`
+anim("=S3 versioning, delete markers and Object Lock","Versioning, delete markers and Object Lock",`
 pod u 0,0.6,2.2 Tom | | b
 zone b 3.4,0,8.4,3.2 Bucket with versioning | | t
 box? m 3.8,0.5,2.6 Delete marker | newest | r
@@ -3267,23 +3237,23 @@ d: 50 ms per question | t
 c: shoe, $49 | t
 n: | t | | Also good for: login sessions, leaderboards, counters
 `),
-anim("A hundred thousand drawers","How DynamoDB finds things",`
+anim("Partitions by key hash","How DynamoDB finds things",`
 pod a 0,1.2,2.2 App | | b
 box h 3.2,1.2,2.4 Calculation | hash of the key | v
 disk p1 8,0,2.8 Partition 1 | | t
 disk p2 8,1.2,2.8 Partition 2 | | t
 disk p3 8,2.4,2.8 Partition 3 | | t
 note n 0,3.7,12 Table "orders". Partition key: customer number | | x
-# Put something in | From the key DynamoDB calculates the drawer. So it doesn't have to search.
+# Put something in | From the key DynamoDB calculates the partition. So it doesn't have to search.
 a>h customer 4711 | b
 h>p2 belongs to 2 | v
 p2: orders of 4711 | t
-# Fetch it | The same calculation, the same drawer. It takes a few milliseconds, with ten rows or ten billion.
+# Fetch it | The same calculation, the same partition. It takes a few milliseconds, with ten rows or ten billion.
 a>h customer 4711? | b
 h>p2 | v
 p2>a 3 orders | t
 n: | t | | Same speed at any size, if you know the key
-# Ask without the key | "All orders over $100?" Now DynamoDB has to open every drawer: a <b>scan</b>. Slow and expensive.
+# Ask without the key | "All orders over $100?" Now DynamoDB has to open every partition: a <b>scan</b>. Slow and expensive.
 a>p1 all? | r
 &a>p2 all? | r
 &a>p3 all? | r
@@ -3304,32 +3274,32 @@ into("decouple",
 anim("The kitchen is on fire","Why a queue saves orders",`
 pod s 0,1,2.2 Shop | takes orders | b
 box? q 4.6,1,2.8 SQS queue | 0 orders | g | 0
-pod w 9.6,1,2.3 Kitchen | works | t
+pod w 9.6,1,2.3 Warehouse | works | t
 box l 4.6,2.2,2.8 Lost orders | 0 | x
-note n 0,3.5,12 The shop calls the kitchen directly | | x
-# Directly | The shop calls, the kitchen cooks. As long as both are well, it works.
+note n 0,3.5,12 The shop calls the warehouse API directly | | x
+# Directly | The shop calls the API, the warehouse answers. As long as both are well, it works.
 s>w order 1 | b
 w>s done | t
-# The kitchen breaks down | Every order now fails, and customers see an error page.
+# The warehouse system goes down | Every order now fails, and customers see an error page.
 w: down | r
 s/w*3 orders 2, 3, 4
 l: 3 | r
 n: | r | | One broken part takes the other one down with it
-# A queue in between | The shop only drops off a note and is finished at once. It doesn't even know the kitchen is down.
+# A queue in between | The shop only sends a message to SQS and is finished at once. It doesn't even know the warehouse is down.
 +q
 l: . | x | | No lost orders
 s>q*4 orders 5–8 | b
 q: 4 orders | g | 60
 n: | t | | SQS keeps messages for 4 days, up to 14 if you want
-# The kitchen is back | It works off the notes at its own pace.
+# The warehouse is back | It works off the messages at its own pace.
 w: works | t
 q>w*4 | t
 q: 0 orders | g | 0
 n: | t | | Nothing was lost, it only took longer
-# And at Christmas? | The queue grows, and its length tells Auto Scaling how many cooks are needed.
+# And at Christmas? | The queue grows, and its length tells Auto Scaling how many workers are needed.
 s>q*5 | b
 q: 900 orders | r | 100
-w: 8 cooks | t
+w: 8 workers | t
 n: | t | | "Decouple", "no order may be lost" → SQS
 `),
 anim("The message that came twice","Visibility timeout and dead-letter queue",`
@@ -3413,7 +3383,7 @@ t>q1 | a
 t/q3 filtered out
 n: | t | | The filter works in SNS, so the team doesn't pay for useless messages
 `),
-anim("Queue, topic, bus or stream?","Four ways to pass something on",`
+anim("=SQS, SNS, EventBridge or Kinesis?","Four ways to pass something on",`
 box a 0,0,2.8 SQS | a to-do list | g
 box b 3.1,0,2.8 SNS | a megaphone | a
 box c 6.2,0,2.8 EventBridge | a post office | v
@@ -3509,7 +3479,7 @@ n: | r | | RTO almost zero, but twice the cost and difficult with data
 !c
 n: | t | | Hours → 1. "Only the core runs" → 2. "Scaled-down" → 3. Near zero → 4
 `),
-anim("Moving the whole shop","A Region failover, minute by minute",`
+anim("=Failover to a second Region, minute by minute","A Region failover, minute by minute",`
 pod u 0,1.2,2 Customers | | b
 box r 3,1.2,2.4 Route 53 | → Frankfurt | v
 zone a 6.2,0,5.8,1.6 Frankfurt | main | b
@@ -3756,7 +3726,7 @@ n: | t | | WAF fits on CloudFront, ALB, API Gateway, but not on an NLB
 e: + Shield Advanced | g
 n: | g | | "Cost protection", "response team" → Shield Advanced
 `),
-anim("Somebody's acting strangely","GuardDuty, Security Hub and an automatic answer",`
+anim("=GuardDuty finds it, EventBridge reacts","GuardDuty, Security Hub and an automatic answer",`
 pod x 0,0.4,2.2 Thief | stolen key | r
 pod s 0,2,2.2 Server 7 | | t
 box l 3,1.2,2.4 Logs | CloudTrail, DNS | x
@@ -3787,15 +3757,15 @@ n: | t | | Strange behaviour: GuardDuty. Holes: Inspector. Personal data: Macie.
 `));
 
 into("cost",
-anim("Four tickets for the same train","On-Demand, Savings Plan, Spot",`
+anim("One instance, three prices","On-Demand, Savings Plan, Spot",`
 box a 0,0,5.8 On-Demand | full price, at any time | g | 100
 box b 0,1.2,5.8 Savings Plan | commit for 1 or 3 years | t | 0
-box c 0,2.4,5.8 Spot | spare seats | v | 0
+box c 0,2.4,5.8 Spot | spare capacity | v | 0
 pod s1 7,0,4.6 Login server | always on | b
 pod s2 7,1.2,4.6 Sale week | for 5 days | b
 pod s3 7,2.4,4.6 Compute videos | any time, may be interrupted | b
 note n 0,3.8,12 The same computer, three prices | | x
-# Full price | Come and go as you like. Ideal if you don't know what's coming.
+# Full price | Start and stop as you like. Ideal if you don't know what's coming.
 a: 100% | g | 100
 s2>a only 5 days | g
 n: | g | | Short and unpredictable: On-Demand
@@ -3803,11 +3773,11 @@ n: | g | | Short and unpredictable: On-Demand
 b: from 28% | t | 28
 s1>b always on | t
 n: | t | | Compute Savings Plans also cover Fargate and Lambda
-# Spare seats | Up to <b>90%</b> less. But AWS may take the computer back, with 2 minutes' notice.
+# Spare capacity | Up to <b>90%</b> less. But AWS may take the computer back, with 2 minutes' notice.
 c: from 10% | v | 10
 s3>c may be interrupted | v
 n: | v | | Batch jobs, tests, stateless workers
-# The wrong ticket | A database on Spot: two minutes' warning, and it's gone. And a 3-year plan for a project that ends in spring.
+# The wrong model | A database on Spot: two minutes' warning, and it's gone. And a 3-year plan for a project that ends in spring.
 c: database on Spot? | r | 10
 s1: a 3-year plan for 3 months? | r
 n: | r | | Cheap is only good if it fits the work
@@ -3963,7 +3933,7 @@ l: needs 5 minutes | r
 g/u 504
 n: | g | | API → SQS → Lambda, and answer 202 with a number to ask about
 `),
-anim("Book a trip, or cancel everything","Step Functions with a saga",`
+anim("=A Step Functions saga with compensation","Step Functions with a saga",`
 box a 0,0.6,2.4 1. Flight | | x
 box b 3.2,0.6,2.4 2. Hotel | | x
 box c 6.4,0.6,2.4 3. Payment | | x
@@ -4009,7 +3979,7 @@ c: . | x
 !b
 n: | t | | Coordination belongs in the workflow, not in the code
 `),
-anim("Who catches the error?","Retries with the three kinds of call",`
+anim("=Lambda retries: synchronous, asynchronous, polling","Retries with the three kinds of call",`
 box a 0,0,3 API Gateway | caller waits | b
 box b 0,1.2,3 S3 event | nobody waits | g
 box c 0,2.4,3 SQS | message waits | v
@@ -4146,7 +4116,7 @@ n: | t | | "Kubernetes" in the question → EKS. "Simple" → ECS
 `));
 
 into("ops",
-anim("It's getting warm","A CloudWatch alarm",`
+anim("=A CloudWatch alarm from metric to action","A CloudWatch alarm",`
 pod s 0,0.8,2.4 Server | | t
 box m 3.4,0.8,2.8 Metric: CPU | 45% | b | 45
 box a 7.2,0.8,2 Alarm | OK | t
@@ -4204,7 +4174,7 @@ n: | t | | "Find and repair automatically" → Config with remediation
 c: 90 days, or a trail → S3 | v
 n: | v | | Reading single S3 objects? Only with data events switched on
 `),
-anim("A city from one plan","CloudFormation: build, change, roll back",`
+anim("=CloudFormation: create, change, roll back","CloudFormation: build, change, roll back",`
 box f 0,0.6,2.6 Template | shop.yaml | v
 box c 3.4,0.6,2.6 CloudFormation | | a
 zone s 6.6,0,5.4,3.2 Stack: shop | | t
@@ -4243,7 +4213,7 @@ n: | r | | Detect drift, and change only through the template
 r3: stays | g
 n: | g | | StackSets: the same plan in many accounts and Regions
 `),
-anim("Into the server without a key","Session Manager instead of a bastion",`
+anim("=Session Manager instead of a bastion host","Session Manager instead of a bastion",`
 pod a 0,0.8,2.2 You | | b
 box b 3.2,0,2.6 Bastion | port 22 open | r
 box m 3.2,1.6,2.6 Systems Manager | | v
@@ -4553,7 +4523,7 @@ n: | g | | They share 2 MB per second per shard. Enhanced fan-out: 2 MB for each
 s2>r1 yesterday again | g
 n: | t | | Keeps 24 hours by default, up to 365 days. SQS can't do that
 `),
-anim("From a click to a chart","A small data lake",`
+anim("=A small data lake: Firehose, S3, Glue, Athena","A small data lake",`
 pod c 0,0.4,2 Clicks | | b
 box f 2.8,0.4,2.2 Firehose | collects | a
 disk s 5.8,0.4,2.4 S3 | – | t
@@ -4920,7 +4890,7 @@ l>d*5 800 connections | r
 d: 400 of 400 | r | 100
 l/d too many connections
 n: | r | | A larger function doesn't help. The database is the narrow spot
-# A waiter in between | <b>RDS Proxy</b> keeps a few connections open and shares them out. The functions don't notice.
+# A pool in between | <b>RDS Proxy</b> keeps a few connections open and shares them out. The functions don't notice.
 +p
 l>p*5 800 | v
 p>d 50 | t
@@ -4936,7 +4906,7 @@ n: | t | | Failover is faster because nobody waits for DNS
 l: at most 50 copies | a | 5
 n: | t | | Protect the weakest part. It sets the pace for all
 `),
-anim("How many cooks for this queue?","Scaling by backlog per worker",`
+anim("=Scaling workers by SQS backlog","Scaling by backlog per worker",`
 box q 0,0.6,3 Queue | 100 | g | 10
 box c 4,0.6,3.6 Backlog per worker | 50 | x | 50
 pod w 8.8,0.6,3 Workers | 2 | t
@@ -4961,14 +4931,14 @@ q: 0 | g | 0
 w: 0 | x
 z: – | x
 n: | t | | With SQS and EC2 you build this number yourself as a custom metric
-# Don't shoot the cook while he's cooking | When shrinking, a worker could be in the middle of a job. <b>Scale-in protection</b> or a lifecycle hook lets it finish.
+# Don't end a worker in the middle of a job | When shrinking, a busy worker could be chosen. <b>Scale-in protection</b> or a lifecycle hook lets it finish.
 w: finishing first | g
 n: | t | | And if it's shot anyway: the message reappears and somebody else does it
 `));
 
 // ===== EXPERT =====
 into("finetune",
-anim("Nine o'clock sharp","Target tracking, scheduled, predictive, warm pool",`
+anim("=Target tracking, scheduled, predictive, warm pool","Target tracking, scheduled, predictive, warm pool",`
 box v 0,0,5.8 Visitors | 1,000 | b | 10
 box s 6.2,0,5.8 Servers ready | 2 | t | 10
 box t 0,1.3,5.8 Clock | 08:50 | x
@@ -5072,7 +5042,7 @@ n: | v | | Read the last sentence first. Then the rest
 `));
 
 into("design",
-anim("From one server to a real shop","How a design grows, step by step",`
+anim("=From one EC2 instance to a three-zone design","How a design grows, step by step",`
 pod u 0,1.4,1.8 Customers | 100 a day | b
 box? e 2.2,0.2,2.2 CloudFront | | g
 box? l 2.2,1.4,2.2 ALB | | a
@@ -5286,7 +5256,7 @@ levels([["Beginner",["start","global","iam","vpc","compute","storage","db"]],["I
 
 return index();})(window.__A);const G=window.GUIDE;
 const ALL=[{widget:IDX.widget}];G.modules.forEach(m=>m.blocks.forEach(b=>{if(b.anim)ALL[b.anim.k+1]=b;}));
-const put=(el,b)=>{if(el.dataset.ready)return;el.dataset.ready=1;const w=b.widget;el.innerHTML='<div class="fig-head"><div><h3>'+w.t+'</h3><div class="fig-sub">'+w.sub+'</div></div></div><div class="fig-body">'+w.html+'</div>';w.init(el,{$,$$});};
+const put=(el,b)=>{if(el.dataset.ready)return;el.dataset.ready=1;const w=b.widget;el.innerHTML='<div class="fig-head"><div><h3>'+w.t+'</h3>'+(w.sub?'<div class="fig-sub">'+w.sub+'</div>':'')+'</div></div><div class="fig-body">'+w.html+'</div>';w.init(el,{$,$$});};
 const show=()=>{const m=mods.find(x=>!x.hidden);if(!m)return;$$("[data-anim]",m).forEach(el=>{const k=+el.dataset.anim;if(k<0)delete el.dataset.ready;put(el,ALL[k+1]);});};
 G.modules.reduce((l,m)=>{const a=$('a[data-id="m-'+m.id+'"]',rail);if(a&&m.level&&m.level!==l){const s=document.createElement("span");s.className="rail-l";s.textContent=m.level;a.before(s);}return m.level||l;},"");
 addEventListener("hashchange",show);setTimeout(show,0);document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const t=b.closest(".codebox").querySelector("pre").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});})();

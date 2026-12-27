@@ -97,7 +97,7 @@ a.chip-btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items
 .analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
 .analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
 .analogy h3{font-size:1.05rem;margin-bottom:4px}
-.analogy p{max-width:70ch}
+.analogy p{max-width:76ch}.analogy .prod{display:block;font-size:.8rem;color:var(--accent);margin-bottom:2px}
 
 .figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -384,7 +384,6 @@ blocks:[
 {id:"model",title:"Names, objects and mutability",short:"Names & objects",blurb:"The mental model that explains Python's surprises.",
 lede:"In Python, a variable is a name bound to an object. Two names can point to the same object. Whether changing it through one name shows up through the other depends only on whether the object is mutable.",
 tags:["id","is vs ==","mutable","immutable","copy"],
-analogy:{icon:"🏷️",t:"Name tags, not boxes",p:"Assignment sticks a name tag on an object. <code>b = a</code> sticks a second tag on the same object; it doesn't make a copy. If the object can be changed (a list), both tags see the change."},
 blocks:[
 {widget:{t:"References playground",sub:"Step through the code. Watch which names point to which objects.",
 html:`<div class="term" id="rpCode" style="min-height:0"></div><div id="rpView" style="display:grid;grid-template-columns:120px 1fr;gap:8px 16px;align-items:center;margin:12px 0"></div><div class="wg-row"><button class="btn ghost" type="button" id="rpPrev">‹ Back</button><button class="btn" type="button" id="rpNext">Run next line ›</button><span class="pill info" id="rpNote"></span></div>`,
@@ -415,7 +414,6 @@ qc:[{q:"<code>a = [1]; b = a; b.append(2); print(a)</code> prints?",o:["[1]","[1
 {id:"collections",title:"Collections: list, tuple, dict, set",short:"Collections",blurb:"Choosing the right container and its cost.",
 lede:"Four built-in containers cover most needs. Picking the right one is the single biggest performance win in everyday Python: a set or dict lookup is instant even with millions of items, while searching a list checks items one by one.",
 tags:["list","tuple","dict","set","Big-O","collections"],
-analogy:{icon:"🗄️",t:"Shelves, sealed boxes, phone books and guest lists",p:"A list is a numbered shelf. A tuple is a sealed box (fixed contents). A dict is a phone book: jump straight to a name. A set is a guest list: just \"is this person in?\", no duplicates."},
 blocks:[
 {fig:{t:"How a dict finds a key instantly",sub:"phone = {\"ana\": \"555-1234\", ...}",steps:["You ask for phone[\"ben\"]. Python calls hash(\"ben\") to get a big integer.","The hash picks a slot in an internal table (hash modulo table size), so no scanning is needed.","The slot holds the key and value. Python checks the stored key == \"ben\" (to handle rare hash collisions) and returns the value.","A list search, by contrast, compares item by item: up to n comparisons. That's why <code>x in big_list</code> is slow and <code>x in big_set</code> is fast."],
 svg:S=>S.svg(820,300,
@@ -442,7 +440,6 @@ qc:[{q:"You check whether each of 1,000,000 IDs is in a collection of 1,000,000 
 {id:"functions",title:"Functions, scope and closures",short:"Functions",blurb:"Arguments, defaults, LEGB scope, lambdas, decorators.",
 lede:"Functions are objects: you can pass them, return them and wrap them. Understanding how arguments are passed and how names are looked up (LEGB) removes most confusion, and unlocks decorators.",
 tags:["*args","**kwargs","LEGB","closure","decorator","lambda"],
-analogy:{icon:"🎁",t:"Gift wrapping",p:"A decorator wraps a present (your function) in paper (extra behaviour like timing or logging). The present inside is unchanged; whoever opens it gets the wrapping first."},
 blocks:[
 {fig:{t:"LEGB: how Python finds a name",sub:"Inside inner(), print(x) searches four scopes in order",steps:["Local: names assigned inside the current function (inner).","Enclosing: names in any outer function (outer). This is what makes closures work.","Global: names at the top level of the module.","Built-in: names like len, print, range. If nothing is found anywhere, NameError."],
 svg:S=>S.svg(820,300,
@@ -465,7 +462,6 @@ qc:[{q:"<code>def f(x, acc=[]): acc.append(x); return acc</code>. What does <cod
 {id:"iter",title:"Iterators, generators and comprehensions",short:"Iteration",blurb:"The iterator protocol, yield, lazy pipelines, itertools.",
 lede:"Every for loop asks an object for an iterator and calls next() until StopIteration. Generators let you write such iterators with yield, producing values lazily: one at a time, using almost no memory.",
 tags:["iter","next","yield","generator expression","itertools"],
-analogy:{icon:"🚰",t:"A tap, not a bucket",p:"A list is a bucket filled up front. A generator is a tap: water (values) flows only when you open it (ask for the next value), so you can process an endless stream with a small cup."},
 blocks:[
 {fig:{t:"A lazy generator pipeline",sub:"Find the first 5 error lines in a 20 GB log without loading it",steps:["open() returns a file object that is itself an iterator over lines: nothing is read yet.","A generator expression filters lines containing ERROR. Still nothing has run.","Another generator parses each matching line into a dict.","islice(…, 5) asks for 5 items. Each next() pulls one line through the whole chain, so memory holds one line at a time.","After the 5th item, the pipeline stops; the rest of the 20 GB is never read."],
 svg:S=>S.svg(820,260,
@@ -489,7 +485,6 @@ qc:[{q:"<code>g = (x*2 for x in range(3)); list(g); print(list(g))</code> prints
 {id:"oop",title:"Classes and object-oriented Python",short:"Classes",blurb:"Classes, dunder methods, inheritance, dataclasses, protocols.",
 lede:"Classes bundle data with behaviour. Python keeps them light: dataclasses remove boilerplate, dunder methods make your objects work with built-ins like len() and ==, and duck typing means you rarely need deep inheritance.",
 tags:["class","__init__","dunder","inheritance","dataclass","property"],
-analogy:{icon:"🍪",t:"Cookie cutter and cookies",p:"A class is the cookie cutter; instances are the cookies. Every cookie has the same shape (methods) but its own decorations (attributes)."},
 blocks:[
 {fig:{t:"Attribute lookup and the MRO",sub:"order.total() on a DiscountOrder instance",steps:["Python first looks in the instance's own __dict__ (attributes set on self, like items).","If not found, it looks in the class (DiscountOrder), where methods live.","Then up the Method Resolution Order: the parent class Order, then object.","super().total() inside DiscountOrder explicitly continues the search from the next class in the MRO."],
 svg:S=>S.svg(820,280,
@@ -511,7 +506,6 @@ qc:[{q:"Which decorator gives a class __init__, __repr__ and __eq__ from type-an
 {id:"errors",title:"Exceptions, files and context managers",short:"Errors & files",blurb:"try/except/else/finally, custom errors, with, pathlib, JSON.",
 lede:"Errors are objects that travel up the call stack until something handles them. Handle the specific ones you expect, let the rest surface, and use with-blocks so files and locks are always cleaned up.",
 tags:["try","except","finally","raise","with","pathlib"],
-analogy:{icon:"🧯",t:"A fire alarm escalating floor by floor",p:"An exception rings at the function where it happened. If no one on that floor handles it, it escalates to the caller, then the caller's caller, until someone does, or the building (program) is evacuated with a traceback."},
 blocks:[
 {fig:{t:"An exception travelling up the call stack",sub:"main() → process() → parse() raises ValueError",steps:["parse(\"abc\") calls int(\"abc\"), which raises ValueError. parse has no handler.","The exception propagates to process(). Its finally block runs (cleanup always happens), but it doesn't catch ValueError.","main() has <code>except ValueError</code>, so it handles the error: log it, skip the record, carry on.","If no frame had caught it, Python would print the traceback and exit with an error code."],
 svg:S=>S.svg(820,280,
@@ -532,7 +526,6 @@ qc:[{q:"In try/except/else/finally, when does the else block run?",o:["Always","
 {id:"tooling",title:"Modules, packages and environments",short:"Packaging",blurb:"Imports, venv, pip/uv, pyproject.toml, project layout.",
 lede:"Real projects need isolated dependencies and a predictable layout. A virtual environment per project, dependencies declared in pyproject.toml, and a lock file make your code run the same on every machine.",
 tags:["import","venv","pip","uv","pyproject.toml","__name__"],
-analogy:{icon:"🧰",t:"A toolbox per job",p:"A virtual environment is a separate toolbox for each project, so upgrading a tool for one job never breaks another."},
 blocks:[
 {fig:{t:"From pyproject.toml to a running app",sub:"Project-isolated dependencies",steps:["pyproject.toml declares the project, Python version and dependencies (e.g. requests>=2.32).","<code>uv sync</code> (or python -m venv + pip install) creates .venv, a private Python with its own site-packages.","Packages download from PyPI into .venv/site-packages; a lock file (uv.lock) pins exact versions for reproducible installs.","When your code does <code>import requests</code>, Python searches sys.path: your project first, then the standard library, then .venv's site-packages. That's why a file of your own called json.py hides the real one."],
 svg:S=>S.svg(820,270,
@@ -556,7 +549,6 @@ qc:[{q:"Why use a virtual environment?",o:["It makes Python faster","It isolates
 {id:"concurrency",title:"Concurrency: threads, processes and asyncio",short:"Concurrency",blurb:"The GIL, I/O-bound vs CPU-bound, async/await.",
 lede:"Choose the concurrency tool by what your program waits on. Waiting on the network or disk (I/O-bound)? Threads or asyncio. Crunching numbers (CPU-bound)? Multiple processes, because of the GIL.",
 tags:["GIL","threading","multiprocessing","asyncio","concurrent.futures"],
-analogy:{icon:"👨‍🍳",t:"One chef, many pots",p:"asyncio is one chef juggling many pots: while one simmers (waiting on the network), they stir another. Great when most time is waiting. For chopping a mountain of vegetables (CPU work), you need more chefs: processes."},
 blocks:[
 {fig:{t:"asyncio's event loop",sub:"Fetching 3 URLs concurrently with one thread",steps:["asyncio.gather starts three coroutines. The event loop runs fetch(A) until it awaits a network response.","While A waits, the loop switches to fetch(B), then fetch(C). Each yields control at await.","As responses arrive, the loop resumes each coroutine where it paused.","Total time ≈ the slowest request (~1 s), not the sum (~3 s). One thread, no locks needed for this flow."],
 svg:S=>{let o="";const lanes=[["fetch(A)",0,"node-acc"],["fetch(B)",1,"node-teal"],["fetch(C)",2,"node-vio"]];
@@ -579,7 +571,6 @@ qc:[{q:"You need to resize 10,000 images as fast as possible on an 8-core machin
 {id:"testing",title:"Testing, debugging and clean code",short:"Testing",blurb:"pytest, fixtures, mocking, logging, debugging.",
 lede:"Tests let you change code without fear. pytest keeps them short; fixtures share setup; mocks replace slow or external things. Add logging and a debugger and you can find any bug methodically.",
 tags:["pytest","fixture","parametrize","mock","logging","pdb"],
-analogy:{icon:"🧪",t:"A lab with controlled experiments",p:"A unit test is a controlled experiment: fix the inputs, replace unpredictable things (the network) with stand-ins (mocks), and check the output. Same experiment, same result, every time."},
 blocks:[
 {fig:{t:"The test pyramid",sub:"Many fast tests at the bottom, few slow ones at the top",steps:["Unit tests: one function or class, no network or disk. Milliseconds each; hundreds of them.","Integration tests: real database (e.g. in Docker), real HTTP calls between your components.","End-to-end tests: the whole system through its API or UI. Slow and brittle, so keep a few for critical paths.","CI runs them all on every pull request, with ruff and mypy as quick first gates."],
 svg:S=>S.svg(820,280,
@@ -708,7 +699,6 @@ bank:[
 G.modules.push({id:"cpython",title:"Under the hood: CPython objects, memory and bytecode",short:"CPython internals",blurb:"PyObject, reference counting, the cycle GC, dict/list internals, bytecode, the GIL and free-threading.",
 lede:"CPython, the standard interpreter, is a C program. Every value is a PyObject with a reference count and a type pointer; your code is compiled to bytecode and executed by an evaluation loop. These details explain memory use, \"is\" surprises, why appends are fast, and what the GIL really protects.",
 tags:["PyObject","refcount","cyclic GC","small int cache","interning","compact dict","over-allocation","bytecode","specialising interpreter","GIL","free-threaded"],
-analogy:{icon:"🏷️",t:"Library books with borrower counters",p:"Every book (object) carries a counter of how many people hold it. When the counter hits zero it goes straight back on the shelf (freed). Occasionally a librarian sweeps for books that only reference each other in a loop (cycle GC)."},
 blocks:[
 {fig:{t:"What x = [1, 2]; y = x really does in memory",sub:"CPython 3.13 on 64-bit",steps:["Every object starts with a header: ob_refcnt (reference count) and ob_type (pointer to its type object). A small int like 1 is preallocated: integers −5..256 are cached singletons.","The list object holds ob_size, allocated capacity and a pointer to a separate array of PyObject* pointers — not the values themselves.","y = x copies the reference: the list's refcount goes from 1 to 2. No data is copied — that's why mutating y changes x.","del x drops the refcount to 1; when the last reference goes, the object is freed immediately (deterministic, unlike most GCs). Small objects come from pymalloc arenas (1 MiB) and pools (16 KiB; before 3.10: 256 KiB and 4 KiB).","Reference cycles (a list containing itself, parent ↔ child objects) never reach zero; the generational cyclic garbage collector finds and frees them (gc.collect, thresholds in gc.get_threshold())."],
 svg:S=>S.svg(820,300,
@@ -849,7 +839,7 @@ return{fig,sq,words,M,
  // terms(cat, text): glossary entries only
  terms:(cat,src)=>{words(cat,src);},
  // lab(module, rows, ...blocks): hands-on lab, the last module. Rows: [do, see, understand]
- lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],analogy:{icon:"🛠️",t:"Learning to swim",p:"You can read every book about swimming and still go under. This lab is the pool: small steps, shallow water first."},...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
+ lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
  table:(head,...rows)=>({table:{head,rows}}),code:(t,lang,src)=>({code:{t,lang,src}}),cards:(...c)=>({cards:c.map(([h,c,...li])=>({h,c,li}))}),
  // zero(cat, module, words, ...blocks): the "Start from zero" module, placed right after the overview
  zero:(cat,m,w,...blocks)=>{G.modules.splice(1,0,{id:"zero",short:"Start from zero",...m,blocks:[...words(cat,w),...blocks]});},
@@ -886,7 +876,6 @@ o>e 6 | r
 zero("basics",{title:"Start from zero: your first program",blurb:"What a program is, values and names, decisions and loops.",
 lede:"You've never programmed? Start here. A program is a list of instructions that the computer carries out one by one. You'll learn the four building blocks from which every program is made: <b>values, names, decisions and loops</b>.",
 tags:["value","variable","if","for","function"],
-analogy:{icon:"📋",t:"A recipe",p:"A recipe has ingredients (<b>values</b>), bowls with labels (<b>names</b>), steps in order, decisions (\"if the dough is too dry, add water\") and repetitions (\"knead for ten minutes\"). A program is the same, except that the cook follows it to the letter and never guesses what you meant."},
 remember:["Instructions run from top to bottom.","= gives a name to a value. == asks whether two values are equal.","Indentation isn't decoration. It shows what belongs together."],
 traps:["Mixing up <code>=</code> and <code>==</code>.","Adding text and a number: <code>\"3\" + 4</code> is an error. Convert first with <code>int(\"3\")</code>."],
 qc:[{q:"What does <code>print(\"2\" + \"3\")</code> show?",o:["5","23","An error","2 3"],a:1,e:"In quotes they are texts, and + joins texts together."},{q:"What does indentation mean in Python?",o:["Nothing","It shows which lines belong to the if, loop or function above","It makes code faster","It marks a comment"],a:1,e:"Other languages use curly brackets for this. Python uses four spaces."}]},`
@@ -1161,7 +1150,7 @@ Thread: A second line of work in the same program.
 Process: A second program with its own memory.
 GIL: A lock: in standard Python, only one thread at a time runs Python code.
 Coroutine: A function that can pause with await.`,
-fig("One cook, three pots","Loading three pages, each takes one second",`
+fig("One thread, three requests","Loading three pages, each takes one second",`
 [0,0,3,0]:1 One after the other | r
 [0,1,3,2]:2,3,4 asyncio or threads | t
 a 0,0 Page 1 | wait 1 s | g
@@ -1171,7 +1160,7 @@ d 3,0 3 seconds | | r
 e 0,1 Ask for 1, 2 and 3 | takes a few ms | b
 f 1,1,2 All three are on their way | you wait only once | t
 g 3,1 about 1 second | | t
-h 0,2,4 Calculating instead of waiting? That needs more cooks: processes | | v
+h 0,2,4 Calculating instead of waiting? That needs more processes | | v
 a>b 1
 b>c 1
 c>d 1
@@ -1237,7 +1226,6 @@ ask("func","A function calculates something and only prints it. What does <code>
 mod("testing","tool",{id:"realworld",title:"Python at work: scripts, data, web and databases",short:"Python at work",blurb:"argparse, subprocess, pydantic, SQL, boto3, pandas and FastAPI.",
 lede:"You know the language. Now you use it as it's used in companies: a script for colleagues, checked input, a database, a table with a million rows, and a small web service.",
 tags:["argparse","subprocess","pydantic","SQL","pandas","boto3","FastAPI"],
-analogy:{icon:"🧰",t:"The workshop",p:"The language is your hands. The standard library is the toolbox that's always there (<code>argparse</code>, <code>subprocess</code>, <code>sqlite3</code>). Packages such as <b>pandas</b> and <b>FastAPI</b> are machines: you set them up once, and they do in a minute what would take you all day."},
 remember:["Check data once at the edge of your program, and trust it inside.","Never build SQL or shell commands by joining strings.","In pandas, work with whole columns, not with loops over rows."],
 traps:["<code>shell=True</code> with input from outside. That's an open door.","<code>iterrows()</code> over a million rows. The same thing as a column operation is often 100 times faster."],
 qc:[{q:"Why <code>cur.execute(\"… WHERE name = ?\", (name,))</code> and not an f-string?",o:["It looks nicer","The value can never become a command: protection against SQL injection","f-strings are slow","The database demands a question mark"],a:1,e:"The command and the value are sent separately."},{q:"What does pydantic do?",o:["Draws charts","Checks and converts incoming data by type hints, with clear errors","Starts threads","Replaces pip"],a:1,e:"Type hints alone check nothing while the program is running."}]},`
@@ -1358,7 +1346,6 @@ cards(["pandas or something else?","teal","Up to about a few million rows: <b>pa
 mod("realworld","adv",{id:"advanced",title:"Types, profiling and advanced asyncio",short:"Advanced Python",blurb:"Generics, TypedDict, TaskGroup, semaphores, cProfile, heapq and metaclasses.",
 lede:"The difference between a program that works and one that still works with 10,000 users and 10 colleagues: clear types, measured speed and controlled concurrency.",
 tags:["generics","Protocol","TaskGroup","semaphore","cProfile","heapq","metaclass"],
-analogy:{icon:"🩺",t:"Don't guess, measure",p:"A doctor doesn't operate because something \"feels slow\". First the thermometer, then the X-ray. <b>cProfile</b> is the X-ray for your program: it shows where the time really goes. It's almost never where you think."},
 remember:["Measure first, then choose a better data structure, and only then think about C or threads.","TaskGroup: if one fails, the others are cancelled cleanly.","A semaphore limits how many run at once. Without it, you overload others."],
 traps:["One blocking call (requests, time.sleep) in async code stops everything.","Writing metaclasses when a decorator or __init_subclass__ would do."],
 qc:[{q:"You load 5,000 pages with asyncio. The other server blocks you. What was missing?",o:["A semaphore that allows, say, 20 at once","More threads","A metaclass","A longer timeout"],a:0,e:"Fast isn't the same as polite. Limit the number."},{q:"You need the 10 largest of 10 million values. What's efficient?",o:["Sort everything","heapq.nlargest(10, values)","Ten loops with max","A set"],a:1,e:"The heap only ever keeps 10 values in memory."}]},`
@@ -1779,7 +1766,11 @@ function inner(e,s,uid){const R=rect(e,s);
   if(s.b>=0)o+=`<rect x="10" y="${R.h-9}" width="${R.w-20}" height="5" rx="2.5" class="an-bar"/><rect data-bar x="10" y="${R.h-9}" width="0" height="5" rx="2.5"/>`;
   return o;}
 const LIST=[];
-const anim=(t,sub,src)=>{const c=compile(t,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
+// The heading says what you learn. Many scenes have a playful title and a technical subtitle: then the subtitle becomes the heading.
+const TECH=/\b([A-Z]{2,}\w*|[a-z]+[A-Z]\w+|\w*\d\w*|SQL|Kafka|Redis|Lambda|DynamoDB|CloudFront|Kerberos|\w+\.\w+)\b|[-/_][a-z-]+|\b(server|cache|queue|index|replica|shard|partition|container|image|kernel|process|thread|token|login|key|hash|network|router|packet|port|firewall|module|state|plan|stream|batch|query|join|table|topic|broker|pod|node|volume|layer|class|list|dict|function|decorator|generator|model|prompt|agent|alert|backup|lock|transaction|consumer|producer|architecture|error|load|database|bucket|role|policy|log|disk|memory)s?\b/g;
+const CAP=s=>/^(mTLS|eBPF|acks|stdin|createdAt|x|epoll|strace|tcpdump|iptables|heapq|rsync|chrony|fsync|fork|exec|runc|cgroup|seccomp|bpftrace|perf|iter|set|bash|ssh|trap|export|if|break|yield|docker|ref|rate|iptables)\b|^\S*[._(\[=*&]/.test(s)?s:s[0].toUpperCase()+s.slice(1);
+const heading=(t,s)=>{const n=x=>(x.match(TECH)||[]).length;if(t[0]==="=")return[t.slice(1),s];if(!s||((W.GUIDE||{}).id||"")==="k8s-guide")return[t,s];if(s.split(' ').length<5&&!/^(Three|Five|Four|Two|Your|Which|Who|Where|Slow|The best|The right|The same|And|With|This|Once|Other|Left|Cross|Page by|Both|When|Getting|What|An?) |\?$/.test(s))return[CAP(s),""];if(/^(And|The same|Your|That|What you|Both|Once|With|After|Even|Then|This|How you|In )\b/.test(s)||n(t)>n(s)||s.length>62)return[t,s];return n(s)||/[?!…]|^(A|The|One|Two|Three|Four|Five) /.test(t)?[CAP(s),""]:[t,s];};
+const anim=(t0,sub0,src)=>{const[t,sub]=heading(t0,sub0),c=compile(t0,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
   const b={anim:meta,widget:{t:"▶ "+t,sub,html:`<div class="an"><div class="an-stage" tabindex="0" role="group" aria-label="${esc(t).replace(/"/g,"&quot;")}. Animation with ${c.scenes.length} steps"></div><div class="an-seg"></div><div class="an-ctl"><button class="btn" type="button" data-p>▶ Play</button><button class="btn ghost" type="button" data-b aria-label="Previous step">‹ Back</button><button class="btn ghost" type="button" data-f aria-label="Next step">Next ›</button><button class="btn ghost" type="button" data-v aria-label="Speed">Speed 1×</button><span class="an-cnt"></span></div><div class="an-cap" aria-live="polite"></div><pre class="an-term" hidden></pre><details class="an-all"><summary>Read all steps as text</summary>${intro?`<p class="an-in">${esc(intro)}</p>`:""}<ol>${c.scenes.map(s=>`<li><b>${s.t}${/[?!.…]$/.test(s.t)?"":"."}</b> ${s.x}${said(s)?` <span class="an-nt">${esc(said(s))}</span>`:""}</li>`).join("")}</ol></details></div>`,
     init:(root,x)=>mount(root,c,meta,x)}};return b;};
 function mount(root,c,meta,{$,$$}){
@@ -1836,7 +1827,7 @@ return{anim,into,levels,index};
 ;(A=>{const{anim,into,levels,index}=A,{fig,sq,words,table,code,cards,add,ask,mod,terms}=window.__B;
 // ===== BEGINNER =====   Every >>> line here is run by content/anim/pytest.py
 into("zero",
-anim("Line by line","What the computer does with three lines",`
+anim("=How Python runs three lines","What the computer does with three lines",`
 box l1 0,0.2,4.6 price = 4 | line 1 | x
 box l2 0,1.2,4.6 total = price * 3 | line 2 | x
 box l3 0,2.2,4.6 print(total) | line 3 | x
@@ -1948,7 +1939,6 @@ n: | t | | Everybody makes these mistakes, every day, even after twenty years
 mod("zero","basics",{id:"flow",title:"Decisions and loops: the program takes turnings",short:"Decisions & loops",blurb:"if, for, while, break, and match. With these five, you can build any process.",
 lede:"So far, a program ran from top to bottom. Now it can <b>decide</b> (if this, then that) and <b>repeat</b> (for each one, do this). That's all it takes: every program in the world, however large, consists of instructions, decisions and repetitions.",
 tags:["if / elif / else","for","while","break","range","match"],
-analogy:{icon:"🚦",t:"A walk with turnings",p:"At every <b>if</b>, the path forks, and you only go one way. A <b>for</b> loop is a round: once past each house in the street. A <b>while</b> loop is a round that you walk as long as it isn't raining. And <b>break</b> means: I've found it, I'm going home."},
 remember:["Indentation belongs to the language: four spaces in = belongs to it.","for when you know over what. while when you only know until when.","From several elif, only the first one that fits is run."],
 traps:["= gives a name, == compares.","Deleting from a list while you're going through it. Then elements are skipped."],
 qc:[{q:"How often does <code>for i in range(3)</code> run, and with which values?",o:["3 times: 1, 2, 3","3 times: 0, 1, 2","4 times: 0 to 3","2 times"],a:1,e:"range starts at 0 and stops before the end."},{q:"age is 70. <code>if age >= 18: a … elif age >= 65: b</code>. What runs?",o:["a","b","a and b","Nothing"],a:0,e:"The first one that fits wins. So put the stricter condition first."}]},`
@@ -1960,58 +1950,63 @@ continue: Skip the rest of this round and go on with the next one.
 range: Numbers in order. range(3) is 0, 1, 2.
 match: Compares one value with several patterns (since Python 3.10).`,
 {h:"Watch it happen"},
-anim("Which way?","if, elif, else",`
-box a 0,1.4,2.2 age | 70 | b
-box q1 3.2,0.2,3.2 age >= 65? | | x
-box q2 3.2,1.4,3.2 age >= 18? | | x
+anim("Retry, fail or go on?","if, elif, else in an HTTP client",`
+box a 0,1.4,2.2 status | 503 | b
+box q1 3.2,0.2,3.2 status >= 500? | | x
+box q2 3.2,1.4,3.2 status >= 400? | | x
 box q3 3.2,2.6,3.2 else | | x
-box r1 8.4,0.2,3.4 price = 5 | reduced | x
-box r2 8.4,1.4,3.4 price = 10 | full | x
-box r3 8.4,2.6,3.4 price = 0 | child | x
-note n 0,4,11.9 What does the ticket cost? | | x
-# The first question | Is 70 at least 65? Yes. So this way.
+box r1 8.4,0.2,3.4 "retry" | their fault | x
+box r2 8.4,1.4,3.4 "fail" | our fault | x
+box r3 8.4,2.6,3.4 "ok" | go on | x
+note n 0,4,11.9 The payment provider has answered. What does our service do now? | | x
+# The first question | Is 503 at least 500? Yes. So this way.
 a>q1 | b
 q1: True | t
 q1>r1 | t
-r1: reduced | t
->>> age = 70
->>> if age >= 65:
-...     price = 5
-... elif age >= 18:
-...     price = 10
-... else:
-...     price = 0
->>> price
-~ 5
-# The rest isn't even looked at | 70 is also at least 18. But it's already decided.
+r1: try again later | t
+>>> def decide(status):
+...     if status >= 500:
+...         return "retry"
+...     elif status >= 400:
+...         return "fail"
+...     else:
+...         return "ok"
+>>> decide(503)
+~ 'retry'
+# The rest isn't even looked at | 503 is also at least 400. But it's already decided.
 q2: not asked | x
 q3: not asked | x
 n: | t | | From top to bottom, and the first one that fits wins
-# Another age | 12: not 65, not 18. Then what's under else applies.
+# Another answer | 200: not 500, not 400. Then what's under else applies.
 n: | b | | Three questions, and only else is left
-a: 12 | b
+a: 200 | b
 q1: False | r
-r1: reduced | x
+r1: their fault | x
 a>q2 | b
 q2: False | r
 q2>q3 | g
 q3>r3 | t
 q3: else | t
-r3: child | t
-# The wrong order | If "at least 18" comes first, a 70-year-old also pays 10. The reduced price never applies.
-a: 70 | b
-q1: asked 2nd | x | | age >= 65?
+r3: go on | t
+>>> decide(200), decide(422)
+~ ('ok', 'fail')
+# The wrong order | If "at least 400" comes first, a 503 also fails. Nobody ever retries.
+a: 503 | b
+q1: asked 2nd | x | | status >= 500?
 q2: asked 1st: True | r
 q3: . | x
-r3: child | x
+r3: go on | x
 a>q2 | r
 q2>r2 | r
-r2: full | r
->>> "full" if age >= 18 else "reduced" if age >= 65 else "child"
-~ 'full'
-n: | r | | No error message, only a wrong price. Always put the strictest question first
+r2: payment lost | r
+>>> status = 503
+>>> "fail" if status >= 400 else "retry" if status >= 500 else "ok"
+~ 'fail'
+n: | r | | No error message, only lost payments during the next short outage. Put the strictest question first
+# One exception | 429 means "too many requests". It's below 500, but a retry is right.
+n: | g | | Real clients list it: if status == 429 or status >= 500. And wait longer before each new try, as long as Retry-After says
 `),
-anim("Once round for each","A for loop in slow motion",`
+anim("=A for loop in slow motion","A for loop in slow motion",`
 box i0 0,0.3,2 4 | place 0 | b
 box i1 2.2,0.3,2 7 | place 1 | b
 box i2 4.4,0.3,2 5 | place 2 | b
@@ -2051,48 +2046,48 @@ n: | t | | It works in the same way with 3 and with 3 million prices
 n: | t | | And for adding up, there's already something ready-made: sum(prices)
 `),
 anim("Found it: stop!","break, continue, and while",`
-box a 0,0.3,2.2 lamp | | x
+box a 0,0.3,2.2 db-1 | | x
 box b 2.4,0.3,2.2 (empty) | | x
-box c 4.8,0.3,2.2 key | | x
-box d 7.2,0.3,2.2 book | | x
-box e 9.6,0.3,2.2 pen | | x
-box p 0,1.9,11.9 You | are looking for the key | b
-note n 0,3.3,11.9 Five drawers. Do you have to open all of them? | | x
-# Look into the first one | A lamp. Not what you're looking for.
+box c 4.8,0.3,2.2 db-2 | | x
+box d 7.2,0.3,2.2 db-3 | | x
+box e 9.6,0.3,2.2 db-4 | | x
+box p 0,1.9,11.9 Your script | looks for the primary database, here db-2 | b
+note n 0,3.3,11.9 Five hosts. Do you have to check all of them? | | x
+# Look into the first one | db-1 is a replica. Not what you're looking for.
 a: no | g
 # Skip the empty one | <b>continue</b>: forget this round, on to the next one.
 b: continue | x
 n: | g | | Saves you a deeply indented if
-# There it is | <b>break</b>: leave the loop. Drawers 4 and 5 stay closed.
+# There it is | <b>break</b>: leave the loop. Hosts 4 and 5 are never asked.
 n: | t | | Whoever has found it doesn't have to go on searching
 c: here! break | t
-d: not opened | x
-e: not opened | x
->>> drawers = ["lamp", "", "key", "book", "pen"]
->>> for i, thing in enumerate(drawers):
-...     if not thing:
+d: not asked | x
+e: not asked | x
+>>> hosts = ["db-1", "", "db-2", "db-3", "db-4"]
+>>> for i, host in enumerate(hosts):
+...     if not host:
 ...         continue
-...     if thing == "key":
+...     if host == "db-2":
 ...         print("found in", i)
 ...         break
 ~ found in 2
-# If you don't know how often | <b>while</b>: as long as the condition is true. For example, until there's 100 in the piggy bank.
+# If you don't know how often | <b>while</b>: as long as the condition is true. For example: when does a 100 GB disk fill up at 30 GB a month?
 a: . | x
 b: . | x
 c: . | x
-p: 30 more each month | b
->>> money, months = 0, 0
->>> while money < 100:
-...     money += 30
+p: 30 GB more each month | b
+>>> used, months = 0, 0
+>>> while used < 100:
+...     used += 30
 ...     months += 1
 >>> months
 ~ 4
-n: | t | | After 4 months it's 120. After 3, only 90
+n: | t | | After 3 months it's 90 GB. In the 4th, the disk is full
 # The classic | If nothing changes inside, it runs forever.
-p: while money < 100: print(money) | r
+p: while used < 100: print(used) | r
 n: | r | | Ctrl + C stops it. Then look: what should change in each round?
 `),
-anim("Don't saw off the branch","Deleting while you're going through",`
+anim("=Changing a list while looping over it","Deleting while you're going through",`
 box a 0,0.4,2.2 1 | | b
 box b 2.4,0.4,2.2 2 | | g
 box c 4.8,0.4,2.2 4 | | g
@@ -2150,7 +2145,6 @@ ask("basics","What does <code>[]</code> do in <code>if []: print(\"a\") else: pr
 mod("flow","basics",{id:"text",title:"Text, numbers and time: the three everyday traps",short:"Text, numbers, time",blurb:"Slicing, f-strings, Unicode, why 0.1 + 0.2 isn't 0.3, and time zones.",
 lede:"Text, numbers and dates look simple, and that's why the most embarrassing mistakes hide here: a cent that's missing from the bill, an <b>é</b> that turns into <b>Ã©</b>, an appointment that's an hour off. Once you know what's behind it, they're easy to avoid.",
 tags:["slicing","f-string","Unicode","UTF-8","Decimal","datetime","regex"],
-analogy:{icon:"🧵",t:"A string of beads",p:"A <b>text</b> is a string of beads, each with a number, beginning with 0. You can look at each one and copy a piece of it, but you can't exchange a bead. If you want a different one, you thread a new string."},
 remember:["Text can't be changed. Every change makes a new one.","For money: whole cents or Decimal, never float.","Store times in UTC, and only convert for showing."],
 traps:["Opening files without encoding=\"utf-8\". Before Python 3.15, Windows then uses another character set.","Comparing a time with and a time without a time zone: TypeError."],
 qc:[{q:"What's <code>\"python\"[1:4]</code>?",o:["pyt","yth","ytho","pyth"],a:1,e:"From place 1 up to but not including place 4: y, t, h."},{q:"How do you store 19.99 dollars?",o:["as the float 19.99","as 1999 cents or Decimal(\"19.99\")","as text with a comma","rounded to 20"],a:1,e:"Floats can't represent most decimal fractions exactly."}]},`
@@ -2382,7 +2376,7 @@ ask("basics","<code>s = \"hi\"; s.upper(); print(s)</code>. What appears?",["HI"
 ask("basics","A website shows \"CafÃ©\". What probably happened?",["The font is missing","UTF-8 bytes were read with another character set","Somebody made a typing error","The é was deleted"],1,"é consists of two bytes in UTF-8. Read as cp1252 or latin-1, they become Ã and ©.");
 
 into("model",
-anim("Two labels, one list","What an assignment really does",`
+anim("=Assignment binds a name, it doesn't copy","What an assignment really does",`
 box a 0,0.3,1.8 a | name | b
 box b 0,2.1,1.8 b | name | v
 box l 5,1.2,4.4 [1, 2] | list | t
@@ -2451,42 +2445,42 @@ n: | b | | Changeable = mutable. Not changeable = immutable
 ~ (1,)
 n: | g | | So with +=, you have to know what kind of thing it is
 `),
-anim("The box with the memory","A list as a default value",`
-box f 0,1.2,3.4 def add(x, box=[]) | function | b
+anim("The tags of another customer","A list as a default value",`
+box f 0,1.2,3.4 def tag(x, tags=[]) | function | b
 box d 5,1.2,2.6 [] | default value | g
 box r 9.2,1.2,2.6 Result | | x
-note n 0,2.9,11.9 A function that puts something into a box. If you don't give it one, it takes an empty one | | x
-# First call | As expected.
->>> def add(x, box=[]):
-...     box.append(x)
-...     return box
->>> add("apple")
-~ ['apple']
-f>d apple | b
-d: default value | g | | ['apple']
+note n 0,2.9,11.9 A web service collects tags for each request. The process runs for weeks and serves everybody | | x
+# First request | As expected.
+>>> def tag(x, tags=[]):
+...     tags.append(x)
+...     return tags
+>>> tag("customer:acme")
+~ ['customer:acme']
+f>d | b
+d: default value | g | | ['customer:acme']
 d>r | t
-r: ['apple'] | t
-# Second call | Where does the apple come from?
->>> add("pear")
-~ ['apple', 'pear']
-f>d pear | r
-d: default value | r | | ['apple', 'pear']
+r: customer:acme | t
+# Second request, another customer | Where does acme come from?
+>>> tag("customer:beta")
+~ ['customer:acme', 'customer:beta']
+f>d | r
+d: default value | r | | 2 customers
 d>r | r
-r: ['apple', 'pear'] | r
-n: | r | | The empty list was made only once: when reading def, not at each call
+r: acme AND beta | r
+n: | r | | The empty list was made only once: when def was read, not at each call. The data of one customer show up for another, and memory grows
 # The cure | None as a sign for "nothing given". And make the list inside.
->>> def add(x, box=None):
-...     if box is None:
-...         box = []
-...     box.append(x)
-...     return box
->>> add("apple"), add("pear")
-~ (['apple'], ['pear'])
+>>> def tag(x, tags=None):
+...     if tags is None:
+...         tags = []
+...     tags.append(x)
+...     return tags
+>>> tag("customer:acme"), tag("customer:beta")
+~ (['customer:acme'], ['customer:beta'])
 d: default value | t | | None
-r: ['pear'] | t
-n: | t | | Never put a list, dict or set behind the = of a parameter
+r: only beta | t
+n: | t | | In a dataclass: field(default_factory=list). The linter ruff finds the mistake with rule B006
 # The same thing with the time | <code>def log(t=datetime.now())</code>: always the time at which the program started.
-n: | g | | Default values are calculated once. Remember this sentence
+n: | g | | Default values are calculated once. A unit test with a single call doesn't notice either of these mistakes
 `),
 anim("Only the cover was copied","Shallow and deep copies",`
 box a 0,0.3,1.8 a | name | b
@@ -2532,7 +2526,7 @@ n: | r | | Better: [[0, 0] for _ in range(3)]. Then there are three real rows
 `));
 
 into("collections",
-anim("Four containers","Which one do I take?",`
+anim("=list, tuple, dict or set?","Which one do I take?",`
 box q 0,1.4,2.8 What matters? | | b
 box l 4.4,0.1,3.4 list [ ] | | x
 box t 4.4,1.1,3.4 tuple ( ) | | x
@@ -2571,25 +2565,25 @@ e: who was there? | t
 ~ ({'ben'}, 3)
 n: | t | | And they can be nested: a list of dicts is the most common form of data there is
 `),
-anim("Straight to the right drawer","How a dict finds something at once",`
+anim("Straight to the right slot","How a dict finds something at once",`
 box k 0,1.2,2.4 "ana" | key | b
 box h 3.4,1.2,2.4 hash() | makes a number | v
-box d0 7.4,0,4.4 drawer 0 | | x
-box d1 7.4,0.9,4.4 drawer 1 | | x
-box d2 7.4,1.8,4.4 drawer 2 | | x
-box d3 7.4,2.7,4.4 drawer 3 | | x
+box d0 7.4,0,4.4 slot 0 | | x
+box d1 7.4,0.9,4.4 slot 1 | | x
+box d2 7.4,1.8,4.4 slot 2 | | x
+box d3 7.4,2.7,4.4 slot 3 | | x
 note n 0,4,11.9 A million names. How does the dict find one without searching? | | x
-# Putting in | Out of the key comes a number, and the number says which drawer.
+# Putting in | Out of the key comes a number, and the number says which slot.
 k>h | b
 h: number, ends in 2 | v
 h>d2 | t
 d2: ana: 4711 | t
-# Looking up | The same key gives the same number. So go straight to drawer 2.
+# Looking up | The same key gives the same number. So go straight to slot 2.
 k>h | b
 h>d2 | t
 d2>k 4711 | t
 n: | t | | One step, with ten entries and with ten million
-# The same drawer | "ben" also belongs in 2. Occupied: then the next free one, by a fixed rule.
+# The same slot | "ben" also belongs in 2. Occupied: then the next free one, by a fixed rule.
 k: key | b | | "ben"
 k>h | b
 h>d2 | r
@@ -2597,7 +2591,7 @@ d2: ana: 4711, taken | g
 h>d3 | t
 d3: ben: 4712 | t
 n: | g | | That's a collision. When looking up, the key is compared as well
-# It gets crowded | When two thirds are full, the dict gets a larger cupboard and sorts everything again.
+# It gets crowded | When two thirds are full, the dict gets a larger table and sorts everything again.
 d0: | x
 d0: eva: 4713 | t
 n: | g | | That's rare. On average, inserting stays just as quick
@@ -2633,49 +2627,51 @@ n: | r | | On average, half of the list: 0.46 ms x 100,000
 l: set(...) once | t
 n: | t | | Rule of thumb: if you write "in" inside a loop, it should be a set or dict
 `),
-anim("Count and sort into groups","Counter, defaultdict and comprehensions",`
-box w 0,1.2,3 Words | tea, jam, tea, oil, tea | b
-box a 5,0,3 tea | | x
-box b 5,1.2,3 jam | | x
-box c 5,2.4,3 oil | | x
+anim("Which errors are in the log?","Counter, defaultdict and comprehensions",`
+box w 0,1.2,3 Status codes | 200, 502, 200, 404, 200 | b
+box a 5,0,3 200 | | x
+box b 5,1.2,3 502 | | x
+box c 5,2.4,3 404 | | x
 box r 9.2,1.2,2.6 Result | | x
-note n 0,3.9,11.9 How often does each word occur? | | x
-# By hand | For each word: is it already in there? If not, begin with 0. Then add 1.
+note n 0,3.9,11.9 The last lines of an access log. How often does each status occur? | | x
+# By hand | For each code: is it already in there? If not, begin with 0. Then add 1.
 w>a | b
 a: 1 | g
->>> words = ["tea", "jam", "tea", "oil", "tea"]
+>>> codes = [200, 502, 200, 404, 200]
 >>> n = {}
->>> for w in words:
-...     n[w] = n.get(w, 0) + 1
+>>> for c in codes:
+...     n[c] = n.get(c, 0) + 1
 >>> n
-~ {'tea': 3, 'jam': 1, 'oil': 1}
+~ {200: 3, 502: 1, 404: 1}
 a: 3 | t
 b: 1 | t
 c: 1 | t
-n: | g | | get(w, 0): give me the value, or 0 if there isn't one
+n: | g | | get(c, 0): give me the value, or 0 if there isn't one
 # Ready-made | Counter does exactly that. And knows the most common ones.
 n: | t | | Four lines become one
 >>> from collections import Counter
->>> Counter(words).most_common(1)
-~ [('tea', 3)]
-r: tea, 3 times | t
-# Groups instead of numbers | Sort by first letter. A defaultdict makes the empty list by itself.
+>>> Counter(codes).most_common(1)
+~ [(200, 3)]
+r: 200, 3 times | t
+# Groups instead of numbers | Which paths fail? A defaultdict makes the empty list by itself.
 n: | t | | If the key is missing, list() makes an empty list
-w: tea, jam, toast | b
+w: path and status | b
 >>> from collections import defaultdict
->>> groups = defaultdict(list)
->>> for w in ["tea", "jam", "toast"]:
-...     groups[w[0]].append(w)
->>> dict(groups)
-~ {'t': ['tea', 'toast'], 'j': ['jam']}
-a: tea, toast | t | | t
-b: jam | t | | j
+>>> log = [("/pay", 502), ("/cart", 200), ("/pay", 504), ("/img", 404)]
+>>> bad = defaultdict(list)
+>>> for path, status in log:
+...     if status >= 400:
+...         bad[path].append(status)
+>>> dict(bad)
+~ {'/pay': [502, 504], '/img': [404]}
+a: 502, 504 | r | | /pay
+b: 404 | g | | /img
 c: . | x | | (none)
-r: 2 groups | t
+r: /pay is broken | r
 # In one line | Comprehensions also exist for dicts and sets.
->>> {w: len(w) for w in ["tea", "toast"]}
-~ {'tea': 3, 'toast': 5}
-n: | t | | Count, group, turn round: half of all programs consist of this
+>>> {path: len(s) for path, s in bad.items()}
+~ {'/pay': 2, '/img': 1}
+n: | t | | For a log of 50 GB, don't read it into a list first: "for line in file" keeps only one line in memory
 `),
 anim("Sort, but by what?","key, and several criteria",`
 box a 0,0.3,3 Ana | 31, Rome | b
@@ -2713,7 +2709,7 @@ n: | r | | The classic: nums = nums.sort(). And then your list is gone
 `));
 
 into("functions",
-anim("In at the front, out at the back","What happens in a call",`
+anim("=What happens in a function call","What happens in a call",`
 box c 0,1.2,3 Your program | | b
 zone z 4.4,0.2,7.4,2.9 Function net(price, rate) | | x
 box p 4.8,0.9,2 price | | x
@@ -3412,7 +3408,7 @@ n: | b | | You can write your own for anything that has to be tidied up
 ~ closed
 n: | t | | For files, locks, database transactions, stopwatches. Always when there's a "before" and an "after"
 `),
-anim("Write without fear","Saving a file so that it's never half finished",`
+anim("=Atomic file writes","Saving a file so that it's never half finished",`
 box p 0,1.2,2.6 Program | | b
 disk a 5,0.2,3.4 settings.json | 200 lines | t
 disk? b 5,2.2,3.4 settings.tmp | | x
@@ -3524,14 +3520,14 @@ $ uv lock --upgrade
 l: new versions, reviewed | g
 n: | t | | Both files go into Git. Without uv: pip-tools or Poetry do something similar
 `),
-anim("What import does","Modules, search path and the main guard",`
+anim("=What import does","Modules, search path and the main guard",`
 box a 0,1.2,2.6 app.py | import tools | b
 box c 4,0.1,3 Already loaded? | sys.modules | x
 box p 4,1.4,3 Look for it | sys.path | x
 box m 4,2.7,3 Run the file once | | x
 box r 9,1.4,2.8 tools | | x
 note n 0,4.1,11.9 One word, three steps | | x
-# First look into the drawer | Has it been imported already? Then just take it.
+# First look into sys.modules | Has it been imported already? Then just take it.
 a>c | b
 c: no | x
 # Then search | In the folder of the program, in the standard library, in the packages.
@@ -3725,7 +3721,6 @@ n: | t | | Explain it to somebody aloud, or to a rubber duck. Surprisingly often
 mod("testing","func",{id:"solve",title:"Solving problems: how to get from the question to the code",short:"Solving problems",blurb:"Six patterns that solve most exercises and interview questions, with how to recognise them.",
 lede:"You know the language, but in front of an empty page, nothing comes to mind? That's normal. Most problems are <b>variations of a few patterns</b>. Here you see six of them in slow motion, and learn the signs by which you recognise them. They're also what's asked in programming interviews.",
 tags:["two pointers","sliding window","hash map","recursion","BFS","binary search","Big-O"],
-analogy:{icon:"🧩",t:"The jigsaw puzzle",p:"Nobody takes pieces at random. You first look for the <b>edge</b>, then sort by colour. That's a <b>method</b>, not talent. With programming, it's the same: first make a small example by hand, watch what you do, and then write down exactly that."},
 remember:["First by hand with a tiny example, then in words, and only then in code.","First any solution that works. Then ask: what am I doing twice?","Searching inside a loop? A dict or set nearly always helps."],
 traps:["Starting to type at once.","Forgetting the edges: empty, one element, all the same, negative."],
 qc:[{q:"You need the longest piece of a text without a repeated letter. Which pattern?",o:["Binary search","Sliding window","Recursion","Sorting"],a:1,e:"\"Longest connected piece with a condition\" is the sign for the window."},{q:"What's the sign for binary search?",o:["Lots of data","It's sorted, or the answer changes from no to yes once","Text","A tree"],a:1,e:"With each question, half falls away."}]},`
@@ -3988,7 +3983,6 @@ ask("func","A recursive function ends with RecursionError. What's the most likel
 mod("solve","tool",{id:"webapi",title:"Talking to services: HTTP, JSON and patience",short:"Calling web APIs",blurb:"Fetch data from the internet: status codes, pages, time limits, retries and keys.",
 lede:"Weather, payments, AI models, cloud: nearly every program today asks <b>other services</b>. That's four lines as long as everything goes well. This module is about the rest: the other side is slow, says no, sends the answer in pieces, or doesn't answer at all.",
 tags:["HTTP","JSON","status codes","timeout","retry","pagination","API key"],
-analogy:{icon:"☎️",t:"A phone call to the authorities",p:"You say what you want, and give your <b>file number</b> (the key). Sometimes it's engaged: you call <b>later</b>, not a hundred times a minute. Sometimes nobody answers: you <b>hang up</b> at some point. And if the list is long, they read it to you <b>page by page</b>."},
 remember:["Always set a time limit. Without one, your program may wait forever.","Only repeat what's worth repeating: 429, 500 to 504, and broken lines.","Keys come from the environment, never from the code."],
 traps:["Not checking the status code and treating an error page as data.","Repeating a payment without an idempotency key."],
 qc:[{q:"You get a 404. Does it make sense to try again?",o:["Yes, with a pause","No: that address doesn't exist, and won't in a second either","Yes, immediately","Only at night"],a:1,e:"4xx means: your request is wrong. The exception is 429 (too many)."},{q:"What happens with <code>requests.get(url)</code> without a timeout if the other side doesn't answer?",o:["An error after 30 s","It may wait forever","It repeats","It returns None"],a:1,e:"requests has no time limit of its own. httpx has 5 seconds by default."}]},`
@@ -4000,7 +3994,7 @@ Timeout: How long you're prepared to wait.
 Pagination: A long list comes in pages.
 Token: The key that says who you are.`,
 {h:"Watch it happen"},
-anim("There and back","A request, a real one on your own computer",`
+anim("=An HTTP request with the standard library","A request, a real one on your own computer",`
 box p 0,1.2,2.6 Your program | | b
 box s 8.8,1.2,3 Service | | t
 box q 3.6,0.2,4.2 Request | | x
@@ -4048,7 +4042,7 @@ $ r.json()["temp"]
 p: three lines | t
 n: | t | | Three lines, three habits: time limit, check, only then use it
 `),
-anim("Nobody answers","Time limit and trying again",`
+anim("=Timeouts and retries with backoff","Time limit and trying again",`
 box p 0,1.2,2.6 Your program | | b
 box s 9,1.2,2.8 Service | | t
 box t 0,2.8,11.9 Waiting time | | x | 0
@@ -4093,7 +4087,7 @@ n: | r | | Repeat with 429, 500, 502, 503, 504 and broken lines. Nothing else
 p: POST + Idempotency-Key | t
 n: | t | | Then send a number along, so that the other side recognises the repeat
 `),
-anim("10,000 results","Page by page",`
+anim("=Pagination","Page by page",`
 box p 0,1.2,2.6 Your program | 0 | b
 box s 8.8,1.2,3 Service | 250 orders | t
 box c 3.8,1.2,3.8 Bookmark | | x
@@ -4133,7 +4127,7 @@ b: 250 of 250 | t | 100
 ~ [1, 2, 3, 4, 5]
 n: | t | | And if you only need the first ten, no further pages are fetched
 `),
-anim("The key under the doormat","Where does the password go?",`
+anim("=Secrets in environment variables","Where does the password go?",`
 box c 0,1.2,2.8 app.py | | b
 box g 4.6,0.2,2.8 Git | | x
 box w 9,0.2,2.8 The whole world | | x
@@ -4210,7 +4204,7 @@ ask("adv","Which of these answers is worth repeating after a pause?",["400","401
 
 // ===== ADVANCED =====   Every >>> line here is run by content/anim/pytest.py. Timings were measured with Python 3.15.2 on one Windows computer.
 into("concurrency",
-anim("Waiting or calculating?","The first question of all",`
+anim("=I/O-bound or CPU-bound?","The first question of all",`
 box a 0,0.3,4.4 Job A: fetch 20 web pages | | b
 box wa 5,0.3,6.8 CPU busy | | x | 0
 box b 0,2,4.4 Job B: resize 20 pictures | | v
@@ -4224,11 +4218,11 @@ n: | b | | I/O-bound: network, disk, database. Nearly everything in everyday lif
 b: calculates | v
 wb: 100% | r | 100
 n: | v | | CPU-bound: pictures, compressing, encrypting, large loops
-# For waiting: several at once | While one waits, the next one can start. One cook, many pots.
+# For waiting: several at once | While one waits, the next one can start. One thread, many open requests.
 a: threads or asyncio | t
 wa: 20 at once | t | 5
 n: | t | | It doesn't need more processors, only somebody who doesn't stand next to one pot
-# For calculating: more hands | One cook can't chop faster just by starting on ten onions.
+# For calculating: more processes | One core doesn't get faster by starting ten calculations.
 b: processes | t
 wb: 4 cores, each 100% | t | 100
 n: | t | | Find this out first. With the wrong tool, it gets slower instead of faster
@@ -4275,7 +4269,7 @@ box p1 5,0,3 Process 1 | own Python | x
 box p2 5,1.2,3 Process 2 | own Python | x
 box p3 5,2.4,3 Process 3 | own Python | x
 box r 9.4,1.2,2.4 Result | | x
-note n 0,3.9,11.8 Everyone gets a kitchen of their own, with a key of their own | | x
+note n 0,3.9,11.8 Every process gets an interpreter of its own, with a GIL of its own | | x
 # Start them | Each process is a complete Python, with memory of its own.
 m>p1 | b
 &m>p2 | b
@@ -4309,8 +4303,8 @@ m: with a main guard | t
 r: . | x
 n: | t | | Without it, processes start processes. Python stops that with a RuntimeError
 `),
-anim("One waiter, a thousand tables","asyncio and the event loop",`
-box w 4.6,1.4,2.8 Event loop | the waiter | a
+anim("=asyncio and the event loop","asyncio and the event loop",`
+box w 4.6,1.4,2.8 Event loop | one thread | a
 box a 0,0.2,2.8 Task 1 | | b
 box b 0,2.6,2.8 Task 2 | | v
 box n1 9,0.2,2.8 Network 1 | | x
@@ -4320,7 +4314,7 @@ note n 0,4.1,11.8 A single thread. And still a thousand connections at once | | 
 w>a your turn | b
 a>n1 request | b
 a: sleeping at await | x
-# The waiter doesn't wait | He goes straight on to the next table.
+# The loop doesn't wait | It goes straight on to the next task.
 w>b your turn | v
 b>n2 request | v
 b: sleeping at await | x
@@ -4346,7 +4340,7 @@ a: finished | t
 ~ 499500
 >>> time.perf_counter() - t0 < 1
 ~ True
-# If the waiter falls asleep | <b>time.sleep(5)</b> or a long calculation inside a task: then everyone stands still.
+# If the loop is blocked | <b>time.sleep(5)</b> or a long calculation inside a task: then everyone stands still.
 w: blocked! | r
 a: waiting | r
 b: waiting | r
@@ -4401,7 +4395,7 @@ c: 12 | t
 l: queue.Queue | t
 n: | t | | "I have a GIL, so I'm safe" isn't true: it can change over between the steps
 `),
-anim("Not all at once","Holding back with a semaphore",`
+anim("=Limiting concurrency with a semaphore","Holding back with a semaphore",`
 box t 0,1.2,2.6 1,000 tasks | | b
 box s 4,1.2,3 Door | Semaphore(10) | x
 box v 9,1.2,2.8 The service | can do 10 | t
@@ -4584,7 +4578,6 @@ n: | t | | And faster: 200 rows with single commits 0.52 s, in one transaction 0
 mod("realworld","adv",{id:"service",title:"A web service: from the request to the database and back",short:"A web service",blurb:"FastAPI, layers, transactions, N+1, login and background work, explained with one small shop.",
 lede:"An app on the phone, a website, another service: they all talk to a program that <b>waits for requests</b>. Here you see how such a program is put together in Python, so that it still makes sense after a year, and where beginners' services fall over.",
 tags:["FastAPI","ASGI","layers","dependency","transaction","N+1","JWT","worker"],
-analogy:{icon:"🍽️",t:"A restaurant",p:"The <b>waiter</b> (route) takes the order and checks whether it can be read. The <b>kitchen</b> (service) knows the recipes. The <b>storeroom</b> (repository) knows where the flour is. If the waiter cooks as well, it works with three tables, but not with thirty."},
 remember:["Route: translate. Service: decide. Repository: fetch and store.","One request, one database session, one transaction.","What takes longer than about a second goes into the background."],
 traps:["A blocking call in an async def route stops all the users.","Giving database rows straight out to the outside. Sooner or later, the password hash is among them."],
 qc:[{q:"You use the blocking package requests in a FastAPI route. How do you write the route?",o:["async def","def","Doesn't matter","lambda"],a:1,e:"FastAPI runs normal def routes in a thread pool. In async def, the call would block the event loop."},{q:"A page shows 50 orders and sends 51 queries. What's that called?",o:["Cache miss","N+1 problem","Deadlock","Index scan"],a:1,e:"One for the list, and then one more for each row."}]},`
@@ -4803,7 +4796,6 @@ ask("adv","A route <code>async def report(): time.sleep(10)</code>. What do the 
 mod("service","data",{id:"frames",title:"Working with data: NumPy and pandas",short:"Data: NumPy & pandas",blurb:"Whole columns instead of loops: filter, group, join, clean up, and what to do when it no longer fits into memory.",
 lede:"Excel with a million rows? Sales per month, per city, compared with last year? With <b>pandas</b>, that's a few lines. Underneath is <b>NumPy</b>: numbers packed tightly next to each other, on which the processor works whole rows at a time. The trick is to stop thinking in single values and start thinking in <b>whole columns</b>.",
 tags:["ndarray","DataFrame","vectorised","groupby","merge","missing values","Parquet"],
-analogy:{icon:"🏭",t:"Conveyor belt instead of craftsman",p:"A normal loop is a craftsman: takes a part, unwraps it, looks at what it is, works on it, wraps it up again. A column is a <b>conveyor belt</b> with a million identical parts. Nobody has to look any more: the machine just presses down."},
 remember:["No loop over rows. Ask: which operation on the whole column does that?","After every join, check the number of rows.","Look at the data first: head, info, describe, isna."],
 traps:["Numbers with leading zeros (postcodes) become numbers when read in. Use dtype=str.","A double key in a join multiplies your rows, and the total is too high."],
 qc:[{q:"Orders (1,000 rows) are joined with customers, and afterwards there are 1,040 rows. Why?",o:["pandas rounds","Some customers are in the table twice","Missing values","That's normal"],a:1,e:"Each order is matched with every customer row with this number. validate=\"many_to_one\" would have raised an error."},{q:"Which file format is better than CSV for large tables?",o:["TXT","Parquet","XLSX","JSON"],a:1,e:"It stores by column, compressed, with types, and only needed columns are read."}]},`
@@ -4914,7 +4906,7 @@ r: MergeError | t
 $ orders.merge(customers, on="cust_id", how="left", validate="many_to_one")
 n: | t | | And a look at len(df) before and after. Two seconds that save a lot of embarrassment
 `),
-anim("Clean first","What real data looks like",`
+anim("=Cleaning real data with pandas","What real data looks like",`
 box a 0,0.2,2.8 "1.299,00" | price | r
 box b 3,0.2,2.8 "03/04/26" | date | r
 box c 6,0.2,2.8 " Rome " | city | r
@@ -5000,7 +4992,6 @@ ask("data","The sum of all groups after a groupby is smaller than the total. Wha
 mod("frames","oop",{id:"design",title:"Good code: types, small parts and refactoring",short:"Good code",blurb:"What makes code easy to change: type hints that find errors, dependencies from outside, and reworking in small steps.",
 lede:"Code is written once and read dozens of times, often by you, six months later. Good code isn't clever, but <b>easy to change</b>. Here you see which few habits make the biggest difference, and how to rescue something that's already tangled.",
 tags:["type hints","mypy / pyright","dependency injection","Enum","composition","refactoring","pure functions"],
-analogy:{icon:"🔌",t:"Plug and socket",p:"A lamp with a <b>plug</b> can be put into any socket, and you can test it at the kitchen table. A lamp whose cable is walled in can't. In code, the plug is a <b>parameter</b>: whatever a function needs, it gets handed in, instead of fetching it itself."},
 remember:["Calculate in pure functions, talk to the outside at the edge.","Hand in what a part needs: database, clock, mail.","First a test, then rework, in small steps."],
 traps:["Building for the future: five layers for a script with 80 lines.","Any everywhere. Then the type checker is silent and finds nothing."],
 qc:[{q:"What do type hints do when the program is running?",o:["They stop wrong types","Nothing: they're checked beforehand, by a tool","They make it faster","They convert"],a:1,e:"Python ignores them when running. mypy, pyright or your editor check them. (pydantic reads them on purpose.)"},{q:"A function calls datetime.now() inside. Why is that hard to test?",o:["It's slow","The result is different every time. Better to hand the time in","datetime is old","It isn't"],a:1,e:"With a parameter now, the test gives a fixed time."}]},`
@@ -5013,7 +5004,7 @@ Refactoring: Reworking without changing what it does.
 Enum: A fixed choice: PAID, OPEN, CANCELLED.
 Invariant: Something that must always be true, for example: amount >= 0.`,
 {h:"Watch it happen"},
-anim("Found before it runs","Type hints and the type checker",`
+anim("=Type hints and the type checker","Type hints and the type checker",`
 box c 0,1.2,3.4 find(id) -> User | None | | b
 box u 5,1.2,3 find(7).name | your line | x
 box t 9.4,0.2,2.4 Type checker | | x
@@ -5047,7 +5038,7 @@ t: OK | t
 t: only beforehand | g
 n: | g | | So let the checker run in the editor and in CI. And start with the functions that others use
 `),
-anim("Put the cable outside","Hand in what's needed",`
+anim("=Dependency injection","Hand in what's needed",`
 box o 4.4,1.2,3 remind() | | b
 box c 0,0.2,3 Clock | | x
 box m 0,2.2,3 Mail server | | x
@@ -5086,7 +5077,7 @@ t: . | x
 $ remind(load_bills(), date.today(), mailer.send)
 n: | t | | It's called dependency injection, but it's only this: a parameter. You don't need a framework for it
 `),
-anim("Outside dirty, inside clean","Separate deciding from doing",`
+anim("=Separating logic from I/O","Separate deciding from doing",`
 zone z 3.4,0.2,5,2.8 Core: only calculating | | t
 box i 0,1.2,2.6 Read | file, web, database | b
 box k 4,1.1,3.8 Decide | pure functions | t
@@ -5115,7 +5106,7 @@ i: 2 tests | b
 o: 2 tests | g
 n: | t | | "Functional core, imperative shell". The idea that saves the most tests
 `),
-anim("Make the wrong thing impossible","Enum and types of your own",`
+anim("=Enum and one type per state against invalid states","Enum and types of your own",`
 box a 0,0.3,3.4 status: str | | x
 box v 4.6,0.3,3.4 "payed" | a typing error | x
 box r 9,0.3,2.8 Result | | x
@@ -5261,8 +5252,8 @@ k: finished | t
 >>> type(3), type(int)
 ~ (<class 'int'>, <class 'type'>)
 # type can be called by hand | Name, parents, contents. That's exactly what the class line does.
->>> Dog = type("Dog", (), {"legs": 4})
->>> Dog().legs
+>>> Retry = type("Retry", (), {"attempts": 4})
+>>> Retry().attempts
 ~ 4
 n: | v | | A metaclass is a type of your own. You hardly ever need one
 # The simple way in | <b>__init_subclass__</b> is called for every new child class.
@@ -5327,7 +5318,6 @@ n: | t | | Then the editor still knows which arguments a decorated function take
 mod("advanced","adv",{id:"speed",title:"Making it fast: measure first, then change one thing",short:"Speed & memory",blurb:"Profilers, the right data structure, caching, memory per object, and when another language takes over.",
 lede:"\"Python is slow\" is half true. Usually it isn't Python, but <b>one place</b> that does something a million times too often. Whoever guesses usually guesses wrong. So this module begins with the measuring tape. All the numbers here were really measured on one computer: yours will be different, but the proportions will be similar.",
 tags:["cProfile","timeit","sampling profiler","tracemalloc","cache","__slots__","JIT","free-threading"],
-analogy:{icon:"🚿",t:"The bottleneck",p:"If the garden hose is squeezed at one point, it's no use buying a bigger tap. You have to find the <b>bend</b>. And once it's gone, the next narrowest place limits you. So: measure, change one thing, measure again."},
 remember:["Measure, change one thing, measure again. In that order.","First a better algorithm, then a better container, and only then small tricks.","A target beforehand: fast enough is finished."],
 traps:["Measuring with ten rows and then being surprised by ten million.","A cache that never throws anything away is a memory leak."],
 qc:[{q:"A function takes 2% of the time. You make it ten times faster. How much do you gain overall?",o:["10 times","About 2%","20%","Half"],a:1,e:"The other 98% stay as they are. That's Amdahl's law."},{q:"You take the first element of a long list again and again with pop(0). What's better?",o:["A set","collections.deque with popleft()","A tuple","sort()"],a:1,e:"pop(0) moves all the others up by one each time."}]},`
@@ -5454,13 +5444,13 @@ box mb 4.4,1.2,7.4 Bytes each | | x | 0
 box mc 4.4,2.2,7.4 Bytes each | | x | 0
 box md 4.4,3.2,7.4 Bytes each | | x | 0
 note n 0,4.5,11.8 Four ways of storing two numbers. Measured with tracemalloc, the numbers included | | x
-# A dict each | A small cupboard of its own for each one.
+# A dict each | A small hash table of its own for each one.
 ma: about 224 | r | 100
 # A normal class | The names are stored only once, in the class. Only the values are in each object.
 mb: about 128 | g | 57
 # A tuple | Even smaller, but p[0] and p[1] don't say anything.
 mc: about 104 | g | 46
-# With slots | Fixed places instead of a cupboard. And names all the same.
+# With slots | Fixed places instead of a hash table. And names all the same.
 md: about 88 | t | 39
 >>> class P:
 ...     __slots__ = ("x", "y")
@@ -5472,7 +5462,7 @@ n: | t | | With a million: 224 MB or 88 MB. @dataclass(slots=True) does it for y
 md: NumPy: 16 | t | 7
 n: | t | | 8 bytes for each number. But only worth it from about a hundred thousand on
 `),
-anim("Up the ladder","What you do in which order",`
+anim("=From script to service: in which order","What you do in which order",`
 box a 0,3.4,2.2 1 Measure | | x
 box b 2.4,2.7,2.2 2 Algorithm | | x
 box c 4.8,2,2.2 3 Container | | x
@@ -5517,7 +5507,6 @@ ask("internals","A service gets more and more memory over days. Which is a typic
 mod("speed","tool",{id:"ship",title:"Shipping: from your laptop to other people's computers",short:"Packaging & delivery",blurb:"Wheels, version numbers, a small safe Docker image, CI, and seeing what's going on in production.",
 lede:"\"It works on my computer\" isn't enough. Now your code has to go to colleagues, onto a server, or to PyPI: <b>repeatable</b>, tested, and in such a way that you can go back. This is the part that turns a programmer into somebody who gets hired.",
 tags:["wheel","src layout","SemVer","Docker","CI","ruff","logging","graceful shutdown"],
-analogy:{icon:"📦",t:"The parcel",p:"You don't send a customer the workshop, but a <b>sealed parcel</b>: contents list, version number, everything in it that's needed. Before it goes out, it's checked at the packing table (<b>CI</b>), always in the same way, no matter how much of a hurry you're in."},
 remember:["Build once, test it, and deliver exactly that everywhere.","Settings and secrets from outside, never in the image.","Every delivery needs a way back."],
 traps:["latest as a tag: nobody knows what's really running.","Copying the whole folder into the image, with .env and .git."],
 qc:[{q:"Your library removes a function that others use. From 1.4.2 to …?",o:["1.4.3","1.5.0","2.0.0","1.4.2b"],a:2,e:"Incompatible change: the first number (SemVer)."},{q:"Why do you copy the lock file first in the Dockerfile and the code only afterwards?",o:["Looks nicer","So the layer with the packages is reused when only the code has changed","Docker demands it","For security"],a:1,e:"The code changes ten times a day, the packages once a month."}]},`
@@ -5746,7 +5735,7 @@ p: cleared away | t
 ~ True
 n: | t | | And that's why you still close files with "with": in a circle, it can take a while
 `),
-anim("The list books in advance","Why append is so quick",`
+anim("=Why list.append is amortised O(1)","Why append is so quick",`
 box a 0,0.3,2 append 1 | | b
 box s1 3,0.3,1.8 place 1 | | x
 box s2 5,0.3,1.8 place 2 | | x
@@ -5783,7 +5772,7 @@ n: | g | | About an eighth in advance, always a little more
 m: rarely moves | t
 n: | t | | insert(0, x) is something else: there, everything has to move up each time
 `),
-anim("Your code in small steps","Bytecode, and how it gets faster by itself",`
+anim("=Bytecode and the adaptive interpreter","Bytecode, and how it gets faster by itself",`
 box s 0,0.2,3 a + 1 | your line | b
 box b1 4,0,4 LOAD_FAST a | | x
 box b2 4,1,4 LOAD_SMALL_INT 1 | | x
@@ -5879,7 +5868,6 @@ n: | t | | ORMs, pydantic, cached_property and dataclasses are all built on thes
 mod("cpython","adv",{id:"puzzles",title:"What does this print? Puzzles for the interview",short:"Puzzles",blurb:"Seven short pieces of code that almost everyone gets wrong the first time, solved step by step.",
 lede:"In interviews, you're shown five lines and asked: <b>what comes out?</b> It's not about tricks. Behind each puzzle is one rule you already know from this course. Cover up the solution, say your answer aloud, and only then watch the animation.",
 tags:["late binding","mutable default","tuple trap","chained comparison","class variables","finally","generators"],
-analogy:{icon:"🎩",t:"The magic trick",p:"Once you know where the card is hidden, it's no longer magic. Each of these puzzles has <b>one</b> such place. Whoever finds it can also explain why the bug in the real program appeared."},
 remember:["Go line by line: which object, which name, when is it calculated?","Names point to objects. That solves half of all the puzzles.","If you don't know, say what you'd check. That counts too."],
 traps:["Answering at once. Take a breath, and draw the names and arrows.","Learning the answers by heart instead of the rule behind them."],
 qc:[{q:"<code>print([] == False, not [])</code>",o:["True True","False True","False False","True False"],a:1,e:"An empty list isn't equal to False, but counts as false in a condition."},{q:"<code>a = (1); print(type(a).__name__)</code>",o:["tuple","int","list","An error"],a:1,e:"Brackets don't make a tuple. The comma does: (1,)."}]},`
@@ -5949,37 +5937,46 @@ r: [0, 1, 2] | t
 ~ [0, 1, 2]
 n: | t | | In real life: buttons in a loop that all do the same thing
 `),
-anim("Whose list is it?","Class variable or object",`
-box k 4.4,0.2,3 class Dog | tricks = [] | b
-box a 0,2,3 rex | | t
-box b 8.8,2,3 bella | | v
-box r 4.4,2,3 bella.tricks | ? | x
-note n 0,3.6,11.8 rex.tricks.append("sit"). What can bella do? | | x
-# Where is the list? | In the class. Neither of the dogs has one of its own.
-a>k tricks? | t
-k: tricks = ["sit"] | r
-# bella looks | Not with her. So in the class. And there it says "sit".
-b>k tricks? | v
+anim("Two workers, one job list","Class variable or object",`
+box k 4.4,0.2,3 class Worker | jobs = [] | b
+box a 0,2,3 w1 | | t
+box b 8.8,2,3 w2 | | v
+box r 4.4,2,3 w2.jobs | ? | x
+note n 0,3.6,11.8 w1.jobs.append("invoice-81"). What does w2 have to do? | | x
+# Where is the list? | In the class. Neither of the workers has one of its own.
+a>k jobs? | t
+k: jobs = ["invoice-81"] | r
+# w2 looks | Not in the object. So in the class. And there it says "invoice-81".
+b>k jobs? | v
 k>r | r
-r: ["sit"] | r
->>> class Dog:
-...     tricks = []
->>> rex, bella = Dog(), Dog()
->>> rex.tricks.append("sit")
->>> bella.tricks
-~ ['sit']
+r: ["invoice-81"] | r
+>>> class Worker:
+...     jobs = []
+>>> w1, w2 = Worker(), Worker()
+>>> w1.jobs.append("invoice-81")
+>>> w2.jobs
+~ ['invoice-81']
+n: | r | | The invoice is sent twice. In the test there was only one worker, so nobody noticed
 # But with =, it's different | An assignment always creates something in the object itself.
-a: tricks = ["roll"] | t
-r: still ["sit"] | g
->>> rex.tricks = ["roll"]
->>> bella.tricks
-~ ['sit']
+a: jobs = ["invoice-82"] | t
+r: still ["invoice-81"] | g
+>>> w1.jobs = ["invoice-82"]
+>>> w2.jobs
+~ ['invoice-81']
 n: | g | | Reading looks in the class too. Writing doesn't
 # The cure | Give each its own in __init__.
-k: __init__: self.tricks = [] | t
-b: tricks = [] | t
+k: __init__: self.jobs = [] | t
+b: jobs = [] | t
 r: [] | t
-n: | t | | Class variables are for things that really apply to everyone: legs = 4
+>>> class Worker:
+...     timeout = 30
+...     def __init__(self):
+...         self.jobs = []
+>>> w1, w2 = Worker(), Worker()
+>>> w1.jobs.append("invoice-81")
+>>> w2.jobs, w2.timeout
+~ ([], 30)
+n: | t | | Class variables are for what really applies to all: timeout = 30
 `),
 anim("Who has the last word?","return in try and finally",`
 box t 0,0.3,3.4 try: return "try" | | b
@@ -6187,6 +6184,7 @@ o.blocks.forEach(b=>(b.cards||[]).forEach(c=>{if(c.h==="Set up")c.li[0]="Python 
 })(window.__A);
 ;(G=>{const P={"zero":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Talk to Python\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Use it as a calculator\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>17 / 5, 17 // 5, 17 % 5\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(3.4, 3, 2)\u003c/pre>\u003c/div>\u003cp>\u003ccode>//\u003c/code> divides without decimals, \u003ccode>%\u003c/code> is the rest.\u003c/p>\u003c/li>\u003cli>\u003ch4>Give things a name\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>price, n = 2.5, 4\nprint(f\"{n} teas cost {price * n:.2f}\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>4 teas cost 10.00\u003c/pre>\u003c/div>\u003cp>The f in front lets you put values into the text.\u003c/p>\u003c/li>\u003cli>\u003ch4>Text and numbers aren't the same\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>\"4\" + 4\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>TypeError: can only concatenate str (not \"int\") to str\u003c/pre>\u003c/div>\u003cp>Read the last line of the error first: it says what's wrong.\u003c/p>\u003c/li>\u003cli>\u003ch4>Ask what something is\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>type(price), [m for m in dir(\"x\") if m.startswith(\"is\")][:4]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(&lt;class 'float'&gt;, ['isalnum', 'isalpha', 'isascii', 'isdecimal'])\u003c/pre>\u003c/div>\u003cp>\u003ccode>type\u003c/code> and \u003ccode>dir\u003c/code> work on everything.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Turn the text \"4\" into a number and double it\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>print(int(\"4\") * 2)\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","flow":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Decide and repeat\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Decide\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def grade(p):\n    if p &gt;= 90: return \"great\"\n    elif p &gt;= 50: return \"passed\"\n    return \"again\"\n\n[grade(p) for p in (95, 50, 12)]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['great', 'passed', 'again']\u003c/pre>\u003c/div>\u003cp>The first condition that fits wins.\u003c/p>\u003c/li>\u003cli>\u003ch4>Repeat with a counter\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for i, tea in enumerate([\"green\", \"black\"], start=1):\n    print(i, tea)\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>1 green\n2 black\u003c/pre>\u003c/div>\u003cp>\u003ccode>enumerate\u003c/code> counts for you.\u003c/p>\u003c/li>\u003cli>\u003ch4>Leave a loop early\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for n in (4, 6, 9):\n    if n % 2: print(\"odd:\", n); break\nelse:\n    print(\"all even\")\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>odd: 9\u003c/pre>\u003c/div>\u003cp>\u003ccode>else\u003c/code> runs only if there was no \u003ccode>break\u003c/code>.\u003c/p>\u003c/li>\u003cli>\u003ch4>Choose by shape\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def route(cmd):\n    match cmd.split():\n        case [\"add\", item]: return f\"adding {item}\"\n        case [\"quit\"]: return \"bye\"\n        case _: return \"?\"\n\nroute(\"add tea\"), route(\"quit\"), route(\"dance\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>('adding tea', 'bye', '?')\u003c/pre>\u003c/div>\u003cp>\u003ccode>match\u003c/code> looks at how the data is built.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Print the numbers from 1 to 15, but \"Fizz\" for multiples of 3\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for i in range(1, 16): print(\"Fizz\" if i % 3 == 0 else i)\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","text":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Text, money and time\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Clean up text\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>raw = \"  Tea, BREAD ,milk \"\n[w.strip().lower() for w in raw.split(\",\")]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['tea', 'bread', 'milk']\u003c/pre>\u003c/div>\u003cp>Cut off spaces, split, join again.\u003c/p>\u003c/li>\u003cli>\u003ch4>Never count money with float\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from decimal import Decimal\n0.1 + 0.2, Decimal(\"0.1\") + Decimal(\"0.2\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(0.30000000000000004, Decimal('0.3'))\u003c/pre>\u003c/div>\u003cp>Decimal counts like you do on paper.\u003c/p>\u003c/li>\u003cli>\u003ch4>Find patterns\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import re\nre.search(r\"(?P&lt;user&gt;\\w+)@(?P&lt;host&gt;[\\w.]+)\", \"mail anna@shop.test now\").groupdict()\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'user': 'anna', 'host': 'shop.test'}\u003c/pre>\u003c/div>\u003cp>The names in the brackets become keys.\u003c/p>\u003c/li>\u003cli>\u003ch4>Time always with a time zone\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from datetime import datetime, timezone, timedelta\nt = datetime(2027, 1, 5, 23, 30, tzinfo=timezone.utc)\nt.isoformat(), t.astimezone(timezone(timedelta(hours=1))).strftime(\"%d.%m. %H:%M\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>('2027-01-05T23:30:00+00:00', '06.01. 00:30')\u003c/pre>\u003c/div>\u003cp>One moment, two clocks.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: How many days until the end of the year?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from datetime import date; print((date(date.today().year, 12, 31) - date.today()).days)\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","model":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Names, objects, copies\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Two names, one list\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>a = [1, 2]; b = a; b.append(3)\na, a is b\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>([1, 2, 3], True)\u003c/pre>\u003c/div>\u003cp>\u003ccode>is\u003c/code> asks: is it the same object?\u003c/p>\u003c/li>\u003cli>\u003ch4>A real copy\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>c = a.copy(); c.append(99)\na, c, a is c\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>([1, 2, 3], [1, 2, 3, 99], False)\u003c/pre>\u003c/div>\u003cp>Now they're two.\u003c/p>\u003c/li>\u003cli>\u003ch4>Only the top layer is copied\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>x = [[1], [2]]; y = x.copy(); y[0].append(\"!\")\nx\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[[1, '!'], [2]]\u003c/pre>\u003c/div>\u003cp>The inner list is still shared.\u003c/p>\u003c/li>\u003cli>\u003ch4>Copy everything\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import copy\nz = copy.deepcopy(x); z[0].append(\"?\")\nx[0], z[0]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>([1, '!'], [1, '!', '?'])\u003c/pre>\u003c/div>\u003cp>For lists in lists.\u003c/p>\u003c/li>\u003cli>\u003ch4>The famous trap\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def add(item, box=[]): box.append(item); return box\n\nadd(1), add(2)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>([1, 2], [1, 2])\u003c/pre>\u003c/div>\u003cp>The default list is made once and stays.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Repair the function\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def add(item, box=None): box = [] if box is None else box; box.append(item); return box\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","collections":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Choose the right container\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Count\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from collections import Counter, defaultdict, deque\nCounter(\"tea milk tea bread tea\".split()).most_common(2)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[('tea', 3), ('milk', 1)]\u003c/pre>\u003c/div>\u003cp>Ready-made for you.\u003c/p>\u003c/li>\u003cli>\u003ch4>Group\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>g = defaultdict(list)\nfor name, team in [(\"Anna\", \"shop\"), (\"Ben\", \"pay\"), (\"Cy\", \"shop\")]: g[team].append(name)\n\ndict(g)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'shop': ['Anna', 'Cy'], 'pay': ['Ben']}\u003c/pre>\u003c/div>\u003cp>A missing key starts with an empty list.\u003c/p>\u003c/li>\u003cli>\u003ch4>What do two groups share?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>{\"tea\", \"milk\"} &amp; {\"milk\", \"rice\"}, {\"tea\", \"milk\"} - {\"milk\", \"rice\"}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>({'milk'}, {'tea'})\u003c/pre>\u003c/div>\u003cp>Sets can calculate.\u003c/p>\u003c/li>\u003cli>\u003ch4>Is it in there?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import timeit\nL = list(range(100_000)); S = set(L)\nt1 = timeit.timeit(lambda: 99_999 in L, number=100); t2 = timeit.timeit(lambda: 99_999 in S, number=100)\nprint(\"the set is more than 100 times faster:\", t1 &gt; 100 * t2)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>the set is more than 100 times faster: True\u003c/pre>\u003c/div>\u003cp>A list looks through everything, a set jumps straight there.\u003c/p>\u003c/li>\u003cli>\u003ch4>Only the last three\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>d = deque(maxlen=3); d.extend([1, 2, 3, 4, 5]); d\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>deque([3, 4, 5], maxlen=3)\u003c/pre>\u003c/div>\u003cp>An old one falls out at the other end.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Turn keys and values of a dictionary around\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>{v: k for k, v in {\"a\": 1, \"b\": 2}.items()}\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","functions":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Functions that take everything\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Any number of values\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def show(*args, **kw): return args, kw\n\nshow(1, 2, size=\"big\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>((1, 2), {'size': 'big'})\u003c/pre>\u003c/div>\u003cp>\u003ccode>*\u003c/code> collects values, \u003ccode>**\u003c/code> collects named ones.\u003c/p>\u003c/li>\u003cli>\u003ch4>Force people to use the name\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def pay(amount, *, currency): return f\"{amount} {currency}\"\n\npay(5, \"EUR\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>TypeError: pay() takes 1 positional argument but 2 were given\u003c/pre>\u003c/div>\u003cp>Everything after \u003ccode>*\u003c/code> must be named. That prevents mix-ups.\u003c/p>\u003c/li>\u003cli>\u003ch4>A function that remembers\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def counter():\n    n = 0\n    def tick():\n        nonlocal n; n += 1; return n\n    return tick\n\nc = counter(); c(), c(), c()\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(1, 2, 3)\u003c/pre>\u003c/div>\u003cp>The inner one keeps \u003ccode>n\u003c/code>.\u003c/p>\u003c/li>\u003cli>\u003ch4>Wrap a function\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import functools\ndef loud(f):\n    @functools.wraps(f)\n    def inner(*a, **k): print(\"calling\", f.__name__); return f(*a, **k)\n    return inner\n\n@loud\ndef add(a, b): return a + b\n\nadd(2, 3)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>calling add\n5\u003c/pre>\u003c/div>\u003cp>A decorator adds something without changing the inside.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Let Python remember results\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>@functools.cache\ndef fib(n): return n if n &lt; 2 else fib(n-1) + fib(n-2)\nprint(fib(80))\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","iter":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Work through a lot with little memory\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>A generator makes one at a time\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def lines():\n    for i in range(3): print(\"reading\", i); yield i\n\ng = lines(); next(g)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>reading 0\n0\u003c/pre>\u003c/div>\u003cp>It stops at \u003ccode>yield\u003c/code> and goes on from there.\u003c/p>\u003c/li>\u003cli>\u003ch4>How much memory?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import sys\nsys.getsizeof([i for i in range(1_000_000)]), sys.getsizeof(i for i in range(1_000_000))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(8448728, 192)\u003c/pre>\u003c/div>\u003cp>The list holds everything, the generator only its place.\u003c/p>\u003c/li>\u003cli>\u003ch4>A pipeline\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>nums = range(1, 1_000_001); even = (n for n in nums if n % 2 == 0); sq = (n * n for n in even)\nsum(sq)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>166667166667000000\u003c/pre>\u003c/div>\u003cp>Nothing is calculated until \u003ccode>sum\u003c/code> asks.\u003c/p>\u003c/li>\u003cli>\u003ch4>Used up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>e = (x for x in \"ab\"); list(e), list(e)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(['a', 'b'], [])\u003c/pre>\u003c/div>\u003cp>It only runs once.\u003c/p>\u003c/li>\u003cli>\u003ch4>Ready-made tools\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from itertools import batched, accumulate\nlist(batched(\"abcde\", 2)), list(accumulate([1, 2, 3, 4]))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>([('a', 'b'), ('c', 'd'), ('e',)], [1, 3, 6, 10])\u003c/pre>\u003c/div>\u003cp>In portions of two, and running totals.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Take the first 5 from an endless counter\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from itertools import count, islice; print(list(islice(count(10), 5)))\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","oop":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Build a class that behaves well\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The short way\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from dataclasses import dataclass, field\n@dataclass\nclass Cart:\n    owner: str\n    items: dict = field(default_factory=dict)\n    def add(self, name, price): self.items[name] = price; return self\n    @property\n    def total(self): return sum(self.items.values())\n    def __len__(self): return len(self.items)\n\nc = Cart(\"Anna\").add(\"tea\", 3).add(\"bread\", 2)\nc, c.total, len(c)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(Cart(owner='Anna', items={'tea': 3, 'bread': 2}), 5, 2)\u003c/pre>\u003c/div>\u003cp>A dataclass writes the boring parts for you.\u003c/p>\u003c/li>\u003cli>\u003ch4>A child class\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>class VipCart(Cart):\n    @property\n    def total(self): return super().total * 0.9\n\nVipCart(\"Ben\").add(\"tea\", 10).total\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>9.0\u003c/pre>\u003c/div>\u003cp>It takes over everything and changes one thing.\u003c/p>\u003c/li>\u003cli>\u003ch4>Unchangeable\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>@dataclass(frozen=True)\nclass Point: x: int; y: int\n\np = Point(1, 2); p.x = 5\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>dataclasses.FrozenInstanceError: cannot assign to field 'x'\u003c/pre>\u003c/div>\u003cp>Good for keys and for values that shouldn't move.\u003c/p>\u003c/li>\u003cli>\u003ch4>In which order does Python search?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>[k.__name__ for k in VipCart.__mro__]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['VipCart', 'Cart', 'object']\u003c/pre>\u003c/div>\u003cp>From left to right.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Compare two points: are Point(1,2) and Point(1,2) equal?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Point(1, 2) == Point(1, 2), Point(1, 2) is Point(1, 2)\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","errors":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Expect trouble\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Catch exactly what you expect\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def read(n):\n    try: return int(n)\n    except ValueError as e: return f\"not a number ({e})\"\n\nread(\"7\"), read(\"seven\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(7, \"not a number (invalid literal for int() with base 10: 'seven')\")\u003c/pre>\u003c/div>\u003cp>A bare \u003ccode>except:\u003c/code> hides real mistakes.\u003c/p>\u003c/li>\u003cli>\u003ch4>An error of your own\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>class OutOfStock(Exception): pass\n\ntry:\n    try: {}[\"tea\"]\n    except KeyError as e: raise OutOfStock(\"tea\") from e\nexcept OutOfStock as e: print(repr(e), \"because of\", repr(e.__cause__))\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>OutOfStock('tea') because of KeyError('tea')\u003c/pre>\u003c/div>\u003cp>With \u003ccode>from\u003c/code>, the cause stays visible.\u003c/p>\u003c/li>\u003cli>\u003ch4>Write and read a file\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from pathlib import Path\np = Path(\"demo.txt\"); p.write_text(\"tea\\nbread\\n\", encoding=\"utf-8\")\nwith p.open(encoding=\"utf-8\") as f: [line.strip() for line in f]\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>10\n['tea', 'bread']\u003c/pre>\u003c/div>\u003cp>\u003ccode>with\u003c/code> closes it, even after an error.\u003c/p>\u003c/li>\u003cli>\u003ch4>JSON there and back\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import json\njson.loads(json.dumps({\"tea\": 3, \"sold_out\": False})), p.unlink()\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>({'tea': 3, 'sold_out': False}, None)\u003c/pre>\u003c/div>\u003cp>The most common format for settings and web services.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Tidy up in every case\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>f = open(\"x\");\ntry: ...\nfinally: f.close()\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","tooling":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: A clean room for every project\u003c/h3>\u003cp>\u003cb>Linux terminal.\u003c/b> On Windows, use Ubuntu in WSL. Work in a new folder: \u003ccode>mkdir -p ~/lab &amp;&amp; cd ~/lab\u003c/code>.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Make a virtual environment\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>python3 -m venv .venv &amp;&amp; ls .venv\u003c/code>\u003c/pre>\u003c/div>\u003cp>Its own folder for packages, so projects don't disturb each other.\u003c/p>\u003c/li>\u003cli>\u003ch4>Go in\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>source .venv/bin/activate &amp;&amp; which python\u003c/code>\u003c/pre>\u003c/div>\u003cp>On Windows PowerShell: \u003ccode>.venv\\Scripts\\Activate.ps1\u003c/code>. The prompt then shows \u003ccode>(.venv)\u003c/code>.\u003c/p>\u003c/li>\u003cli>\u003ch4>Install and write down\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>pip install requests\npip freeze &gt; requirements.txt &amp;&amp; cat requirements.txt\u003c/code>\u003c/pre>\u003c/div>\u003cp>So that others get the same.\u003c/p>\u003c/li>\u003cli>\u003ch4>Faster, with \u003ccode>uv\u003c/code>\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>uv init demo &amp;&amp; cd demo &amp;&amp; uv add requests &amp;&amp; uv run python -c \"import requests; print(requests.__version__)\"\u003c/code>\u003c/pre>\u003c/div>\u003cp>It makes the project, the environment and a lock file.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>deactivate; rm -rf .venv requirements.txt demo\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: Which packages are out of date?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>pip list --outdated\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","testing":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Let the computer check your code\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>A function and its test\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import unittest\ndef discount(price, pct):\n    if not 0 &lt;= pct &lt;= 100: raise ValueError(\"pct\")\n    return round(price * (100 - pct) / 100, 2)\n\nclass T(unittest.TestCase):\n    def test_normal(self): self.assertEqual(discount(80, 25), 60)\n    def test_edges(self):\n        for pct, want in ((0, 80), (100, 0)):\n            with self.subTest(pct=pct): self.assertEqual(discount(80, pct), want)\n    def test_wrong(self):\n        with self.assertRaises(ValueError): discount(80, 101)\n\nimport sys; r = unittest.TextTestRunner(verbosity=0, stream=sys.stdout).run(unittest.defaultTestLoader.loadTestsFromTestCase(T))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>----------------------------------------------------------------------\nRan 3 tests in 0.000s\n\nOK\u003c/pre>\u003c/div>\u003cp>The tools are already in Python.\u003c/p>\u003c/li>\u003cli>\u003ch4>Replace the outside world\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from unittest.mock import Mock\napi = Mock(); api.get_price.return_value = 5\napi.get_price(\"tea\") * 2, api.get_price.call_args\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(10, call('tea'))\u003c/pre>\u003c/div>\u003cp>No real network. You also see how it was called.\u003c/p>\u003c/li>\u003cli>\u003ch4>The same with pytest\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>code = \"def test_discount():\\n    assert discount(80, 25) == 60\\n\"; print(code)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>def test_discount():\n    assert discount(80, 25) == 60\u003c/pre>\u003c/div>\u003cp>Shorter. In a file \u003ccode>test_shop.py\u003c/code>, then \u003ccode>pytest -q\u003c/code> in the terminal.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Run only tests with \"price\" in their name, and stop at the first mistake\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>pytest -k price -x\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","solve":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Four patterns for puzzles\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Dictionary: which two add up to 9?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def two(nums, target):\n    seen = {}\n    for i, n in enumerate(nums):\n        if target - n in seen: return seen[target - n], i\n        seen[n] = i\n\ntwo([2, 11, 7, 5], 9)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(0, 2)\u003c/pre>\u003c/div>\u003cp>One pass, instead of comparing everybody with everybody.\u003c/p>\u003c/li>\u003cli>\u003ch4>Sliding window: the longest piece without repeats\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def longest(s):\n    last, start, best = {}, 0, 0\n    for i, c in enumerate(s):\n        if last.get(c, -1) &gt;= start: start = last[c] + 1\n        last[c] = i; best = max(best, i - start + 1)\n    return best\n\nlongest(\"abcabcbb\"), longest(\"bbbb\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(3, 1)\u003c/pre>\u003c/div>\u003cp>The left edge only ever moves forward.\u003c/p>\u003c/li>\u003cli>\u003ch4>Binary search\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from bisect import bisect_left\na = list(range(0, 2_000_000, 2)); i = bisect_left(a, 777_778); i, a[i]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(388889, 777778)\u003c/pre>\u003c/div>\u003cp>1 million values, 20 questions.\u003c/p>\u003c/li>\u003cli>\u003ch4>Heap: the three largest\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import heapq\nheapq.nlargest(3, [5, 1, 9, 7, 3])\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[9, 7, 5]\u003c/pre>\u003c/div>\u003cp>Without sorting everything.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Are \"listen\" and \"silent\" made of the same letters?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>sorted(\"listen\") == sorted(\"silent\")\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","webapi":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Ask a web service\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>A service to practise on, in the same program\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import http.server, threading, json, time, urllib.request, urllib.error\nclass H(http.server.BaseHTTPRequestHandler):\n    n = 0\n    def do_GET(self):\n        H.n += 1; ok = H.n &gt; 2\n        self.send_response(200 if ok else 503); self.end_headers(); self.wfile.write(json.dumps({\"tea\": 3} if ok else {}).encode())\n    def log_message(self, *a): pass\n\nsrv = http.server.HTTPServer((\"127.0.0.1\", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); url = f\"http://127.0.0.1:{srv.server_port}/\"\u003c/code>\u003c/pre>\u003c/div>\u003cp>It answers with JSON, and with 503 the first two times.\u003c/p>\u003c/li>\u003cli>\u003ch4>Ask once\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>urllib.request.urlopen(url, timeout=2)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>urllib.error.HTTPError: HTTP Error 503: Service Unavailable\u003c/pre>\u003c/div>\u003cp>Always with a timeout. Without one, a program can wait for ever.\u003c/p>\u003c/li>\u003cli>\u003ch4>Try again, with longer and longer breaks\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def get(url, tries=4):\n    for i in range(tries):\n        try:\n            with urllib.request.urlopen(url, timeout=2) as r: return json.load(r)\n        except urllib.error.HTTPError as e:\n            if e.code &lt; 500 or i == tries - 1: raise\n            wait = 0.1 * 2 ** i; print(e.code, \"waiting\", wait); time.sleep(wait)\n\nget(url)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>503 waiting 0.1\n{'tea': 3}\u003c/pre>\u003c/div>\u003cp>Only for 5xx and 429. A 404 won't get better.\u003c/p>\u003c/li>\u003cli>\u003ch4>Build an address safely\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from urllib.parse import urlencode\n\"https://shop.test/search?\" + urlencode({\"q\": \"tea &amp; milk\", \"page\": 2})\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>'https://shop.test/search?q=tea+%26+milk&amp;page=2'\u003c/pre>\u003c/div>\u003cp>Special characters are translated for you.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: The same with the package requests\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>requests.get(url, params={\"q\": \"tea\"}, headers={\"Authorization\": \"Bearer ...\"}, timeout=5).json()\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","concurrency":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Wait for many at once\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>One after the other, and together\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import time, asyncio\nfrom concurrent.futures import ThreadPoolExecutor\ndef fetch(i): time.sleep(0.2); return i\n\nt = time.perf_counter(); r = [fetch(i) for i in range(3)]; one = time.perf_counter() - t\nt = time.perf_counter()\nwith ThreadPoolExecutor(3) as ex: r = list(ex.map(fetch, range(3)))\n\nprint(r, \"one by one\", round(one, 1), \"together\", round(time.perf_counter() - t, 1))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[0, 1, 2] one by one 0.6 together 0.2\u003c/pre>\u003c/div>\u003cp>Three waits of 0.2 seconds.\u003c/p>\u003c/li>\u003cli>\u003ch4>The same with asyncio\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>async def f(i): await asyncio.sleep(0.2); return i\n\nasync def main():\n    async with asyncio.TaskGroup() as g: ts = [g.create_task(f(i)) for i in range(100)]\n    return sum(x.result() for x in ts)\n\nt = time.perf_counter(); s = asyncio.run(main()); print(s, round(time.perf_counter() - t, 1), \"s for 100\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>4950 0.2 s for 100\u003c/pre>\u003c/div>\u003cp>One thread that never stands around waiting.\u003c/p>\u003c/li>\u003cli>\u003ch4>Only 10 at the same time\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>async def polite():\n    sem = asyncio.Semaphore(10)\n    async def one(i):\n        async with sem: return await f(i)\n    return len(await asyncio.gather(*(one(i) for i in range(30))))\n\nt = time.perf_counter(); n = asyncio.run(polite()); print(n, round(time.perf_counter() - t, 1), \"s\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>30 0.6 s\u003c/pre>\u003c/div>\u003cp>Kind to the other side.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Give up after one second\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>asyncio.run(asyncio.wait_for(f(1), timeout=1))\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","realworld":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Small helpers for the working day\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Tidy up a folder\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from pathlib import Path; from collections import Counter; import tempfile\nd = Path(tempfile.mkdtemp()); [(d / n).write_text(\"x\") for n in (\"a.log\", \"b.log\", \"c.csv\")]\nCounter(p.suffix for p in d.iterdir())\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[1, 1, 1]\nCounter({'.log': 2, '.csv': 1})\u003c/pre>\u003c/div>\u003cp>Count the files by ending.\u003c/p>\u003c/li>\u003cli>\u003ch4>Read a CSV\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import csv, io\ndata = io.StringIO(\"item,price\\ntea,3\\nbread,2\\n\")\nsum(float(r[\"price\"]) for r in csv.DictReader(data))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>5.0\u003c/pre>\u003c/div>\u003cp>Every line becomes a dictionary.\u003c/p>\u003c/li>\u003cli>\u003ch4>Start another program\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import subprocess, sys\nsubprocess.run([sys.executable, \"-c\", \"print('hi')\"], capture_output=True, text=True, check=True).stdout\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>'hi\\n'\u003c/pre>\u003c/div>\u003cp>As a list, never \u003ccode>shell=True\u003c/code> with input from strangers.\u003c/p>\u003c/li>\u003cli>\u003ch4>Log instead of print\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import logging\nlogging.basicConfig(format=\"%(levelname)s %(name)s: %(message)s\", level=logging.INFO, stream=sys.stdout, force=True)\nlogging.getLogger(\"shop\").warning(\"stock low: %s\", \"tea\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>WARNING shop: stock low: tea\u003c/pre>\u003c/div>\u003cp>With time and level, and it can be switched off.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: A program with options on the command line\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import argparse; p = argparse.ArgumentParser(); p.add_argument(\"--n\", type=int, default=1); print(p.parse_args([]).n)\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","service":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: A web service with a database\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>A database in memory\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import sqlite3, json\ndb = sqlite3.connect(\":memory:\"); db.execute(\"create table item(id integer primary key, name text unique, price int)\")\ndb.execute(\"insert into item(name, price) values (?, ?)\", (\"tea\", 3)); db.commit()\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>&lt;sqlite3.Cursor object at 0x7fd75f8c8540&gt;\n&lt;sqlite3.Cursor object at 0x7fd75f8c9240&gt;\u003c/pre>\u003c/div>\u003cp>sqlite3 comes with Python. \u003ccode>?\u003c/code> protects against injected commands.\u003c/p>\u003c/li>\u003cli>\u003ch4>One function answers everything (WSGI)\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def app(env, start):\n    name = env[\"PATH_INFO\"].rsplit(\"/\", 1)[-1]\n    row = db.execute(\"select name, price from item where name = ?\", (name,)).fetchone()\n    start(\"200 OK\" if row else \"404 Not Found\", [(\"Content-Type\", \"application/json\")])\n    return [json.dumps(dict(zip((\"name\", \"price\"), row)) if row else {\"error\": \"unknown\"}).encode()]\n\u003c/code>\u003c/pre>\u003c/div>\u003cp>Flask and Django work like this underneath.\u003c/p>\u003c/li>\u003cli>\u003ch4>Test it without a network\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for path in (\"/items/tea\", \"/items/x\"): print(app({\"PATH_INFO\": path}, lambda s, h: print(s)))\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>200 OK\n[b'{\"name\": \"tea\", \"price\": 3}']\n404 Not Found\n[b'{\"error\": \"unknown\"}']\u003c/pre>\u003c/div>\u003cp>You call it like the web server would.\u003c/p>\u003c/li>\u003cli>\u003ch4>Try an attack\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>app({\"PATH_INFO\": \"/items/x' or '1'='1\"}, lambda s, h: print(s))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>404 Not Found\n[b'{\"error\": \"unknown\"}']\u003c/pre>\u003c/div>\u003cp>The text is only text, nothing gets executed.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: The same with FastAPI\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>uvicorn main:app --reload   # then http://127.0.0.1:8000/docs shows a page to try it out\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","frames":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Think in columns\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The idea without packages\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>rows = [(\"tea\", \"north\", 3), (\"tea\", \"south\", 5), (\"milk\", \"north\", 2)]\nout = {}\nfor item, region, n in rows: out[item] = out.get(item, 0) + n\n\nout\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'tea': 8, 'milk': 2}\u003c/pre>\u003c/div>\u003cp>Filter, group, add up: this is what pandas does.\u003c/p>\u003c/li>\u003cli>\u003ch4>The same in pandas\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>code = \"\"\"\nimport pandas as pd\ndf = pd.DataFrame(rows, columns=[\"item\", \"region\", \"n\"])\nprint(df.groupby(\"item\")[\"n\"].sum())\nprint(df.pivot_table(index=\"item\", columns=\"region\", values=\"n\", fill_value=0))\ndf.info(); print(df.describe())\n\"\"\"\u003c/code>\u003c/pre>\u003c/div>\u003cp>After \u003ccode>pip install pandas\u003c/code>, in one line.\u003c/p>\u003c/li>\u003cli>\u003ch4>A missing value spoils everything\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>nan = float(\"nan\"); sum([1, nan]), nan == nan\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(nan, False)\u003c/pre>\u003c/div>\u003cp>nan isn't even equal to itself.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Read a huge CSV in portions\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for part in pd.read_csv(\"big.csv\", chunksize=100_000): total += part[\"n\"].sum()\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","design":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Improve code step by step\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Before\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def ship(kind, kg):\n    if kind == \"post\": return 4 + kg\n    elif kind == \"express\": return 9 + 2 * kg\n\u003c/code>\u003c/pre>\u003c/div>\u003cp>One function decides everything by itself. Every new type needs a change here.\u003c/p>\u003c/li>\u003cli>\u003ch4>After\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>RATES = {}\ndef rate(name):\n    def reg(f): RATES[name] = f; return f\n    return reg\n\n@rate(\"post\")\ndef post(kg): return 4 + kg\n\n@rate(\"express\")\ndef express(kg): return 9 + 2 * kg\n\n{k: f(3) for k, f in RATES.items()}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'post': 7, 'express': 15}\u003c/pre>\u003c/div>\u003cp>A table of functions. New types come from outside.\u003c/p>\u003c/li>\u003cli>\u003ch4>Prove that nothing has changed\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>all(ship(k, kg) == RATES[k](kg) for k in RATES for kg in range(100))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>True\u003c/pre>\u003c/div>\u003cp>Compare old and new for many values.\u003c/p>\u003c/li>\u003cli>\u003ch4>Demand a skill, not a family\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from typing import Protocol, runtime_checkable\n@runtime_checkable\nclass Sender(Protocol):\n    def send(self, text: str) -&gt; None: ...\n\nclass Mail:\n    def send(self, text): print(\"mail:\", text)\n\nisinstance(Mail(), Sender), isinstance(\"x\", Sender)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(True, False)\u003c/pre>\u003c/div>\u003cp>A Protocol fits everything that has the right method.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Let tools check the style and the types\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>ruff check .\nmypy --strict shop/\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","advanced":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Behind the magic\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Your own \u003ccode>with\u003c/code>\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>from contextlib import contextmanager\n@contextmanager\ndef room(name):\n    print(\"open\", name)\n    try: yield name.upper()\n    finally: print(\"close\", name)\n\nwith room(\"lab\") as r: print(\"in\", r)\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>open lab\nin LAB\nclose lab\u003c/pre>\u003c/div>\u003cp>Before \u003ccode>yield\u003c/code> = come in, after = go out.\u003c/p>\u003c/li>\u003cli>\u003ch4>A property you can use again\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>class Positive:\n    def __set_name__(self, o, n): self.n = \"_\" + n\n    def __get__(self, o, t=None): return getattr(o, self.n)\n    def __set__(self, o, v):\n        if v &lt;= 0: raise ValueError(\"must be positive\")\n        setattr(o, self.n, v)\n\nclass Item:\n    price = Positive()\n\ni = Item(); i.price = 5; print(i.price); i.price = -1\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>5\nValueError: must be positive\u003c/pre>\u003c/div>\u003cp>A descriptor checks every value.\u003c/p>\u003c/li>\u003cli>\u003ch4>Know about every child class\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>class Plugin:\n    all = []\n    def __init_subclass__(cls): Plugin.all.append(cls.__name__)\n\nclass A(Plugin): pass\n\nclass B(Plugin): pass\n\nPlugin.all\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['A', 'B']\u003c/pre>\u003c/div>\u003cp>Plug-ins work like this.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What does \u003ccode>with\u003c/code> really call?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>[m for m in dir(open(__file__ if \"__file__\" in globals() else \"/dev/null\")) if \"enter\" in m or \"exit\" in m]\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","speed":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Measure, then make it faster\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Where does the time go?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import cProfile, pstats, io, sys\ndef slow(n): return sum(1 for i in range(n) if i in list(range(100)))\n\npr = cProfile.Profile(); pr.runcall(slow, 3000); print(\"calls:\", pstats.Stats(pr).total_calls)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>100\ncalls: 104\u003c/pre>\u003c/div>\u003cp>The profile counts calls and seconds.\u003c/p>\u003c/li>\u003cli>\u003ch4>Compare two ways\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import timeit; from collections import deque\ndef front(box, name): return timeit.timeit(lambda: getattr(box, name)(*((0, 1) if name == \"insert\" else (1,))), number=30_000)\n\na, b = front([], \"insert\"), front(deque(), \"appendleft\"); print(\"deque is more than 5 times faster:\", a &gt; 5 * b)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>deque is more than 5 times faster: True\u003c/pre>\u003c/div>\u003cp>Put 30,000 things in at the front. A list has to move everything along each time, a deque doesn't.\u003c/p>\u003cp class=\"pz-w\">\u003cb>Careful:\u003c/b> Always measure. \"Everybody knows that this is faster\" is often no longer true in new versions.\u003c/p>\u003c/li>\u003cli>\u003ch4>Who holds the memory?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import tracemalloc\ntracemalloc.start(); big = [str(i) for i in range(100_000)]; now, peak = tracemalloc.get_traced_memory(); print(round(now / 1e6, 1), \"MB\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>5.4 MB\u003c/pre>\u003c/div>\u003cp>tracemalloc names the line.\u003c/p>\u003c/li>\u003cli>\u003ch4>Slim objects\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>class P: pass\n\nclass Q: __slots__ = (\"x\",)\n\nhasattr(P(), \"__dict__\"), hasattr(Q(), \"__dict__\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(True, False)\u003c/pre>\u003c/div>\u003cp>With \u003ccode>__slots__\u003c/code>, there's no dictionary inside.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Look into a program that's already running\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>py-spy top --pid 1234\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","ship":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Turn it into a package\u003c/h3>\u003cp>\u003cb>Linux terminal.\u003c/b> On Windows, use Ubuntu in WSL. Work in a new folder: \u003ccode>mkdir -p ~/lab &amp;&amp; cd ~/lab\u003c/code>.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The smallest package\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>mkdir -p hello/src/hello &amp;&amp; cd hello &amp;&amp; cat &gt; pyproject.toml &lt;&lt;'END'\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n[project]\nname = \"hello-practice\"\nversion = \"0.1.0\"\nrequires-python = \"&gt;=3.11\"\n[project.scripts]\nhello = \"hello:main\"\nEND\necho 'def main(): print(\"hello from my package\")' &gt; src/hello/__init__.py\u003c/code>\u003c/pre>\u003c/div>\u003cp>One settings file, one folder with the code.\u003c/p>\u003c/li>\u003cli>\u003ch4>Install it so that changes work at once\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>python3 -m venv .venv &amp;&amp; .venv/bin/pip install -e . &amp;&amp; .venv/bin/hello\u003c/code>\u003c/pre>\u003c/div>\u003cp>\u003ccode>-e\u003c/code> = editable. The command \u003ccode>hello\u003c/code> then exists.\u003c/p>\u003c/li>\u003cli>\u003ch4>Build the file for others\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>.venv/bin/pip install build &amp;&amp; .venv/bin/python -m build &amp;&amp; ls dist\nunzip -l dist/*.whl\u003c/code>\u003c/pre>\u003c/div>\u003cp>A wheel is a zip file.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>cd .. &amp;&amp; rm -r hello\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: Run a tool without installing it for good\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>uvx ruff check .   # or: pipx run ruff check .\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","cpython":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Look under Python's bonnet\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>What does the machine really do?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import dis, sys, gc\n[i.opname for i in dis.get_instructions(lambda a, b: a + b)]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['RESUME', 'LOAD_FAST', 'LOAD_FAST', 'BINARY_OP', 'RETURN_VALUE']\u003c/pre>\u003c/div>\u003cp>\u003ccode>dis\u003c/code> shows the small steps.\u003c/p>\u003c/li>\u003cli>\u003ch4>Who still points at me?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>x = []; y = x; sys.getrefcount(x)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>3\u003c/pre>\u003c/div>\u003cp>One more than you'd think: the question itself also counts.\u003c/p>\u003c/li>\u003cli>\u003ch4>A circle of two\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>class N: pass\n\ngc.collect(); a = N(); b = N(); a.o = b; b.o = a; del a, b\ngc.collect() &gt;= 2\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>0\nTrue\u003c/pre>\u003c/div>\u003cp>Counting isn't enough here. The garbage collector finds it.\u003c/p>\u003c/li>\u003cli>\u003ch4>A list grows in jumps\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>l, seen = [], []\nfor i in range(40):\n    l.append(i); s = sys.getsizeof(l)\n    if not seen or seen[-1] != s: seen.append(s)\n\nseen\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[88, 120, 184, 248, 312, 376]\u003c/pre>\u003c/div>\u003cp>So \u003ccode>append\u003c/code> is nearly always fast.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Is the GIL switched on? (Python 3.13 and later)\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import sys; print(sys._is_gil_enabled())\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","puzzles":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Predict, then check\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Late looking\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>[f() for f in [lambda: i for i in range(3)]], [f() for f in [lambda i=i: i for i in range(3)]]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>([2, 2, 2], [0, 1, 2])\u003c/pre>\u003c/div>\u003cp>All three look at \u003ccode>i\u003c/code> only when they're called.\u003c/p>\u003c/li>\u003cli>\u003ch4>Rows that belong together\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>g = [[0] * 2] * 2; g[0][0] = 1; g\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[[1, 0], [1, 0]]\u003c/pre>\u003c/div>\u003cp>\u003ccode>*\u003c/code> copies the arrow, not the row.\u003c/p>\u003c/li>\u003cli>\u003ch4>True is a number\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>{1: \"a\", True: \"b\", 1.0: \"c\"}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{1: 'c'}\u003c/pre>\u003c/div>\u003cp>So these are the same key.\u003c/p>\u003c/li>\u003cli>\u003ch4>Change a tuple?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>t = ([1],)\ntry: t[0] += [2]\nexcept TypeError as e: print(e)\n\nt\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>'tuple' object does not support item assignment\n([1, 2],)\u003c/pre>\u003c/div>\u003cp>Both: it changes, \u003cb>and\u003c/b> you get an error.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Make the grid correctly\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>g = [[0] * 2 for _ in range(2)]\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>"},W=window.__W=window.__W||[];for(const k in P){const m=G.modules.find(x=>x.id===k);if(m)m.blocks.push({html:P[k]});else W.push('practice: no module '+k);}})(window.GUIDE);
 ;(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);
+;(c=>window.GUIDE.modules.forEach(m=>{if(c[m.id])m.analogy=c[m.id];}))({"zero":{"icon":"⚙","t":"A script instead of 40 minutes by hand","p":"Every Monday, somebody downloads a CSV of unpaid invoices, deletes three columns, adds up a fourth and sends a mail. Twelve lines of Python do it in a second and make the same mistake never again. Most automation in companies begins exactly like this."},"flow":{"icon":"⚙","t":"Retry or give up?","p":"A client for a payment API gets 200, 429, 422 or 503. Each needs a different reaction, and the order of the questions decides. A wrong <code>elif</code> turned 503 into \"failed\" and lost payments during a 40-second outage of the provider."},"text":{"icon":"⚙","t":"One cent off in 0.3% of the invoices","p":"<code>0.1 + 0.2</code> is 0.30000000000000004, and 19 × 1.15 isn't what you think. Amounts belong in <code>Decimal(\"19.99\")</code> or in whole cents. And a booking without a time zone lands on the wrong day for customers in Sydney: store UTC, show local time."},"model":{"icon":"⚙","t":"The settings changed by themselves","p":"<code>DEFAULTS = {...}</code> was handed to a function that did <code>cfg = DEFAULTS; cfg[\"timeout\"] = 1</code>. No copy was made: both names mean the same dict, so every later request had a timeout of 1 second. <code>cfg = {**DEFAULTS, \"timeout\": 1}</code> makes a new one."},"collections":{"icon":"⚙","t":"From 40 minutes to 2 seconds","p":"A nightly job compares 200,000 new e-mail addresses with 1 million known ones: <code>if mail in known</code>. With a list, Python looks through it each time. With <code>known = set(known)</code>, it jumps straight to the place. One line changed."},"functions":{"icon":"⚙","t":"Which function makes the API slow?","p":"A decorator <code>@timed</code> around 14 functions writes name and duration to the log, without touching their code. The same technique gives you <code>@app.get(\"/orders\")</code> in FastAPI, <code>@retry</code> in tenacity and <code>@cache</code> in the standard library."},"iter":{"icon":"⚙","t":"A 60 GB log on a server with 4 GB of memory","p":"<code>f.readlines()</code> kills the process. <code>for line in f</code> keeps one line at a time. Generators chain such steps: read, filter, parse, count. Memory stays at a few MB whether the file has 60 MB or 60 GB."},"oop":{"icon":"⚙","t":"Three payment providers, one checkout","p":"Stripe, Adyen and invoice each have their own class with the same method <code>charge(order)</code>. The checkout doesn't know which one it gets. The fourth provider is one new class and no change to the checkout, and the test uses a <code>FakeProvider</code>."},"errors":{"icon":"⚙","t":"\"Exception: pass\" hid a lost day","p":"A nightly import had <code>except Exception: pass</code>. The supplier changed a column, every row failed, and the job ended green with 0 rows. Catch only what you can handle, write the rest with <code>log.exception()</code>, and let the job fail loudly."},"tooling":{"icon":"⚙","t":"It worked on Friday","p":"On Monday, the Docker build installs a new version of a sub-dependency, and the service crashes at the start. <code>requirements.txt</code> listed only direct packages. A <b>lock file</b> (uv.lock, poetry.lock) records every version with its hash, so Monday's build equals Friday's."},"testing":{"icon":"⚙","t":"The refund that ran twice","p":"A bug in production: two webhooks for one refund. First write the test that fails: call <code>handle(webhook)</code> twice, expect one refund. Then repair it. The test stays for ever and runs in CI at every change, in 30 milliseconds."},"solve":{"icon":"⚙","t":"Find double payments in 20 million rows","p":"Comparing each with each would be 200 trillion steps. A dict of what you've already seen (<code>customer, amount, day</code>) needs one pass. Interview puzzles such as \"two sum\" train exactly this step: replace a second loop with a memory."},"webapi":{"icon":"⚙","t":"One slow partner stops the whole service","p":"<code>requests.get(url)</code> has <b>no time limit</b> by default. When the partner hung, all 16 workers waited for ever. <code>timeout=(3.05, 10)</code>, three tries with growing pauses, and only repeat what's safe to repeat. These three rules prevent most integration outages."},"concurrency":{"icon":"⚙","t":"5,000 product pages, 14 minutes","p":"The program waits 99% of the time for the network. With asyncio and 50 requests at once, it takes about 20 seconds. Resizing 5,000 images, on the other hand, is calculating: there, only several <b>processes</b> help, because of the GIL."},"realworld":{"icon":"⚙","t":"A CSV from a partner, every night","p":"Read with <code>csv</code>, check each row with pydantic, write to PostgreSQL in one transaction, and set the exit code so that the scheduler notices a failure. 60 lines that replace a manual process. The interesting part isn't the happy path but row 4,117 with an empty date."},"service":{"icon":"⚙","t":"51 queries for one page","p":"<code>GET /orders</code> takes 900 ms. The log shows one query for the orders and 50 for the customers: the N+1 problem. With <code>selectinload(Order.customer)</code> in SQLAlchemy it's two queries and 25 ms. The code looked completely harmless."},"frames":{"icon":"⚙","t":"Revenue up by 8%, unfortunately not","p":"A <code>merge</code> of orders and customers had 1.08 million rows instead of 1 million, because some customers were in there twice. <code>validate=\"many_to_one\"</code> makes pandas raise an error instead. Check the number of rows before and after every merge."},"design":{"icon":"⚙","t":"The function nobody dares to touch","p":"400 lines that load, calculate and send mails. To test the discount, you need a database and a mail server. Take the calculation out as a function that only gets values and returns values: 15 lines, 12 tests, and suddenly the rule can be changed on a Friday."},"advanced":{"icon":"⚙","t":"mypy finds the None before the customer does","p":"<code>find_user()</code> returns <code>User | None</code>, and one of 80 callers forgot the None. In production that's <code>AttributeError: 'NoneType' object has no attribute 'email'</code>, once a week. The type checker points to the line in the pull request."},"speed":{"icon":"⚙","t":"The report takes 9 minutes. Where?","p":"Everybody suspects the database. <code>py-spy record -o out.svg --pid 4711</code> on the running process shows that 71% goes into <code>datetime.strptime</code>, called 30 million times. With <code>datetime.fromisoformat</code>, it takes under 3 minutes. Measure first, then change one thing."},"ship":{"icon":"⚙","t":"From 1.1 GB to 150 MB","p":"The image contained the compiler, the tests and the pip cache, and ran as root. A slim base image, a second build stage and <code>USER 10001</code> make it smaller, quicker to start and safer. CI builds it once, and the same digest goes to staging and production."},"cpython":{"icon":"⚙","t":"Memory grows by 40 MB a day","p":"The service is restarted every night \"for some reason\". <code>tracemalloc</code> compares two snapshots and points to a module-level dict used as a cache that nobody ever empties. The reference in it keeps every response alive. <code>lru_cache(maxsize=1000)</code> sets a limit."},"puzzles":{"icon":"⚙","t":"Bugs that passed three reviews","p":"All three functions in a list use the last <code>i</code>. A <code>return</code> in <code>finally</code> swallows the exception. A generator is empty the second time. None of them gives an error message. Interviewers ask for them because each has cost a real team a day."},"handson":{"icon":"⚙","t":"From a script to a service","p":"You build a small order API as a company would: checked input, a database, tests, a type checker, logs in JSON and a container. In the end, you can show it, run it and explain every decision in it. That's worth more in an interview than a certificate."}});
 </script>
 <script>
 (function(){
@@ -6267,7 +6265,7 @@ function updProg(){const n=MODS.length-1,d=MODS.slice(1).filter(m=>learned.inclu
 
 function modHTML(m,i){
   let h=`<div class="mod-head"><div class="eyebrow">${i===0?"Start here":`Module ${i} of ${MODS.length-1}`}</div><h2>${m.title}</h2>${m.lede?`<p class="lede">${m.lede}</p>`:""}${m.tags?`<div class="tags">${m.tags.map(t=>`<span class="dtag">${t}</span>`).join("")}</div>`:""}</div>`;
-  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
+  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><b class="prod">In production</b><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
   (m.blocks||[]).forEach((b,bi)=>{
     if(b.fig)h+=figHTML(b.fig,i,bi);
     else if(b.h)h+=`<h3 class="sec-h">${b.h}</h3>${b.p?`<p class="muted" style="margin-top:4px">${b.p}</p>`:""}`;

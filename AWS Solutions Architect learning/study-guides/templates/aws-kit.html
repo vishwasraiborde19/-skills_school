@@ -1198,7 +1198,7 @@ for i in 1 2 3; do aws sqs receive-message --queue-url $Q --wait-time-seconds 5 
 <div class="figure" data-anim="32"></div>
 <div class="figure" data-anim="33"></div>
 <div class="figure" data-anim="34"></div>
-<div class="figure dfig"><div class="fig-head"><div><h3>Four ways, from cheap to fast</h3><div class="fig-sub">What's already running in the second Region?</div></div><div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div></div><div class="fig-body"><svg viewBox="0 0 820 266" role="img" aria-label="Four ways, from cheap to fast. What's already running in the second Region?"><path d="M187,41 L218,41" class="flow" marker-end="url(#m-a)" data-s="2"/><path d="M393,41 L424,41" class="flow" marker-end="url(#m-a)" data-s="3"/><path d="M599,41 L630,41" class="flow" marker-end="url(#m-a)" data-s="4"/><path d="M101,68 L101,103" class="wire" data-s="1"/><path d="M101,160 L101,195" class="wire" data-s="1"/><path d="M307,68 L307,103" class="wire" data-s="2"/><path d="M307,160 L307,195" class="wire" data-s="2"/><path d="M513,68 L513,103" class="wire" data-s="3"/><path d="M513,160 L513,195" class="wire" data-s="3"/><path d="M719,68 L719,103" class="wire" data-s="4"/><path d="M719,160 L719,195" class="wire" data-s="4"/><g data-s="1 2"><rect x="15.0" y="14" width="172.0" height="54" rx="9" class="node-gold"/><text x="101.0" y="38.25" text-anchor="middle" class="t-m">Backup and restore</text><text x="101.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">only copies</text></g><g data-s="2 3"><rect x="221.0" y="14" width="172.0" height="54" rx="9" class="node-blue"/><text x="307.0" y="38.25" text-anchor="middle" class="t-m">Pilot light</text><text x="307.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">database runs along</text></g><g data-s="3 4"><rect x="427.0" y="14" width="172.0" height="54" rx="9" class="node-vio"/><text x="513.0" y="38.25" text-anchor="middle" class="t-m">Warm standby</text><text x="513.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">everything, but small</text></g><g data-s="4"><rect x="633.0" y="14" width="172.0" height="54" rx="9" class="node-teal"/><text x="719.0" y="38.25" text-anchor="middle" class="t-m">Active-active</text><text x="719.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">everything, full size</text></g><g data-s="1"><rect x="15.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="101.0" y="130.25" text-anchor="middle" class="t-m">Hours</text><text x="101.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€</text></g><g data-s="2"><rect x="221.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="307.0" y="130.25" text-anchor="middle" class="t-m">Tens of minutes</text><text x="307.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€</text></g><g data-s="3"><rect x="427.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="513.0" y="130.25" text-anchor="middle" class="t-m">Minutes</text><text x="513.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€€</text></g><g data-s="4"><rect x="633.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="719.0" y="130.25" text-anchor="middle" class="t-m">Nearly nothing</text><text x="719.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€€€</text></g><g data-s="1"><rect x="15.0" y="198" width="172.0" height="54" rx="9" class="node-gold"/><text x="101.0" y="221.5" text-anchor="middle" class="t-m">A spare key at a</text><text x="101.0" y="237.5" text-anchor="middle" class="t-m">friend's</text></g><g data-s="2"><rect x="221.0" y="198" width="172.0" height="54" rx="9" class="node-blue"/><text x="307.0" y="221.5" text-anchor="middle" class="t-m">The stove's pilot</text><text x="307.0" y="237.5" text-anchor="middle" class="t-m">flame</text></g><g data-s="3"><rect x="427.0" y="198" width="172.0" height="54" rx="9" class="node-vio"/><text x="513.0" y="221.5" text-anchor="middle" class="t-m">A small second</text><text x="513.0" y="237.5" text-anchor="middle" class="t-m">kitchen</text></g><g data-s="4"><rect x="633.0" y="198" width="172.0" height="54" rx="9" class="node-teal"/><text x="719.0" y="229.5" text-anchor="middle" class="t-m">Two restaurants</text></g><g data-s="2"><circle cx="203.5" cy="41" r="8.5" class="nbadge"/><text x="203.5" y="44.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="409.5" cy="41" r="8.5" class="nbadge"/><text x="409.5" y="44.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="615.5" cy="41" r="8.5" class="nbadge"/><text x="615.5" y="44.7" text-anchor="middle" class="nbt">4</text></g><g data-s="1"><circle cx="100.5" cy="87" r="8.5" class="nbadge"/><text x="100.5" y="90.7" text-anchor="middle" class="nbt">1</text></g><g data-s="1"><circle cx="100.5" cy="179" r="8.5" class="nbadge"/><text x="100.5" y="182.7" text-anchor="middle" class="nbt">1</text></g><g data-s="2"><circle cx="306.5" cy="87" r="8.5" class="nbadge"/><text x="306.5" y="90.7" text-anchor="middle" class="nbt">2</text></g><g data-s="2"><circle cx="306.5" cy="179" r="8.5" class="nbadge"/><text x="306.5" y="182.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="512.5" cy="87" r="8.5" class="nbadge"/><text x="512.5" y="90.7" text-anchor="middle" class="nbt">3</text></g><g data-s="3"><circle cx="512.5" cy="179" r="8.5" class="nbadge"/><text x="512.5" y="182.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="718.5" cy="87" r="8.5" class="nbadge"/><text x="718.5" y="90.7" text-anchor="middle" class="nbt">4</text></g><g data-s="4"><circle cx="718.5" cy="179" r="8.5" class="nbadge"/><text x="718.5" y="182.7" text-anchor="middle" class="nbt">4</text></g></svg></div><ol class="steps"><li><button type="button" data-k="1"><span class="sn">1</span><span>You have only backups. In an emergency you build everything from them.</span></button></li><li><button type="button" data-k="2"><span class="sn">2</span><span>The data is copied all the time. Servers are started only when needed.</span></button></li><li><button type="button" data-k="3"><span class="sn">3</span><span>A small version runs all the time. In an emergency it's made bigger.</span></button></li><li><button type="button" data-k="4"><span class="sn">4</span><span>Both work all the time. If one fails, hardly anyone notices. In the exam: find RTO and RPO in the text, then take the <b>cheapest</b> way that fits.</span></button></li></ol></div>
+<div class="figure dfig"><div class="fig-head"><div><h3>Four ways, from cheap to fast</h3><div class="fig-sub">What's already running in the second Region?</div></div><div class="controls"><button class="btn ghost" type="button" data-sp>‹ Prev</button><button class="btn" type="button" data-play>▶ Play steps</button><button class="btn ghost" type="button" data-sn>Next ›</button><button class="btn ghost" type="button" data-sa aria-pressed="true">Show all</button></div></div><div class="fig-body"><svg viewBox="0 0 820 266" role="img" aria-label="Four ways, from cheap to fast. What's already running in the second Region?"><path d="M187,41 L218,41" class="flow" marker-end="url(#m-a)" data-s="2"/><path d="M393,41 L424,41" class="flow" marker-end="url(#m-a)" data-s="3"/><path d="M599,41 L630,41" class="flow" marker-end="url(#m-a)" data-s="4"/><path d="M101,68 L101,103" class="wire" data-s="1"/><path d="M101,160 L101,195" class="wire" data-s="1"/><path d="M307,68 L307,103" class="wire" data-s="2"/><path d="M307,160 L307,195" class="wire" data-s="2"/><path d="M513,68 L513,103" class="wire" data-s="3"/><path d="M513,160 L513,195" class="wire" data-s="3"/><path d="M719,68 L719,103" class="wire" data-s="4"/><path d="M719,160 L719,195" class="wire" data-s="4"/><g data-s="1 2"><rect x="15.0" y="14" width="172.0" height="54" rx="9" class="node-gold"/><text x="101.0" y="38.25" text-anchor="middle" class="t-m">Backup and restore</text><text x="101.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">only copies</text></g><g data-s="2 3"><rect x="221.0" y="14" width="172.0" height="54" rx="9" class="node-blue"/><text x="307.0" y="38.25" text-anchor="middle" class="t-m">Pilot light</text><text x="307.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">database runs along</text></g><g data-s="3 4"><rect x="427.0" y="14" width="172.0" height="54" rx="9" class="node-vio"/><text x="513.0" y="38.25" text-anchor="middle" class="t-m">Warm standby</text><text x="513.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">everything, but small</text></g><g data-s="4"><rect x="633.0" y="14" width="172.0" height="54" rx="9" class="node-teal"/><text x="719.0" y="38.25" text-anchor="middle" class="t-m">Active-active</text><text x="719.0" y="53.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">everything, full size</text></g><g data-s="1"><rect x="15.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="101.0" y="130.25" text-anchor="middle" class="t-m">Hours</text><text x="101.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€</text></g><g data-s="2"><rect x="221.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="307.0" y="130.25" text-anchor="middle" class="t-m">Tens of minutes</text><text x="307.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€</text></g><g data-s="3"><rect x="427.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="513.0" y="130.25" text-anchor="middle" class="t-m">Minutes</text><text x="513.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€€</text></g><g data-s="4"><rect x="633.0" y="106" width="172.0" height="54" rx="9" class="node-ghost"/><text x="719.0" y="130.25" text-anchor="middle" class="t-m">Nearly nothing</text><text x="719.0" y="145.75" text-anchor="middle" class="t-xs t-mut" style="font-size:12px">€€€€</text></g><g data-s="1"><rect x="15.0" y="198" width="172.0" height="54" rx="9" class="node-gold"/><text x="101.0" y="221.5" text-anchor="middle" class="t-m">Snapshots copied to</text><text x="101.0" y="237.5" text-anchor="middle" class="t-m">Region 2</text></g><g data-s="2"><rect x="221.0" y="198" width="172.0" height="54" rx="9" class="node-blue"/><text x="307.0" y="221.5" text-anchor="middle" class="t-m">Aurora replica, no</text><text x="307.0" y="237.5" text-anchor="middle" class="t-m">app servers</text></g><g data-s="3"><rect x="427.0" y="198" width="172.0" height="54" rx="9" class="node-vio"/><text x="513.0" y="221.5" text-anchor="middle" class="t-m">2 app servers</text><text x="513.0" y="237.5" text-anchor="middle" class="t-m">instead of 12</text></g><g data-s="4"><rect x="633.0" y="198" width="172.0" height="54" rx="9" class="node-teal"/><text x="719.0" y="221.5" text-anchor="middle" class="t-m">12 app servers in</text><text x="719.0" y="237.5" text-anchor="middle" class="t-m">each Region</text></g><g data-s="2"><circle cx="203.5" cy="41" r="8.5" class="nbadge"/><text x="203.5" y="44.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="409.5" cy="41" r="8.5" class="nbadge"/><text x="409.5" y="44.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="615.5" cy="41" r="8.5" class="nbadge"/><text x="615.5" y="44.7" text-anchor="middle" class="nbt">4</text></g><g data-s="1"><circle cx="100.5" cy="87" r="8.5" class="nbadge"/><text x="100.5" y="90.7" text-anchor="middle" class="nbt">1</text></g><g data-s="1"><circle cx="100.5" cy="179" r="8.5" class="nbadge"/><text x="100.5" y="182.7" text-anchor="middle" class="nbt">1</text></g><g data-s="2"><circle cx="306.5" cy="87" r="8.5" class="nbadge"/><text x="306.5" y="90.7" text-anchor="middle" class="nbt">2</text></g><g data-s="2"><circle cx="306.5" cy="179" r="8.5" class="nbadge"/><text x="306.5" y="182.7" text-anchor="middle" class="nbt">2</text></g><g data-s="3"><circle cx="512.5" cy="87" r="8.5" class="nbadge"/><text x="512.5" y="90.7" text-anchor="middle" class="nbt">3</text></g><g data-s="3"><circle cx="512.5" cy="179" r="8.5" class="nbadge"/><text x="512.5" y="182.7" text-anchor="middle" class="nbt">3</text></g><g data-s="4"><circle cx="718.5" cy="87" r="8.5" class="nbadge"/><text x="718.5" y="90.7" text-anchor="middle" class="nbt">4</text></g><g data-s="4"><circle cx="718.5" cy="179" r="8.5" class="nbadge"/><text x="718.5" y="182.7" text-anchor="middle" class="nbt">4</text></g></svg></div><ol class="steps"><li><button type="button" data-k="1"><span class="sn">1</span><span>You have only backups. In an emergency you build everything from them.</span></button></li><li><button type="button" data-k="2"><span class="sn">2</span><span>The data is copied all the time. Servers are started only when needed.</span></button></li><li><button type="button" data-k="3"><span class="sn">3</span><span>A small version runs all the time. In an emergency it's made bigger.</span></button></li><li><button type="button" data-k="4"><span class="sn">4</span><span>Both work all the time. If one fails, hardly anyone notices. In the exam: find RTO and RPO in the text, then take the <b>cheapest</b> way that fits.</span></button></li></ol></div>
 <!--/DEEP-->
   <div class="figure">
     <div class="fig-head"><h3>Try it: pick a strategy</h3><span class="fig-sub">See what's running in the DR Region and what it costs you.</span></div>
@@ -2278,7 +2278,10 @@ function inner(e,s,uid){const R=rect(e,s);
   if(s.b>=0)o+=`<rect x="10" y="${R.h-9}" width="${R.w-20}" height="5" rx="2.5" class="an-bar"/><rect data-bar x="10" y="${R.h-9}" width="0" height="5" rx="2.5"/>`;
   return o;}
 const LIST=[];
-const anim=(t,sub,src)=>{const c=compile(t,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
+const TECH=/\b([A-Z]{2,}\w*|[a-z]+[A-Z]\w+|\w*\d\w*|SQL|Kafka|Redis|Lambda|DynamoDB|CloudFront|Kerberos|\w+\.\w+)\b|[-/_][a-z-]+|\b(server|cache|queue|index|replica|shard|partition|container|image|kernel|process|thread|token|login|key|hash|network|router|packet|port|firewall|module|state|plan|stream|batch|query|join|table|topic|broker|pod|node|volume|layer|class|list|dict|function|decorator|generator|model|prompt|agent|alert|backup|lock|transaction|consumer|producer|architecture|error|load|database|bucket|role|policy|log|disk|memory)s?\b/g;
+const CAP=s=>/^(mTLS|eBPF|acks|stdin|createdAt|x|epoll|strace|tcpdump|iptables|heapq|rsync|chrony|fsync|fork|exec|runc|cgroup|seccomp|bpftrace|perf|iter|set|bash|ssh|trap|export|if|break|yield|docker|ref|rate|iptables)\b|^\S*[._(\[=*&]/.test(s)?s:s[0].toUpperCase()+s.slice(1);
+const heading=(t,s)=>{const n=x=>(x.match(TECH)||[]).length;if(t[0]==="=")return[t.slice(1),s];if(!s||((W.GUIDE||{}).id||"")==="k8s-guide")return[t,s];if(s.split(' ').length<5&&!/^(Three|Five|Four|Two|Your|Which|Who|Where|Slow|The best|The right|The same|And|With|This|Once|Other|Left|Cross|Page by|Both|When|Getting|What|An?) |\?$/.test(s))return[CAP(s),""];if(/^(And|The same|Your|That|What you|Both|Once|With|After|Even|Then|This|How you|In )\b/.test(s)||n(t)>n(s)||s.length>62)return[t,s];return n(s)||/[?!…]|^(A|The|One|Two|Three|Four|Five) /.test(t)?[CAP(s),""]:[t,s];};
+const anim=(t0,sub0,src)=>{const[t,sub]=heading(t0,sub0),c=compile(t0,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
   const b={anim:meta,widget:{t:"▶ "+t,sub,html:`<div class="an"><div class="an-stage" tabindex="0" role="group" aria-label="${esc(t).replace(/"/g,"&quot;")}. Animation with ${c.scenes.length} steps"></div><div class="an-seg"></div><div class="an-ctl"><button class="btn" type="button" data-p>▶ Play</button><button class="btn ghost" type="button" data-b aria-label="Previous step">‹ Back</button><button class="btn ghost" type="button" data-f aria-label="Next step">Next ›</button><button class="btn ghost" type="button" data-v aria-label="Speed">Speed 1×</button><span class="an-cnt"></span></div><div class="an-cap" aria-live="polite"></div><pre class="an-term" hidden></pre><details class="an-all"><summary>Read all steps as text</summary>${intro?`<p class="an-in">${esc(intro)}</p>`:""}<ol>${c.scenes.map(s=>`<li><b>${s.t}${/[?!.…]$/.test(s.t)?"":"."}</b> ${s.x}${said(s)?` <span class="an-nt">${esc(said(s))}</span>`:""}</li>`).join("")}</ol></details></div>`,
     init:(root,x)=>mount(root,c,meta,x)}};return b;};
 function mount(root,c,meta,{$,$$}){
@@ -2698,10 +2701,10 @@ m: switched on | t
 t>r password | r
 r/t code missing
 n: | t | | First step: MFA for root. And no access keys for root
-# Work with something else | For everyday work you use a role through <b>Identity Center</b>. Root stays in the drawer.
+# Work with something else | For everyday work you use a role through <b>Identity Center</b>. Root stays locked away.
 a: for every day | t
 y>a sign in | t
-r: in the drawer | x
+r: locked away | x
 n: | t | | Root only for a few jobs, such as closing the account
 # An alarm for the bill | A budget sends you a mail before it gets expensive.
 b: mail at $5 | t
@@ -2712,7 +2715,7 @@ n: | t | | MFA, no root keys, a role for every day, a budget
 `));
 
 into("vpc",
-anim("Build your own network","From an empty field to a small town",`
+anim("=A VPC with six subnets, built step by step","From an empty field to a small town",`
 zone v 0,0,12,4.4 VPC 10.0.0.0/16 | | b
 box? i 4.8,0.4,2.4 Internet gateway | the gate | a
 zone? a 0.3,1.6,5.5,2.6 Subnet A 10.0.1.0/24 | | x
@@ -2804,7 +2807,7 @@ a: rule 50: deny 198.51.100.7 | r
 u/a 198.51.100.7
 n: | g | | Rules are checked by number. The first one that fits decides
 `),
-anim("Only my friends","A security group as an address",`
+anim("=A security group as source instead of an IP range","A security group as an address",`
 zone v 0,0,12,3 VPC | | b
 box l 0.4,0.5,2.6 Load balancer | group: lb | a
 pod a1 4.6,0.5,2.4 App 1 | group: app | t
@@ -3078,7 +3081,7 @@ n: | r | | Many tiny files? Below 128 KB, you pay for 128 KB in IA
 p: who knows? | g
 n: | t | | "Unpredictable access" in a question → Intelligent-Tiering
 `),
-anim("Oops, deleted","Versioning, delete markers and Object Lock",`
+anim("=S3 versioning, delete markers and Object Lock","Versioning, delete markers and Object Lock",`
 pod u 0,0.6,2.2 Tom | | b
 zone b 3.4,0,8.4,3.2 Bucket with versioning | | t
 box? m 3.8,0.5,2.6 Delete marker | newest | r
@@ -3265,23 +3268,23 @@ d: 50 ms per question | t
 c: shoe, $49 | t
 n: | t | | Also good for: login sessions, leaderboards, counters
 `),
-anim("A hundred thousand drawers","How DynamoDB finds things",`
+anim("Partitions by key hash","How DynamoDB finds things",`
 pod a 0,1.2,2.2 App | | b
 box h 3.2,1.2,2.4 Calculation | hash of the key | v
 disk p1 8,0,2.8 Partition 1 | | t
 disk p2 8,1.2,2.8 Partition 2 | | t
 disk p3 8,2.4,2.8 Partition 3 | | t
 note n 0,3.7,12 Table "orders". Partition key: customer number | | x
-# Put something in | From the key DynamoDB calculates the drawer. So it doesn't have to search.
+# Put something in | From the key DynamoDB calculates the partition. So it doesn't have to search.
 a>h customer 4711 | b
 h>p2 belongs to 2 | v
 p2: orders of 4711 | t
-# Fetch it | The same calculation, the same drawer. It takes a few milliseconds, with ten rows or ten billion.
+# Fetch it | The same calculation, the same partition. It takes a few milliseconds, with ten rows or ten billion.
 a>h customer 4711? | b
 h>p2 | v
 p2>a 3 orders | t
 n: | t | | Same speed at any size, if you know the key
-# Ask without the key | "All orders over $100?" Now DynamoDB has to open every drawer: a <b>scan</b>. Slow and expensive.
+# Ask without the key | "All orders over $100?" Now DynamoDB has to open every partition: a <b>scan</b>. Slow and expensive.
 a>p1 all? | r
 &a>p2 all? | r
 &a>p3 all? | r
@@ -3302,32 +3305,32 @@ into("decouple",
 anim("The kitchen is on fire","Why a queue saves orders",`
 pod s 0,1,2.2 Shop | takes orders | b
 box? q 4.6,1,2.8 SQS queue | 0 orders | g | 0
-pod w 9.6,1,2.3 Kitchen | works | t
+pod w 9.6,1,2.3 Warehouse | works | t
 box l 4.6,2.2,2.8 Lost orders | 0 | x
-note n 0,3.5,12 The shop calls the kitchen directly | | x
-# Directly | The shop calls, the kitchen cooks. As long as both are well, it works.
+note n 0,3.5,12 The shop calls the warehouse API directly | | x
+# Directly | The shop calls the API, the warehouse answers. As long as both are well, it works.
 s>w order 1 | b
 w>s done | t
-# The kitchen breaks down | Every order now fails, and customers see an error page.
+# The warehouse system goes down | Every order now fails, and customers see an error page.
 w: down | r
 s/w*3 orders 2, 3, 4
 l: 3 | r
 n: | r | | One broken part takes the other one down with it
-# A queue in between | The shop only drops off a note and is finished at once. It doesn't even know the kitchen is down.
+# A queue in between | The shop only sends a message to SQS and is finished at once. It doesn't even know the warehouse is down.
 +q
 l: . | x | | No lost orders
 s>q*4 orders 5–8 | b
 q: 4 orders | g | 60
 n: | t | | SQS keeps messages for 4 days, up to 14 if you want
-# The kitchen is back | It works off the notes at its own pace.
+# The warehouse is back | It works off the messages at its own pace.
 w: works | t
 q>w*4 | t
 q: 0 orders | g | 0
 n: | t | | Nothing was lost, it only took longer
-# And at Christmas? | The queue grows, and its length tells Auto Scaling how many cooks are needed.
+# And at Christmas? | The queue grows, and its length tells Auto Scaling how many workers are needed.
 s>q*5 | b
 q: 900 orders | r | 100
-w: 8 cooks | t
+w: 8 workers | t
 n: | t | | "Decouple", "no order may be lost" → SQS
 `),
 anim("The message that came twice","Visibility timeout and dead-letter queue",`
@@ -3411,7 +3414,7 @@ t>q1 | a
 t/q3 filtered out
 n: | t | | The filter works in SNS, so the team doesn't pay for useless messages
 `),
-anim("Queue, topic, bus or stream?","Four ways to pass something on",`
+anim("=SQS, SNS, EventBridge or Kinesis?","Four ways to pass something on",`
 box a 0,0,2.8 SQS | a to-do list | g
 box b 3.1,0,2.8 SNS | a megaphone | a
 box c 6.2,0,2.8 EventBridge | a post office | v
@@ -3507,7 +3510,7 @@ n: | r | | RTO almost zero, but twice the cost and difficult with data
 !c
 n: | t | | Hours → 1. "Only the core runs" → 2. "Scaled-down" → 3. Near zero → 4
 `),
-anim("Moving the whole shop","A Region failover, minute by minute",`
+anim("=Failover to a second Region, minute by minute","A Region failover, minute by minute",`
 pod u 0,1.2,2 Customers | | b
 box r 3,1.2,2.4 Route 53 | → Frankfurt | v
 zone a 6.2,0,5.8,1.6 Frankfurt | main | b
@@ -3754,7 +3757,7 @@ n: | t | | WAF fits on CloudFront, ALB, API Gateway, but not on an NLB
 e: + Shield Advanced | g
 n: | g | | "Cost protection", "response team" → Shield Advanced
 `),
-anim("Somebody's acting strangely","GuardDuty, Security Hub and an automatic answer",`
+anim("=GuardDuty finds it, EventBridge reacts","GuardDuty, Security Hub and an automatic answer",`
 pod x 0,0.4,2.2 Thief | stolen key | r
 pod s 0,2,2.2 Server 7 | | t
 box l 3,1.2,2.4 Logs | CloudTrail, DNS | x
@@ -3785,15 +3788,15 @@ n: | t | | Strange behaviour: GuardDuty. Holes: Inspector. Personal data: Macie.
 `));
 
 into("cost",
-anim("Four tickets for the same train","On-Demand, Savings Plan, Spot",`
+anim("One instance, three prices","On-Demand, Savings Plan, Spot",`
 box a 0,0,5.8 On-Demand | full price, at any time | g | 100
 box b 0,1.2,5.8 Savings Plan | commit for 1 or 3 years | t | 0
-box c 0,2.4,5.8 Spot | spare seats | v | 0
+box c 0,2.4,5.8 Spot | spare capacity | v | 0
 pod s1 7,0,4.6 Login server | always on | b
 pod s2 7,1.2,4.6 Sale week | for 5 days | b
 pod s3 7,2.4,4.6 Compute videos | any time, may be interrupted | b
 note n 0,3.8,12 The same computer, three prices | | x
-# Full price | Come and go as you like. Ideal if you don't know what's coming.
+# Full price | Start and stop as you like. Ideal if you don't know what's coming.
 a: 100% | g | 100
 s2>a only 5 days | g
 n: | g | | Short and unpredictable: On-Demand
@@ -3801,11 +3804,11 @@ n: | g | | Short and unpredictable: On-Demand
 b: from 28% | t | 28
 s1>b always on | t
 n: | t | | Compute Savings Plans also cover Fargate and Lambda
-# Spare seats | Up to <b>90%</b> less. But AWS may take the computer back, with 2 minutes' notice.
+# Spare capacity | Up to <b>90%</b> less. But AWS may take the computer back, with 2 minutes' notice.
 c: from 10% | v | 10
 s3>c may be interrupted | v
 n: | v | | Batch jobs, tests, stateless workers
-# The wrong ticket | A database on Spot: two minutes' warning, and it's gone. And a 3-year plan for a project that ends in spring.
+# The wrong model | A database on Spot: two minutes' warning, and it's gone. And a 3-year plan for a project that ends in spring.
 c: database on Spot? | r | 10
 s1: a 3-year plan for 3 months? | r
 n: | r | | Cheap is only good if it fits the work
@@ -3961,7 +3964,7 @@ l: needs 5 minutes | r
 g/u 504
 n: | g | | API → SQS → Lambda, and answer 202 with a number to ask about
 `),
-anim("Book a trip, or cancel everything","Step Functions with a saga",`
+anim("=A Step Functions saga with compensation","Step Functions with a saga",`
 box a 0,0.6,2.4 1. Flight | | x
 box b 3.2,0.6,2.4 2. Hotel | | x
 box c 6.4,0.6,2.4 3. Payment | | x
@@ -4007,7 +4010,7 @@ c: . | x
 !b
 n: | t | | Coordination belongs in the workflow, not in the code
 `),
-anim("Who catches the error?","Retries with the three kinds of call",`
+anim("=Lambda retries: synchronous, asynchronous, polling","Retries with the three kinds of call",`
 box a 0,0,3 API Gateway | caller waits | b
 box b 0,1.2,3 S3 event | nobody waits | g
 box c 0,2.4,3 SQS | message waits | v
@@ -4144,7 +4147,7 @@ n: | t | | "Kubernetes" in the question → EKS. "Simple" → ECS
 `));
 
 into("ops",
-anim("It's getting warm","A CloudWatch alarm",`
+anim("=A CloudWatch alarm from metric to action","A CloudWatch alarm",`
 pod s 0,0.8,2.4 Server | | t
 box m 3.4,0.8,2.8 Metric: CPU | 45% | b | 45
 box a 7.2,0.8,2 Alarm | OK | t
@@ -4202,7 +4205,7 @@ n: | t | | "Find and repair automatically" → Config with remediation
 c: 90 days, or a trail → S3 | v
 n: | v | | Reading single S3 objects? Only with data events switched on
 `),
-anim("A city from one plan","CloudFormation: build, change, roll back",`
+anim("=CloudFormation: create, change, roll back","CloudFormation: build, change, roll back",`
 box f 0,0.6,2.6 Template | shop.yaml | v
 box c 3.4,0.6,2.6 CloudFormation | | a
 zone s 6.6,0,5.4,3.2 Stack: shop | | t
@@ -4241,7 +4244,7 @@ n: | r | | Detect drift, and change only through the template
 r3: stays | g
 n: | g | | StackSets: the same plan in many accounts and Regions
 `),
-anim("Into the server without a key","Session Manager instead of a bastion",`
+anim("=Session Manager instead of a bastion host","Session Manager instead of a bastion",`
 pod a 0,0.8,2.2 You | | b
 box b 3.2,0,2.6 Bastion | port 22 open | r
 box m 3.2,1.6,2.6 Systems Manager | | v
@@ -4551,7 +4554,7 @@ n: | g | | They share 2 MB per second per shard. Enhanced fan-out: 2 MB for each
 s2>r1 yesterday again | g
 n: | t | | Keeps 24 hours by default, up to 365 days. SQS can't do that
 `),
-anim("From a click to a chart","A small data lake",`
+anim("=A small data lake: Firehose, S3, Glue, Athena","A small data lake",`
 pod c 0,0.4,2 Clicks | | b
 box f 2.8,0.4,2.2 Firehose | collects | a
 disk s 5.8,0.4,2.4 S3 | – | t
@@ -4918,7 +4921,7 @@ l>d*5 800 connections | r
 d: 400 of 400 | r | 100
 l/d too many connections
 n: | r | | A larger function doesn't help. The database is the narrow spot
-# A waiter in between | <b>RDS Proxy</b> keeps a few connections open and shares them out. The functions don't notice.
+# A pool in between | <b>RDS Proxy</b> keeps a few connections open and shares them out. The functions don't notice.
 +p
 l>p*5 800 | v
 p>d 50 | t
@@ -4934,7 +4937,7 @@ n: | t | | Failover is faster because nobody waits for DNS
 l: at most 50 copies | a | 5
 n: | t | | Protect the weakest part. It sets the pace for all
 `),
-anim("How many cooks for this queue?","Scaling by backlog per worker",`
+anim("=Scaling workers by SQS backlog","Scaling by backlog per worker",`
 box q 0,0.6,3 Queue | 100 | g | 10
 box c 4,0.6,3.6 Backlog per worker | 50 | x | 50
 pod w 8.8,0.6,3 Workers | 2 | t
@@ -4959,14 +4962,14 @@ q: 0 | g | 0
 w: 0 | x
 z: – | x
 n: | t | | With SQS and EC2 you build this number yourself as a custom metric
-# Don't shoot the cook while he's cooking | When shrinking, a worker could be in the middle of a job. <b>Scale-in protection</b> or a lifecycle hook lets it finish.
+# Don't end a worker in the middle of a job | When shrinking, a busy worker could be chosen. <b>Scale-in protection</b> or a lifecycle hook lets it finish.
 w: finishing first | g
 n: | t | | And if it's shot anyway: the message reappears and somebody else does it
 `));
 
 // ===== EXPERT =====
 into("finetune",
-anim("Nine o'clock sharp","Target tracking, scheduled, predictive, warm pool",`
+anim("=Target tracking, scheduled, predictive, warm pool","Target tracking, scheduled, predictive, warm pool",`
 box v 0,0,5.8 Visitors | 1,000 | b | 10
 box s 6.2,0,5.8 Servers ready | 2 | t | 10
 box t 0,1.3,5.8 Clock | 08:50 | x
@@ -5070,7 +5073,7 @@ n: | v | | Read the last sentence first. Then the rest
 `));
 
 into("design",
-anim("From one server to a real shop","How a design grows, step by step",`
+anim("=From one EC2 instance to a three-zone design","How a design grows, step by step",`
 pod u 0,1.4,1.8 Customers | 100 a day | b
 box? e 2.2,0.2,2.2 CloudFront | | g
 box? l 2.2,1.4,2.2 ALB | | a
@@ -5284,7 +5287,7 @@ levels([["Beginner",["start","global","iam","vpc","compute","storage","db"]],["I
 
 return index();})(window.__A);const G=window.GUIDE;
 const ALL=[{widget:IDX.widget}];G.modules.forEach(m=>m.blocks.forEach(b=>{if(b.anim)ALL[b.anim.k+1]=b;}));
-const put=(el,b)=>{if(el.dataset.ready)return;el.dataset.ready=1;const w=b.widget;el.innerHTML='<div class="fig-head"><div><h3>'+w.t+'</h3><div class="fig-sub">'+w.sub+'</div></div></div><div class="fig-body">'+w.html+'</div>';w.init(el,{$,$$});};
+const put=(el,b)=>{if(el.dataset.ready)return;el.dataset.ready=1;const w=b.widget;el.innerHTML='<div class="fig-head"><div><h3>'+w.t+'</h3>'+(w.sub?'<div class="fig-sub">'+w.sub+'</div>':'')+'</div></div><div class="fig-body">'+w.html+'</div>';w.init(el,{$,$$});};
 const show=()=>{const m=mods.find(x=>!x.hidden);if(!m)return;$$("[data-anim]",m).forEach(el=>{const k=+el.dataset.anim;if(k<0)delete el.dataset.ready;put(el,ALL[k+1]);});};
 G.modules.reduce((l,m)=>{const a=$('a[data-id="m-'+m.id+'"]',rail);if(a&&m.level&&m.level!==l){const s=document.createElement("span");s.className="rail-l";s.textContent=m.level;a.before(s);}return m.level||l;},"");
 addEventListener("hashchange",show);setTimeout(show,0);document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const t=b.closest(".codebox").querySelector("pre").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});})();

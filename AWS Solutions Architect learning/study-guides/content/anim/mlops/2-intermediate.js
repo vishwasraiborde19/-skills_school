@@ -124,7 +124,6 @@ n: | v | | More about that in "Serving". Never delete an old version while there
 mod("tracking","life",{id:"pipelines",title:"Training pipelines: the machine that makes models",short:"Pipelines",blurb:"Steps instead of a notebook, tests for models, when to train again, and what to do when it breaks at 3 in the morning.",
 lede:"A notebook is wonderful for <b>finding out</b>, and terrible for <b>repeating</b>. A pipeline is the same recipe as a machine: fixed steps, each one checked, each one restartable. You'll build it from the inside to the outside.",
 tags:["DAG","caching","CI for ML","continuous training","quality gate"],
-analogy:{icon:"🏭",t:"From the kitchen to the factory",p:"In the kitchen, you taste, add salt, and try something else. In the <b>factory</b> there are <b>stations</b>, each with a <b>check at the end</b>. If station 4 fails, you don't begin again at the field, but at station 4."},
 remember:["Each step: clear input, clear output, repeatable without damage.","The last step isn't \"training finished\", but \"better than the current one, and safe\".","Train again for a reason, not only because it's Sunday."],
 traps:["Notebook cells that only work in a certain order that only you know.","New model automatically live, without a comparison with the old one."],
 qc:[{q:"Step 5 of 6 fails after 4 hours. What should happen when it's restarted?",o:["Everything again","Only from step 5, the results of 1 to 4 are kept","Delete the data","A new notebook"],a:1,e:"That's why each step stores its result under a fingerprint of its input."},{q:"What belongs in the tests for every code change to a training pipeline?",o:["A complete training for 12 hours","A short run with little data, plus tests for the preparation steps","Nothing","Only the formatting"],a:1,e:"Quick tests with every change, the long training on schedule."}]},`
@@ -480,7 +479,7 @@ q: nearly nothing | x
 `));
 
 into("monitoring",
-anim("All green, and still wrong","What you have to watch",`
+anim("=What to monitor when the service is green","What you have to watch",`
 box a 0,0,3.7 1 Service | up? quick? | x
 box b 4.05,0,3.7 2 Input | as usual? | x
 box c 8.1,0,3.7 3 Answers | as usual? | x

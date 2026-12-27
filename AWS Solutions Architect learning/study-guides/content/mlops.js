@@ -21,7 +21,6 @@ blocks:[
 {id:"lifecycle",title:"The ML lifecycle and maturity levels",short:"Lifecycle",blurb:"From problem framing to monitoring; MLOps levels 0–2.",
 lede:"ML projects loop: frame the problem, get data, train, evaluate, deploy, monitor, and go round again. Maturity is how much of that loop is automated.",
 tags:["ML lifecycle","CI/CD/CT","MLOps maturity","training-serving skew"],
-analogy:{icon:"🌱",t:"Running a garden, not planting once",p:"Planting (training) is quick. Watering, weeding, checking for pests and replanting each season (monitoring and retraining) is the real job."},
 blocks:[
 {fig:{t:"The ML lifecycle loop",sub:"Each arrow is a place to automate",steps:["Frame the problem: business metric, ML metric, baseline, and whether ML is even needed.","Data: collect, label, validate and version training data; build features with the same code used in serving.","Train and evaluate: experiments are tracked; the best candidate must beat the current model on a held-out and slice-based eval.","Deploy: register the model, package it, roll out gradually (shadow, canary) with rollback.","Monitor: latency, errors, prediction and data drift, business KPIs. Drift or new data triggers retraining (continuous training)."],
 svg:S=>{const N=[["Frame","metric · baseline",410,40,"node-acc","1"],["Data","validate · version",640,110,"node-blue","2"],["Train + eval","tracked runs",600,240,"node-vio","3"],["Deploy","registry · canary",220,240,"node-teal","4"],["Monitor","drift · KPIs",180,110,"node-red","5"]];let o="";
@@ -39,7 +38,6 @@ qc:[{q:"What is continuous training (CT)?",o:["Training forever without stopping
 {id:"tracking",title:"Experiment tracking, versioning and the model registry",short:"Tracking & registry",blurb:"MLflow, data/model versioning, lineage, promotion.",
 lede:"If you can't say which data, code and settings produced a model, you can't debug or audit it. Track every run, version datasets, and promote models through a registry with clear stages.",
 tags:["MLflow","experiment","artifact","model registry","lineage","DVC"],
-analogy:{icon:"📓",t:"A lab notebook",p:"Scientists record every experiment: ingredients, quantities, conditions, results. The model registry is the shelf of approved recipes, each linked back to its notebook page."},
 blocks:[
 {fig:{t:"From experiment to registered model",sub:"MLflow-style tracking and promotion",steps:["Each training run logs parameters (learning rate, depth), metrics (AUC, F1), the code commit, and a dataset version/hash.","Artifacts are saved: the model file, plots, the environment (requirements, container image).","Compare runs in the UI to pick the best candidate on validation metrics and slice metrics (by region, device, customer tier).","Register the candidate as a new version in the model registry with lineage back to its run.","Promotion: alias or stage (candidate → champion) after automated checks and approval; serving loads \"champion\", so rollback is just moving the alias back."],
 svg:S=>S.svg(820,300,
@@ -61,7 +59,6 @@ qc:[{q:"Fastest rollback when a new model version misbehaves:",o:["Retrain the o
 {id:"serving",title:"Model serving and deployment strategies",short:"Serving",blurb:"Batch vs online, endpoints, autoscaling, canary and shadow.",
 lede:"Pick the serving pattern by latency need: batch scoring for overnight lists, online endpoints for real-time requests, streaming for events. Roll out new models gradually and be ready to roll back.",
 tags:["batch inference","online endpoint","shadow","canary","A/B test","autoscaling"],
-analogy:{icon:"🍽️",t:"Catering vs à la carte",p:"Batch inference is catering: cook everything tonight for tomorrow. Online serving is à la carte: cook each order fast when it arrives. Shadow mode is a new chef cooking alongside, but their plates aren't served yet."},
 blocks:[
 {fig:{t:"Rolling out a new model safely",sub:"Shadow, then canary, then full",steps:["v6 (champion) serves 100% of traffic behind an endpoint with autoscaling.","Shadow: v7 receives a copy of live requests; its predictions are logged but not returned. Compare latency, errors and prediction distribution.","Canary: route 5% of real traffic to v7. Watch technical metrics and business KPIs against v6.","Promote gradually (25% → 50% → 100%) if guardrail metrics hold; otherwise shift traffic back instantly.","For business impact questions, run a proper A/B test with a pre-registered metric and enough sample size."],
 svg:S=>S.svg(820,300,
@@ -84,7 +81,6 @@ qc:[{q:"Test a new model on live traffic without affecting users:",o:["Canary","
 {id:"gpu",title:"GPU inference and serving LLMs",short:"GPU & LLM serving",blurb:"VRAM, KV cache, batching, quantisation, vLLM on Kubernetes.",
 lede:"Serving open models is mostly a memory problem: weights plus the KV cache must fit in GPU memory. Continuous batching, quantisation and the right GPU choice decide your cost per token.",
 tags:["VRAM","KV cache","continuous batching","quantisation","vLLM","tensor parallelism"],
-analogy:{icon:"🚌",t:"A bus with limited seats",p:"The GPU is a bus. The model's weights take most seats permanently. Each passenger (request) needs seats for their luggage (KV cache) that grows the longer they ride. Continuous batching lets new passengers board at every stop."},
 blocks:[
 {widget:{t:"GPU memory estimator",sub:"Will the model fit? Rough rule: weights = parameters × bytes per parameter; KV cache grows with context × concurrent requests.",
 html:`<div class="wg-row"><label>Model size (billion params) <input type="range" id="gpP" min="1" max="120" value="8"></label><b id="gpPv"></b></div>
@@ -118,7 +114,6 @@ qc:[{q:"A 70B model in BF16 needs roughly how much memory just for weights?",o:[
 {id:"llmplatform",title:"LLM platforms: gateways, fine-tuning vs RAG, and evals in CI",short:"LLM platform",blurb:"Gateway features, adaptation choices, evaluation pipelines.",
 lede:"An LLM platform gives every team a safe, observable, cost-controlled way to use models. Choose prompting, RAG or fine-tuning by what you need to change, and gate every change with evals.",
 tags:["LLM gateway","fine-tuning","LoRA","RAG","eval pipeline","LLM-as-judge"],
-analogy:{icon:"🔌",t:"A power distribution board",p:"Teams plug into the board (gateway), not straight into the grid. The board meters usage, trips breakers on overload, switches supply if one fails and records everything."},
 blocks:[
 {fig:{t:"A shared LLM platform",sub:"What sits between apps and models",steps:["Apps call one internal API. The gateway handles auth, per-team quotas and budgets, and model routing (provider APIs or self-hosted).","Policies: PII redaction, prompt-injection and content filters, allowed-model lists per data classification.","Caching (exact and provider prompt caching) and retries/fallbacks across models or regions.","Observability: every call traced with prompt/version, tokens, latency, cost and user feedback.","Eval service: offline eval suites run in CI on every prompt, model or retrieval change; online sampling scores live traffic."],
 svg:S=>S.svg(820,300,
@@ -140,7 +135,6 @@ qc:[{q:"The assistant must answer from a policy library updated daily. Best appr
 {id:"agentsprod",title:"Running agents and MCP servers in production",short:"Agents in production",blurb:"Agent runtimes, tool servers, sandboxes, tracing, limits.",
 lede:"Agents call models in loops and take actions through tools. In production they need isolated execution, scoped credentials, step and cost limits, full tracing and evals on whole tasks, not single responses.",
 tags:["agent loop","MCP","sandbox","tracing","step limit","task eval"],
-analogy:{icon:"🧑‍🔧",t:"A contractor with a toolbox",p:"You give a contractor only the tools and keys for this job, a budget, a deadline, and you check the work log. You don't hand over the master key to the building."},
 blocks:[
 {fig:{t:"Production agent architecture",sub:"Managed or self-hosted, the same pieces appear",steps:["A task arrives (user request, ticket, schedule) and starts an agent session with a task ID and budget.","The agent loop calls the model, which requests tools. Tools are exposed through MCP servers or custom tool code.","Code and file tools run in an isolated sandbox (container per session) with no ambient credentials; tool servers hold scoped secrets.","Limits: max steps, max tokens/cost, timeouts; human approval for consequential actions.","Every step is traced (model call, tool input/output, decisions). Task-level evals measure success rate, cost and time per task."],
 svg:S=>S.svg(820,310,
@@ -163,7 +157,6 @@ qc:[{q:"An agent keeps calling the same failing tool. Platform safeguard?",o:["M
 {id:"monitoring",title:"Monitoring, drift, governance and cost",short:"Monitoring & governance",blurb:"Data/concept drift, feedback loops, model cards, FinOps.",
 lede:"Models fail quietly: no exceptions, just worse predictions. Monitor inputs, outputs and outcomes, trigger retraining on drift, document models for governance, and track cost per prediction or task.",
 tags:["data drift","concept drift","PSI","model card","responsible AI","FinOps"],
-analogy:{icon:"🧭",t:"A compass near a magnet",p:"The compass (model) worked when calibrated. Move near a magnet (the world changes) and it still points confidently, just wrongly. You need landmarks (ground truth) to notice."},
 blocks:[
 {fig:{t:"What to monitor, and when you find out",sub:"Fast signals now, true quality later",steps:["System health (immediate): latency, errors, throughput, GPU and memory.","Data drift (minutes–hours): input feature distributions vs training (PSI, KS test); missing or out-of-range values.","Prediction drift (hours): output distribution shifts, e.g. fraud rate jumps from 1% to 6%.","Quality / concept drift (days–weeks): once labels arrive, compare accuracy against the eval baseline; for LLMs, sample and grade outputs continuously.","Actions: alert owners, fall back to the previous model or a rule, and trigger retraining with fresh data through the pipeline."],
 svg:S=>{const R=[["System health","latency · errors · GPU","node-blue","1","now"],["Data drift","PSI · nulls · ranges","node-gold","2","hours"],["Prediction drift","output distribution","node-vio","3","hours"],["Quality drift","labels · graded samples","node-red","4","days"]];let o="";

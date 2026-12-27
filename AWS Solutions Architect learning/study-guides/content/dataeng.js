@@ -21,7 +21,6 @@ blocks:[
 {id:"sql",title:"SQL fundamentals and joins",short:"SQL & joins",blurb:"SELECT order of execution, filtering, grouping, joins.",
 lede:"SQL reads like English but runs in a different order than you write it. Learn the logical order and the four joins, and most queries become predictable.",
 tags:["SELECT","WHERE vs HAVING","GROUP BY","JOIN","NULL"],
-analogy:{icon:"🧺",t:"Sorting laundry",p:"FROM picks the basket, WHERE throws out what you don't want, GROUP BY makes piles, HAVING drops piles that are too small, SELECT decides what to write on each label, ORDER BY lines them up."},
 blocks:[
 {fig:{t:"The logical order a query runs in",sub:"Written top to bottom, executed in a different order",steps:["FROM and JOIN: build the working set of rows from the tables.","WHERE: filter individual rows (before any grouping).","GROUP BY: collapse rows into groups; HAVING then filters whole groups using aggregates.","SELECT: compute output columns and aliases (window functions run here).","DISTINCT, ORDER BY, then LIMIT: dedupe, sort and cut. That's why a SELECT alias works in ORDER BY but not in WHERE."],
 svg:S=>{const R=[["FROM / JOIN","1","node-blue"],["WHERE","2","node-red"],["GROUP BY","3","node-vio"],["HAVING","3","node-vio"],["SELECT","4","node-teal"],["ORDER BY","5","node-gold"],["LIMIT","5","node-gold"]];let o="";
@@ -52,7 +51,6 @@ qc:[{q:"Which clause filters on an aggregate like SUM(total) > 100?",o:["WHERE",
 {id:"advsql",title:"Window functions, CTEs and query performance",short:"Advanced SQL",blurb:"ROW_NUMBER, running totals, CTEs, indexes, EXPLAIN.",
 lede:"Window functions answer \"top N per group\", running totals and period-over-period questions without self-joins. Indexes and query plans explain why one query takes 20 ms and another 20 minutes.",
 tags:["window functions","CTE","index","EXPLAIN","partition pruning"],
-analogy:{icon:"🪟",t:"Looking through a window at your neighbours",p:"A window function looks at a row's neighbours (same partition, in order) to compute something, but unlike GROUP BY, every row stays in the result."},
 blocks:[
 {fig:{t:"How a window function sees the data",sub:"SUM(amount) OVER (PARTITION BY user ORDER BY day)",steps:["PARTITION BY user splits rows into separate windows per user. Rows aren't collapsed.","ORDER BY day orders rows inside each window.","The default frame for SUM with ORDER BY is \"from the start of the partition to this row\", so each row gets a running total.","ROW_NUMBER() over the same window numbers rows 1, 2, 3… per user: filter to 1 for \"latest per user\" (via a CTE or QUALIFY).","LAG(amount) reads the previous row: perfect for day-over-day changes."],
 svg:S=>{let o="";const D=[["ana","Mon",10],["ana","Tue",5],["ana","Wed",20],["ben","Mon",7],["ben","Wed",3]];let run=0,prev="";
@@ -72,7 +70,6 @@ qc:[{q:"Running total per user ordered by date:",o:["GROUP BY user","SUM(x) OVER
 {id:"modeling",title:"Data modelling: OLTP, star schemas and slowly changing dimensions",short:"Data modelling",blurb:"Normalisation, facts and dimensions, grain, SCD Type 2.",
 lede:"Apps store data normalised for safe writes. Analytics needs data shaped for reading: wide, friendly star schemas with a clear grain. Good modelling makes every later query simpler.",
 tags:["normalisation","star schema","fact","dimension","grain","SCD2"],
-analogy:{icon:"⭐",t:"A receipt and the catalogues",p:"The fact table is a pile of receipts (one line per item sold). Dimensions are the catalogues you look things up in: who the customer is, what the product is, which store, which date."},
 blocks:[
 {fig:{t:"A star schema for sales",sub:"Grain: one row per order line",steps:["Declare the grain first: one row in fct_sales = one product on one order line. Everything else follows.","The fact table holds foreign keys and numeric measures (quantity, revenue, discount) that you sum and average.","Dimension tables describe the who, what, where and when with readable attributes (customer segment, product category, region, fiscal quarter).","Queries join the fact to whichever dimensions they need and GROUP BY attributes: revenue by category by quarter.","Slowly changing dimension Type 2: when a customer moves region, close the old row (valid_to) and add a new one, so history reports the region at the time of sale."],
 svg:S=>S.svg(820,320,
@@ -92,7 +89,6 @@ qc:[{q:"Revenue by product category: category lives in…",o:["The fact table","
 {id:"pipelines",title:"Batch and streaming pipelines",short:"Batch & streaming",blurb:"ETL vs ELT, CDC, Kafka, late data, idempotency.",
 lede:"Pipelines move data from sources to where it's used. Batch is simpler and cheaper; streaming gives freshness in seconds. Either way, make loads idempotent and plan for late and duplicate data.",
 tags:["ETL/ELT","CDC","Kafka","watermark","exactly-once","idempotent"],
-analogy:{icon:"🚚",t:"Deliveries vs a conveyor belt",p:"Batch is a lorry that arrives every night with everything. Streaming is a conveyor belt that brings each parcel as it's ready. The belt is faster but needs constant attention."},
 blocks:[
 {fig:{t:"A modern data platform",sub:"Batch and streaming paths into a lakehouse",steps:["Sources: an app database, SaaS tools (Stripe, Salesforce) and clickstream events.","Batch ELT: a tool like Fivetran/Airbyte or a Python job copies SaaS data nightly into the raw (bronze) layer.","Change data capture (Debezium) streams every insert/update from the app database into Kafka; clickstream events go to Kafka too.","Stream processing (Flink, Spark Structured Streaming) cleans and aggregates events with watermarks for late data, writing to the lakehouse and a real-time store.","dbt transforms raw → silver → gold models in the warehouse; BI, ML and AI apps read the gold layer."],
 svg:S=>S.svg(820,320,
@@ -117,7 +113,6 @@ qc:[{q:"Replicate every change from Postgres with low load on the source:",o:["S
 {id:"orchestration",title:"Orchestration and transformation with Airflow and dbt",short:"Airflow & dbt",blurb:"DAGs, scheduling, backfills, dbt models, tests and lineage.",
 lede:"Orchestrators run tasks in the right order, on schedule, with retries and alerts. dbt turns SQL SELECT statements into a tested, documented, versioned transformation layer.",
 tags:["DAG","Airflow","backfill","dbt","ref()","lineage"],
-analogy:{icon:"🎼",t:"A conductor and the sheet music",p:"Airflow is the conductor: it cues each section at the right time and restarts a passage if someone misses. dbt is the sheet music: each model knows which others it depends on."},
 blocks:[
 {fig:{t:"A daily pipeline DAG",sub:"Airflow orchestrates; dbt builds the models",steps:["The DAG is scheduled daily for a logical date (data interval), say 2026-12-16.","Extract tasks run in parallel: load Stripe and CRM data to bronze.","A sensor or dataset trigger waits for the app-database CDC export to land.","dbt build runs models in dependency order (from ref() calls) and their tests; a failed test stops downstream models.","On success, refresh dashboards and notify; on failure, retry then alert the owner. Backfills re-run past dates with the same code."],
 svg:S=>S.svg(820,290,
@@ -138,7 +133,6 @@ qc:[{q:"What does ref('stg_orders') in dbt do?",o:["Runs Python","References ano
 {id:"storage",title:"Warehouses, lakes and lakehouses",short:"Storage & platforms",blurb:"Columnar storage, Parquet, Iceberg/Delta, partitioning, cost.",
 lede:"Analytics storage is columnar, compressed and separates storage from compute. Open table formats like Iceberg and Delta bring warehouse features (ACID, time travel) to cheap object storage.",
 tags:["columnar","Parquet","Iceberg","Delta Lake","partitioning","compute/storage separation"],
-analogy:{icon:"📚",t:"A library organised by column",p:"A row store keeps each book whole. A column store keeps all the titles together, all the authors together… To count books by author, you only read the author shelf."},
 blocks:[
 {fig:{t:"Row vs column storage",sub:"SELECT region, SUM(revenue) FROM sales",steps:["A row store (Postgres) keeps each row together: great for fetching or updating one order.","To sum one column it must read every whole row from disk.","A column store keeps each column together, compressed (similar values compress well).","The query reads only region and revenue: a fraction of the bytes. Min/max stats per file let it skip irrelevant files (pruning).","Lakehouse: Parquet files on S3 + a table format (Iceberg/Delta) for transactions, schema evolution and time travel, queried by many engines (Spark, Trino, Snowflake, Athena)."],
 svg:S=>{let o="";const cols=["id","date","region","product","revenue"];
@@ -158,7 +152,6 @@ qc:[{q:"Why are columnar formats faster for analytics?",o:["They store less data
 {id:"quality",title:"Data quality, governance and contracts",short:"Quality & governance",blurb:"Tests, observability, lineage, catalogues, PII, contracts.",
 lede:"Bad data is worse than no data because people trust it. Test data like code, monitor it in production, know where it came from, and protect sensitive fields.",
 tags:["data quality","freshness","lineage","catalog","data contract","PII"],
-analogy:{icon:"🥛",t:"Milk production",p:"Farms (sources) agree on standards (contracts). The dairy tests every batch (tests), labels expiry dates (freshness), tracks which farm each carton came from (lineage), and recalls quickly when something's wrong."},
 blocks:[
 {fig:{t:"Quality checks along the pipeline",sub:"Catch problems before a dashboard does",steps:["Data contract at the source: the producing team agrees a schema, meaning and SLAs; breaking changes fail their CI.","On ingestion: schema checks and row-count/volume anomaly detection.","In transformations: dbt tests (unique, not_null, accepted_values, relationships) and business rules (revenue ≥ 0).","In production: freshness checks and observability (Monte Carlo, Elementary, Great Expectations) alert the model owner.","The catalogue (DataHub, Unity Catalog, Glue) shows owners, lineage, descriptions and PII tags, so users find and trust the right table."],
 svg:S=>S.svg(820,290,
@@ -181,7 +174,6 @@ qc:[{q:"A dashboard silently showed yesterday's numbers for a week. Which check 
 {id:"aidata",title:"Data for AI: features, embeddings and RAG pipelines",short:"Data for AI",blurb:"Feature stores, training sets, document pipelines, vector stores.",
 lede:"AI systems need the same discipline as analytics: reproducible datasets, fresh features and well-governed documents. RAG adds document ingestion, chunking and embeddings as a new pipeline.",
 tags:["feature store","point-in-time","embeddings","vector DB","document pipeline"],
-analogy:{icon:"🍳",t:"Prepping a kitchen",p:"A chef is only as good as the prep: ingredients washed, chopped and labelled (features and chunks), stored where they can be grabbed instantly (feature/vector store), and rotated so nothing is stale."},
 blocks:[
 {fig:{t:"A RAG ingestion pipeline",sub:"From company documents to searchable chunks",steps:["Sources: wikis, PDFs, tickets and databases, each with owners and access rules.","Ingest incrementally: detect new/changed/deleted documents (hashes, modified dates), extract text and tables.","Clean and chunk: strip boilerplate, split by structure (headings), attach metadata (source, date, ACL groups).","Embed each chunk and upsert into a vector store (pgvector, OpenSearch, a managed vector DB) alongside keyword indexes.","Serve: retrieval filters by the user's permissions, and freshness/quality metrics are monitored like any other pipeline."],
 svg:S=>S.svg(820,290,

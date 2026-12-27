@@ -2,7 +2,6 @@
 mod("debug","image",{id:"buildkit",title:"Fast and safe builds with BuildKit",short:"BuildKit",blurb:"Parallel stages, cache mounts, build secrets, a shared cache for CI.",
 lede:"BuildKit is the engine behind <code>docker build</code>. It doesn't simply work through your Dockerfile from top to bottom: it draws a plan, skips what nobody needs, and works on several things at once. If you know how, a ten-minute build becomes one minute, and no password ends up in the image.",
 tags:["BuildKit","buildx","cache mount","secret mount","registry cache","bake"],
-analogy:{icon:"👩‍🍳",t:"A kitchen with several cooks",p:"The old builder was one cook who read the recipe line by line. BuildKit is a <b>head chef</b>: first reads the whole recipe, lets one cook chop while another boils, doesn't make the dessert if nobody ordered it, and keeps yesterday's stock in the fridge."},
 remember:["Stages that don't depend on each other run at the same time.","A cache mount survives even if the layer must be built again.","Secrets only through <code>--mount=type=secret</code>, never through ARG, ENV or COPY."],
 traps:["A fresh CI computer has an empty cache. Without <code>--cache-from</code>, every build starts from nothing.","<code>RUN rm secret.txt</code> doesn't remove the file from the layer below."],
 qc:[{q:"Where can the value of a build ARG still be found later?",o:["Nowhere","In <code>docker history</code> of the image","Only in the registry","In the volume"],a:1,e:"That's why ARG isn't suitable for passwords."},{q:"What does <code>mode=max</code> mean for the build cache?",o:["The cache may be bigger","The steps of the intermediate stages are stored too","Everything is compressed more","Only the last layer is stored"],a:1,e:"The default, mode=min, stores only the layers of the final image. With multi-stage, the expensive steps are missing then."}]},`
@@ -189,7 +188,6 @@ ask("ops","A token was passed with --build-arg. The image is public. What do you
 mod("buildkit","sec",{id:"harden",title:"Attack and defence: making containers safe",short:"Hardening",blurb:"The Docker socket, root, capabilities, read-only files, scanning.",
 lede:"Imagine that an attacker has found a hole in your web app and is now inside the container. What can they do? This module plays that through, once with the usual settings and once with five small changes that cost you ten minutes.",
 tags:["docker.sock","non-root","cap-drop","read-only","no-new-privileges","scan"],
-analogy:{icon:"🏨",t:"A hotel guest",p:"A normal guest has a key to <b>one room</b>. Running as root is a guest in a staff uniform. <code>--privileged</code> is a guest with the <b>master key</b>. And whoever has the Docker socket sits <b>at reception</b> and makes new keys."},
 remember:["Whoever can reach the Docker socket is root on the host.","Not root, read-only, no capabilities, no new privileges: four switches.","The same image gets new known holes every week. Scan again and again."],
 traps:["<code>--privileged</code> \"because then it works\" removes almost all walls. Look for the one right that's missing.","<code>:latest</code> in production: you don't know which holes you're running."],
 qc:[{q:"A tool wants you to mount <code>/var/run/docker.sock</code>. What does that mean?",o:["It can read logs","It can do anything on this computer, like root","It gets a faster network","Nothing special"],a:1,e:"It could start a container that contains the host's whole disk."},{q:"What does <code>--cap-drop ALL --cap-add NET_BIND_SERVICE</code> achieve?",o:["The container may do everything","The container keeps only the right to open ports below 1024","It has no network","It runs faster"],a:1,e:"First take everything away, then give back what's needed."}]},`
@@ -236,7 +234,7 @@ f: all files | v
 t/s no access
 n: | t | | No socket in a container, with very few exceptions
 `),
-anim("Five switches against a burglar","The same attack, five times weaker",`
+anim("=Hardening flags against the same attack","The same attack, five times weaker",`
 box a 0,1.6,2.2 Attacker | in the app | r
 box g1 3.2,0.2,4.2 Write into system files | possible | r
 box g2 3.2,1.2,4.2 Install tools | possible | r

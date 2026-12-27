@@ -2,7 +2,6 @@
 mod("secinternals","det",{id:"breaches",title:"Real break-ins, step by step",short:"Real break-ins",blurb:"Capital One 2019, SolarWinds 2020, Snowflake customers 2024 and the xz back door 2024: what happened, and which single measure would have stopped it.",
 lede:"Four cases that every security person knows. None of them needed magic. Follow the chain, and at each step ask yourself: <b>would we have noticed that?</b> And: <b>which cheap measure would have broken the chain?</b>",
 tags:["Capital One","SolarWinds","Snowflake","xz","SSRF","supply chain","MFA"],
-analogy:{icon:"🕵️",t:"The open case file",p:"Young detectives read <b>old cases</b>. Not to laugh at the victims, but because burglars like repeating themselves. Whoever knows the four tricks here will recognise most of tomorrow's cases."},
 remember:["Stolen logins and too many rights come up in nearly every case.","Your suppliers' security is part of yours.","It was often noticed by outsiders, or by chance. So look for yourself."],
 traps:["\"We've got a firewall.\" So did Capital One: it was the way in.","\"It's signed, so it's harmless.\" At SolarWinds, the poison was signed."],
 qc:[{q:"What would have helped most of the Snowflake customers in 2024?",o:["A larger database","MFA, changing old passwords, and access only from known networks","Encryption at rest","More logs"],a:1,e:"All the cases that were examined went back to stolen logins without MFA."},{q:"Why didn't checking the signature help against SolarWinds?",o:["It was switched off","The code was poisoned before it was signed, so the signature was genuine","It had expired","Signatures are useless"],a:1,e:"A signature proves who it's from. Not that the manufacturer is healthy."}]},`
@@ -57,7 +56,7 @@ box u 3.6,1.2,2.4 Update | signed | t
 box k 7,1.2,2.2 Customers | | b
 box a 10,1.2,1.8 Attacker | | r
 note n 0,2.9,11.8 A program that monitors networks. Many large companies and authorities use it | | x
-# At the very beginning | The attackers aren't after the customers. They're after the kitchen.
+# At the very beginning | The attackers aren't after the customers. They're after the build server.
 a>b | r
 b: extra file in the build | r
 n: | r | | The source code looked clean. It was only changed while the program was being built
@@ -152,7 +151,6 @@ ask("iam","What turned a small hole at Capital One into a huge one?",["The size 
 mod("breaches","gov",{id:"secinterview",title:"The job: interview, certificates and your first project",short:"Job & interview",blurb:"What cloud security people do all day, four typical interview questions, which certificate is worth it, and something to show.",
 lede:"Many companies are looking for people who understand <b>the cloud and security</b>. In the interview, they rarely ask for definitions. They describe a situation and watch <b>how you think</b>. Here are the situations.",
 tags:["interview","SCS-C03","portfolio","threat model","career"],
-analogy:{icon:"🚑",t:"The emergency doctor's exam",p:"Nobody asks: \"Recite the bones.\" They say: <b>\"Somebody's lying on the ground. What do you do?\"</b> Good people first make the place safe, then look, then act, and say aloud what they're thinking."},
 remember:["First ask, then answer: what's worth protecting? From whom?","Stop it, preserve evidence, investigate, repair, learn. In this order.","Show something you've built yourself. That's worth more than three certificates."],
 traps:["Listing tools instead of saying what they're for.","Always demanding the maximum. Good people weigh it against the damage."],
 qc:[{q:"\"How would you secure this application?\" What comes first?",o:["Buy a WAF","Ask what it does, which data it has and who might want it","Encrypt everything","Switch it off"],a:1,e:"Without that, nobody can say what's worth the effort."},{q:"In an interview, you don't know a term. What's best?",o:["Invent something","Say so, and explain how you'd find out or what you suspect","Change the subject","Keep quiet"],a:1,e:"In this job, invented answers are dangerous."}]},`
@@ -215,7 +213,7 @@ n: | g | | Most applicants forget this. You don't
 e: hole + new alarm | t
 n: | t | | End with: "And I'd make sure that next time, we notice it ten minutes earlier"
 `),
-anim("Something to show","Your first project in four weekends",`
+anim("=A security portfolio in four weekends","Your first project in four weekends",`
 box a 0,0.2,2.7 1 Account | | x
 box b 3.03,0.2,2.7 2 Program | | x
 box c 6.06,0.2,2.7 3 Alarm | | x
@@ -249,7 +247,7 @@ ask("ai","A colleague wants to give an AI agent mail, files and the internet all
 ask("ops","In an incident, why do you look for new users and keys as well?",["For the statistics","Attackers usually build themselves a second way in","Because of the price","It's required by Git"],1,"Otherwise they'll be back tomorrow.");
 
 into("handson",
-anim("Attack your own laptop","Your lab, safely locked in",`
+anim("=An isolated attack lab in Docker","Your lab, safely locked in",`
 box l 0,1.2,2.6 Your laptop | | b
 zone z 3.6,0.1,8.2,2.7 Reachable only from your laptop | | t
 box s 4.2,1.2,3 Practice shop | full of holes | g

@@ -1,36 +1,38 @@
 // ===== BEGINNER =====
 into("zero",
-anim("The desk and the cupboard","Why a computer has memory and a disk",`
-box c 0,1,2.6 Processor | calculates | b
-box m 4.6,1,2.8 Memory | the desk: empty | t | 0
-disk d 9.2,1,2.7 Disk | the cupboard | v
-note n 0,2.6,11.9 Open a photo, change it, save it | | x
-# Two places for data | The disk is big and keeps everything, but it's slow. Memory is small and fast, but it's <b>empty after switching off</b>.
+anim("What survives a power cut?","Memory, disk and fsync on a database server",`
+box c 0,1,2.6 PostgreSQL | on the processor | b
+box m 4.6,1,2.8 Memory | page cache: empty | t | 0
+disk d 9.2,1,2.7 NVMe disk | orders | v
+note n 0,2.6,11.9 An order is changed from "open" to "paid" | | x
+# Two places for data | The disk is big and keeps everything, but it's slower. Memory is small and fast, but it's <b>empty after a power cut</b>.
 !m d
-# Open the photo | It's copied from the cupboard onto the desk. The original stays in the cupboard.
-d>m photo.jpg | v
-m: photo.jpg | t | 20
-n: | v | | Finding it on the disk: 0.1 ms. In memory: 0.0001 ms
-# Make it brighter | The processor works only with what's on the desk.
+# Read the row | Linux copies the block from the disk into memory. The original stays on the disk.
+d>m block 4711 | v
+m: block 4711 | t | 20
+n: | v | | From an NVMe disk: about 0.1 ms. From memory: about 0.0001 ms. That's why the second read is so much faster
+# Change it | The processor works only with what's in memory.
 m>c | t
-c>m brighter | b
-m: photo.jpg, changed | g | 20
-n: | g | | The disk still has the old version
-# Somebody pulls the plug | The desk is empty. The change is gone.
+c>m paid | b
+m: block 4711, changed | g | 20
+n: | g | | This is called a dirty page. The disk still says "open"
+$ grep Dirty /proc/meminfo
+# The power fails now | write() had returned without an error. The change is still gone.
 m: empty | r | 0
 c: off | x
-n: | r | | Not saved = gone
-# Once more, with saving | Only now does the new version go into the cupboard.
-c: calculates | b
-m: photo.jpg, changed | g | 20
-m>d save | g
-d: new version | t
-m: photo.jpg | t | 20
-n: | t | | This is why databases make such an effort about saving
-# The desk is full | With too many open programs, Linux moves some things to the cupboard for a while (<b>swap</b>). That works, but everything gets slow.
+n: | r | | write() only means: Linux has it in memory. By default, dirty pages are written to the disk after up to about 30 seconds
+# With fsync | The database says "paid" to the customer only when the disk has confirmed it.
+c: on the processor | b
+m: log record, changed | g | 20
+m>d fsync | g
+d: log record safe | t
+m: block 4711 | t | 20
+n: | t | | PostgreSQL writes a short log record first (the WAL) and calls fsync at each COMMIT. After a crash it repeats the log
+# Memory runs out | Linux moves pages to the disk (<b>swap</b>). Every access then waits for the disk.
 m: full | r | 100
 m>d swap | r
-n: | r | | Slow computer? Look at the memory first: free -h
+$ vmstat 1
+n: | r | | Look at the columns si and so: if they stay above 0, the server is swapping. Queries that took 2 ms now take 200
 `),
 anim("You type ls and press Enter","Four helpers in a hundredth of a second",`
 box y 0,1,2.2 You | keyboard | b
@@ -63,7 +65,7 @@ $ sl
 s: not found | r
 n: | r | | "command not found": typing error, or not installed
 `),
-anim("Your first walk","Where am I, what's here, and how do I get back?",`
+anim("=pwd, ls, cd: finding your way","Where am I, what's here, and how do I get back?",`
 zone h 0,0.2,12,3.4 /home/ana | | x
 box p 0.3,0.9,2.8 You are here | /home/ana | a
 box n 4,0.9,2.4 notes.txt | 1 KB | b
@@ -127,10 +129,10 @@ g>k | a
 k: where's my disk? | g
 g: done | t
 n: | g | | The chicken and the egg
-# The small suitcase | That's why GRUB also loads the <b>initramfs</b>: a tiny system in memory with exactly the drivers that are needed.
+# The initramfs | That's why GRUB also loads the <b>initramfs</b>: a tiny system in memory with exactly the drivers that are needed.
 k: / found | t
 t: 6 s | b | 45
-n: | t | | Suitcase opened, driver loaded, real disk mounted
+n: | t | | initramfs unpacked, driver loaded, real disk mounted
 # Process number 1 | The kernel starts a single program: systemd. Everything else comes from it.
 k>s | a
 s: starts services | a
@@ -353,7 +355,7 @@ $ mv settings.conf.new settings.conf
 !f3
 n: | t | | Nobody ever sees a half-written file
 `),
-anim("Finding the needle","find walks through the tree, grep reads the content",`
+anim("=find and grep","find walks through the tree, grep reads the content",`
 box q 0,1.4,2.8 You're looking for | | b
 box a 4.2,0.1,3.6 /var/log/syslog | 40 MB, today | x
 box b 4.2,1.2,3.6 /var/log/old.log.gz | 900 MB, 200 days | x
@@ -398,7 +400,7 @@ n: | t | | -r all folders, -n line number, -i ignore capitals
 `));
 
 into("perm",
-anim("May Ben read this?","One question at a time",`
+anim("=Permission check: owner, group, others","One question at a time",`
 pod u 0,1.6,2.4 Ben | group finance | b
 box q1 3.6,0.2,3.4 1 Are you the owner? | ana | x
 box q2 3.6,1.6,3.4 2 In the group? | finance | x
@@ -516,7 +518,7 @@ h>a | t
 a>f | t
 n: | t | | Don't drill holes into doors. Choose the right room
 `),
-anim("sudo: for one moment, the boss","And who's allowed to",`
+anim("=sudo and /etc/sudoers","And who's allowed to",`
 pod a 0,1.2,2.4 Ana | normal user | b
 box s 4,1.2,2.6 sudo | checks | a
 box r 8.4,1.2,3.5 Command as root | | r
@@ -745,7 +747,6 @@ $ curl -s api/orders | jq '.[] | .price'
 mod("text","sh",{id:"shell",title:"The shell: what happens before your command starts",short:"The shell",blurb:"PATH, quotes, variables, start files, and surviving in vim.",
 lede:"You think you're giving orders to <code>rm</code> or <code>ls</code>. In fact, the <b>shell</b> reads your line first, replaces things in it and cuts it into pieces. Only then does the program start. Anyone who knows this understands 90% of all \"strange\" errors, and won't delete the wrong folder.",
 tags:["bash","PATH","quoting","export",".bashrc","vim"],
-analogy:{icon:"🧑‍🍳",t:"The waiter",p:"You tell the waiter: \"The usual, for everyone at table 5.\" He <b>translates</b> that before he goes to the kitchen: 4 × pizza, no onions. The cook never hears your words, only the translation. The shell is the waiter, the program is the cook."},
 remember:["First the shell replaces variables and stars, then the program starts.","Double quotes: variables work, spaces stay together. Single quotes: nothing is touched.","export gives a variable to the programs you start, never back to their parents."],
 traps:["<code>rm -rf $DIR/</code> with an empty DIR becomes <code>rm -rf /</code>.","A change in .bashrc only takes effect in a new shell, or after <code>source ~/.bashrc</code>."],
 qc:[{q:"What does <code>echo '$HOME'</code> print?",o:["/home/ana","$HOME","Nothing","An error"],a:1,e:"Nothing is replaced inside single quotes."},{q:"You set <code>PORT=80</code> without export and start a script. What does the script see?",o:["80","Nothing: the variable stays in your shell","0","An error"],a:1,e:"Only exported variables are passed on."}]},`

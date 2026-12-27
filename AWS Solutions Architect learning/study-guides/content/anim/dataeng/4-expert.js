@@ -56,7 +56,7 @@ n: | v | | That only works if the numbers are next to each other. So column stor
 c: from the CPU cache | t
 n: | g | | That's why it's 1,000, not 1 and not everything. The times here are typical sizes, not measurements
 `),
-anim("Memory full","Sorting and joining more than fits",`
+anim("=Spilling to disk: external sort and hash join","Sorting and joining more than fits",`
 box a 0,1.2,2.6 100 GB | | b
 box m 4,1.2,2.4 Memory 16 GB | | v
 disk d 7.8,0.2,4 Disk | | x
@@ -124,7 +124,6 @@ n: | g | | For a dashboard, that's enough. For an invoice, it isn't
 mod("engine","qual",{id:"trouble",title:"When it goes wrong: six cases from on-call duty",short:"Troubleshooting",blurb:"Revenue twice as high, green but empty, the exploding bill, the backfill that kills the shop, and the missing hour.",
 lede:"Beginners look at the error message. Experts look for <b>the first place where the number is wrong</b>. The cases here happen in every company. If you've gone through them once in peace, you'll recognise them at 3 in the morning.",
 tags:["incident","lineage","reconciliation","cost","backfill","postmortem"],
-analogy:{icon:"🔦",t:"The lamp that doesn't light up",p:"You don't replace the whole house. You check: bulb? Switch? Fuse? Halfway along the cable? At each point, you ask: <b>is there still power here?</b> With data, it's the same: is the number still right here? After three or four looks, you've found the place."},
 remember:["First tell people: \"the number is wrong, we're on it\". Then search.","Halve the way: is it still right in the middle? Then go on in the wrong half.","At the end, always a test that would have found it."],
 traps:["Repairing the number in the dashboard. Tomorrow it's back again.","Changing three things at the same time."],
 qc:[{q:"The revenue is wrong in the report, right in silver, wrong in gold. Where do you look?",o:["At the source","In the step from silver to gold","In the dashboard","At the network"],a:1,e:"The fault is between the last right and the first wrong place."},{q:"What comes first when you discover a wrong number in the board's report?",o:["Repair it quietly","Tell the people who use it","Write a new test","Delete the logs"],a:1,e:"Otherwise decisions are being made on it, while you're still searching."}]},`
@@ -339,7 +338,6 @@ ask("qual","One day has 23 rows in an hourly report. No data is missing. Why?",[
 mod("trouble","sql",{id:"puzzles",title:"Interview puzzles: SQL and design",short:"Interview puzzles",blurb:"Retention, funnel, overlapping bookings, more than their boss, and designing a click pipeline.",
 lede:"In interviews for data jobs, the same patterns keep coming up. Not because they're so nice, but because you need them in the job. Watch each one step by step, then cover it up, and write it <b>yourself</b>. That's the difference between \"I know it\" and \"I can do it\".",
 tags:["cohort","funnel","self join","overlap","system design"],
-analogy:{icon:"🧩",t:"Chess openings",p:"Nobody invents the first ten moves anew each time. You know the <b>openings</b>, and save your thinking for the special case. SQL puzzles have about ten openings: ranking, gaps, before and after, overlap, cohort, funnel …"},
 remember:["First say aloud: what is one row in the result?","Ask about duplicates, NULL and ties before you write anything.","With design: first the questions and numbers, then the boxes."],
 traps:["Starting to write straight away. Whoever asks questions looks better.","Only designing the good case. \"And if it runs twice?\" always comes."],
 qc:[{q:"\"Find the second-highest salary.\" What do you ask first?",o:["Which database?","If two people share first place: is the next one second or third?","How large is the table?","Nothing"],a:1,e:"That decides between DENSE_RANK and ROW_NUMBER."},{q:"When do two periods overlap?",o:["When they begin on the same day","When each one begins before the other one ends","When they have the same length","When a.start > b.end"],a:1,e:"a.start < b.end AND b.start < a.end. This one line covers all the cases."}]},`

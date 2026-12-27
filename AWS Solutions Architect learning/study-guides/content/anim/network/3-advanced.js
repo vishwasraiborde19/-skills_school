@@ -2,7 +2,6 @@
 mod("ip","ip",{id:"ipv6",title:"IPv6 in action",short:"IPv6",blurb:"Own addresses without DHCP, neighbours without ARP, and living with two protocols.",
 lede:"IPv4 has about 4 billion addresses, and they ran out years ago. IPv6 has so many that every device can have its own, without NAT. It isn't harder than IPv4, only <b>different</b> in four places: how you read an address, how a device gets one, how it finds its neighbours, and what your firewall must let through.",
 tags:["SLAAC","NDP","link-local","dual stack","Happy Eyeballs","NAT64"],
-analogy:{icon:"🏙️",t:"A city with enough house numbers",p:"IPv4 is a city where the house numbers have run out, so whole blocks share <b>one letterbox</b> (NAT). IPv6 gives <b>every room its own number</b>. Just don't forget: every room now needs a lock on its door, because nobody is hidden behind the shared letterbox any more."},
 remember:["Every IPv6 card has at least two addresses: fe80:: for nearby and a global one.","No ARP, no broadcast: neighbours are found with ICMPv6. So never block ICMPv6 completely.","No NAT means: the firewall is now the only protection. Default deny for incoming."],
 traps:["Rules written only for IPv4: the server is open to the world through IPv6.","A network smaller than /64: devices can't make their own address any more."],
 qc:[{q:"A firewall blocks all ICMPv6. What happens?",o:["Only ping doesn't work","Neighbours, routers and packet sizes are no longer found: IPv6 fails","IPv6 gets faster","Nothing"],a:1,e:"NDP, router announcements and \"packet too big\" are all ICMPv6."},{q:"What does fe80::1 tell you?",o:["A public address","An address that's valid only on this one cable or Wi-Fi","The loopback","A wrong address"],a:1,e:"Link-local. Routers never pass it on."}]},`
@@ -208,7 +207,7 @@ n: | r | | Always check where the DNS questions go
 !p
 n: | b | | Today, also per app instead of per network (zero trust access)
 `),
-anim("From the Wi-Fi onto the train","WireGuard doesn't notice that you move",`
+anim("=WireGuard roaming","WireGuard doesn't notice that you move",`
 pod p 0.2,0.6,2.8 Phone | key: Kp | b
 box w 4.6,0.2,2.8 Home Wi-Fi | 203.0.113.50 | v
 box m 4.6,2,2.8 Mobile network | 198.51.100.99 | g
@@ -343,7 +342,7 @@ n: | g | | Check whether it's worth it. Often yes, if there's a lot of data
 !s
 n: | g | | Read flow logs: who sends how much, and where to?
 `),
-anim("Five networks, ten cables","Peering against a Transit Gateway",`
+anim("=VPC peering or Transit Gateway","Peering against a Transit Gateway",`
 box a 0.4,0.3,2.4 VPC A | 10.1.0.0/16 | b
 box b 4.8,0.3,2.4 VPC B | 10.2.0.0/16 | t
 box c 9.2,0.3,2.4 VPC C | 10.3.0.0/16 | v
@@ -598,7 +597,6 @@ n: | g | | TLS is the second net: the liar has no certificate
 mod("lb","cloud",{id:"ha",title:"High availability: when something breaks",short:"High availability",blurb:"Single points of failure, VRRP, failover with DNS and anycast.",
 lede:"Every box breaks one day. The question isn't whether, but whether <b>anyone notices</b>. In this module, you pull one plug after another and see what still works. You'll learn which switch takes a second, which takes minutes, and why two of everything still isn't always enough.",
 tags:["single point of failure","VRRP","failover","anycast","BFD","split brain"],
-analogy:{icon:"✈️",t:"Two engines",p:"A plane flies on with one engine. But only if each engine <b>alone is strong enough</b>, if both don't hang on the <b>same fuel line</b>, and if the crew has <b>practised</b> it. These are exactly the three questions for your network."},
 remember:["Two of everything, and nothing that both depend on.","One alone must be able to carry the whole load: keep each side under 50%.","A failover that was never tested doesn't exist."],
 traps:["Two lines from two providers can lie in the same trench. One digger is enough.","DNS failover is only as fast as the TTL, and some programs ignore it."],
 qc:[{q:"Two firewalls each carry 70% load. One fails. What happens?",o:["Nothing","The other would have to carry 140% and collapses too","The load halves","The internet gets faster"],a:1,e:"For real redundancy, each may carry at most 50%."},{q:"With VRRP, two routers are both master. What's this called?",o:["Load balancing","Split brain","Round robin","Anycast"],a:1,e:"They can't hear each other, so both believe that the other one is dead."}]},`
@@ -611,7 +609,7 @@ Active-active: Both work all the time.
 Split brain: Both sides think they're alone, and both act as the boss.
 Anycast: The same address in many places. The network leads you to the nearest one.`,
 {h:"Watch it happen"},
-anim("Pull the plug","Looking for the part that everything hangs on",`
+anim("=Finding the single point of failure","Looking for the part that everything hangs on",`
 box i 0,1.4,1.8 Visitors | | b
 box f1 2.6,0.4,2 Firewall 1 | | a
 box? f2 2.6,2.4,2 Firewall 2 | | a
@@ -702,7 +700,7 @@ r1>s .1 is here | r
 r2>s no, here! | r
 n: | r | | The address jumps back and forth. So use two separate ways for "I'm alive"
 `),
-anim("Frankfurt is down: three ways to Dublin","How long do visitors wait?",`
+anim("=Region failover: by hand, DNS or anycast","How long do visitors wait?",`
 pod u 0,1.4,2.2 Visitor | | b
 box f 8.8,0.3,3 Frankfurt | dead | r
 box d 8.8,2.5,3 Dublin | ready | t

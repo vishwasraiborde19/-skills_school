@@ -1,5 +1,5 @@
 // Loaded into the storage module by 5-internals.js
-const firstLook=anim("One cook, 100,000 orders","The event loop in Redis",`
+const firstLook=anim("=The event loop in Redis","The event loop in Redis",`
 box a 0,0.2,2.4 Client 1 | GET a | b
 box b 0,1.4,2.4 Client 2 | INCR n | b
 box c 0,2.6,2.4 Client 3 | KEYS * | b

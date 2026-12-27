@@ -2,7 +2,6 @@
 mod("internals","found",{id:"idbreaches",title:"Real identity break-ins: what went wrong?",short:"Real break-ins",blurb:"Five cases from 2022 to 2024 and one attack technique, step by step, and which cheap measure would have broken the chain.",
 lede:"Attackers don't break in any more, they <b>log in</b>. You'll see how that went in real companies: with a bought password, a stolen session, a forgotten test account and a key that opened too much. With each one, ask yourself: <b>where would it have been stopped at our place?</b>",
 tags:["Okta 2023","Midnight Blizzard","Storm-0558","Uber 2022","Change Healthcare","Golden SAML"],
-analogy:{icon:"🔎",t:"Accident investigators",p:"After a plane crash, nobody asks <b>who was stupid</b>, but <b>which five things came together</b>. If one of them is missing next time, nothing happens."},
 remember:["A session is worth as much as password plus MFA. Protect it accordingly.","The forgotten account without MFA is the way in, not the best-guarded one.","Somebody will notice something first, perhaps a customer. Listen to them."],
 traps:["\"We've got MFA\", but not on that one old server.","Test systems with real rights in production."],
 qc:[{q:"What did the attackers use at Okta's customers in 2023?",o:["Guessed passwords","Session tokens from uploaded HAR files","A hole in TLS","Stolen laptops"],a:1,e:"HAR files record everything the browser sends, including cookies."},{q:"What did \"Golden SAML\" need first?",o:["The user's phone","The login server's private signing key","A DNS entry","Nothing"],a:1,e:"With the signing key, passes for anybody can be written."}]},`
@@ -168,7 +167,6 @@ ask("fed","How can forged passes made with a stolen SAML signing key be noticed?
 mod("idbreaches","found",{id:"idinterview",title:"Job and interview: explaining identity at the whiteboard",short:"Job & interview",blurb:"Three typical tasks, how to answer them step by step, and what the job is really like.",
 lede:"\"What happens when I click on <b>Log in with …</b>?\" is one of the best interview questions there is: a beginner answers in one sentence, an expert in half an hour. Here you practise the version in between: <b>five minutes, one picture, no gaps</b>.",
 tags:["interview","whiteboard","troubleshooting","SC-300","portfolio"],
-analogy:{icon:"🗺️",t:"Describing a route",p:"Good directions begin with <b>\"where are you, and where do you want to go?\"</b>, name <b>few, clear points</b> and mention the spot where <b>everybody goes wrong</b>. Exactly like a login flow."},
 remember:["First ask: employees, customers or programs? The answer changes everything.","Draw three boxes: browser, app, login server. Then the arrows, one by one.","For each arrow be able to say: what if somebody intercepts it?"],
 traps:["Reeling off abbreviations without saying what they're for.","Saying \"OAuth\" when you mean login. That's OpenID Connect."],
 qc:[{q:"\"SAML or OpenID Connect?\" What's a good first answer?",o:["Always SAML","Always OIDC","New and own apps: OIDC. Bought business software: whatever it can do, often SAML","Neither"],a:2,e:"Both solve the same task. The decision hangs on what the program can do."},{q:"\"Login doesn't work.\" What's your first question?",o:["Which version?","For everybody or for one person, and since when?","Is it Monday?","Have you restarted it?"],a:1,e:"That divides the possible causes in half at once."}]},`
@@ -263,7 +261,7 @@ n: | v | | Honesty about mistakes impresses more than a perfect project
 g: + certificate, if the job asks for it | b
 n: | b | | Job titles: IAM engineer, identity architect, security engineer. Nearly every company needs somebody for it
 `),
-table(["Asked","One good sentence","And then draw"],["OAuth or OIDC?","OAuth lends rights, OIDC says who's there","two tokens, two recipients"],["Kerberos in a minute?","ID once in the morning, then tickets","fairground"],["Why PKCE?","a stolen code is only half a banknote","the two halves"],["How do you lock somebody out at once?","account, sessions, tokens, programs, in this order","the four layers with lifetimes"],["Passkeys?","the key's tied to the address, so phishing comes to nothing","the false page without a key"]),
+table(["Asked","One good sentence","And then draw"],["OAuth or OIDC?","OAuth lends rights, OIDC says who's there","two tokens, two recipients"],["Kerberos in a minute?","ID once in the morning, then tickets","client, KDC, file server"],["Why PKCE?","a stolen code is only half a banknote","the two halves"],["How do you lock somebody out at once?","account, sessions, tokens, programs, in this order","the four layers with lifetimes"],["Passkeys?","the key's tied to the address, so phishing comes to nothing","the false page without a key"]),
 cards(["Everyday work","blue","40% connecting programs","30% faults and questions","20% cleaning up rights","10% something new (a rough picture, not a statistic)"],["Good questions back","teal","Who owns the login server here?","How many programs aren't on SSO yet?","When did you last use the emergency account?"],["Keep up to date","violet","Security pages of your login server","The OAuth working group at the IETF","fidoalliance.org for passkeys"])
 );
 ask("found","\"Only one program refuses all logins since midnight, everything else works. Nobody's changed anything.\" What do you check first?",["All passwords","Whether a certificate or secret between it and the login server has expired","The network cards","The screen brightness"],1,"Whoever changed nothing often let something expire.");
@@ -353,7 +351,7 @@ k: ana locked | r
 a: still in! | g
 n: | g | | How long for? Measure it. That's the lifetime of the token, and now you'll never forget it again
 `),
-anim("Forge your own token","Five attacks on your own check",`
+anim("=Five attacks on your own JWT check","Five attacks on your own check",`
 box t 0,1.2,3 Token | | b
 box p 4.8,1.2,2.8 Your check | | v
 box r 9.4,1.2,2.4 Refused | 0 of 5 | x

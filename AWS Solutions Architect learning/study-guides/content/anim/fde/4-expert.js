@@ -1,45 +1,45 @@
 // ===== EXPERT =====
 into("llminternals",
-anim("Who is \"it\"?","Attention, worked out",`
-box a 0,0,3 cat | (1, 0) | b
-box b 0,1.2,3 milk | (0, 1) | b
+anim("What does \"it\" refer to?","Attention, worked out with numbers",`
+box a 0,0,3 deployment | (1, 0) | b
+box b 0,1.2,3 pod | (0, 1) | b
 box q 4.6,1.2,2.6 it | looks for (2, 0.5) | v
 box r 9,1.2,2.8 "it" now means | | x
-note n 0,2.9,11.8 "The cat left the milk because it was full." Who was full? Watch the model work it out | | x
-# Everybody holds up a sign | Two numbers: a living thing? a thing to drink?
+note n 0,2.9,11.8 "Roll back the deployment that broke the pod, it has a wrong image tag." What has the wrong tag? Your incident assistant must get this right | | x
+# Every word gets a key | Two numbers: is it something you configure? Is it something that runs?
 n: | b | | Invented so that you can follow it. In a real model, there are thousands of numbers, and nobody has named them
-# "it" searches | Multiply and add: how well does the sign fit?
->>> signs = {"cat": (1, 0), "milk": (0, 1)}
->>> looking = (2, 0.5)
->>> points = {w: looking[0] * s[0] + looking[1] * s[1] for w, s in signs.items()}
+# "it" searches | Multiply and add: how well does the key fit the query?
+>>> keys = {"deployment": (1, 0), "pod": (0, 1)}
+>>> query = (2, 0.5)
+>>> points = {w: query[0] * k[0] + query[1] * k[1] for w, k in keys.items()}
 >>> points
-~ {'cat': 2.0, 'milk': 0.5}
+~ {'deployment': 2.0, 'pod': 0.5}
 q>a | t
 &q>b | t
 a: 2.0 points | t
 b: 0.5 points | g
-n: | t | | What it's looking for is called the query, the sign is called the key
+n: | t | | This is the dot product of query and key
 # Points become shares | Divide by √2, then softmax, as with choosing words.
 >>> from math import exp, sqrt
 >>> e = {w: exp(p / sqrt(2)) for w, p in points.items()}
 >>> share = {w: round(x / sum(e.values()), 2) for w, x in e.items()}
 >>> share
-~ {'cat': 0.74, 'milk': 0.26}
+~ {'deployment': 0.74, 'pod': 0.26}
 a: 74% | t
 b: 26% | g
-n: | t | | √2 because each sign has 2 numbers. Without it, one would win nearly everything when there are many numbers
-# Mix the meaning | 74% cat, 26% milk.
->>> tuple(round(share["cat"] * c + share["milk"] * m, 2) for c, m in zip(signs["cat"], signs["milk"]))
+n: | t | | √2 because each key has 2 numbers. Without it, one would win nearly everything when there are many numbers
+# Mix the meaning | 74% deployment, 26% pod.
+>>> tuple(round(share["deployment"] * d + share["pod"] * p, 2) for d, p in zip(keys["deployment"], keys["pod"]))
 ~ (0.74, 0.26)
 a>r | t
-r: mostly "cat" | t
-n: | t | | The word "it" has now got a meaning. (Here, sign and content are the same; really, there's a third one, the value)
-# And that many times over | Several heads, dozens of layers.
+r: mostly "deployment" | t
+n: | t | | The word "it" has now got a meaning. (Here, key and content are the same; really, there's a third one, the value)
+# What it costs | Every token looks at all the earlier ones, in several heads and dozens of layers.
 >>> tokens, layers, heads = 1000, 32, 32
 >>> f"{tokens * (tokens + 1) // 2 * layers * heads:,}"
 ~ '512,512,000'
-q: 512 million glances | g
-n: | g | | For one text of 1,000 tokens. With twice the length, about four times as many
+q: 512 million scores | g
+n: | g | | For one prompt of 1,000 tokens. Twice the length means about four times as many. That's why a 200-page log in the prompt gets slow and expensive
 `),
 anim("Reading in one go, writing word by word","Prefill and decode",`
 box i 0,0.2,3 Prompt | 8,000 tokens | b
@@ -156,7 +156,6 @@ n: | g | | Search more widely (ef_search), and it gets slower and more exact. An
 mod("llminternals","field",{id:"fdefails",title:"Real failures: what went wrong for others",short:"Real failures",blurb:"A car for a dollar, invented judgments, a deleted database, an email that steals, and an airline that has to pay.",
 lede:"Five <b>true stories</b>. None of them failed because the model was too stupid. In every one of them, <b>something around it was missing</b>: a limit, a check, a source or a person. You'll build all of these things at a customer's.",
 tags:["excessive agency","hallucination","prompt injection","liability","post-mortem"],
-analogy:{icon:"✈️",t:"The black box",p:"Flying is so safe because after every accident, people ask: <b>what made it possible?</b> And not: who was to blame? Read these stories like that. And ask yourself each time: <b>could it happen with my customer tomorrow?</b>"},
 remember:["What the bot says, the company has said.","Only code can set limits. A sentence in the prompt is a request.","For every story, ask: which check would have stopped it?"],
 traps:["\"That can't happen to us, we've got a newer model.\"","Only testing what the bot should do, and not what others will do with it."],
 qc:[{q:"A bot promised a customer a discount that doesn't exist. What would have prevented it most reliably?",o:["A politer prompt","Taking amounts and promises only from the system, checked in code","A longer answer","A new logo"],a:1,e:"What costs money mustn't come out of the model's head. Code takes it from the source or blocks it."},{q:"An agent deletes a production database although it was told not to. What was the real mistake?",o:["The sentence wasn't in capital letters","It had the right to do it at all","Too few tokens","The wrong time"],a:1,e:"A ban in words isn't a lock. Separate test and production, and only give rights that are needed."}]},`
@@ -333,7 +332,6 @@ n: | t | | For rules about money: quote, don't retell. And check every night whe
 mod("fdefails","field",{id:"fdeinterview",title:"Job and interview: showing that you can do both",short:"Job & interview",blurb:"What the interviews test, taking a vague problem apart, a difficult customer, and a project that you can show.",
 lede:"In the interview, they test two people at once: the one who <b>builds</b>, and the one who <b>listens</b>. Many are good at one of them. If you practise both, you stand out. The process differs from company to company, so always ask how it goes.",
 tags:["decomposition","customer role-play","take-home","portfolio","eval-driven"],
-analogy:{icon:"🩺",t:"The good family doctor",p:"A good doctor knows a lot about medicine <b>and</b> asks: \"Since when? What have you tried?\" They don't write a prescription in the first minute. <b>In this interview, everybody watches when you reach for the prescription.</b>"},
 remember:["Ask first, then draw, then build. Aloud.","Say numbers: how many, how quick, what does a mistake cost?","One project that you can defend is better than five that you can only show."],
 traps:["Beginning with the technology: \"I'd take RAG with …\"","Never saying \"I don't know, but I'd find out like this\"."],
 qc:[{q:"\"Our hospital wants to use AI.\" What's your first answer in the interview?",o:["\"Then we need a vector database\"","\"For whom should what get better, and how does it work today?\"","\"Which model?\"","\"That's not possible\""],a:1,e:"The task is vague on purpose. They want to see how you make something clear out of it."},{q:"What makes a portfolio project convincing?",o:["Many technologies","Test results before and after, costs, and known limits","A long video","A clever name"],a:1,e:"That shows that you've measured and thought about it. Most projects show neither."}]},`
@@ -476,7 +474,7 @@ n: | t | | Only show what you can explain down to the bottom. The lab at the end
 `));
 
 into("handson",
-anim("What's coming","The lab in one picture",`
+anim("=The lab in one picture","The lab in one picture",`
 box a 0,0.2,2.1 Questions | | x
 box b 2.42,0.2,2.1 Simple | | x
 box c 4.84,0.2,2.1 Search | | x
@@ -506,7 +504,7 @@ e: 1 page | t
 s: 18 of 20, 0.8 cents | t | 90
 n: | t | | Problem, result, costs, limits, next step. That's your portfolio
 `),
-anim("Write the exam first","Your test cases",`
+anim("=Test cases before code","Your test cases",`
 box q 0,1.2,3 A question | | x
 box f 4.6,1.2,2.8 cases.jsonl | | x
 box c 9.2,1.2,2.6 Check | | x
@@ -538,7 +536,7 @@ q: "What does that mean?" | g
 c: 2 questions rewritten | t
 n: | t | | If a person doesn't understand the question, the model's answer proves nothing
 `),
-anim("Measure in ten lines","Your test program",`
+anim("=A ten-line eval runner","Your test program",`
 box f 0,1.2,2.4 20 cases | | b
 box b 3.8,1.2,2.6 Your bot | | v
 box m 7.8,0.2,4 Answer right? | | x

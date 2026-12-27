@@ -160,7 +160,6 @@ n: | r | | Second window first. Always
 mod("access","perf",{id:"perf",title:"Performance: finding the bottleneck",short:"Performance",blurb:"Processor, memory, disk or network? Finding out in one minute.",
 lede:"\"The server is slow\" isn't a diagnosis. There are only <b>four places</b> where something can be stuck: processor, memory, disk and network. For each one, you ask the same three questions: how busy, is there a queue, are there errors? That's the <b>USE method</b>, and it takes a minute.",
 tags:["USE","load","iowait","PSI","available","steal"],
-analogy:{icon:"🛒",t:"The supermarket",p:"The line at the till isn't moving. Are there too few tills (processor)? Is the conveyor belt full (memory)? Is somebody fetching a price from the storeroom (disk)? Or is the card machine waiting for the bank (network)? Hiring a faster cashier helps in only one of these cases."},
 remember:["Load average counts those waiting for the processor and those waiting for the disk.","In free -h, look at available, not at free.","Measure first, then change one thing, then measure again."],
 traps:["100 % util on an NVMe disk doesn't mean it's full: it can do many things at once.","An average hides everything. 40 ms on average can mean: 99 customers fast, one waits 4 seconds."],
 qc:[{q:"Load 40, processor at 5 %. Where do you look first?",o:["Processor","Disk (processes in state D)","Number of users","Clock"],a:1,e:"Those waiting for the disk count towards the load."},{q:"free shows 200 MB free and 9 GB available. Is memory short?",o:["Yes","No: the cache is given back when needed","Only with swap","Can't be said"],a:1,e:"Linux uses free memory as a file cache."}]},`
@@ -244,7 +243,7 @@ $ cat /proc/pressure/io
 ~ full avg10=84.90 avg60=77.30 avg300=39.10 total=880011223
 n: | t | | some = at least one waited. full = nobody could work. Also for cpu and memory
 `),
-anim("\"Only 200 MB free!\"","What free really says",`
+anim("=Reading free -h correctly","What free really says",`
 box t 0,0.2,11.9 16 GB memory | | x
 box a 0,1.4,5 Programs | 6 GB | b
 box c 5.2,1.4,5.6 File cache | 9.8 GB | t
@@ -323,7 +322,6 @@ ask("net","iostat shows %util 100, but r_await 0.2 ms and aqu-sz 1 on an NVMe di
 mod("perf","core",{id:"rescue",title:"Rescue: the server doesn't start",short:"Rescue",blurb:"fstab errors, a broken kernel, lost keys and how to get back in.",
 lede:"Sooner or later it happens to everybody: after a restart, the server doesn't come back. The good news: the data is nearly always still there. You need a calm head and <b>one idea</b>: how far did the start get? Each stage has its own tool.",
 tags:["emergency mode","GRUB","chroot","fsck","serial console"],
-analogy:{icon:"🔑",t:"Locked out",p:"The key breaks off in the front door. You don't tear down the house. You look for another way in: the back door (rescue mode), a window (another kernel), or you carry the safe to the neighbour's and open it there (mount the disk on another machine)."},
 remember:["First find out: how far did the start get?","Change only one thing, and write it down.","The disk can always be read on another machine, unless it's encrypted and the key is gone."],
 traps:["fsck on a mounted file system destroys data.","In the cloud, there's no keyboard. Set up the serial console or SSM before you need it."],
 qc:[{q:"After a restart: \"You are in emergency mode\". What's the most frequent cause?",o:["A broken processor","A wrong line in /etc/fstab","Too many users","DNS"],a:1,e:"A disk that's entered but missing stops the start, unless it has nofail."},{q:"The new kernel doesn't start. What's the quickest way back?",o:["Reinstall","Choose the older kernel in the GRUB menu","Change the disk","Wait"],a:1,e:"The old kernel stays installed for exactly this reason."}]},`
@@ -357,7 +355,7 @@ b: . | t
 c: stuck | r
 s: Kernel panic – not syncing | r
 m: Choose the older kernel in the menu | g
-# The suitcase is missing something | It doesn't find the real disk: wrong UUID, or the driver is missing.
+# The initramfs is missing something | It doesn't find the real disk: wrong UUID, or the driver is missing.
 c: . | t
 d: stuck | r
 s: ALERT! UUID=… does not exist. Dropping to a shell! | r
@@ -445,7 +443,7 @@ n: | t | | The same trick helps with a broken fstab or firewall
 # And for next time | Give every server a role for Session Manager. Then you don't need any keys.
 !i
 `),
-anim("Into the sick system","chroot from a rescue system",`
+anim("=chroot from a rescue system","chroot from a rescue system",`
 box r 0,0.3,3 Rescue system | from the USB stick | t
 zone z 4.4,0.2,7.5,3.3 The sick system on /mnt | | r
 disk d 4.8,0.9,3 Root disk | GRUB broken | r
@@ -463,7 +461,7 @@ k: lent | t
 $ chroot /mnt /bin/bash
 c: / = the sick disk | a
 n: | a | | Like stepping into the house through the window
-# Repair | Rebuild the suitcase and reinstall the start program.
+# Repair | Rebuild the initramfs and reinstall the start program.
 $ update-initramfs -u -k all
 $ grub-install && update-grub
 c>g | a
@@ -502,7 +500,6 @@ ask("fs","Why do you mount /dev, /proc and /sys into the folder before chroot?",
 mod("rescue","trace",{id:"isolate",title:"Isolation: namespaces and cgroups",short:"Isolation",blurb:"What containers are made of, and why a program gets slowed down.",
 lede:"For Linux, there's no such thing as a container. There are only <b>normal processes</b> for which the kernel does two things: <b>namespaces</b> limit what they <b>see</b>, and <b>cgroups</b> limit what they <b>use</b>. You can build both by hand, in five commands.",
 tags:["namespace","unshare","cgroup v2","memory.max","cpu.max"],
-analogy:{icon:"🏨",t:"The hotel room",p:"In your room, you see only your room: your own bathroom, your own door number (namespace). And the minibar is empty when it's empty, no matter how much is in the hotel's cellar (cgroup). But everyone is in the <b>same building</b>: if it burns, it burns for all. That's the shared kernel."},
 remember:["Namespaces: what do I see? Cgroups: how much do I get?","A container is a process on the host. You can see it there with ps.","Throttled processor: slow, but alive. No memory: dead."],
 traps:["Root in a container without a user namespace is root for the kernel too.","nproc and free often show the whole machine in a container, not the limit."],
 qc:[{q:"Which namespace makes a process see itself as PID 1?",o:["net","pid","mnt","uts"],a:1,e:"The pid namespace has its own numbering."},{q:"cpu.max contains \"20000 100000\". How much processor is that?",o:["20 cores","0.2 cores: 20 ms in every 100 ms","2 cores","No limit"],a:1,e:"The first number is the budget, the second the period, both in microseconds."}]},`
@@ -627,7 +624,6 @@ ask("kernel","A service is limited to CPUQuota=50%. Responses sometimes take 100
 mod("isolate","perm",{id:"secure",title:"Security: hardening and a break-in",short:"Security",blurb:"Closing doors, locking in services, and what to do when somebody was there.",
 lede:"A fresh server on the internet gets its first foreign login attempts within <b>minutes</b>. That's normal and no reason to panic. What matters are three things: few open doors, small rooms behind them, and noticing when somebody's inside.",
 tags:["hardening","sandbox","auditd","incident"],
-analogy:{icon:"🏠",t:"The house",p:"You lock the front door (SSH keys). You don't leave windows open that nobody needs (ports). The cleaner gets the key to one room, not to the safe (services). And a camera in the hallway tells you afterwards who was there (logs on another machine)."},
 remember:["What isn't running can't be attacked.","Updates close more holes than any special tool.","A server that was broken into is rebuilt, not cleaned."],
 traps:["Deleting the attacker's file and carrying on: there's nearly always a second back door.","Logs that lie only on the server itself are changed by the attacker."],
 qc:[{q:"What do you do first when a server was clearly broken into?",o:["Restart it","Cut it off from the network and take a snapshot of the disk","Delete the files","Change the password and carry on"],a:1,e:"Stop the damage without destroying the traces."},{q:"Why send logs to another machine?",o:["For space only","Because an attacker with root can change the local ones","It's faster","It's required for SSH"],a:1,e:"What's already somewhere else can't be changed any more."}]},`

@@ -352,7 +352,7 @@ n: | t | | Optimistic: assume it goes well, and check at the end
 b: start again | g
 n: | g | | So don't let the compaction and the big MERGE run at the same time on the same days
 `),
-anim("Delete one row","Copy on write or merge on read",`
+anim("=Copy-on-write or merge-on-read","Copy on write or merge on read",`
 box q 0,1.2,2.8 Delete Ben | | b
 box a 4.6,0.2,3.4 File, 512 MB | 5 million rows | t
 box? b 4.6,2.2,3.4 New file, 512 MB | 4,999,999 rows | t
@@ -389,7 +389,6 @@ n: | t | | So: rare large changes: copy on write. Many small ones (CDC!): merge 
 mod("formats","pipe",{id:"stream",title:"Stream processing: calculating while it flows",short:"Streaming in depth",blurb:"Event time and arrival time, windows, watermarks, memory (state), and what exactly once really means.",
 lede:"With batch, the day is over when you calculate. With streaming, <b>it's never over</b>: something can always still arrive. When may you say \"the hour from 2 to 3 is finished\"? Everything that's difficult about streaming comes from this one question.",
 tags:["event time","watermark","window","state","checkpoint","exactly once","Flink","Kafka"],
-analogy:{icon:"✉️",t:"Counting postcards",p:"You count holiday postcards by the date <b>written on them</b> (event time), not by the day they arrive. When do you close July? If you close on 31 July, a third are missing. If you wait for ever, you never have a number. So you agree: \"on 10 August, I close July\". That's your <b>watermark</b>. Whatever comes after that is <b>late</b>."},
 remember:["Always calculate by the time it happened, not the time it arrived.","The watermark is a compromise: wait longer = more complete, but later.","Exactly once applies to the result, not to the sending. The target has to play along."],
 traps:["A window with now(). When the stream is replayed, everything lands in the wrong hour.","State without an expiry date. It grows until the job dies."],
 qc:[{q:"A phone was offline and sends clicks from 2:55 at 3:20. By what do you sort them into hours?",o:["By 3:20","By 2:55, the event time","By the server's time","Not at all"],a:1,e:"Otherwise there'd be a peak at 3:20 that never existed."},{q:"The watermark stands at 3:00. What does that mean?",o:["It's 3 o'clock","The system assumes that nothing from before 3:00 will come any more","3 events have arrived","The job stops"],a:1,e:"So windows up to 3:00 can be closed."}]},`
@@ -429,7 +428,7 @@ p: clock is wrong | r
 s: more than 5 min in the future? Aside | g
 n: | g | | One such event could close all windows at once. So check for it at the entrance
 `),
-anim("Cut into pieces","Three kinds of windows",`
+anim("=Tumbling, sliding and session windows","Three kinds of windows",`
 zone w 0,0.1,3.7,1.6 0 to 5 | | t
 zone x 3.9,0.1,3.7,1.6 5 to 10 | | t
 zone y 7.8,0.1,3.7,1.6 10 to 15 | | t
@@ -605,7 +604,6 @@ ask("pipe","A Flink window never sends a result, although events are arriving. W
 mod("stream","plat",{id:"spark",title:"Spark: one big job on many machines",short:"Spark in depth",blurb:"Lazy plans, partitions, the shuffle, skew, broadcast joins and memory: why a job takes 4 hours, and how it becomes 10 minutes.",
 lede:"Spark looks like ordinary Python or SQL. But behind it, 50 machines are working. As long as each one can work <b>on its own</b>, it's wonderfully fast. As soon as they have to <b>exchange</b> data, it gets expensive. Whoever sees this exchange in their mind can tune Spark.",
 tags:["driver","executor","partition","shuffle","skew","broadcast","AQE","spill"],
-analogy:{icon:"🗳️",t:"Counting votes",p:"A thousand polling stations count <b>on their own</b>: quick. Then all the piles \"party A\" have to go to one table, all \"party B\" to another one: that's the <b>shuffle</b>, and the streets are full. If one party has 90% of the votes, one table sits there until midnight, and all the others are drinking coffee: that's <b>skew</b>."},
 remember:["The shuffle is the expensive part. First ask how to avoid or shrink it.","One task takes 100 times as long as the others? Skew.","Join a small table with a large one: send the small one to everyone (broadcast)."],
 traps:["collect() on a large table. Everything comes into the driver's memory.","Python functions row by row (UDF) where a built-in one would do."],
 qc:[{q:"199 of 200 tasks are finished after 1 minute, the last one is still running after 40. What is it?",o:["Too few machines","Skew: one partition has far more data","A network fault","Lazy evaluation"],a:1,e:"More machines don't help here, because one task runs on one core only."},{q:"What does df.filter(...).select(...) do on its own?",o:["It reads the data","Nothing yet, it only extends the plan","It writes a file","It starts a shuffle"],a:1,e:"Only an action such as write, count or show starts the work."}]},`

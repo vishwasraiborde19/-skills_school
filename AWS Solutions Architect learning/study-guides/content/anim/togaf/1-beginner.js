@@ -1,58 +1,58 @@
 // ===== BEGINNER =====
 into("zero",
-anim("Four departments, four address books","How chaos comes about",`
-box a 0,0,2.6 Sales team | | b
-box b 0,2.4,2.6 Billing team | | b
-box p 4.4,0,2.8 Program 1 | | x
-box q 4.4,2.4,2.8 Program 2 | | x
-box c 9,1.2,2.9 Customer Ana | has moved house | b
-note n 0,3.8,11.8 Nobody in this company did anything wrong. All the same, it's a mess | | x
-# Sales needs a list | So they buy a program.
+anim("Two systems, two customer addresses","How an application landscape grows apart",`
+box a 0,0,2.6 Sales | | b
+box b 0,2.4,2.6 Billing | | b
+box p 4.4,0,2.8 Salesforce | CRM | x
+box q 4.4,2.4,2.8 SAP | invoices | x
+box c 9,1.2,2.9 Customer 4711 | moves its head office | b
+note n 0,3.8,11.8 Nobody in this company did anything wrong. All the same, the data don't agree | | x
+# Sales needs a CRM | It's bought in 2019 and live in three months.
 a>p buys | t
-p: Ana, Oak Street | t
+p: 4711: Oak Street | t
 n: | t | | A good decision: quick, cheap, and exactly what they needed
-# Billing needs one, too | A different one, two years later.
-b>q buys | t
-q: Ana, Oak Street | t
-n: | t | | Also a good decision. Nobody knew about the other list
-# Ana moves | She rings up sales.
+# Billing already keeps customers | In SAP, typed in again by hand.
+b>q | t
+q: 4711: Oak Street | t
+n: | t | | Also reasonable. An interface would have cost 40,000, and nobody owned the question "who is the master?"
+# The customer moves | It tells its sales contact.
 c>p new: Hill Road | b
-p: Ana, Hill Road | t
-q: Ana, Oak Street | r
-n: | r | | Two lists, two truths. The bill goes to the old address, and then comes the reminder
-# Now 500 times | That's what a grown company looks like.
-a: list no. 14 | r
-b: list no. 15 | r
-n: | r | | Every single decision made sense. Only nobody ever looked at the whole. That's what enterprise architecture is for
+p: 4711: Hill Road | t
+q: 4711: Oak Street | r
+n: | r | | The invoice goes to the old address. It's paid 60 days late, and finance calls it a collection problem
+# Now 500 applications | That's what a grown company looks like.
+a: application no. 214 | r
+b: application no. 88 | r
+n: | r | | Every single decision made sense. Enterprise architecture asks the question above them: which system owns which data, and how do the others get them?
 `),
-anim("The city and its plan","What enterprise architecture is",`
-box m 0,1.2,2.6 Mayor | | b
-box p 4.4,1.2,2.8 Plan | | x
-box h 9,0,2.9 House | | x
-box f 9,1.2,2.9 Factory | | x
-box s 9,2.4,2.9 Truck | | x
-note n 0,3.8,11.8 Why don't you find a paint factory next to a kindergarten? | | x
-# Without a plan | Everybody builds where there's room.
-h: a family moves in | b
-f: next door | r
-s: past the bedroom | r
-n: | r | | Each building on its own is fine. Together they're unbearable
-# The plan doesn't say how | Only what belongs where.
+anim("300 applications and no one in charge","What enterprise architecture decides, and what it doesn't",`
+box m 0,1.2,2.6 CIO | | b
+box p 4.4,1.2,2.8 Target architecture | | x
+box h 9,0,2.9 Claims | insurance team | x
+box f 9,1.2,2.9 Contracts | insurance team | x
+box s 9,2.4,2.9 Online portal | insurance team | x
+note n 0,3.8,11.8 An insurance company with 300 applications. Three teams start a project in the same quarter | | x
+# Without a common plan | Each team solves its own task, and solves it well.
+h: own login, Oracle | r
+f: own login, DB2 | r
+s: own login, MongoDB | r
+n: | r | | Three logins for one customer, three databases to patch, three copies of the address. In five years, each change touches all of them
+# The architecture decides what's shared | Few rules, with a reason and an owner.
 m>p | v
-p: homes here, work there | v
-n: | v | | It doesn't decide about the colour of your kitchen. It decides about roads, areas and rules
-# Now it fits together | Each one still builds their own.
+p: 1 login, 1 customer master, events | v
+n: | v | | It doesn't decide which framework a team uses. It decides about data ownership, interfaces, identity and standards
+# Now it fits together | Each team still builds its own.
 p>h | t
 &p>f | t
 &p>s | t
-h: quiet | t
-f: by the motorway | t
-s: has its own road | t
-n: | t | | Enterprise architecture is the city plan for a company. Solution architecture is a single house
-# A city is never finished | The plan gets a new version.
-m: "we want trams" | b
-p: version 7 | t
-n: | t | | You don't pull down the city for that. You change it piece by piece, while people live in it
+h: Entra ID, own data | t
+f: Entra ID, own data | t
+s: reads by API | t
+n: | t | | Enterprise architecture: which building blocks exist, who owns them, how they talk. Solution architecture: how one of them is built
+# The business changes | The plan gets a new version, not a new start.
+m: "we sell through partners" | b
+p: version 7: + partner API | t
+n: | t | | One new interface at the edge. Without the common login and customer master, it would have been three projects
 `),
 anim("Today, tomorrow, and the gap","The idea behind everything",`
 box b 0,0.2,3.4 Shop today | till, paper list | b
@@ -194,13 +194,13 @@ n: | t | | THAT'S what an enterprise architect goes to the boss with. Not with a
 `));
 into("adm",
 anim("Once round the circle","The ADM and its questions",`
-box p 0,0,2.6 Rules | Preliminary | x
-box a 3.1,0,2.6 Goal | A | x
-box b 6.2,0,2.6 Drawing | B, C, D | x
-box e 9.3,0,2.6 Parcel | E | x
-box f 9.3,2,2.6 Calendar | F | x
-box g 6.2,2,2.6 Building site | G | x
-box h 3.1,2,2.6 Lens | H | x
+box p 0,0,2.6 Principles | Preliminary | x
+box a 3.1,0,2.6 Vision | A | x
+box b 6.2,0,2.6 Domains | B, C, D | x
+box e 9.3,0,2.6 Work packages | E | x
+box f 9.3,2,2.6 Migration plan | F | x
+box g 6.2,2,2.6 Governance | G | x
+box h 3.1,2,2.6 Change | H | x
 box r 0,2,2.6 List | requirements | x
 note n 0,3.4,11.8 Ten parts, ten simple questions. Learn the questions, and the terms come by themselves | | x
 # Get ready | Before the first round.

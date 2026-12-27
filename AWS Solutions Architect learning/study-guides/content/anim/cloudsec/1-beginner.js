@@ -65,14 +65,14 @@ a: not reachable | t
 b: not reachable | t
 n: | t | | The cheapest measure of all: whatever can't be reached can't be attacked from there
 `),
-anim("Landlord and tenant","Who's responsible for what?",`
+anim("=The shared responsibility model","Who's responsible for what?",`
 box p 0,0.2,5.6 Cloud provider | building, power, machines, network | b
 box k 6.2,0.2,5.6 You | data, people, settings | v
 box a 0,1.8,3.7 Rented machine | | x
 box b 4.05,1.8,3.7 Managed database | | x
 box c 8.1,1.8,3.7 Finished program | | x
 note n 0,3.3,11.8 "It's in the cloud, so the provider looks after security." That's only half true | | x
-# Like in a rented house | The landlord looks after the front door and the pipes. You lock your flat.
+# The dividing line | The provider secures buildings, hardware and hypervisor. You secure what you configure: rights, data, network rules.
 !p
 !k
 n: | b | | Security OF the cloud: them. Security IN the cloud: you
@@ -290,7 +290,7 @@ box p 0,1.2,2.6 Ana | | b
 box s 4,1.2,2.6 STS | hands out keys | v
 box r 8,1.2,3.8 Role "repair" | | x
 note n 0,2.9,11.8 Ana needs more rights, but only for half an hour | | x
-# Not for ever | An admin key in the drawer is dangerous for 365 days a year.
+# Not for ever | An admin key in a file is dangerous for 365 days a year.
 p: admin, always | r
 n: | r | | Most of the time she doesn't need it at all. But a thief would
 # Borrow a role | "May I be 'repair' for a while?" The role itself says who may.
@@ -370,9 +370,8 @@ n: | t | | "S3 may call this function, but only from MY bucket." Often forgotten
 `));
 
 mod("iam","iam",{id:"keyless",title:"Without any keys: identities for programs",short:"Without any keys",blurb:"Why keys in files always leak one day, and how servers, containers, pipelines and laptops can do without them.",
-lede:"People can use a passkey. But how does a <b>program</b> log in? For a long time: with a key in a file. Today: with a <b>proof of where it's running</b>, exchanged for a key that expires after an hour. Then there's nothing left to steal from the drawer.",
+lede:"People can use a passkey. But how does a <b>program</b> log in? For a long time: with a key in a file. Today: with a <b>proof of where it's running</b>, exchanged for a key that expires after an hour. Then there's nothing left to steal from the disk.",
 tags:["instance role","OIDC","workload identity","IMDSv2","SSO","rotation"],
-analogy:{icon:"🏨",t:"The hotel card",p:"In the past, everyone got a <b>brass key</b>: lost, copied, valid for ever. Today you show your booking at reception and get a <b>card</b>: only your room, only until 11 o'clock. The hotel knows who you are, and the card dies by itself."},
 remember:["Long-lived keys are the most frequent way in. Best is to have none.","A program proves where it runs, and gets a short-lived key for it.","In the trust, be exact: which repository, which branch."],
 traps:["Trusting GitHub as a whole. Then every project on GitHub may get in.","Moving the key from the code into an environment variable, and calling it solved."],
 qc:[{q:"A pipeline on GitHub needs to deliver into AWS. What's best?",o:["An access key as a secret","OIDC with a role that trusts only this repository and branch","The admin's password","A key in the Dockerfile"],a:1,e:"Nothing is stored, and the key lives only as long as the job."},{q:"Why is the condition on the \"sub\" claim so important?",o:["It makes it quicker","Without it, any repository on GitHub could take on the role","It's just decoration","It encrypts"],a:1,e:"The issuer is the same for everyone. Only the subject says who it is."}]},`
@@ -385,7 +384,7 @@ Claim: One statement in the pass, for example the repository.
 SSO: Log in once, then get into everything that you're allowed to.
 Rotation: Exchanging a secret regularly.`,
 {h:"Watch it happen"},
-anim("Where do I put the key?","The secret of the first secret",`
+anim("=Secret zero: where the first secret comes from","The secret of the first secret",`
 box p 0,1.2,2.4 Program | | b
 box k 4,1.2,3.2 Key | in the code | r
 box w 8.8,1.2,3 Who can see it? | | x

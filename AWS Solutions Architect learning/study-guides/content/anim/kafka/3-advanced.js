@@ -1,6 +1,6 @@
 // ===== ADVANCED =====   Lines with redis> mongo> es> kafka$ are run by content/anim/dbtest.js
 into("kafkatopo",
-anim("Three rooms, three brokers","How a cluster is spread out",`
+anim("=Rack awareness over three zones","How a cluster is spread out",`
 zone a 0,0.2,3.8,3.2 Zone A | | b
 zone b 4,0.2,3.8,3.2 Zone B | | v
 zone c 8,0.2,3.8,3.2 Zone C | | g
@@ -164,7 +164,7 @@ n: | t | | KIP-848. No waiting for the slowest one in the group any more
 a: group.instance.id = w1 | v
 n: | v | | Static membership. Ideal for Kubernetes StatefulSets
 `),
-anim("Frankfurt is gone","Two clusters in two regions",`
+anim("=MirrorMaker 2: failover to a second region","Two clusters in two regions",`
 box p 0,1.3,2.4 Shop | | b
 zone z1 3.4,0.1,3.8,3 Frankfurt | | b
 zone z2 8,0.1,3.8,3 Dublin | | v
@@ -197,7 +197,7 @@ n: | v | | Then acks=all waits for the other site. RPO 0, but every write is slo
 `));
 
 into("kafkaeco",
-anim("Count while it flows","Stream processing with a window",`
+anim("=Kafka Streams with a window","Stream processing with a window",`
 box e 0,1.3,2.8 Orders | | b
 box w1 4.4,0.2,3.2 12:00 – 12:05 | 0 | x
 box w2 4.4,1.3,3.2 12:05 – 12:10 | 0 | x

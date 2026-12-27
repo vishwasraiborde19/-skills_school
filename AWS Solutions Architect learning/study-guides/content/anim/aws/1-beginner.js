@@ -366,10 +366,10 @@ m: switched on | t
 t>r password | r
 r/t code missing
 n: | t | | First step: MFA for root. And no access keys for root
-# Work with something else | For everyday work you use a role through <b>Identity Center</b>. Root stays in the drawer.
+# Work with something else | For everyday work you use a role through <b>Identity Center</b>. Root stays locked away.
 a: for every day | t
 y>a sign in | t
-r: in the drawer | x
+r: locked away | x
 n: | t | | Root only for a few jobs, such as closing the account
 # An alarm for the bill | A budget sends you a mail before it gets expensive.
 b: mail at $5 | t
@@ -380,7 +380,7 @@ n: | t | | MFA, no root keys, a role for every day, a budget
 `));
 
 into("vpc",
-anim("Build your own network","From an empty field to a small town",`
+anim("=A VPC with six subnets, built step by step","From an empty field to a small town",`
 zone v 0,0,12,4.4 VPC 10.0.0.0/16 | | b
 box? i 4.8,0.4,2.4 Internet gateway | the gate | a
 zone? a 0.3,1.6,5.5,2.6 Subnet A 10.0.1.0/24 | | x
@@ -472,7 +472,7 @@ a: rule 50: deny 198.51.100.7 | r
 u/a 198.51.100.7
 n: | g | | Rules are checked by number. The first one that fits decides
 `),
-anim("Only my friends","A security group as an address",`
+anim("=A security group as source instead of an IP range","A security group as an address",`
 zone v 0,0,12,3 VPC | | b
 box l 0.4,0.5,2.6 Load balancer | group: lb | a
 pod a1 4.6,0.5,2.4 App 1 | group: app | t
@@ -746,7 +746,7 @@ n: | r | | Many tiny files? Below 128 KB, you pay for 128 KB in IA
 p: who knows? | g
 n: | t | | "Unpredictable access" in a question → Intelligent-Tiering
 `),
-anim("Oops, deleted","Versioning, delete markers and Object Lock",`
+anim("=S3 versioning, delete markers and Object Lock","Versioning, delete markers and Object Lock",`
 pod u 0,0.6,2.2 Tom | | b
 zone b 3.4,0,8.4,3.2 Bucket with versioning | | t
 box? m 3.8,0.5,2.6 Delete marker | newest | r
@@ -933,23 +933,23 @@ d: 50 ms per question | t
 c: shoe, $49 | t
 n: | t | | Also good for: login sessions, leaderboards, counters
 `),
-anim("A hundred thousand drawers","How DynamoDB finds things",`
+anim("Partitions by key hash","How DynamoDB finds things",`
 pod a 0,1.2,2.2 App | | b
 box h 3.2,1.2,2.4 Calculation | hash of the key | v
 disk p1 8,0,2.8 Partition 1 | | t
 disk p2 8,1.2,2.8 Partition 2 | | t
 disk p3 8,2.4,2.8 Partition 3 | | t
 note n 0,3.7,12 Table "orders". Partition key: customer number | | x
-# Put something in | From the key DynamoDB calculates the drawer. So it doesn't have to search.
+# Put something in | From the key DynamoDB calculates the partition. So it doesn't have to search.
 a>h customer 4711 | b
 h>p2 belongs to 2 | v
 p2: orders of 4711 | t
-# Fetch it | The same calculation, the same drawer. It takes a few milliseconds, with ten rows or ten billion.
+# Fetch it | The same calculation, the same partition. It takes a few milliseconds, with ten rows or ten billion.
 a>h customer 4711? | b
 h>p2 | v
 p2>a 3 orders | t
 n: | t | | Same speed at any size, if you know the key
-# Ask without the key | "All orders over $100?" Now DynamoDB has to open every drawer: a <b>scan</b>. Slow and expensive.
+# Ask without the key | "All orders over $100?" Now DynamoDB has to open every partition: a <b>scan</b>. Slow and expensive.
 a>p1 all? | r
 &a>p2 all? | r
 &a>p3 all? | r

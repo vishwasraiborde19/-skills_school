@@ -32,7 +32,6 @@ blocks:[
 {id:"redis",title:"Redis: data types, caching and expiry",short:"Redis basics",blurb:"Structures, cache patterns, stampedes, locks.",
 lede:"Redis keeps data in memory and runs commands one at a time. That gives sub-millisecond answers and atomic operations. It's also much more than a cache: counters, rankings, queues, locks and streams are built in.",
 tags:["strings","hashes","sorted sets","TTL","cache-aside","stampede"],
-analogy:{icon:"🧑‍🍳",t:"One very fast chef",p:"There's one chef, who finishes each order before starting the next. Small orders fly out by the hundred thousand. But if someone orders a ten-course banquet (<code>KEYS *</code>), everyone behind them waits."},
 blocks:[
 {fig:{t:"Cache-aside, and the stampede problem",sub:"Product page, 5,000 requests per second",steps:["The app asks Redis for <code>product:42</code>. A <b>hit</b> returns in about 0.3 ms.","On a <b>miss</b>, the app reads the database (20 ms) and stores the result with a time to live: <code>SET … EX 300</code>.","The key expires. All 5,000 requests that second miss together and hit the database at once: a <b>stampede</b>.","Fix 1: only one request rebuilds the key, using a short lock: <code>SET lock:42 … NX PX 3000</code>. The others serve the old value or wait briefly.","Fix 2: add random <b>jitter</b> to each TTL, so popular keys don't all expire together. When data changes, update the database first, then delete the key."],
 svg:S=>S.svg(820,300,
@@ -66,7 +65,6 @@ qc:[{q:"Every night at 00:00 the database is overloaded. All cache keys were loa
 {id:"redisprod",title:"Redis: persistence, failover and Cluster",short:"Redis in production",blurb:"RDB, AOF, Sentinel, hash slots.",
 lede:"Memory forgets when the power goes out, so you choose how much to write to disk. One server can fail, so you add replicas. And when one machine's memory isn't enough, Redis Cluster spreads keys over 16,384 hash slots.",
 tags:["RDB","AOF","Sentinel","Cluster","hash slot","replication"],
-analogy:{icon:"📷",t:"A photo or a diary",p:"An RDB snapshot is a photo of the whole room every few minutes: quick to look at, but it misses what happened since. The AOF is a diary of every change: complete, but slower to replay. Most people keep both."},
 blocks:[
 {widget:{t:"Hash slot explorer",sub:"Real CRC16, exactly as Redis Cluster calculates it. Type keys and see which of three nodes stores them.",
 html:`<div class="wg-row"><label>Keys (comma separated) <input type="text" id="hsK" value="user:1001, user:1002, {user:1001}:cart, {user:1001}:orders" style="width:min(460px,90%)"></label></div><div class="out" id="hsO"></div>`,

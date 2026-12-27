@@ -154,7 +154,7 @@ n: | t | | One place decides on every access, and one place can say "stop" for e
 k: new material every year | t
 n: | t | | Old files stay readable. They're not encrypted again. Deleting a key: a wait of 7 to 30 days, because it can't be undone
 `),
-anim("Public, by mistake","How data ends up on the open internet",`
+anim("=How an S3 bucket becomes public","How data ends up on the open internet",`
 box b 0,1.2,3 Ben | | b
 disk s 4.6,1.2,3 Bucket | 2 M invoices | t
 box w 9.4,1.2,2.4 The world | | x
@@ -280,7 +280,7 @@ n: | t | | That's how AWS checks every request, and payment services sign their 
 h: MD5, SHA-1: no | r
 n: | r | | SHA-256 is good for nearly everything. Only not for passwords: it's too fast
 `),
-anim("The stolen password list","Slow on purpose",`
+anim("=Password hashing: slow on purpose","Slow on purpose",`
 box l 0,1.2,3.2 List | plain text | r
 box a 4.8,1.2,2.6 Thief | | r
 box z 9,1.2,2.8 Takes | | x
@@ -422,7 +422,6 @@ n: | t | | The golden rule: use cryptography, don't build it
 mod("crypto","net",{id:"webapp",title:"Web applications: five holes that you should have seen",short:"Web app security",blurb:"SQL injection, foreign scripts, other people's orders, servers that ask for you, and stolen sessions. Each one broken and repaired.",
 lede:"Most programs aren't broken with clever mathematics, but because they <b>believe</b> what comes from outside. Here you see the five most important holes from both sides: first how it happens, then the one line that repairs it. Please try this out only on <b>your own</b> systems.",
 tags:["SQL injection","XSS","access control","SSRF","session","OWASP Top 10"],
-analogy:{icon:"📝",t:"The form at the office",p:"Under \"Name\", someone writes: <b>\"Ana. And please also delete all the files.\"</b> A person laughs. A program that simply reads the form aloud as an order <b>does it</b>. Nearly all holes are this one mistake: confusing <b>text</b> with <b>orders</b>."},
 remember:["Everything from outside is text, never an order.","Check rights on the server, for each request and each object.","Repair the cause. The firewall in front of it is only the second net."],
 traps:["Checking in the browser. That's a convenience for honest people, not protection.","Hiding the button, but leaving the function open."],
 qc:[{q:"What reliably protects against SQL injection?",o:["Removing apostrophes","Prepared statements with parameters","A long password","HTTPS"],a:1,e:"The database then gets the command and the values separately. A value can never become a command."},{q:"/invoices/1001 is yours. You type 1002 and see somebody else's. What's that called?",o:["XSS","Broken access control","SSRF","CORS"],a:1,e:"Number 1 in the OWASP list for years. The server didn't ask whose invoice it is."}]},`
@@ -501,7 +500,7 @@ $ Set-Cookie: session=…; HttpOnly; Secure; SameSite=Lax; Path=/
 a: cookie: HttpOnly | t
 n: | t | | Then a script can't carry it off. Three nets, because one always has a hole
 `),
-anim("Just one number further","Other people's orders",`
+anim("=Broken access control: /invoices/4712","Other people's orders",`
 box a 0,1.2,2.6 Ana | customer 7 | b
 box s 4.4,1.2,2.8 Shop | | b
 disk d 9,0.2,2.8 Order 1001 | customer 7 | t
@@ -645,7 +644,7 @@ b: list + signature | t
 k: 912 known | t
 n: | t | | "Are we affected?" then takes a minute, and not a week
 `),
-anim("900 holes, five of them urgent","Which hole first?",`
+anim("=Which vulnerability first?","Which hole first?",`
 box s 0,1.2,2.6 Scanner | | v
 box a 4.2,1.2,3 Holes | | x
 box t 9,1.2,2.8 Team | 2 people | b
@@ -735,7 +734,6 @@ n: | t | | 1: there's a proof. 2: signed by a build service. 3: the service is h
 mod("workloads","sup",{id:"pipeline",title:"Security in the pipeline (DevSecOps)",short:"Secure pipeline",blurb:"Finding mistakes when they're still cheap: secrets, code, libraries, infrastructure. And a pipeline that isn't itself the back door.",
 lede:"A check at the end always comes too late: everything's finished, and everybody's in a hurry. So put small, fast checks <b>where the mistake is made</b>. And remember: the pipeline has the keys to everything. It's the <b>most rewarding target</b> in the whole company.",
 tags:["shift left","SAST","SCA","secret scanning","policy as code","runner"],
-analogy:{icon:"🥖",t:"The bakery",p:"A good bakery doesn't check only the finished bread. It looks at the <b>flour</b> on delivery (libraries), at the <b>dough</b> (code), at the <b>oven temperature</b> (settings). And the <b>key to the bakery</b> isn't hanging outside next to the door."},
 remember:["The earlier, the cheaper. In the editor, a mistake costs a minute.","Few false alarms are more important than finding everything.","Treat the pipeline like production: few rights, short keys, four eyes."],
 traps:["Switching on ten scanners at once. After a week, everybody ignores them.","Running strangers' code from a pull request with your own secrets."],
 qc:[{q:"A scanner reports 3,000 old findings. How do you introduce it?",o:["Block everything at once","Block only new findings, work through the old ones step by step","Switch it off","Send an email to everybody"],a:1,e:"Otherwise nobody can work any more, and it's switched off after a day."},{q:"Why pin GitHub Actions to the full commit number?",o:["It's quicker","A tag can be moved to other code later, a commit number can't","It looks nicer","It saves money"],a:1,e:"In 2025, a popular action was changed like that, and wrote secrets into logs."}]},`
@@ -832,7 +830,7 @@ n: | g | | In the code, next to the thing itself, and approved by somebody else
 r: pipeline + account | t
 n: | t | | Before: convenient. In the account: it can't be avoided. (SCP, AWS Config)
 `),
-anim("The pipeline has all the keys","The builder as a target",`
+anim("=The CI/CD pipeline as a target","The builder as a target",`
 box p 0,1.2,2.8 Pull request | from a stranger | r
 box r 4.6,1.2,2.8 Runner | | v
 box s 9.2,0.2,2.6 Secrets | cloud, npm | t

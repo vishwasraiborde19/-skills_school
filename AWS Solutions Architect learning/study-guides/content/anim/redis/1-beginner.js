@@ -93,7 +93,7 @@ anim("One cook, very fast","Why a single thread is enough",`
 box a 0,0.1,2.4 Shop 1 | | b
 box b 0,1.3,2.4 Shop 2 | | v
 box c 0,2.5,2.4 Shop 3 | | g
-box k 5,1.3,3 Redis | one cook | t
+box k 5,1.3,3 Redis | one thread | t
 box q 9.2,1.3,2.6 Waiting | | x
 note n 0,4,11.8 Redis works through its commands one after another. Isn't that slow? | | x
 # Everyone orders | Each dish takes about a millionth of a second. So nobody waits noticeably.

@@ -59,31 +59,31 @@ c: goes? nobody wanted that! | r
 r: 1 forgotten | r
 n: | r | | THAT'S what the table is for. It isn't in the new drawing, because nobody thought of it. Now somebody asks
 `),
-anim("Glasses and what you see","Viewpoint and view",`
-box h 0,1.2,3 House | | b
-box g 4.4,0,3 Glasses fire brigade | a viewpoint | x
-box e 4.4,2.4,3 Glasses electrician | a viewpoint | x
-box v 9,0,2.9 Page 1 | a view | x
-box w 9,2.4,2.9 Page 2 | a view | x
-note n 0,3.8,11.8 Viewpoint and view: two words that everybody mixes up. Think of glasses | | x
-# Glasses | They determine what you see at all.
-g: exits, water, gas | r
-n: | r | | The viewpoint: who's asking, what worries them, and which symbols are used. There's no house in it yet!
-# Put them on and look | Now you see something.
+anim("One payment platform, two questions","Viewpoint and view",`
+box h 0,1.2,3 Payment platform | | b
+box g 4.4,0,3 Security viewpoint | a viewpoint | x
+box e 4.4,2.4,3 Operations viewpoint | a viewpoint | x
+box v 9,0,2.9 Diagram 1 | a view | x
+box w 9,2.4,2.9 Diagram 2 | a view | x
+note n 0,3.8,11.8 Viewpoint and view: two words that everybody mixes up. Here with two people who must approve the same system | | x
+# The viewpoint: a rule for drawing | Set down once, before there's any system.
+g: trust zones, card data, keys | r
+n: | r | | Who's asking (the CISO), what worries them (where are card numbers readable?), and which symbols are used. There's no payment platform in it yet
+# The view: the answer for this system | Apply the rule to the real platform.
 h>g | r
 g>v | r
-v: this house: 3 exits | r
-n: | r | | The view: what you see of THIS house through THESE glasses
-# Other glasses | The same house.
+v: card data only in 2 of 14 services | r
+n: | r | | This page decides how large the PCI DSS audit gets. The CISO reads it in three minutes
+# Another viewpoint | The same platform, for the people on call.
 h>e | g
 e>w | g
-w: this house: 14 circuits | g
-n: | g | | Neither of the two is wrong or incomplete. Each answers a different question
-# The next house | The glasses stay.
-h: another house | t
-v: 2 exits | r
-w: 9 circuits | g
-n: | t | | You define a viewpoint once and use it a hundred times. That's why you store it in the repository
+w: 2 regions, failover, owners | g
+n: | g | | Neither of the two is incomplete. One giant diagram with 94 boxes would answer neither question
+# The next system | The viewpoints stay.
+h: Claims platform | t
+v: health data in 3 services | r
+w: 1 region, restore in 4 h | g
+n: | t | | You define a viewpoint once and use it for every system. That's why it's stored in the repository. The architecture description standard ISO/IEC/IEEE 42010 uses the same two words
 `),
 anim("Same word, same meaning?","Interoperability",`
 box a 0,0.2,3 Hospital A | | b
@@ -225,43 +225,43 @@ m: 6 days now | t
 n: | t | | Not "app finished", but "6 days instead of 20". Nearly there. The numbers are made up, the thread isn't
 `));
 into("transition",
-anim("Never live in a building site","Transition architectures",`
-box a 0,0.2,2.5 Old house | today | b
-box b 3.13,0.2,2.5 House step 1 | | x
-box c 6.26,0.2,2.5 House step 2 | | x
-box d 9.4,0.2,2.5 New house | | x
-box g 0,1.7,11.9 Coins | spent | x | 0
-note n 0,3.1,11.8 You're rebuilding a house while a family lives in it. How do you do that? | | x
-# Everything at once? | Pull it down, build, move in.
-a: pulled down | r
+anim("Replace a core system while it's in use","Transition architectures",`
+box a 0,0.2,2.5 Mainframe | today | b
+box b 3.13,0.2,2.5 Transition 1 | | x
+box c 6.26,0.2,2.5 Transition 2 | | x
+box d 9.4,0.2,2.5 Target | | x
+box g 0,1.7,11.9 Budget | spent | x | 0
+note n 0,3.1,11.8 A contract system from 1994 with 4 million contracts. It's used every day while it's being replaced | | x
+# Everything on one weekend? | Three years of building, then the switch.
+a: runs until the switch | r
 d: in 3 years | r
 g: all of it, nothing usable yet | r | 100
-n: | r | | And in year two, the money runs out. Now they're sitting in a hole
-# Step 1 | Something you can live in.
-a: still here | b
+n: | r | | TSB did it this way in April 2018: 1.9 million customers were locked out. The bill came to over 300 million pounds
+# Transition 1 | Something that's useful by itself.
+a: still the master | b
 d: . | x
-b: new heating | t
+b: API + events from the old system | t
 a>b | t
 g: a third | t | 33
-n: | t | | It's warm this winter already. If you stop now, it's still better than before
-# Step 2 | It builds on the first.
+n: | t | | The portal and the app read from the API, not from the mainframe any more. If the money stopped now, that would stay a gain
+# Transition 2 | It builds on the first.
 b>c | t
-c: + new roof | t
+c: new contracts in the new system | t
 g: two thirds | t | 66
-n: | t | | Each step is a transition architecture: complete in itself, usable, better than the one before
-# The plan changes | A child is on the way!
-d: with one more room | v
+n: | t | | Two masters for a while, divided by contract number. Each transition architecture is complete, in operation and has somebody on call
+# The plan changes | A partner wants to sell our contracts.
+d: + partner API | v
 c>d | v
 g: all | t | 100
-n: | v | | After each step you can turn off. With one big step, you find out at the end that it's the wrong house
+n: | v | | After each step you can stop or turn off. With one big step, you find out after three years that the target has moved
 `),
-anim("Pack the gaps into parcels","Phase E",`
+anim("From 60 gaps to 8 work packages","Phase E",`
 box a 0,0,2.6 Gap 1 | login | x
 box b 0,1.2,2.6 Gap 2 | customer list | x
 box c 0,2.4,2.6 Gap 3 | reports | x
-box p 4.4,0,3 Parcel 1 | | x
-box q 4.4,2.4,3 Parcel 2 | | x
-box w 9.2,1.2,2.7 Shop | reuse, buy, build | x
+box p 4.4,0,3 Work package 1 | | x
+box q 4.4,2.4,3 Work package 2 | | x
+box w 9.2,1.2,2.7 Sourcing | reuse, buy, build | x
 note n 0,3.8,11.8 From B, C and D, 60 gaps have come together. 60 projects? Please don't | | x
 # Put them all in one list | From all four domains.
 a: from D | b
@@ -274,34 +274,34 @@ b>p | t
 p: login + customer list | t
 c>q | g
 q: reports | g
-q: needs parcel 1 | g
+q: needs package 1 | g
 n: | g | | Without customers no report. So the second one has to wait. A dependency: nobody can negotiate that away
 # Where does it come from? | In this order.
 w: 1. have it 2. buy it 3. build it | v
 p>w | v
 p: login: buy | t
 n: | v | | Now you name products for the first time: from an idea (ABB) comes a real part (SBB)
-# The result | A few parcels and steps.
-p: work package 1 | t
-q: work package 2 | t
-n: | t | | From 60 gaps come 8 parcels. E is the first phase that asks "how do we actually do it?"
+# The result | A few packages and steps.
+p: identity + customer master | t
+q: reporting | t
+n: | t | | From 60 gaps come 8 packages. E is the first phase that asks "how do we actually do it?"
 `),
-anim("Which parcel first?","Phase F: value, risk, money",`
-box a 0,0,3 Parcel login | | x
-box b 0,1.2,3 Parcel photo app | | x
-box c 0,2.4,3 Parcel robot | | x
-box k 4.6,1.2,2.8 Calculator | value and risk | x
-box l 9,1.2,2.9 Calendar | | x
-note n 0,3.8,11.8 Everybody wants their parcel first. How do you decide, without shouting? | | x
+anim("Which work package first?","Phase F: value, risk, money",`
+box a 0,0,3 Login | | x
+box b 0,1.2,3 Photo claims app | | x
+box c 0,2.4,3 Automatic payout | | x
+box k 4.6,1.2,2.8 Assessment | value and risk | x
+box l 9,1.2,2.9 Roadmap | | x
+note n 0,3.8,11.8 Every department wants its package first. How do you decide, without shouting? | | x
 # Two questions for each | From 1 to 10. How much does it bring? How dangerous is it?
 a: value 5, risk 2 | b
 b: value 9, risk 4 | b
 c: value 6, risk 9 | b
 n: | b | | Let those who'll use it estimate the value, and those who'll build it the risk. Not the other way round!
 # Lay them side by side | High value and low risk is best.
->>> parcels = {"login": (5, 2), "photo app": (9, 4), "robot": (6, 9)}
->>> sorted(parcels, key=lambda p: parcels[p][1] - parcels[p][0])
-~ ['photo app', 'login', 'robot']
+>>> packages = {"login": (5, 2), "photo app": (9, 4), "payout": (6, 9)}
+>>> sorted(packages, key=lambda p: packages[p][1] - packages[p][0])
+~ ['photo app', 'login', 'payout']
 b: first? | t
 a: second? | g
 c: later | x
@@ -344,11 +344,11 @@ e: running | t
 n: | t | | Most plans don't fail because of technology. They fail because nobody asked whether anybody was able, or wanted, to do it
 `));
 into("governance",
-anim("The deal between plan and building site","The architecture contract",`
+anim("What the team signs, and what you sign","The architecture contract",`
 box a 0,1.2,2.8 Architect | | v
 box c 4.5,1.2,3 Contract | | x
 box t 9.1,1.2,2.8 Team | builds the app | b
-box p 4.5,2.6,3 Building site | | x
+box p 4.5,2.6,3 Claims app | | x
 note n 0,4,11.8 The plan is finished, the team begins. How do you make sure that they fit together? | | x
 # Send a PDF over | "Please keep to it."
 a>c 90 pages | r
@@ -421,20 +421,20 @@ n: | t | | If not, they come back and ask again. Openly
 r: is the rule wrong? | v
 n: | v | | Then change the rule. Exceptions are the best feedback that a rule can get
 `),
-anim("Paint, rebuild or pull down?","Three kinds of change",`
-box w 0,1.2,2.8 Letter | something has changed | b
-box a 4.4,0,3.2 Paint | simplification | x
-box b 4.4,1.2,3.2 New room | incremental | x
-box c 4.4,2.4,3.2 New house | re-architecting | x
+anim("Patch, extend or start again?","Three kinds of change",`
+box w 0,1.2,2.8 Change request | from operations | b
+box a 4.4,0,3.2 Simplification | maintenance | x
+box b 4.4,1.2,3.2 Incremental | extend it | x
+box c 4.4,2.4,3.2 Re-architecting | new design | x
 box e 9.2,1.2,2.7 What to do | | x
 note n 0,3.8,11.8 Phase H watches the world. Something's always changing. When do you need a new round? | | x
-# "Two servers less, please" | Nothing in the plan changes.
-w: merge 2 servers | b
+# "Merge the two PostgreSQL clusters" | Nothing in the plan changes.
+w: merge 2 clusters | b
 w>a | t
 a: just do it | t
 e: change management | t
 n: | t | | Simplification change: usually about saving something. No circle, no board, a normal request
-# "We want voice messages, too" | A bit more of the same.
+# "Customers want to send claims by WhatsApp, too" | A bit more of the same.
 a: . | x
 w: another channel | b
 w>b | g

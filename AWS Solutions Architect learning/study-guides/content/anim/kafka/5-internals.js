@@ -2,7 +2,6 @@
 mod("kafka","kin",{id:"kafkaarch",title:"Architecture: what a Kafka cluster is made of",short:"Architecture",blurb:"Brokers, controllers, the metadata log, and the way of a request through a broker.",
 lede:"You've sent a message and read it again. But who took it? Who decided where it goes? Here you walk once <b>through the whole building</b>: from the network door to the file, and up to the controllers who look after everything.",
 tags:["broker","controller","KRaft","metadata log","request queue","purgatory"],
-analogy:{icon:"🏢",t:"A post office with branches",p:"The <b>brokers</b> are the branches: they accept, keep and hand out parcels. The <b>controllers</b> are the head office: they carry no parcels, but keep the list of which branch looks after which shelf. If a branch burns down, the head office names another one, and tells everybody."},
 remember:["Brokers move the data, controllers only the list of who does what.","All decisions are records in one small log: __cluster_metadata.","Few threads do the work. Requests that must wait lie in the purgatory and block nobody."],
 traps:["Letting clients talk to the controllers. They only ever need the brokers.","Running controllers with 2 or 4 machines. The fourth doesn't let you lose any more than the third."],
 qc:[{q:"All controllers fail for a minute, the brokers run on. What happens?",o:["All data is lost","Reading and writing go on, but no new leader can be chosen and no topic created","Nothing works any more","The brokers choose a new controller among themselves"],a:1,e:"The brokers still have their copy of the metadata. Only changes aren't possible."},{q:"A produce request with acks=all is waiting for two followers. Which thread is blocked by that?",o:["A network thread","A request handler thread","None: the request lies in the purgatory","The controller"],a:2,e:"Otherwise 8 slow requests would bring the whole broker to a halt."}]},`
@@ -92,7 +91,7 @@ kafka$ kafka-configs.sh $BS --entity-type brokers --entity-name 1 --describe --a
 ~ num.network.threads=3
 ~ queued.max.requests=500
 `),
-anim("A topic is born","Six steps from the command to the folder",`
+anim("=What happens when a topic is created","Six steps from the command to the folder",`
 box y 0,1.3,2.2 You | --create | b
 box b 3,1.3,2.4 Any broker | | x
 box k 6.4,1.3,2.6 Controller | | a
@@ -168,7 +167,6 @@ ask("kop","RequestHandlerAvgIdlePercent is at 0.05. What does it tell you?",["Th
 mod("kafkaarch","kin",{id:"kafkalog",title:"The storage engine: segments, indexes and compaction",short:"Storage engine",blurb:"What's in the folder of a partition, byte by byte, and how old data disappears.",
 lede:"Kafka has no database underneath. It has <b>files, and nothing else</b>. If you know the five kinds of file in a partition's folder, you understand why Kafka is so fast, why old messages sometimes stay longer, and how a topic can keep only the newest value of each key.",
 tags:["segment","index","timeindex","batch header","log cleaner","tombstone","tiered storage"],
-analogy:{icon:"📚",t:"Diaries on a shelf",p:"You only ever write in the newest diary. When it's full, you take a new one and write the <b>first page number</b> on its back. At the front of each is a small <b>register</b>. Clearing out means: throw away the oldest book, not single pages. <b>Compacting</b> is copying the old books into a new one, with only the latest entry about each person."},
 remember:["A partition is a folder. A segment is a set of files with the same name: its first offset.","Only the newest segment is written to, and it's neither deleted nor compacted.","Compaction keeps at least the newest value of each key. The order and the offsets stay the same."],
 traps:["Expecting retention.ms to the minute. Whole segments go, and only when the newest message in them is old enough.","Compacting a topic without keys. The broker refuses such messages."],
 qc:[{q:"A topic gets 1 MB a day. retention.ms is 1 day. After 5 days, everything's still there. Why?",o:["Kafka is broken","The active segment isn't full and not yet 7 days old, so it hasn't been closed","1 MB is too small to delete","The consumer is missing"],a:1,e:"segment.ms is 7 days by default. Set it to a few hours for such topics."},{q:"How do you delete a key in a compacted topic?",o:["kafka-delete-key.sh","Send a message with this key and the value null","Delete the segment","You can't"],a:1,e:"It's called a tombstone. The cleaner removes the old values, and the tombstone itself after 24 hours."}]},`
@@ -331,7 +329,6 @@ ask("kop","A topic with 12 partitions has retention.bytes=10 GB. How large can o
 mod("kafkalog","kin",{id:"kafkaprod",title:"The producer inside: batches, partitioner and sequence numbers",short:"Producer internals",blurb:"What happens between send() and the answer, and why nothing is stored twice.",
 lede:"<code>send()</code> looks like one step. In fact, your message goes through <b>five stations</b> before it even touches the network. If you know them, you know where to turn when it's too slow, when memory runs out, or when a message arrives twice.",
 tags:["serializer","partitioner","accumulator","linger.ms","batch.size","idempotence","in-flight"],
-analogy:{icon:"🚌",t:"The bus stop",p:"Messages are passengers. For each <b>partition</b>, there's a stop with a bus. The bus leaves when it's <b>full</b> (batch.size) or when the <b>waiting time</b> is over (linger.ms). A full bus costs hardly more petrol than an empty one. That's why Kafka likes waiting for 5 milliseconds."},
 remember:["send() only puts the message into memory. A second thread does the sending.","Larger batches = more messages per second and better compression, for a few milliseconds of waiting.","Producer ID + sequence number: the broker recognises a repeated batch and doesn't store it again."],
 traps:["Not looking at the result of send(). Then you never learn that a message was lost.","Calling flush() after every message. Then every bus drives with a single passenger."],
 qc:[{q:"Your producer blocks in send() for 60 seconds and then reports a TimeoutException. What's the likely reason?",o:["The message is too large","buffer.memory is full, because the brokers are slower than your program","The topic has too many partitions","The key is missing"],a:1,e:"32 MB are waiting to be sent. max.block.ms is how long send() waits for room."},{q:"The answer of the broker is lost, and the producer sends the batch again. What does the broker do with idempotence on?",o:["Stores it twice","Recognises producer ID and sequence number, and only answers","Deletes the first one","Stops the partition"],a:1,e:"It remembers the last five batches of each producer per partition."}]},`
@@ -344,7 +341,7 @@ In flight: Sent, but not confirmed yet.
 Producer ID: The number a producer gets from the broker when it starts.
 Sequence number: The running number of the messages, per partition.`,
 {h:"Watch it happen"},
-anim("Five stations before the network","What send() really does",`
+anim("=What send() really does","What send() really does",`
 box a 0,1.3,2.2 Program | send(order) | b
 box s 2.9,1.3,2.2 Serializer | | x
 box p 5.8,1.3,2.2 Partitioner | | x
@@ -472,7 +469,6 @@ ask("kop","You want more throughput, and 30 ms more waiting is fine. Where do yo
 mod("kafkasafe","kin",{id:"kafkarepl",title:"The replication protocol: high watermark, leader epoch, ISR",short:"Replication internals",blurb:"How copies stay the same, what readers may see, and what's cut off after a failover.",
 lede:"Three copies of a partition, and at any moment one may fall over. How do they all know <b>up to where</b> everything's safe? With two numbers and a simple rule. Follow them step by step: it's the heart of Kafka.",
 tags:["LEO","high watermark","ISR","leader epoch","truncation","ELR","unclean election"],
-analogy:{icon:"✍️",t:"Dictation",p:"The teacher (<b>leader</b>) writes on the board, the pupils (<b>followers</b>) copy. Each says which line they're on. The teacher draws a mark under the last line that <b>everyone</b> has: the high watermark. Only what's above the mark may be read out. If the teacher falls ill, a pupil who had everything goes on."},
 remember:["High watermark = what all in-sync copies have. Consumers only see that far.","A follower's fetch request at offset 8 also says: \"I've got everything up to 7\".","After a failover, everybody first finds the place where they last agreed, and cuts off what comes after it."],
 traps:["min.insync.replicas = replication factor. Then every restart of a broker stops the writing.","Turning on unclean leader election to get going again, without knowing that confirmed messages disappear."],
 qc:[{q:"The leader has offset 0–9, follower A 0–9, follower B 0–7, all in sync. Up to where may a consumer read?",o:["Up to 9","Up to 7","Up to 8","Nothing"],a:1,e:"The high watermark is 8: the first offset that not everyone has. So 7 is the last visible message."},{q:"A follower is 40 seconds behind. What happens?",o:["Nothing","After 30 seconds, it's taken out of the ISR, and the high watermark no longer waits for it","It's deleted","It becomes leader"],a:1,e:"replica.lag.time.max.ms = 30 s. When it has caught up, it's added again."}]},`

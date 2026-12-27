@@ -26,7 +26,6 @@ q>t 6 | r
 zero("sql",{title:"Start from zero: tables and your first questions",blurb:"What a table is, how to ask it questions, and why companies copy their data.",
 lede:"All you need to know is what a spreadsheet looks like. First you'll get to know tables and how they're linked. Then you'll write your first SQL questions, and see why nobody does big analyses directly in the shop's database.",
 tags:["table","row","column","key","query"],
-analogy:{icon:"🗂️",t:"The register in a library",p:"Each book has a card with title, author and shelf. That's a <b>row</b>. All cards have the same fields, the <b>columns</b>. The card only notes the author's number, and the author's details are in another drawer. That number is a <b>foreign key</b>. SQL is how you ask the librarian: \"All books by author 17 since 2020, please, newest first.\""},
 remember:["SELECT = which columns, FROM = which table, WHERE = which rows.","Keys link tables with each other.","The shop writes, analysis reads. So keep them apart."],
 traps:["Running <code>UPDATE</code> or <code>DELETE</code> without <code>WHERE</code>. It hits every row.","Treating NULL (unknown) like 0 or like empty text."],
 qc:[{q:"What does WHERE do?",o:["Chooses columns","Chooses rows that meet a condition","Sorts","Links tables"],a:1,e:"Columns are chosen after SELECT, and sorting is ORDER BY."},{q:"In orders, customer_id is 7. What is it?",o:["The seventh order","A foreign key: it points to the row with id 7 in customers","A price","An error"],a:1,e:"So the customer's name is stored only once."}]},`

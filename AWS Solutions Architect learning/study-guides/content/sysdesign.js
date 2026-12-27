@@ -21,7 +21,6 @@ blocks:[
 {id:"framework",title:"A framework for any design question",short:"Framework",blurb:"Requirements → estimates → API → data → design → deep dive.",
 lede:"Interviewers grade your process as much as your diagram. Use the same six steps every time, and always make the trade-offs explicit.",
 tags:["requirements","estimation","API","data model","deep dive"],
-analogy:{icon:"🧭",t:"Planning a road trip",p:"Before choosing a car you ask: how many people, how far, what budget? (requirements and estimates). Then plan the route (high-level design) and only then worry about tyre pressure (deep dives)."},
 blocks:[
 {fig:{t:"The six steps (≈45 minutes)",sub:"Spend time where the signal is",steps:["Clarify requirements (5 min): functional (what it does) and non-functional (scale, latency, availability, consistency). Agree on scope.","Estimate (5 min): users, QPS (average and peak), storage, bandwidth. Identify read- vs write-heavy.","Define the API (5 min): the key endpoints or events, with inputs and outputs.","Data model (5 min): entities, access patterns, choice of storage (SQL, key-value, document, blob).","High-level design (10 min): clients, load balancer, services, caches, databases, queues. Walk one request end to end.","Deep dive and trade-offs (15 min): bottlenecks, scaling, failure modes, consistency; what you'd monitor."],
 svg:S=>{const R=[["1 Requirements","functional ·\nnon-functional","node-acc"],["2 Estimates","QPS · storage ·\nbandwidth","node-gold"],["3 API","endpoints ·\nrequests","node-blue"],["4 Data model","entities ·\naccess patterns","node-vio"],["5 High-level","boxes + arrows\nend-to-end flow","node-teal"],["6 Deep dive","bottlenecks ·\nfailures · trade-offs","node-red"]];let o="";
@@ -45,7 +44,6 @@ qc:[{q:"100 million requests per day is roughly how many per second on average?"
 {id:"scaling",title:"Scaling the web tier",short:"Scaling",blurb:"Vertical vs horizontal, load balancers, stateless services, CDN.",
 lede:"Most systems evolve the same way: one server, then a separate database, then many stateless app servers behind a load balancer, with a CDN in front for static content.",
 tags:["load balancer","horizontal scaling","stateless","CDN","DNS"],
-analogy:{icon:"🏪",t:"Opening more checkout lanes",p:"Buying a faster cashier (vertical scaling) only goes so far. Opening more lanes (horizontal scaling) with a greeter directing customers (load balancer) scales much further, as long as any cashier can serve any customer (stateless)."},
 blocks:[
 {fig:{t:"A horizontally scaled web application",sub:"The architecture behind most production sites",steps:["DNS (with health-checked, latency-based routing) sends the user to the nearest region.","A CDN serves images, JS and CSS from edge locations near the user. Only dynamic requests go on.","The load balancer spreads requests across healthy app servers (round robin, least connections) and terminates TLS.","App servers are stateless: sessions live in a shared cache (Redis), so any server can handle any request, and autoscaling can add or remove servers freely.","Servers read from a cache first and fall back to the database; writes go to the primary database."],
 svg:S=>S.svg(820,330,
@@ -74,7 +72,6 @@ qc:[{q:"Why must app servers be stateless to autoscale well?",o:["Stateless serv
 {id:"caching",title:"Caching",short:"Caching",blurb:"Where to cache, patterns, eviction, invalidation, pitfalls.",
 lede:"A cache keeps hot data in fast memory so most requests never touch the database. It's the cheapest big performance win, and the source of the hardest bugs: stale data.",
 tags:["cache-aside","write-through","TTL","LRU","thundering herd"],
-analogy:{icon:"📝",t:"A sticky note on your monitor",p:"Instead of opening the filing cabinet (database) every time someone asks for a phone number, you keep the popular ones on a sticky note (cache). Fast, but if the number changes and you forget to update the note, you give out the wrong one."},
 blocks:[
 {fig:{t:"Cache-aside (lazy loading)",sub:"The most common pattern: GET /product/42",steps:["The app checks the cache for product:42.","Cache hit: return it in about a millisecond. The database isn't touched. (Aim for a 90%+ hit ratio.)","Cache miss: read from the database (~10 ms+).","Write the result into the cache with a TTL (e.g. 10 minutes), then return it.","On update: write to the database, then DELETE the cache key, so the next read reloads fresh data."],
 svg:S=>S.svg(820,280,
@@ -98,7 +95,6 @@ qc:[{q:"A popular cached item expires and 10,000 requests hit the database at on
 {id:"databases",title:"Databases: choosing, replicating, sharding",short:"Databases",blurb:"SQL vs NoSQL, indexes, replication, partitioning.",
 lede:"Pick storage by access pattern, then scale it in a predictable order: indexes, caching, read replicas, and finally sharding when one primary can't take the writes or hold the data.",
 tags:["SQL","NoSQL","index","replication","sharding","consistent hashing"],
-analogy:{icon:"📚",t:"A growing library",p:"First you add a catalogue (index). Then photocopies of popular books in several reading rooms (replicas). When one building can't hold everything, you split the collection across buildings by author A–M and N–Z (shards)."},
 blocks:[
 {fig:{t:"Replication and sharding together",sub:"A users database at 50K writes/s",steps:["A router (or the app with a shard map) hashes user_id to pick the shard. Each shard owns a slice of users.","Each shard has one primary that accepts writes.","Writes replicate to read replicas, asynchronously (fast, may lag) or synchronously (safer, slower).","Reads that can tolerate slight staleness go to replicas; read-your-own-writes go to the primary.","If a primary fails, a replica is promoted (failover). Cross-shard queries and joins become expensive, so choose the shard key carefully."],
 svg:S=>S.svg(820,328,
@@ -140,7 +136,6 @@ qc:[{q:"Your database's CPU is maxed by reads; writes are low. Best next step?",
 {id:"consistency",title:"CAP, consistency and transactions",short:"Consistency",blurb:"CAP/PACELC, strong vs eventual, quorums, ACID vs BASE.",
 lede:"When data lives on several machines, the network can split them. You then choose: keep answering (available, maybe stale) or refuse until the copies agree (consistent). Different parts of one system can choose differently.",
 tags:["CAP","PACELC","eventual consistency","quorum","ACID"],
-analogy:{icon:"📞",t:"Two bank branches that lose their phone line",p:"A customer withdraws money at branch A while A can't reach B. Either A refuses (consistent but unavailable) or allows it and reconciles later (available but possibly inconsistent: an overdraft)."},
 blocks:[
 {fig:{t:"A network partition forces a choice",sub:"Two replicas of a counter, link broken",steps:["Normally, a write to replica A is copied to replica B; both show balance = 100.","The network between them breaks (a partition). Partitions will happen in distributed systems, so P isn't optional.","CP choice: A refuses writes (or B refuses reads) it can't confirm with a quorum. Correct, but some requests fail. Banking ledgers, inventory, leader election.","AP choice: both keep serving. Users see different values for a while, and conflicts are resolved later (last-write-wins, CRDTs, merges). Social feeds, likes, shopping carts.","PACELC adds: Else (no partition) you still trade Latency against Consistency, e.g. synchronous vs asynchronous replication."],
 svg:S=>S.svg(820,290,
@@ -162,7 +157,6 @@ qc:[{q:"N = 3 replicas. Which W/R guarantees reads see the latest acknowledged w
 {id:"messaging",title:"Queues, streams and event-driven design",short:"Messaging",blurb:"Decoupling, pub/sub, Kafka vs queues, idempotency.",
 lede:"Queues let a fast producer hand work to slower consumers without waiting, absorb traffic spikes, and keep working when a downstream service is down. Event streams let many services react to the same facts.",
 tags:["message queue","pub/sub","Kafka","DLQ","idempotency","outbox"],
-analogy:{icon:"🎫",t:"A restaurant ticket rail",p:"Waiters (producers) clip orders on the rail (queue) and go back to customers. Cooks (consumers) take tickets at their own pace. A rush hour just makes the rail longer; nobody is turned away."},
 blocks:[
 {fig:{t:"Order placed: synchronous core, asynchronous side effects",sub:"E-commerce checkout at peak",steps:["The API validates and writes the order to the database, and in the same transaction writes an OrderPlaced row to an outbox table.","A relay publishes outbox rows to an event stream/topic (Kafka, SNS, EventBridge). The user gets a response immediately.","Each interested service has its own queue/consumer group: email, inventory, analytics. They scale and fail independently.","Consumers process at-least-once, so handlers are idempotent: processing the same event twice has no extra effect (dedupe by event ID).","Messages that keep failing go to a dead-letter queue (DLQ) for inspection, instead of blocking the line."],
 svg:S=>S.svg(820,310,
@@ -191,7 +185,6 @@ qc:[{q:"A payment request is retried after a timeout and the customer is charged
 {id:"reliability",title:"Reliability and resilience",short:"Reliability",blurb:"Redundancy, timeouts, retries, circuit breakers, rate limiting, observability.",
 lede:"Reliable systems assume failure. They remove single points of failure, bound how long they wait, retry carefully, stop calling broken dependencies, and limit how much any one client can ask for.",
 tags:["SLO","rate limiting","circuit breaker","retry","bulkhead","multi-AZ"],
-analogy:{icon:"⚡",t:"Fuses in a house",p:"A circuit breaker trips when a device misbehaves so the whole house doesn't burn down. Rate limits are the maximum load each socket allows. Redundancy is having a second power line."},
 blocks:[
 {fig:{t:"Resilience patterns around one dependency",sub:"Checkout calling a slow recommendations service",steps:["The API gateway rate-limits each client with a token bucket (e.g. 100 requests/min, bursts allowed). Excess gets HTTP 429.","Calls to dependencies have timeouts (e.g. 300 ms). Never wait forever.","Retries use exponential backoff with jitter, and only for idempotent or keyed requests.","A circuit breaker opens after repeated failures: calls fail fast for a cool-down, then a few trial calls (half-open) test recovery.","Graceful degradation: when recommendations are unavailable, checkout still works and shows a default list. Bulkheads keep this dependency from using all threads."],
 svg:S=>S.svg(820,290,
@@ -216,7 +209,6 @@ qc:[{q:"Which rate-limiting algorithm allows short bursts while enforcing an ave
 {id:"url",title:"Case study: URL shortener",short:"Case: URL shortener",blurb:"IDs, base62, read-heavy caching, redirects at scale.",
 lede:"The classic warm-up: turn long URLs into short links and redirect billions of clicks quickly. It's tiny in features but teaches ID generation, key-value storage, caching and read-heavy scaling.",
 tags:["base62","key generation","301 vs 302","KV store","analytics"],
-analogy:{icon:"🎟️",t:"A coat check",p:"You hand over a long coat (URL) and get a small numbered ticket (short code). Anyone with the ticket gets the coat back instantly. The hard part is never handing out the same number twice."},
 blocks:[
 {decoder:[["Requirements","Create short link; redirect; optional custom alias and expiry; analytics. 100M new links/month, 10B redirects/month (100:1 read-heavy), redirect p99 < 50 ms, 99.99% available."],["Estimates","Writes ≈ 40/s; reads ≈ 4,000/s average, ~12K/s peak. 5 years ≈ 6B links × ~500 B ≈ 3 TB."],["API","POST /links {url, alias?, ttl?} → {code}. GET /{code} → 301/302 Location: url."],["Data","links(code PK, long_url, owner, created, expires). Key-value access by code: DynamoDB/Cassandra, or Postgres with sharding."]]},
 {fig:{t:"Create and redirect paths",sub:"Short codes: 7 base62 characters = 62⁷ ≈ 3.5 trillion",steps:["Create: the service gets a unique numeric ID from a key generator (pre-allocated ranges per server, or Snowflake-style IDs), so no collisions or DB round trips per ID.","It encodes the ID in base62 (0–9, A–Z, a–z): 2,076,928,458,507 → \"aZ3k9Qx\", and stores code → long URL in the key-value store.","Redirect: GET /aZ3k9Qx hits the CDN/edge and then a stateless redirect service, which checks the cache (~99% hit rate for popular links).","On a miss it reads the KV store and populates the cache, then responds 302 (each click reaches you, good for analytics) or 301 (browsers cache it, less load).","Click events are sent asynchronously to a stream for analytics, never slowing the redirect."],
@@ -245,7 +237,6 @@ qc:[{q:"How many distinct codes do 7 base62 characters give?",o:["~62 million","
 {id:"feed",title:"Case study: news feed and chat",short:"Case: feed & chat",blurb:"Fan-out on write vs read, celebrities, WebSockets, delivery.",
 lede:"Two systems that appear in almost every interview loop. The feed teaches fan-out trade-offs and ranking; chat teaches persistent connections, ordering and delivery guarantees.",
 tags:["fan-out","timeline cache","WebSocket","presence","ordering"],
-analogy:{icon:"📰",t:"Newspaper delivery vs newsstand",p:"Fan-out on write is home delivery: print a copy for every subscriber up front (fast reading, expensive for huge audiences). Fan-out on read is the newsstand: assemble the paper when the reader arrives."},
 blocks:[
 {fig:{t:"News feed: hybrid fan-out",sub:"300M users, average 200 followers, a few with 50M",steps:["A user posts. The post service stores the post (object storage for media, DB for metadata) and emits a PostCreated event.","Fan-out on write: workers push the post ID into each follower's precomputed timeline in a cache (Redis list). Cheap for normal users.","Celebrities (millions of followers) are skipped at write time: fanning out to 50M timelines would be slow and costly.","Reading the feed: fetch the precomputed timeline, then merge in recent posts from the celebrities the user follows (fan-out on read).","A ranking service orders candidates (recency, affinity, engagement); hydration fetches post bodies and media URLs from caches and the CDN."],
 svg:S=>S.svg(820,320,

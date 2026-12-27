@@ -2,7 +2,6 @@
 mod("sreinternals","inc",{id:"debug",title:"Finding faults with a method",short:"Troubleshooting",blurb:"Halving instead of guessing, four commands on a slow machine, the fault that's only there sometimes, slow memory leaks and the network's usual suspects.",
 lede:"Good troubleshooters don't know more commands. They have a <b>method</b>: look, assume, check, halve. And they write down what they've already ruled out. Here you do it five times, with cases from everyday life.",
 tags:["hypothesis","bisect","USE","load average","memory leak","DNS","timeouts"],
-analogy:{icon:"🩺",t:"At the doctor's",p:"A good doctor doesn't prescribe an operation at once. They <b>ask</b> (since when?), <b>measure</b> (temperature), have a <b>suspicion</b>, and choose the examination that <b>rules out the most</b>. And first of all, they stop the bleeding."},
 remember:["First ask: what has changed, and since when exactly?","Each test should rule out half of the possibilities.","One change at a time. And undo whatever didn't help."],
 traps:["Restarting before you've looked. The evidence is gone, and tomorrow it's back.","Believing what fits your suspicion, and overlooking the rest."],
 qc:[{q:"A service has been slow since 14:20. What do you look for first?",o:["The newest version of Linux","What changed at about 14:20","The largest log file","A larger machine"],a:1,e:"Deliveries, settings, traffic, certificates, jobs. Most outages have a change close by."},{q:"Load average 40 on 8 cores, but the CPU is only 5% busy. What does that suggest?",o:["Too little CPU","Many processes are waiting for the disk or network storage","The clock is wrong","All is well"],a:1,e:"On Linux, processes waiting uninterruptibly for I/O count in the load as well."}]},`
@@ -15,7 +14,7 @@ OOM killer: Linux ends a process when memory runs out.
 Heisenbug: Disappears as soon as you look at it.
 Red herring: A false track.`,
 {h:"Watch it happen"},
-anim("Halve, don't guess","The search as a method",`
+anim("=Debugging by bisection","The search as a method",`
 box a 0,1.2,2 Phone | | b
 box b 2.6,1.2,2 CDN | | x
 box c 5.2,1.2,2 Gateway | | x
@@ -197,7 +196,6 @@ ask("inc","Why shouldn't you restart a faulty server straight away if there's st
 mod("debug","inc",{id:"outages",title:"Real outages, step by step",short:"Real outages",blurb:"GitLab 2017, Amazon S3 2017, Cloudflare 2019, Meta 2021: what happened, and what every team can learn from it.",
 lede:"These four companies have published <b>honest reports</b>. All of them have excellent people, and it still happened. Watch how a small thing turns into a large one, and ask yourself in each case: <b>could that happen to us?</b>",
 tags:["GitLab","S3","Cloudflare","Meta","postmortem","blast radius"],
-analogy:{icon:"✈️",t:"Learning from air accidents",p:"Flying has become so safe because <b>every accident is investigated and published</b>, and everyone else learns from it, even the competition. You needn't have every accident yourself."},
 remember:["The trigger is small. What makes it large are missing limits.","Tools for the emergency mustn't depend on what's failing.","Backups, the way back, emergency access: only what has been practised works."],
 traps:["\"That could never happen to us.\"","Only repairing the trigger, and not what made it so large."],
 qc:[{q:"What do S3 (2017) and Cloudflare (2019) have in common?",o:["A hacker","A change took effect on too much at once, without a limit in between","A power cut","A broken disk"],a:1,e:"One command took away too many servers, one rule went worldwide within seconds. Afterwards, both introduced slower steps and limits."},{q:"Why did Meta have to send people into the data centres in 2021?",o:["To replace disks","Because the network for remote access was also gone","Because of the holidays","To update the clocks"],a:1,e:"Normal access and the emergency network were both down."}]},`
@@ -348,7 +346,6 @@ ask("inc","What's the lesson from the S3 status page?",["Status pages are no use
 mod("outages","cap",{id:"sreinterview",title:"The job: teams, interview and first 90 days",short:"Job & interview",blurb:"Where SRE sits in the company, what's asked in interviews, a design task with numbers, and how to begin in a new team.",
 lede:"SRE isn't the same everywhere: here a team of its own, there one person in each team, elsewhere simply \"DevOps\" with another name. But the questions in the interview are surprisingly similar. Here you go through the four most frequent ones.",
 tags:["embedded","platform team","interview","system design","first 90 days"],
-analogy:{icon:"🚒",t:"Fire service and fire protection",p:"You can hire firefighters who <b>put out fires</b>. Or people who check buildings, plan escape routes and hold drills, so that it <b>hardly ever burns</b>. Good SRE teams do both, but the second takes up more than half of their time."},
 remember:["In the interview, think aloud. The way counts more than the answer.","First stop the damage, then look for the cause. In every story.","Begin with one service and one SLO, not with a programme for the whole company."],
 traps:["Becoming the team that everyone throws their operations at.","Introducing tools before anyone has said what \"good\" is."],
 qc:[{q:"\"The website is slow. What do you do?\" How do you begin?",o:["Restart everything","Ask: since when, for whom, how slow? And what has changed?","Order a larger server","Install Kubernetes"],a:1,e:"Narrow it down first. That's exactly what they want to see."},{q:"A team hands its unstable service over to SRE. What's a good answer?",o:["Yes, always","Only if it meets the agreed conditions. And it can be handed back","No, never","Only on weekdays"],a:1,e:"A readiness review, an SLO, and a limit for toil. Otherwise SRE drowns."}]},`
@@ -483,7 +480,7 @@ ask("slo","Four services in a row have 99.9% each. Can you promise the customer 
 ask("cap","A new SRE gets 140 alarms a week. What's the best first step?",["More people on call","Find the noisiest few and repair or delete them","Switch all of them off","A new tool"],1,"Usually a few rules cause most of the noise.");
 
 into("handson",
-anim("Your lab in the evening","Break it, see it, repair it",`
+anim("=The lab: break it, see it, repair it","Break it, see it, repair it",`
 box s 0,1.2,2.8 Shop | your program | b
 box p 4.2,1.2,2.6 Prometheus | | x
 box g 8.2,0.2,3.4 Dashboard | | x

@@ -1,7 +1,6 @@
 mod("elasticops","ein",{id:"escluster",title:"Cluster internals: elections, distributing shards, recovery",short:"Cluster internals",blurb:"How a master is elected, why a shard goes to exactly this node, and what happens when a server drops out.",
 lede:"Servers fail. An Elasticsearch cluster <b>repairs itself</b>: it elects a new master, makes replicas into primaries, and builds up missing copies. You see here in which order that happens, with the real waiting times, and why it sometimes <b>waits on purpose</b>.",
 tags:["quorum","voting configuration","discovery","allocation deciders","delayed allocation","recovery","retention lease","awareness"],
-analogy:{icon:"🚢",t:"The crew of a ship",p:"The captain falls ill. The officers <b>vote</b>, and more than half must agree, so that there are never two captains. The new one looks at <b>the duty list</b>: who's missing? Whoever knows the job takes over <b>at once</b> (replica becomes primary). A replacement is only hired <b>after a minute</b>: perhaps the colleague has just been to the toilet."},
 remember:["Master: elected by a majority of the nodes that may vote. Three are the right number.","A failed primary is replaced in seconds. A lost replica only after 1 minute.","Red = a primary is missing. Yellow = only replicas are missing. Green = everything's there."],
 traps:["Leaving cluster.initial_master_nodes in the configuration after the first start. It can create a second cluster.","Restarting two of three master nodes at once."],
 qc:[{q:"Three nodes, one network fault: node 1 can't see nodes 2 and 3 any more. Which side has a master?",o:["Both","Only nodes 2 and 3: they're the majority","Only node 1","Neither"],a:1,e:"Node 1 alone has one of three votes. It steps down and refuses writing."},{q:"A server restarts and is away for 40 seconds. Are its shards copied elsewhere?",o:["Yes, at once","No: it waits for 1 minute (delayed allocation), and then only what's missing is brought up to date","Yes, after 10 seconds","Never"],a:1,e:"Otherwise hundreds of GB would be copied for a short restart."}]},`
@@ -43,7 +42,7 @@ n: | t | | If node 1 comes back, it sees term 7, and simply joins in
 es> GET /_cluster/state/metadata?filter_path=metadata.cluster_coordination.last_committed_config
 ~ {"metadata":{"cluster_coordination":{"last_committed_config":["…"]}}}
 `),
-anim("Where does this shard go?","Deciders say no, the rest is weighed up",`
+anim("=Shard allocation: deciders, then balance","Deciders say no, the rest is weighed up",`
 box s 0,1.4,2.6 Replica R0 | needs a place | v
 box a 4,0,3.4 Node 1 | has P0 | x
 box b 4,1.4,3.4 Node 2 | disk 91% | x
@@ -71,7 +70,7 @@ es> GET /_cluster/allocation/explain?filter_path=can_allocate,node_allocation_de
 ~ {"can_allocate":"no","node_allocation_decisions":[{"deciders":[{"decider":"same_shard"}]}]}
 n: | t | | allocation/explain is the most important command for yellow and red. It names the rule
 `),
-anim("A server is away for 40 seconds","And another one for ever",`
+anim("=Delayed allocation when a node leaves","And another one for ever",`
 box a 0,0.1,3.2 Node 1 | P0 | t
 box b 4.3,0.1,3.2 Node 2 | R0 | t
 box c 8.6,0.1,3.2 Node 3 | | x
@@ -129,7 +128,6 @@ ask("eop","The cluster is red. What does that mean, and what do you do first?",[
 mod("elasticdeep","eop",{id:"esmapping",title:"Configuring an index: analyzers, mapping, changing without a break",short:"Mapping & analysis",blurb:"How text becomes words, which field types you should take, and how you change a mapping while customers are searching.",
 lede:"90% of \"it doesn't find that!\" is decided <b>before the first search</b>: when the text is taken apart. Here you build an analyzer from its parts, choose the right types, and learn the trick with the <b>alias</b> that lets you rebuild everything without anybody noticing.",
 tags:["analyzer","tokenizer","token filter","synonyms","multi-fields","dynamic","alias","reindex","template"],
-analogy:{icon:"🥕",t:"Kitchen preparation",p:"First <b>peel</b> (character filter: remove HTML). Then <b>chop</b> (tokenizer: split into words). Then <b>season</b> (token filters: lower case, stems, synonyms). And most important: whatever you do with the vegetables in the pot, you must also do with <b>the ones on the order</b>, or they'll never match."},
 remember:["Analyzer = character filters → one tokenizer → token filters. The same for the text and for the question.","text for searching, keyword for filtering, sorting and counting. Often both.","An existing field can't be changed. So: new index, reindex, switch over the alias."],
 traps:["Programs that talk to products_v1 directly instead of to an alias.","A term query on a text field: term isn't taken apart, but the text was."],
 qc:[{q:"term: { name: \"Lamp\" } on a text field finds nothing, although \"Red Lamp\" is in there. Why?",o:["A bug","The index only has lamp in lower case, and term doesn't change the question","The refresh is missing","term is forbidden"],a:1,e:"Use match for text. term is for keyword, numbers, true/false."},{q:"price was recognised as text by mistake. How do you put it right?",o:["PUT mapping with integer","A new index with the right mapping, _reindex, move the alias","Restart","_refresh"],a:1,e:"The structures already on the disk can't be converted."}]},`
@@ -142,7 +140,7 @@ Dynamic mapping: Elasticsearch guesses the type from the first value.
 Alias: A second name that can point to a different index at any time.
 Reindex: Copying all documents into a new index, inside the cluster.`,
 {h:"Watch it happen"},
-anim("From text to words","An analyzer, station by station",`
+anim("=An analyzer, station by station","An analyzer, station by station",`
 box a 0,0.2,3.4 <b>Café</b> Müller XC-4711 | from the shop | b
 box c 4.2,0.2,3.4 Peel | character filter | x
 box t 8.4,0.2,3.4 Chop | tokenizer | x
@@ -172,7 +170,7 @@ es> GET /_analyze?filter_path=tokens.token {"analyzer":"english","text":"The run
 ~ {"tokens":[{"token":"run"},{"token":"shoe"},{"token":"anna"}]}
 n: | t | | _analyze is your best friend when something isn't found
 `),
-anim("Elasticsearch guesses","And gets it wrong",`
+anim("=Dynamic mapping guesses wrong","And gets it wrong",`
 box a 0,0.1,3.4 Document 1 | zip: "04109" | b
 box b 0,1.4,3.4 Document 2 | size: 42 | b
 box c 0,2.7,3.4 Document 3 | size: "42 EU" | b
@@ -273,7 +271,6 @@ ask("es","A field country is used for filtering and for counting. Which type?",[
 mod("esmapping","eop",{id:"esconf",title:"Configuration: elasticsearch.yml, heap, life cycle",short:"Configuration",blurb:"The few settings that matter, how large heap and shards should be, and how old logs clear themselves away.",
 lede:"Elasticsearch works well with its default values. What you do have to decide: <b>who talks to whom</b>, <b>how much memory</b>, <b>how large the shards</b> are, and <b>how long</b> data lives. The rest you only touch if a measurement tells you to.",
 tags:["elasticsearch.yml","heap","compressed oops","circuit breaker","ILM","data stream","rollover","shard sizing","security"],
-analogy:{icon:"🗓️",t:"Newspapers in the café",p:"Today's paper hangs <b>at the front on the hook</b> (hot). Last week's is <b>on the shelf</b> (warm). Last month's is <b>in the cellar</b> (cold), and what's older than a year goes into the <b>paper bin</b> (delete). Nobody decides that anew each day: there's a rule on the wall."},
 remember:["Heap: at most half of the memory, and below about 30 GB. The other half belongs to the page cache.","Shards of 10 to 50 GB. Not hundreds of tiny ones.","Logs: data stream + life cycle. Then nobody has to delete anything by hand."],
 traps:["A 64 GB heap on a large machine. Above about 32 GB, all addresses become twice as long, and pauses get longer.","One index per customer and day. 200 customers × 365 days = 73,000 indices."],
 qc:[{q:"A server has 64 GB. How much heap?",o:["64 GB","About 30 GB or a bit less","1 GB","48 GB"],a:1,e:"Half would be 32, but stay below the limit for short addresses. Without a setting, Elasticsearch chooses by itself."},{q:"300 GB of logs a day, kept for 30 days. How do you delete the old ones?",o:["_delete_by_query every night","A life cycle that deletes whole indices","By hand","Not at all"],a:1,e:"Deleting an index removes the files. Deleting documents only marks them, and causes a lot of merging."}]},`
@@ -414,7 +411,6 @@ ask("eop","Why does a data stream need @timestamp in each document?",["For beaut
 mod("esconf","eop",{id:"esops",title:"Running Elasticsearch: full disks, slow searches, backups",short:"Operations",blurb:"The three water marks, how to hunt for slow requests, snapshots that only copy what's new, and a rolling restart.",
 lede:"Most Elasticsearch emergencies have <b>one of four causes</b>: the disk is full, a request is too heavy, there are too many shards, or a node is missing. For each, there's a clear way. And for everything else, there's the <b>snapshot</b>, if you've tested it.",
 tags:["watermark","flood stage","slow log","hot threads","rejected","snapshot","SLM","rolling restart"],
-analogy:{icon:"🌊",t:"The water marks on the river",p:"At the <b>first mark</b>, nobody new may build there. At the <b>second</b>, people are moved to higher ground. At the <b>third</b>, everything's closed: you may only leave, not bring anything. When the water falls, it opens again <b>by itself</b>."},
 remember:["85%: nothing new. 90%: shards move away. 95%: only reading. Set the alarm at 80%.","429 means: too much at the moment. Wait and try again, with growing pauses.","A snapshot copies only new segments. A replica is no backup."],
 traps:["Copying the data folder as a backup. It doesn't work while running.","Restarting nodes one after the other without waiting for green."],
 qc:[{q:"All writing fails with TOO_MANY_REQUESTS/12 … flood-stage watermark. What do you do?",o:["Restart everything","Make room: delete old indices, or add disks. The lock then disappears by itself","More shards","Raise the refresh interval"],a:1,e:"Deleting whole indices is still allowed. That's why the lock is called read_only_allow_delete."},{q:"A snapshot of 2 TB has been taken. The next one comes an hour later. How much is copied?",o:["2 TB","Only the new segments since then","Nothing","Half"],a:1,e:"Segments are never changed, so an old one needn't be copied again."}]},`

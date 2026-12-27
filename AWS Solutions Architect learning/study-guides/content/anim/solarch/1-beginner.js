@@ -1,42 +1,42 @@
 // ===== BEGINNER =====
 into("zero",
-anim("The house and the plan","What an architect is for",`
-box f 0,1.2,2.4 Family | wants a house | b
+anim("Four good teams, one broken checkout","What an architect is for",`
+box f 0,1.2,2.4 Retailer | 9 million orders a year | b
 box a 3.4,1.2,2.4 Architect | | x
-box p 6.8,0,2.4 Plan | | x
-box b 6.8,2.4,2.4 Builders | ready to start | t
-box h 9.8,1.2,2.1 House | | x
-note n 0,3.8,11.8 Nobody would build a house without a plan. With software, it happens every day | | x
-# Without an architect | The builders begin at once, each with their own idea.
-f>b "a nice house!" | r
-h: no stairs | r
-n: | r | | Four good builders, four different ideas. Everybody did good work, and it doesn't fit together
-# First come questions | How many people? How much money? Stairs or no stairs?
+box p 6.8,0,2.4 Design | | x
+box b 6.8,2.4,2.4 4 teams | ready to start | t
+box h 9.8,1.2,2.1 New checkout | | x
+note n 0,3.8,11.8 A retailer replaces its checkout: basket, payment, stock, delivery. One team for each | | x
+# Without an architect | The teams begin at once, each with its own idea.
+f>b "a faster checkout" | r
+h: paid, but not in stock | r
+n: | r | | Payment calls stock directly, stock updates every 15 minutes, and nobody has said which system knows the truth. Each team did good work, and customers pay for goods that aren't there
+# First come questions | How many orders in the peak hour? What may be lost? What must stay?
 h: . | x
-f>a "a nice house!" | b
-a>f how many? | v
-a: asks and listens | v
-n: | v | | Half of the work is asking. "Nice" isn't something you can build
-# Then a plan | A drawing that everybody understands.
-a>p draws | v
-p: 4 rooms, 2 floors | t
+f>a "a faster checkout" | b
+a>f how many a second? | v
+a: 40/s on Black Friday | v
+n: | v | | "Faster" isn't something you can build. "p95 below 800 ms at 40 orders a second, no order lost, SAP stays" is
+# Then a design | Two pages, and each decision with its reason.
+a>p | v
+p: reserve stock, then pay | t
 p>f OK? | b
-n: | t | | Changing a line on paper costs one minute. Moving a wall costs a month
+n: | t | | One rule settles most of it: stock is reserved for 15 minutes before the payment starts. Changing this on paper takes an hour, in four running services a quarter of a year
 # Now build | The architect stays, because something always turns up.
 p>b | t
 b>h | t
-h: fits | t
-a: visits every week | t
-n: | t | | It's exactly the same with software: ask, draw, decide, go along with the building
+h: load test passed | t
+a: reviews every week | t
+n: | t | | In week 5, the payment provider turns out to confirm by webhook, sometimes twice. So the order service gets an idempotency key. That's the job: ask, design, decide, stay
 `),
-anim("The hairdresser's booking system","Your first design",`
-box c 0,0.2,2.2 Customer | | b
+anim("An appointment system for 60 clinics","Your first design",`
+box c 0,0.2,2.2 Patient | | b
 box w 3.2,0.2,2.2 Website | | x
 box s 6.4,0.2,2.4 Booking service | | x
 box d 9.7,0.2,2.2 Database | | x
-box l 0,2.4,2.2 Hairdresser | has a paper book | b
+box l 0,2.4,2.2 Reception | uses the practice system | b
 box m 6.4,2.4,2.4 SMS provider | | x
-note n 0,3.8,11.8 "Our customers should be able to book on the internet." What do we need for that? | | x
+note n 0,3.8,11.8 "Our patients should be able to book on the internet." What do we need for that? | | x
 # What they see | Something to click on.
 w: shows free times | t
 c>w | b
@@ -54,14 +54,14 @@ m: a few cents each | g
 s>m "See you at 3" | g
 m>c | g
 n: | g | | Somebody else has been doing that for 20 years. So you'd rather build what only you need
-# The other side | The salon uses the same system.
+# The other side | The reception uses the same system.
 l: sees all dates | t
 l>s | t
-n: | t | | One system, two kinds of users. Customers only see free times, the salon sees names, too
-# The real work | Two people press "book" in the same second.
+n: | t | | One system, two kinds of users. Patients only see free times, the reception sees names, too
+# The real work | Two people press "book" in the same second. A unique index lets one insert through, the other gets an error and a new suggestion.
 &c>w 4 pm | r
 &l>s 4 pm | r
-d: only one can win | r
+d: UNIQUE (doctor, start) | r
 n: | r | | Ask at every arrow: what if it's slow? What if it fails? What if it comes twice? That's architecture
 `),
 anim("Cheap, quick, good","You can't have everything",`
@@ -137,7 +137,7 @@ a>o | t
 n: | t | | What we're doing, what we're not doing, and why. That one page prevents most of the arguments
 `));
 into("role",
-anim("From the city to the socket","Three kinds of architect",`
+anim("=Enterprise, solution and software architect","Three kinds of architect",`
 zone z 0,0.1,11.9,4.2 The company | | b
 box e 0.4,0.6,3.2 Enterprise architect | | x
 box s 4.4,1.7,3.2 Solution architect | | x
@@ -243,36 +243,36 @@ n: | t | | Why 95 of 100? Because there's always one that's slow. "Always" would
 s: 96 of 100: passed | t
 n: | t | | A sentence with a number ends arguments. A sentence without one starts them
 `),
-anim("What it does, and how well","Two kinds of requirements",`
-box f 0,0.2,3.4 Order bread | what it does | b
-box g 0,1.7,3.4 1 shop | | x
-box h 0,3.2,3.4 120 shops, 6 am rush | | x
-box w 4.8,0.2,3 Website | | x
+anim("The same checkout for 30 or 40,000 orders","Two kinds of requirements",`
+box f 0,0.2,3.4 Place an order | what it does | b
+box g 0,1.7,3.4 B2B dealer | | x
+box h 0,3.2,3.4 Retail chain | | x
+box w 4.8,0.2,3 Web service | | x
 box q 8.6,0.2,3.3 Queue | | x
 box d 4.8,1.7,3 Database | | x
 box e 8.6,1.7,3.3 Second database | | x
 box m 4.8,3.2,7.1 Cost per month | | x | 0
-note n 0,4.7,11.8 Two bakeries want the same thing: "Customers order bread in the app" | | x
-# What: the same | Choose, pay, collect.
-f: choose, pay, collect | b
+note n 0,4.7,11.8 Two companies ask for the same thing: "Customers place orders on the web" | | x
+# What: the same | Choose, pay, get a confirmation.
+f: choose, pay, confirm | b
 n: | b | | That's the functional requirement. It's the same for both, word for word
 # How well: relaxed | 30 orders a day, and it may be down for an hour.
 g: 30 orders a day | t
-w: small | t
-d: small | t
-m: 20 euros | t | 4
-n: | t | | One small server is enough. If it breaks down, people simply ring up
-# How well: strict | 40,000 orders, most of them between 6 and 9.
+w: 1 container | t
+d: db.t4g.small, 1 zone | t
+m: about 60 dollars | t | 4
+n: | t | | One small database with a daily backup is enough. If it breaks down, the dealers ring up
+# How well: strict | 40,000 orders a day, a third of them within one hour.
 g: . | x
-h: 40,000 a day | r
-q: catches the rush | v
-e: if one breaks | v
-w: three of them | v
-m: 2,000 euros | r | 100
+h: 13,000 in the peak hour | r
+q: SQS: takes the peak | v
+e: standby, 2nd zone | v
+w: 3 to 12 containers, 3 zones | v
+m: about 2,000 dollars | r | 100
 n: | r | | The same function, a completely different design. "How well" decides, not "what"
 # So ask about it | It's hardly ever on the wish list.
-h: fast? safe? always? | v
-n: | v | | People tell you what they want. How well, they take for granted. Figures are examples
+h: RPO 0, RTO 5 min, p95 800 ms | v
+n: | v | | People tell you what they want. How well, they take for granted. Write numbers down and have them signed. The costs here are rough estimates
 `),
 anim("The scenario with six blanks","Making quality measurable",`
 box s 0,0.2,2.8 Shoppers | | x

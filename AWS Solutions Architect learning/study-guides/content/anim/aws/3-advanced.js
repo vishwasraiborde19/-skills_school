@@ -276,7 +276,7 @@ n: | g | | They share 2 MB per second per shard. Enhanced fan-out: 2 MB for each
 s2>r1 yesterday again | g
 n: | t | | Keeps 24 hours by default, up to 365 days. SQS can't do that
 `),
-anim("From a click to a chart","A small data lake",`
+anim("=A small data lake: Firehose, S3, Glue, Athena","A small data lake",`
 pod c 0,0.4,2 Clicks | | b
 box f 2.8,0.4,2.2 Firehose | collects | a
 disk s 5.8,0.4,2.4 S3 | – | t
@@ -643,7 +643,7 @@ l>d*5 800 connections | r
 d: 400 of 400 | r | 100
 l/d too many connections
 n: | r | | A larger function doesn't help. The database is the narrow spot
-# A waiter in between | <b>RDS Proxy</b> keeps a few connections open and shares them out. The functions don't notice.
+# A pool in between | <b>RDS Proxy</b> keeps a few connections open and shares them out. The functions don't notice.
 +p
 l>p*5 800 | v
 p>d 50 | t
@@ -659,7 +659,7 @@ n: | t | | Failover is faster because nobody waits for DNS
 l: at most 50 copies | a | 5
 n: | t | | Protect the weakest part. It sets the pace for all
 `),
-anim("How many cooks for this queue?","Scaling by backlog per worker",`
+anim("=Scaling workers by SQS backlog","Scaling by backlog per worker",`
 box q 0,0.6,3 Queue | 100 | g | 10
 box c 4,0.6,3.6 Backlog per worker | 50 | x | 50
 pod w 8.8,0.6,3 Workers | 2 | t
@@ -684,7 +684,7 @@ q: 0 | g | 0
 w: 0 | x
 z: – | x
 n: | t | | With SQS and EC2 you build this number yourself as a custom metric
-# Don't shoot the cook while he's cooking | When shrinking, a worker could be in the middle of a job. <b>Scale-in protection</b> or a lifecycle hook lets it finish.
+# Don't end a worker in the middle of a job | When shrinking, a busy worker could be chosen. <b>Scale-in protection</b> or a lifecycle hook lets it finish.
 w: finishing first | g
 n: | t | | And if it's shot anyway: the message reappears and somebody else does it
 `));

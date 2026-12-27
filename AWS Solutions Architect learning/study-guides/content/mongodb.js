@@ -32,7 +32,6 @@ blocks:[
 {id:"mongo",title:"MongoDB: documents, indexes and aggregation",short:"MongoDB basics",blurb:"Embed or reference, the ESR rule, explain plans.",
 lede:"MongoDB stores JSON-like documents of up to 16 MB in a binary format called BSON. Good design starts from your queries: embed what you read together, reference what grows without end, and build indexes that match how you filter and sort.",
 tags:["BSON","embedding","compound index","ESR","aggregation","explain"],
-analogy:{icon:"🗂️",t:"A patient folder",p:"A relational database keeps names, visits and prescriptions in separate cabinets and walks between them. MongoDB keeps one folder per patient, so a single grab gives the doctor everything. Ten years of heart-monitor readings don't belong in that folder, though: link to them."},
 blocks:[
 {fig:{t:"How an index answers a query",sub:"find({status:\"paid\", total:{$gt:100}}).sort({date:-1})",steps:["The query has an <b>equality</b> (status), a <b>sort</b> (date) and a <b>range</b> (total).","With no index, MongoDB reads all 2,000,000 orders. That's a <code>COLLSCAN</code>, followed by a sort in memory.","Build the index in <b>ESR</b> order: Equality, Sort, Range: <code>{status:1, date:-1, total:1}</code>.","MongoDB jumps straight to \"paid\" in the B-tree. Entries there are already in date order, so no sort is needed. It checks total inside the index.","Only matching documents are fetched: for 20 results, 26 keys and 20 documents instead of two million."],
 svg:S=>S.svg(820,300,
@@ -67,7 +66,6 @@ qc:[{q:"explain shows COLLSCAN, 3,000,000 documents examined, 12 returned. What 
 {id:"mongoscale",title:"MongoDB: replica sets and sharding",short:"MongoDB at scale",blurb:"Elections, write concern, shard keys, transactions.",
 lede:"A replica set keeps copies of your data and elects a new primary by itself. Sharding splits a collection over several replica sets. Start with the first, and add the second only when one machine is no longer enough.",
 tags:["replica set","election","write concern","read preference","shard key","mongos"],
-analogy:{icon:"🛳️",t:"A captain and two officers",p:"The captain (primary) gives every order and the officers copy them into their own logbooks. If the captain goes silent for ten seconds, the officers vote for a new one. An order only counts once most logbooks contain it."},
 blocks:[
 {fig:{t:"A primary fails during a write",sub:"Three members in three availability zones",steps:["The app writes with <code>w: \"majority\"</code>. The primary records the change in its <b>oplog</b>.","Secondaries copy the oplog. When 2 of 3 have it, the write is confirmed.","The primary goes down. Members send a heartbeat every 2 s and wait 10 s before calling an <b>election</b>.","A secondary with a recent oplog wins a majority of votes. The driver finds it and <b>retries the write once</b> by itself.","The old primary returns as a secondary. Writes that never reached a majority are <b>rolled back</b>, which is why majority matters."],
 svg:S=>S.svg(820,310,

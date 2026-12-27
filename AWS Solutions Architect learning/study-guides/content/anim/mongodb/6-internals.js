@@ -1,7 +1,6 @@
 mod("mongomodel","min",{id:"mongoplan",title:"The query planner: how a plan is chosen",short:"Query planner",blurb:"A race between plans, a notebook of winners, and how to read explain like an expert.",
 lede:"You have five indexes. Which one does MongoDB take? It doesn't calculate for long. It lets the candidates <b>race against each other</b> for a short time, and remembers the winner. That's clever, and sometimes it's wrong. Here you see when.",
 tags:["query shape","trial","works","plan cache","replanning","explain","covered query","blocking sort"],
-analogy:{icon:"🏇",t:"A test drive",p:"You don't know which way to work is quicker, so you send out three friends for ten minutes. <b>Whoever has got furthest</b> wins, and from then on you take that way. If there are roadworks one day and it takes <b>ten times as long</b>, you do the test again."},
 remember:["The planner lets all suitable indexes run for a short time, and compares the results.","The winner is in the plan cache, for all questions of the same shape.","In explain: keys, documents and results should be about equally many."],
 traps:["Looking only at IXSCAN. An index scan that reads 500,000 keys for 10 results is a bad plan, too.","Forcing hint() for ever. When the data changes, the forced plan may be the wrong one."],
 qc:[{q:"explain: nReturned 20, totalKeysExamined 20, totalDocsExamined 0. What's that?",o:["An error","A covered query: everything was in the index","A collection scan","An empty result"],a:1,e:"The quickest there is. All the fields asked for are in the index, and _id is switched off."},{q:"A query has a SORT step, and fails above 100 MB, or writes to the disk. What helps?",o:["More threads","An index that already has the order asked for","A smaller oplog","limit(0)"],a:1,e:"Equality, Sort, Range: ESR."}]},`
@@ -138,7 +137,6 @@ ask("mop","You want to get rid of an index, but aren't sure. What's the safest w
 mod("mongotxn","min",{id:"mongoshard",title:"Sharding inside: ranges, balancer, moving",short:"Sharding internals",blurb:"How the data is divided, how a range moves without anyone noticing, and how to choose the key.",
 lede:"With sharding, a collection is cut up and spread over several replica sets. The cut follows <b>one key</b>, and it decides about everything. Here you see how the ranges come about, how they move, and why some keys ruin a cluster.",
 tags:["shard key","range","chunk","balancer","migration","critical section","orphaned documents","hashed","zones","resharding"],
-analogy:{icon:"📚",t:"An encyclopaedia in several volumes",p:"Volume 1: A to F, volume 2: G to M. The <b>key</b> is the word on the spine. If you know the word, you go straight to the right volume. If volume 1 gets too thick, one part of it is moved to a new volume, and the <b>directory</b> is changed. If you look for \"all entries with a picture\", you have to go through every volume."},
 remember:["Shard as late as possible, but before the disk is half full.","A good key: many different values, evenly spread, and part of most questions.","The balancer moves ranges when a shard has 3 × 128 MB more than another one."],
 traps:["A key that only ever goes up (date, ObjectId): all new documents land on the last shard.","A key with few values, such as country. You can't cut Portugal into pieces."],
 qc:[{q:"The shard key is {createdAt: 1}. All shards are equally full, but one is at 100% CPU. Why?",o:["It's broken","All new documents have the highest date, so they all go to the last range","The balancer is off","Too many indexes"],a:1,e:"Solution: a hashed key, or a compound key with something like customerId in front."},{q:"What helps the question \"all orders of customer 77\" the most?",o:["Shard key {_id: \"hashed\"}","Shard key starting with customerId","Shard key {status: 1}","More mongos"],a:1,e:"Then only one shard has to work."}]},`
@@ -151,7 +149,7 @@ Orphaned document: A leftover from moving. It's deleted later.
 Hashed: A checksum is formed from the key. So neighbours are spread out.
 Resharding: Changing the key later on. It copies the collection.`,
 {h:"Watch it happen"},
-anim("A range moves","Without the program noticing",`
+anim("=Moving data between shards under load","Without the program noticing",`
 box m 0,1.3,2.4 mongos | | b
 box a 4,0.1,3.6 Shard 1 | has range 40–50 | t
 box b 4,2.5,3.6 Shard 2 | | x
@@ -171,7 +169,7 @@ a: writing: one moment | r
 a>b the rest | r
 a>k now shard 2! | v
 k: 40–50: shard 2 | t
-# The porter finds out | It asks shard 1, and gets "not me any more". It fetches the new map.
+# The router finds out | It asks shard 1, and gets "not me any more". It fetches the new map.
 m>a 45? | b
 a>m old map | r
 m>k | v
@@ -236,7 +234,7 @@ m>a | g
 m: waits for shard 3 | r
 m>p 401 ms | r
 n: | r | | With 3 shards bad, with 50 worse: one of them is always slow at the moment
-# Sorted, the first 10 | Each shard gives its best 10. The porter merges them.
+# Sorted, the first 10 | Each shard gives its best 10. The router merges them.
 m: 30 in, 10 out | g
 n: | g | | skip(10000) is really expensive: every shard has to deliver 10,010
 # So | The questions that come most often must contain the key. Rare ones may go to all.
@@ -276,10 +274,9 @@ ask("mop","The balancer disturbs at midday. What do you do?",["Remove a shard","
 mod("mongodeep","mop",{id:"mongoconf",title:"Configuration: mongod.conf and everything around it",short:"Configuration",blurb:"A commented file for production, users and roles, Linux settings, and the size of the machine.",
 lede:"An empty configuration is enough for trying out. For production, you need <b>one page of settings</b>: where the data is, who may get in, how much memory, what's logged. Here's the page, with a reason for every line.",
 tags:["mongod.conf","setParameter","authorization","keyFile","bindIp","FCV","ulimit","XFS"],
-analogy:{icon:"🔑",t:"The new flat",p:"Before you move in, you check: does the door <b>lock</b> (authentication)? Who has a <b>key</b> (roles)? Is the electricity enough (memory, file handles)? You only do that once, but if you forget the lock, you'll remember it for ever: thousands of open MongoDB servers have been emptied by strangers."},
 remember:["authorization: enabled, bindIp only on internal addresses, TLS on. Never without.","Some settings go in the file and need a restart, others can be changed with setParameter while running.","In a container: check that the cache fits the limit of the container."],
 traps:["bindIp: 0.0.0.0 without a password. It takes robots minutes to find you.","Several mongod on one machine, each with 50% of the memory as cache."],
-qc:[{q:"A program only has to read and write in the database shop. Which role does it get?",o:["root","readWrite on shop","dbAdminAnyDatabase","clusterAdmin"],a:1,e:"As little as possible. Then a stolen password only opens one drawer."},{q:"You've upgraded all servers from 7.0 to 8.0. What's still missing?",o:["Nothing","setFeatureCompatibilityVersion 8.0, after a few days of watching","A new oplog","Deleting the indexes"],a:1,e:"Until then, new formats aren't used, and you can still go back."}]},`
+qc:[{q:"A program only has to read and write in the database shop. Which role does it get?",o:["root","readWrite on shop","dbAdminAnyDatabase","clusterAdmin"],a:1,e:"As little as possible. Then a stolen password only opens one database."},{q:"You've upgraded all servers from 7.0 to 8.0. What's still missing?",o:["Nothing","setFeatureCompatibilityVersion 8.0, after a few days of watching","A new oplog","Deleting the indexes"],a:1,e:"Until then, new formats aren't used, and you can still go back."}]},`
 mongod.conf: The configuration file, in YAML.
 setParameter: Changes a setting while running, or in the file.
 Role: A bundle of permissions, such as readWrite on one database.
@@ -412,7 +409,6 @@ ask("mop","TTL index: expire after 3,600 s. Some documents are still there after
 mod("mongoconf","mop",{id:"mongoops",title:"Running MongoDB: find, back up, maintain",short:"Operations",blurb:"Hunting slow queries, indexes without interruption, backups you can restore, and maintenance in turn.",
 lede:"\"The database is slow\", says the message on your phone. That can mean <b>one bad query</b>, a missing index, a full cache or a lock. With a fixed order of steps, you find it in minutes.",
 tags:["currentOp","profiler","slow log","index build","mongodump","point in time","rolling maintenance","mongostat"],
-analogy:{icon:"🩺",t:"In the emergency room",p:"The doctor doesn't begin with an operation. First: <b>what's happening right now</b> (currentOp)? Then: <b>what happened last night</b> (log, profiler)? Then <b>measure</b> (cache, disk, lag). And only then: one treatment, and see whether it helps."},
 remember:["currentOp for now, slow log for earlier, explain for the reason.","Maintain in turn: first the secondaries, at the end the primary with stepDown.","A backup is only one when you've restored it once."],
 traps:["Turning on the profiler at level 2 on a busy server. It logs every single operation.","mongodump of a terabyte. It takes hours, and drives everything useful out of the cache."],
 qc:[{q:"The server's at 100% CPU. What's the first command?",o:["db.dropDatabase()","db.currentOp() with everything that's been running for more than a few seconds","rs.stepDown()","reIndex"],a:1,e:"Often it's a single query without an index, started 200 times by impatient users."},{q:"Somebody deleted a collection at 14:05. The last snapshot is from 02:00. How do you get to 14:04?",o:["Impossible","Restore the snapshot, and replay the oplog up to just before the deletion","From the secondary","With an index"],a:1,e:"Point-in-time restore. For that, the oplog must be saved continuously."}]},`

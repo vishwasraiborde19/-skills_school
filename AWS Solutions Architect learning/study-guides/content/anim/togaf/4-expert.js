@@ -87,7 +87,7 @@ m: X / Y matrix | g
 d: … diagram | v
 n: | t | | "Application/Function matrix": the slash tells you which two lists are being crossed. No need to learn all of them by heart
 `),
-anim("What goes in, what comes out","The papers of the phases",`
+anim("=Inputs and outputs of each ADM phase","The papers of the phases",`
 box a 0,0,2.6 Letter | request | x
 box b 3.1,0,2.6 Contract | statement of work | x
 box c 6.2,0,2.6 Folder | definition | x
@@ -124,7 +124,6 @@ n: | v | | And if the change is large, there's a new request. The circle's close
 mod("metamodel","gov",{id:"eareal",title:"Real stories: with and without a plan",short:"Real stories",blurb:"An FBI program for $170 million that never went live, a health service that wanted to replace everything, and a small country that connected its databases.",
 lede:"Three <b>true stories</b> about the city plan for software. Twice it was missing, or too big. Once it was so small and clear that a whole country has worked with it since 2001. <b>For each picture, ask yourself which phase would have helped.</b>",
 tags:["FBI Virtual Case File","NHS","X-Road","lessons"],
-analogy:{icon:"🗺️",t:"Three building sites",p:"One had no plan. One had a plan that wanted to pull down the whole city at once. One only agreed on <b>how the roads meet</b>, and let everybody build their own houses."},
 remember:["No picture of the whole means that every project guesses.","Replacing everything at once is the riskiest of all plans.","A few firm rules for the connections can carry a whole country."],
 traps:["\"That only happens to the state.\" Company failures are just less public.","Copying the technology from a success, and forgetting the rules and laws around it."],
 qc:[{q:"What did the inspectors list among the causes of the FBI's failed Virtual Case File?",o:["Computers that were too slow","Requirements that kept changing, and no enterprise architecture","Too few users","Too little money at the start"],a:1,e:"The report names poorly defined, slowly evolving requirements, unrealistic schedules, changing managers and the lack of an enterprise architecture."},{q:"What does Estonia's X-Road do?",o:["It keeps all the data in one central database","It connects existing databases, and each stays with its owner","It replaces all government programs","It's a road for buses"],a:1,e:"The databases stay where they are. What's shared are the rules for exchanging data."}]},`
@@ -219,7 +218,7 @@ n: | t | | The once-only principle: the state may not ask you again for what it 
 x: 2,300 services (2018) | t
 n: | t | | More than twenty countries use the idea. A few firm rules for the connections, and freedom for all the rest: the shortest city plan in the world
 `),
-anim("Three stories side by side","What you take with you",`
+anim("=FBI, NHS and Estonia compared","What you take with you",`
 box a 0,0,3 Police FBI | | r
 box b 0,1.2,3 Hospital England | | g
 box c 0,2.4,3 Estonia road | | t
@@ -252,7 +251,6 @@ n: | t | | Where does it fit in? What do we have if we stop halfway? Who stands 
 mod("eareal","prac",{id:"eaexam",title:"Exam and interview",short:"Exam & interview",blurb:"What the two exam parts want from you, how the points are given, a plan for six weeks, and the question from the board.",
 lede:"The exam checks whether you know <b>TOGAF's own words</b>. The interview checks whether you can manage <b>without them</b>. You practise both here. Dates and rules change, so check them with The Open Group before you book.",
 tags:["OGEA-101","OGEA-102","gradient scoring","interview"],
-analogy:{icon:"🎼",t:"Theory and concert",p:"Part 1 asks whether you can read notes. Part 2 asks which piece fits this evening. And in the interview you <b>play</b>, and nobody wants to hear the word \"semiquaver\"."},
 remember:["Part 1: 40 questions, 60 minutes, 24 correct are enough.","Part 2: 8 scenarios, 90 minutes. The second-best answer earns points, too.","With the board, talk about money, time and risk, never about phases."],
 traps:["Answering from your own experience instead of from the standard.","Looking everything up in part 2. You've got about 11 minutes per scenario."],
 qc:[{q:"In part 2, two answers sound right. What decides?",o:["The longer one","Which one does exactly what TOGAF provides for in this phase and for this role","The one with the most technical terms","Your own experience"],a:1,e:"It's about the standard. First look for phase and role in the text, then compare the answers with that."},{q:"The board asks: \"What does enterprise architecture bring us?\" What's the best beginning?",o:["\"The ADM has ten phases …\"","\"We pay for three programs that do the same thing. I can show you which\"","\"TOGAF is the most widely used framework\"","\"A repository\""],a:1,e:"A concrete problem of theirs, with a number. The method interests them later, if at all."}]},`
@@ -390,11 +388,11 @@ f: 10 pages | t | 100
 n: | t | | "The university wants to join in." Small or large? After that, explain the whole thing to somebody in ten minutes
 `),
 anim("Does the money last?","A check for pages 7 and 8",`
-box a 0,0.2,2.7 Parcel login | 150,000 | x
-box b 3.07,0.2,2.7 Parcel catalogue | 400,000 | x
-box c 6.14,0.2,2.7 Parcel e-books | 350,000 | x
-box d 9.2,0.2,2.7 Parcel branches | 450,000 | x
-box k 0,1.7,11.9 Coins | 1.5 million | x | 0
+box a 0,0.2,2.7 Login | 150,000 | x
+box b 3.07,0.2,2.7 Catalogue | 400,000 | x
+box c 6.14,0.2,2.7 E-books | 350,000 | x
+box d 9.2,0.2,2.7 Branches | 450,000 | x
+box k 0,1.7,11.9 Budget | 1.5 million | x | 0
 note n 0,3.1,11.8 Four big packages, one budget. Work it out before you promise it | | x
 # Add it up | It looks good.
 >>> packages = [150, 400, 350, 450]

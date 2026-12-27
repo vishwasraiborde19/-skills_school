@@ -35,41 +35,41 @@ u: 3 orders | t
 t: 180 ms | t | 100
 n: | t | | Most of the time isn't calculating, it's travelling
 `),
-anim("Slow or overloaded?","Latency and throughput in a coffee bar",`
-box g 0,1,2.8 Guests | 1 a minute | b
-box q 3.6,1,2.8 Queue | empty | x
-box b 7.2,0.2,2.6 Barista 1 | 1 coffee = 1 min | t
-box? c 7.2,1.8,2.6 Barista 2 | 1 coffee = 1 min | t
-box o 10.3,1,1.6 Out | | t
-note n 0,3.3,11.9 Two words that are often mixed up | | x
-# Latency: how long does one take? | One minute from ordering to the cup.
+anim("Slow or overloaded?","Latency, throughput and queueing in a checkout API",`
+box g 0,1,2.8 Checkouts | 60 a second | b
+box q 3.6,1,2.8 Wait for a worker | empty | x
+box b 7.2,0.2,2.6 Pod 1 | 10 workers, 100 ms | t
+box? c 7.2,1.8,2.6 Pod 2 | 10 workers, 100 ms | t
+box o 10.3,1,1.6 Reply | | t
+note n 0,3.3,11.9 One pod with 10 worker processes. Each checkout needs 100 ms, mostly waiting for the payment provider | | x
+# Latency: how long does one take? | 100 ms from the start of the work to the reply.
 g>q | b
 q>b | t
-b>o 1 min | t
-n: | b | | Latency = the time for one request
-# Throughput: how many in an hour? | One barista, one minute each: 60 coffees an hour.
-b: 60 an hour | t
+b>o 100 ms | t
+n: | b | | Latency = the time for one request. Always look at p95 and p99, not at the average
+# Throughput: how many fit through? | 10 workers, 0.1 seconds each: 10 / 0.1 = 100 a second.
+b: at most 100/s | t
 g>q | b
 q>b | t
 b>o | t
-n: | b | | Throughput = how many requests per second (or hour)
-# Suddenly 90 an hour | Nobody works more slowly. Still, the last guest waits 30 minutes after an hour.
-g: 90 an hour | r
+n: | b | | Little's law: requests in the system = arrivals per second × time. 60 × 0.1 = 6 of the 10 workers are busy
+# The sale starts: 120 a second | The code is no slower. But 20 requests a second are left over.
+g: 120 a second | r
 g>q*4 | r
-q: 30 people | r
-n: | r | | Too little throughput turns into bad latency, through the queue
-# A second barista | Each coffee still takes a minute. But 120 an hour fit through.
+q: after 60 s: 1,200 | r
+n: | r | | The last one in the queue waits 12 seconds. Its customer's browser has long given up, and the work is done for nobody
+# A second pod | Each checkout still takes 100 ms. But 200 a second fit through.
 +c
 q>b | t
 &q>c | t
 q: empty | t
-b: 60 an hour | t
-c: 60 an hour | t
-n: | t | | More servers: more throughput, but one request doesn't get faster
-# And faster? | For that, the work itself must become shorter: a better machine, or coffee that's already made (a <b>cache</b>).
-b: 1 coffee = 20 s | a
-c: 1 coffee = 20 s | a
-n: | t | | First ask: is one request slow, or are there too many?
+b: 60 a second | t
+c: 60 a second | t
+n: | t | | More pods: more throughput, the same latency. If the database behind them is the limit, they don't help at all
+# What makes one request faster? | Less work or less waiting: a cache, an index, two calls at the same time instead of one after the other.
+b: 10 workers, 50 ms | a
+c: 10 workers, 50 ms | a
+n: | t | | Half the time per request also doubles the throughput: 10 / 0.05 = 200 a second per pod. First find out whether requests are slow or waiting
 `),
 anim("The narrowest place","Why a faster server sometimes does nothing",`
 box a 0,0.8,2.8 Web server | up to 2,000/s | t
@@ -99,7 +99,6 @@ n: | g | | Find the bottleneck, widen it, measure again. Stop when it's enough
 mod("zero","scale",{id:"growth",title:"Growing: from one server to ten million users",short:"Growing step by step",blurb:"One shop, four sizes: what breaks at each size, and what you add.",
 lede:"No large system was built large. It <b>grew</b>, because something broke and had to be repaired. This module is the map for everything that follows: you see one shop at four sizes, what breaks at each one, and which building block helps. In the later modules, you look at each block closely.",
 tags:["single server","replica","cache","CDN","queue","sharding"],
-analogy:{icon:"🍕",t:"From a pizza stand to a chain",p:"At a <b>stand</b>, one person does everything. Then you hire somebody for the till (split the tasks). Then there are three ovens (more servers) and ready-made dough in the fridge (cache). At some point you open a <b>second branch</b> (shards, regions). Nobody begins with the chain."},
 remember:["Only add what a measured problem asks for.","The usual order: split off the database, several servers, cache and CDN, replicas, queue, and shards last.","Every new part makes one thing better and the whole thing more complicated."],
 traps:["Building for ten million users when you have a hundred.","Sharding before indexes, cache and replicas have been tried."],
 qc:[{q:"A shop with one server gets slow. The database uses almost all the processor. What's the first sensible step?",o:["Sharding","Give the database a machine of its own, and check the indexes","Two regions","Event sourcing"],a:1,e:"The simplest step that removes the bottleneck. Sharding comes at the end."},{q:"95% of requests only read. Which two parts bring the most?",o:["Cache and read replicas","Two-phase commit and locks","More disk space","A message queue"],a:0,e:"They take reading away from the main database. A queue helps with writing and slow work."}]},`
@@ -268,7 +267,7 @@ ask("fund","A start-up has 500 users and plans microservices, Kafka and three re
 ask("scale","The database can't keep up with the writes. Why don't more read replicas help?",["They're too expensive","Every replica also has to carry out every write","They're always in another region","They have no index"],1,"Replicas multiply reading, not writing. For that, you need shards, batches or a queue.");
 
 into("framework",
-anim("Forty-five minutes","The six steps of a design interview",`
+anim("=The six steps of a design interview","The six steps of a design interview",`
 box a 0,0.4,1.9 Questions | | x
 box b 2,0.4,1.9 Numbers | | x
 box c 4,0.4,1.9 API, data | | x
@@ -785,7 +784,7 @@ a: 1,800/s | t
 b: 1,800/s | t
 n: | r | | Split such customers up further: customer + a number from 0 to 9
 `),
-anim("One server more","Why modulo moves everything and a ring almost nothing",`
+anim("=Consistent hashing when a server is added","Why modulo moves everything and a ring almost nothing",`
 box k 0,0.3,11.9 12 keys: 0 to 11 | | b
 box a 0,1.8,2.7 Server 0 | 0, 3, 6, 9 | t
 box b 3.1,1.8,2.7 Server 1 | 1, 4, 7, 10 | t

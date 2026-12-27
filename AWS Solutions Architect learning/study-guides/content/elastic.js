@@ -32,7 +32,6 @@ blocks:[
 {id:"elastic",title:"Elasticsearch: from text to ranked results",short:"Search basics",blurb:"Analyzers, inverted index, mappings, BM25, vectors.",
 lede:"Elasticsearch breaks text into terms and stores, for each term, the list of documents that contain it. A search looks up terms and adds up scores, so it doesn't need to read every document.",
 tags:["inverted index","analyzer","mapping","BM25","keyword","vector search"],
-analogy:{icon:"📖",t:"The index at the back of a book",p:"To find \"photosynthesis\" you don't read 600 pages. You look the word up in the index and jump to pages 41, 88 and 203. Elasticsearch builds that index for every word of every document."},
 blocks:[
 {fig:{t:"Indexing and searching \"Running Shoes\"",sub:"Products index",steps:["A document arrives: <code>{name: \"Red Running Shoes\"}</code>.","The <b>analyzer</b> splits it into words, lowercases them and reduces them to stems: red, run, shoe.","Each term goes into the <b>inverted index</b> with its list of documents and positions.","The query \"shoes for running\" goes through the <b>same analyzer</b>. Matching terms are looked up directly. If both sides were analysed differently, nothing would match.","<b>BM25</b> scores each hit: rare terms count more, repeated terms count less each time, and short fields score higher."],
 svg:S=>S.svg(820,300,
@@ -69,7 +68,6 @@ qc:[{q:"A term query for \"Acme Corp\" on a text field finds nothing. Why?",o:["
 {id:"elasticops",title:"Elasticsearch: shards, writes and operations",short:"Search at scale",blurb:"Shard sizing, refresh, ILM, cluster health.",
 lede:"An index is divided into primary shards, each a complete Lucene search engine, with replicas on other nodes. Most production trouble comes from having too many small shards, or a few huge ones.",
 tags:["shard","replica","refresh","ILM","cluster health","heap"],
-analogy:{icon:"📦",t:"Moving house in boxes",p:"Three giant boxes can't be lifted. Three thousand matchboxes take forever to label and find. Good-sized boxes (10–50 GB per shard) are easy to carry and stack evenly across the vans."},
 blocks:[
 {fig:{t:"What happens when you index a document",sub:"3 data nodes, 2 primary shards, 1 replica each",steps:["Any node can take the request and becomes the <b>coordinating node</b>. It picks the shard from a hash of the document ID.","The <b>primary shard</b> puts the document in a memory buffer and in the <b>translog</b>, which is flushed to disk before the answer.","The primary sends it to its <b>replica</b>. The client gets its answer when all in-sync copies have it.","A <b>refresh</b> (every second on indices being searched) turns the buffer into a new segment. Only now can a search find the document.","<b>Merges</b> join small segments in the background and drop deleted documents. A <b>flush</b> writes a Lucene commit and empties the translog."],
 svg:S=>S.svg(820,310,

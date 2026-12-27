@@ -596,7 +596,6 @@ n: | r | | Without somebody for the documents, the search will be out of date in
 mod("delivery","field",{id:"integrate",title:"Into the customer's systems: data, login, network",short:"Integration",blurb:"Getting at old data, logins and rights, running in the customer's network, and keeping everything up to date.",
 lede:"The model is the easy part. <b>Most of the time goes into the way there</b>: a database from 1998, a login that you mustn't build yourself, and a network that lets nothing out. Whoever can do this is worth their weight in gold.",
 tags:["connectors","SSO","private network","sync","idempotency"],
-analogy:{icon:"🔌",t:"A kitchen in an old house",p:"The new cooker is quickly bought. But where's the <b>power</b>, who has the <b>key to the cellar</b>, and why does the light go out in the hall when you switch on the oven? <b>First look at the pipes, then order the cooker.</b>"},
 remember:["Ask in week 1: where's the data, who can give access, what may leave the house?","Never build your own login. Use the customer's, and its groups.","Every write needs a number, so that doing it twice does no harm."],
 traps:["\"There's an API for that.\" Look at it yourself before you plan with it.","Building everything with test data and seeing the real data only in week 6."],
 qc:[{q:"The old system has no API. What do you try first?",o:["Let a model click through the screens","A read-only copy or an export of the database","Rebuild the system","Give up"],a:1,e:"A nightly export or a read-only copy is simple, quick and doesn't endanger the old system. Clicking through screens is the last resort."},{q:"A payment call timed out. You don't know whether it worked. What makes repeating it safe?",o:["A longer timeout","An idempotency key that stays the same for the repeat","A larger model","Doing it at night"],a:1,e:"The other side recognises the number and doesn't do it a second time."}]},`
@@ -607,7 +606,7 @@ Private endpoint: A way to a cloud service that doesn't go over the public inter
 Idempotency key: A number for an order. The same number twice means: only do it once.
 Change data capture: The database reports each change, instead of you copying everything.`,
 {h:"Watch it happen"},
-anim("The database from 1998","Getting at the data",`
+anim("=Integrating a legacy database","Getting at the data",`
 box o 0,1.2,3 Old system | | b
 box w 4.6,1.2,3 The way | | x
 box y 9.2,1.2,2.6 Your service | | t

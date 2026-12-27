@@ -23,7 +23,7 @@ const animHtml=id=>{const l=ANIMS[id]||[];return l.length?'<h3 class="sec-title"
 const withAnims=(bl,id)=>{const i=bl.findIndex(b=>b.words);return[...bl.slice(0,i+1),{anims:id},...bl.slice(i+1)];};
 const AJS="(()=>{"+ASRC+`
 const ALL=[{widget:IDX.widget}];G.modules.forEach(m=>m.blocks.forEach(b=>{if(b.anim)ALL[b.anim.k+1]=b;}));
-const put=(el,b)=>{if(el.dataset.ready)return;el.dataset.ready=1;const w=b.widget;el.innerHTML='<div class="fig-head"><div><h3>'+w.t+'</h3><div class="fig-sub">'+w.sub+'</div></div></div><div class="fig-body">'+w.html+'</div>';w.init(el,{$,$$});};
+const put=(el,b)=>{if(el.dataset.ready)return;el.dataset.ready=1;const w=b.widget;el.innerHTML='<div class="fig-head"><div><h3>'+w.t+'</h3>'+(w.sub?'<div class="fig-sub">'+w.sub+'</div>':'')+'</div></div><div class="fig-body">'+w.html+'</div>';w.init(el,{$,$$});};
 const show=()=>{const m=mods.find(x=>!x.hidden);if(!m)return;$$("[data-anim]",m).forEach(el=>{const k=+el.dataset.anim;if(k<0)delete el.dataset.ready;put(el,ALL[k+1]);});};
 G.modules.reduce((l,m)=>{const a=$('a[data-id="m-'+m.id+'"]',rail);if(a&&m.level&&m.level!==l){const s=document.createElement("span");s.className="rail-l";s.textContent=m.level;a.before(s);}return m.level||l;},"");
 addEventListener("hashchange",show);setTimeout(show,0);document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const t=b.closest(".codebox").querySelector("pre").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});})();`;

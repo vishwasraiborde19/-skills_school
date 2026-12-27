@@ -1,5 +1,5 @@
 into("redisdeep",
-anim("Ten per minute, no more","A rate limiter in Lua",`
+anim("=A rate limiter in Lua","A rate limiter in Lua",`
 box a 0,0.2,2.6 Server A | | b
 box b 0,2.4,2.6 Server B | | v
 box r 4.6,1.3,3.4 Redis | 9 of 10 | t

@@ -97,7 +97,7 @@ a.chip-btn{color:var(--ink);text-decoration:none;display:inline-flex;align-items
 .analogy{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;background:var(--accent-soft);border-radius:var(--r);padding:18px 20px;align-items:start}
 .analogy-ico{width:44px;height:44px;border-radius:12px;background:var(--surface);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;color:var(--accent);font-size:1.3rem}
 .analogy h3{font-size:1.05rem;margin-bottom:4px}
-.analogy p{max-width:70ch}
+.analogy p{max-width:76ch}.analogy .prod{display:block;font-size:.8rem;color:var(--accent);margin-bottom:2px}
 
 .figure{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
 .fig-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -384,7 +384,6 @@ blocks:[
 {id:"role",title:"The architect's role and process",short:"Role & process",blurb:"Where solution architects fit; from discovery to handover.",
 lede:"Solution architects sit between business stakeholders, enterprise architecture and delivery teams. They lead a design process from discovery to handover, and stay involved through build.",
 tags:["enterprise vs solution vs technical","discovery","stakeholders","architecture runway"],
-analogy:{icon:"🏛️",t:"An architect for a building",p:"The city planner sets zoning (enterprise architecture). The building architect designs this building for this client within those rules (solution architect). Engineers and builders detail and construct it (technical leads and teams)."},
 blocks:[
 {fig:{t:"Where the solution architect fits",sub:"Three levels of architecture",steps:["Enterprise architecture sets the big picture: business capabilities, target state, standards and principles across the organisation.","The solution architect designs one solution (a new claims platform, say) within those standards, for a specific business problem.","Technical / software architects and tech leads go deeper inside each component: code structure, frameworks, data schemas.","Business stakeholders provide goals, constraints and budget; the SA translates both ways.","Delivery teams build it; the SA reviews, unblocks and adapts the design as they learn."],
 svg:S=>S.svg(820,300,
@@ -405,7 +404,6 @@ qc:[{q:"Who sets organisation-wide technology standards?",o:["Solution architect
 {id:"requirements",title:"Requirements, quality attributes and constraints",short:"Requirements",blurb:"Functional vs non-functional, scenarios, constraints.",
 lede:"Functional requirements say what the system does. Quality attributes (non-functional requirements) say how well — and they drive the architecture far more. Make them measurable with scenarios.",
 tags:["functional","NFR","quality attribute scenario","constraint","ISO 25010"],
-analogy:{icon:"🚗",t:"Buying a car",p:"\"It drives\" is the functional requirement. Whether it seats seven, does 0–60 in 5 seconds, or must be electric are the qualities and constraints that actually decide which car you buy."},
 blocks:[
 {fig:{t:"A quality attribute scenario",sub:"Turning \"it must be fast\" into something testable",steps:["Source: who or what triggers it — 5,000 concurrent shoppers.","Stimulus: what happens — they submit orders during a flash sale.","Environment: under what conditions — normal operation, peak season.","Artifact: which part — the checkout service.","Response and measure: what the system does and how we judge it — 99% of orders confirmed within 2 seconds, no lost orders."],
 svg:S=>{const P=[["Source","5,000 shoppers","node-ghost","1"],["Stimulus","submit orders","node-blue","2"],["Environment","peak sale","node-gold","3"],["Artifact","checkout service","node-acc","4"],["Response + measure","99% < 2 s,\nno lost orders","node-teal","5"]];let o="";
@@ -422,7 +420,6 @@ qc:[{q:"Which is a quality attribute (NFR)?",o:["Users can upload invoices","95%
 {id:"styles",title:"Architecture styles",short:"Architecture styles",blurb:"Layered, modular monolith, microservices, event-driven, serverless.",
 lede:"An architecture style is a family of designs with known strengths and costs. Choose by team size, domain complexity, scaling needs and operational maturity — not by fashion.",
 tags:["monolith","modular monolith","microservices","event-driven","serverless","SOA"],
-analogy:{icon:"🏠",t:"House, terrace or apartment block",p:"A single house is simple to build and maintain (monolith). An apartment block lets families live independently but needs shared plumbing, lifts and a building manager (microservices and their platform)."},
 blocks:[
 {widget:{t:"Style picker",sub:"Set the drivers for your situation; see which style fits and why. A starting point for discussion, not an answer.",
 html:`<div id="spOpts" style="display:grid;gap:8px"></div><div class="out" id="spOut"></div>`,
@@ -455,7 +452,6 @@ qc:[{q:"Five developers, simple domain, new product. Best starting style?",o:["5
 {id:"integration",title:"Integration patterns",short:"Integration",blurb:"APIs, messaging, events, sagas, API gateways, anti-corruption layers.",
 lede:"Most solutions connect to other systems. Choose synchronous APIs for immediate answers, asynchronous messaging for resilience and decoupling, and patterns like sagas for multi-system workflows.",
 tags:["REST","gRPC","queue","pub/sub","saga","API gateway","anti-corruption layer"],
-analogy:{icon:"📬",t:"Phone call vs post",p:"A phone call (sync API) gives an instant answer but both people must be available. A letter (message) waits in the post box until the recipient is ready — slower, but nobody is blocked."},
 blocks:[
 {fig:{t:"An order workflow across systems",sub:"Synchronous where needed, asynchronous elsewhere",steps:["The web app calls the Order API synchronously through an API gateway (auth, rate limits) and gets an order ID immediately.","The Order service saves the order and publishes OrderPlaced to a topic (using the outbox pattern so the event is never lost).","Payment, Inventory and Notification services consume the event independently, via their own queues.","A saga coordinates the steps: if payment fails, compensating actions release the stock and cancel the order — no distributed transaction.","Legacy ERP integration goes through an anti-corruption layer that translates its old data model, keeping it out of the new design."],
 svg:S=>S.svg(820,310,
@@ -478,7 +474,6 @@ qc:[{q:"Guarantee an event is published whenever an order row is saved:",o:["Pub
 {id:"dataqa",title:"Data architecture and availability design",short:"Data & availability",blurb:"Choosing databases, consistency, HA and DR targets, cost.",
 lede:"Data choices are the hardest to change later. Pick stores by access pattern and consistency needs, then design availability and disaster recovery to agreed RTO/RPO — and check what it costs.",
 tags:["polyglot persistence","RTO","RPO","multi-AZ","multi-region","availability math"],
-analogy:{icon:"🗄️",t:"Choosing storage at home",p:"A filing cabinet (relational) for organised records, a shoebox of receipts (object storage) for bulk, a whiteboard (cache) for what you need right now. And a copy at a friend's house (DR) in case of fire."},
 blocks:[
 {widget:{t:"Availability calculator",sub:"Components in a chain multiply their availability; redundancy in parallel improves it.",
 html:`<div id="avRows" style="display:grid;gap:8px"></div><div class="out" id="avOut"></div>`,
@@ -501,7 +496,6 @@ qc:[{q:"Two components at 99.9% in series give roughly:",o:["99.9%","99.8%","99.
 {id:"docs",title:"Documenting architecture: C4, views and ADRs",short:"Documentation",blurb:"C4 model, arc42 views, architecture decision records.",
 lede:"Good documentation is short, current and aimed at its reader. C4 diagrams zoom from context to code, and Architecture Decision Records capture why choices were made.",
 tags:["C4 model","context diagram","container diagram","ADR","arc42","diagrams as code"],
-analogy:{icon:"🗺️",t:"Google Maps zoom levels",p:"Country, city, street, building. C4 diagrams zoom the same way: system context, containers, components, code. Each level answers different questions for different people."},
 blocks:[
 {fig:{t:"The C4 model zoom levels",sub:"An online banking system",steps:["Level 1 – System context: the system as one box, its users (customers, staff) and external systems (core banking, email). For everyone, including non-technical people.","Level 2 – Containers: the separately deployable/runnable things — web app, mobile app, API, database, message broker — and how they communicate.","Level 3 – Components: inside one container (the API): controllers, services, repositories and their responsibilities.","Level 4 – Code: classes or tables; usually generated or skipped.","Supplementary: deployment diagrams (which cloud resources run which containers) and dynamic diagrams for key flows."],
 svg:S=>{const L=[["1 · Context","users + external systems","node-acc","1"],["2 · Containers","apps · APIs · DBs","node-blue","2"],["3 · Components","inside one container","node-teal","3"],["4 · Code","classes (optional)","node-ghost","4"]];let o="";
@@ -518,7 +512,6 @@ qc:[{q:"Which C4 diagram suits an executive briefing?",o:["Code","Component","Sy
 {id:"tradeoffs",title:"Evaluating trade-offs and well-architected reviews",short:"Trade-offs",blurb:"Options analysis, ATAM-lite, well-architected pillars, risk.",
 lede:"Architects add most value by making trade-offs explicit. Compare options against weighted criteria, review designs against well-architected pillars, and log risks with mitigations.",
 tags:["options analysis","weighted scoring","ATAM","well-architected","risk register","technical debt"],
-analogy:{icon:"⚖️",t:"Choosing a house to rent",p:"You list what matters (commute, price, space), weight them, score each option, then sanity-check the winner. You'll still compromise, but you'll know exactly what you gave up."},
 blocks:[
 {fig:{t:"An options analysis",sub:"Document management for a law firm",steps:["List options: A) buy a SaaS product, B) build on cloud services, C) extend the existing on-prem system.","Agree criteria and weights with stakeholders: security & compliance 30%, time to value 25%, total cost 25%, flexibility 20%.","Score each option 1–5 per criterion with evidence (proofs of concept, vendor answers, estimates).","Weighted totals rank the options: SaaS 4.1, build 3.5, extend 2.4. Check sensitivity: does the winner change if weights shift slightly?","Recommend with risks and mitigations (vendor lock-in → data export clauses), and record the decision in an ADR."],
 svg:S=>{let o="";const opts=[["A · SaaS",[4,5,4,3],4.1,"node-teal"],["B · Build",[4,2,3,5],3.5,"node-blue"],["C · Extend",[3,3,2,1],2.4,"node-ghost"]];const cr=["Security 30%","Time 25%","Cost 25%","Flex 20%"];
@@ -536,7 +529,6 @@ qc:[{q:"Why test the sensitivity of a weighted scoring result?",o:["To change th
 {id:"migration",title:"Migration, modernisation and stakeholder communication",short:"Migration & comms",blurb:"7 Rs, strangler fig, roadmaps, presenting to executives.",
 lede:"Most architecture work changes something that already exists. Choose a migration strategy per application, modernise incrementally, and keep stakeholders informed with clear, outcome-focused communication.",
 tags:["7 Rs","strangler fig","wave planning","roadmap","executive summary"],
-analogy:{icon:"🌳",t:"The strangler fig tree",p:"A strangler fig grows around an old tree, gradually taking over until the old tree can be removed. New services grow around the legacy system the same way, one route at a time."},
 blocks:[
 {fig:{t:"Strangler fig modernisation",sub:"Replacing a legacy monolith route by route",steps:["Put a routing layer (API gateway or proxy) in front of the legacy system. Nothing changes for users.","Build the first new service (e.g. customer profile) and route only /profile to it.","Sync data between new and legacy where needed (CDC or events) during the transition.","Move more routes over in waves, measuring each one; the legacy system shrinks.","When nothing routes to the legacy system any more, decommission it. Each step was small and reversible."],
 svg:S=>S.svg(820,300,
@@ -648,7 +640,6 @@ bank:[
 G.modules.push({id:"quant",title:"Under the hood: the numbers behind architecture decisions",short:"Architecture maths",blurb:"Availability in series/parallel, tail-latency fan-out, retry amplification, capacity, cost models, ATAM utility trees.",
 lede:"Senior architects win arguments with arithmetic. Availability multiplies, tail latency compounds with fan-out, retries multiply load during incidents, and cost scales with specific drivers. A few formulas let you quantify a design before anyone builds it.",
 tags:["series availability","parallel availability","fan-out tail latency","retry amplification","Little's law","unit economics","ATAM","utility tree","sensitivity point"],
-analogy:{icon:"🧮",t:"A chain and a rope",p:"Components in series are links in a chain: the whole is weaker than any link. Redundant components are strands in a rope: each extra strand makes it far stronger, as long as they don't all fray for the same reason."},
 blocks:[
 {fig:{t:"Availability and latency arithmetic",sub:"Checkout: LB → API → (payment, inventory, pricing) → DB",steps:["Series: every dependency must be up, so availabilities multiply: 99.99% LB × 99.95% API × 99.9% DB ≈ 99.84%. Adding a hard dependency always lowers availability.","Parallel (redundant, independent): A = 1 − (1 − a)ⁿ. Two 99.9% replicas → 99.9999% in theory; correlated failures (same AZ, same bad deploy) erase most of that gain.","Fan-out tail latency: if each of 100 parallel calls has a 1% chance of being slow (p99), the chance the request hits at least one slow call is 1 − 0.99¹⁰⁰ ≈ 63%. Your p50 inherits the backends' p99.","Mitigations: fewer hard dependencies, async side effects, hedged requests after p95, timeouts below the caller's budget, graceful degradation (show cached prices).","Retry amplification: 3 retries at each of 3 layers can turn one user request into 4³ = 64 calls on the bottom service during an outage. Retry at one layer, with jittered backoff and a retry budget."],
 svg:S=>S.svg(820,320,
@@ -774,7 +765,7 @@ return{fig,sq,words,M,
  // terms(cat, text): glossary entries only
  terms:(cat,src)=>{words(cat,src);},
  // lab(module, rows, ...blocks): hands-on lab, the last module. Rows: [do, see, understand]
- lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],analogy:{icon:"🛠️",t:"Learning to swim",p:"You can read every book about swimming and still go under. This lab is the pool: small steps, shallow water first."},...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
+ lab:(m,rows,...blocks)=>{G.modules.push({id:"handson",short:"Hands-on lab",tags:["practice"],...m,blocks:[...blocks,{h:"Your steps"},{table:{head:["Do this","You should see","What you learn"],rows}},{cards:[{h:"If something doesn't work",c:"gold",li:["Good: finding errors is the real exercise","Read the whole error message, aloud if you like","Change one thing at a time","Write down what it was. That's your own runbook"]},{h:"Ready when …",c:"teal",li:["you can do the steps without looking","you can explain each result to somebody else","you've broken it on purpose and repaired it"]}]}]});},
  table:(head,...rows)=>({table:{head,rows}}),code:(t,lang,src)=>({code:{t,lang,src}}),cards:(...c)=>({cards:c.map(([h,c,...li])=>({h,c,li}))}),
  // zero(cat, module, words, ...blocks): the "Start from zero" module, placed right after the overview
  zero:(cat,m,w,...blocks)=>{G.modules.splice(1,0,{id:"zero",short:"Start from zero",...m,blocks:[...words(cat,w),...blocks]});},
@@ -813,7 +804,6 @@ h>c 7 | w
 zero("role",{title:"Start from zero: what does an architect do?",blurb:"Systems, parts, connections, and your first own drawing.",
 lede:"You don't have to be a programmer to understand this. An architect decides how the large parts of a software system fit together, and explains it so that everyone understands. Here you'll learn the basic words and design your first small system.",
 tags:["system","component","interface","trade-off"],
-analogy:{icon:"🏠",t:"Building a house",p:"The family says: \"We'd like it bright, and it mustn't cost more than 400,000.\" The architect doesn't lay bricks. They ask how the family lives, draw plans, know the rules, and say honestly: \"Large windows <b>or</b> a cellar. Both together is too expensive.\" They talk with the family and with the builders, each in their own language."},
 remember:["Understand the problem first, then talk about technology.","Every decision has a price. Name it.","A simple drawing that everyone understands beats a perfect one that nobody reads."],
 traps:["Choosing the most modern technology because it's interesting.","Deciding alone and then presenting it. Those who build it know things that you don't."],
 qc:[{q:"What's the most important first step?",o:["Choose the cloud provider","Understand the problem and the limits","Draw a diagram","Write code"],a:1,e:"Without that, you may build the wrong thing perfectly."},{q:"What is a trade-off?",o:["A mistake","You gain one thing and give up another","A contract","A kind of database"],a:1,e:"Faster but more expensive, safer but less convenient."}]},`
@@ -844,13 +834,13 @@ g>a 6 | v
 4. Developers need clear boundaries and reasons, not orders for each line.
 5. Operations must be able to look after it at night.
 6. The enterprise architect looks at all systems together and avoids building everything twice.`),
-fig("Your first design: booking at a hairdresser's","The smallest version that works",`
+fig("Your first design: booking for a group of clinics","The smallest version that works",`
 u 0,0 Customer | phone | b
 w 1,0 Website | shows free times | a
 s 2,0 Booking service | checks and stores | v
 d 3,0 Database | dates | g
 m 2,1 Text message service | from another company | x
-h 0,1 Salon | tablet at the desk | b
+h 0,1 Reception | screen at the desk | b
 q 3,1 What if …? | two click at the same time? | r
 u>w 1
 w>s 2
@@ -862,7 +852,7 @@ d-q 6 | w
 2. The website only shows things. The rules are in the service behind it.
 3. The dates must be kept safely, so there's a database.
 4. You don't build everything yourself. Sending text messages can be bought.
-5. The salon uses the same system with other rights.
+5. The reception uses the same system with other rights.
 6. Now ask at every arrow and box: what if it's slow, fails, or happens twice? These questions are the real work. Here the database makes sure that each time can be booked only once.`),
 fig("You can't have everything","Three ways for the same shop",`
 a 0,0 Ready-made service | rent it | b
@@ -1019,7 +1009,7 @@ C4 model: Four drawings from far to near: context, containers, components, code.
 Container (in C4): A program that runs by itself, such as a website or database. Not Docker.
 ADR: Architecture decision record: one page about one decision.
 Legend: Explains what colours and arrows mean.`,
-fig("Zooming in, as on a map","The C4 model at the hairdresser's",`
+fig("Zooming in, as on a map","The C4 model of the clinic booking",`
 a 0,0:1 1. Context | one box and everything around it | b
 a1 1,0:1 Customer → booking system → text messages | | x
 a2 2,0:1 For everyone | also the boss | t
@@ -1027,7 +1017,7 @@ b 0,1:2 2. Containers | which programs run? | v
 b1 1,1:2 Website, service, database | | x
 b2 2,1:2 For technical people | | t
 c 0,2:3 3. Components | what's inside the service? | a
-c1 1,2:3 Calendar, prices, messages | | x
+c1 1,2:3 Calendar, doctors, messages | | x
 c2 2,2:3 For the team | | t
 d 0,3,3:4 4. Code: you rarely draw this. The program shows it itself | | g
 a>b 2
@@ -1141,7 +1131,6 @@ ask("data","The business says: \"At most 15 minutes of data may be lost.\" What'
 mod("styles","style",{id:"inside",title:"Inside a service: hexagonal, CQRS, BFF, cells and Conway's law",short:"Structure & teams",blurb:"Ports and adapters, domain boundaries, cells, and why teams shape software.",
 lede:"Microservices or monolith is only the outer question. Inside, it's decided whether you can still change something in five years. And the strongest force isn't technical at all: it's your organisation chart.",
 tags:["hexagonal","bounded context","CQRS","BFF","cell-based","Conway"],
-analogy:{icon:"🔌",t:"The socket",p:"Your lamp doesn't know whether the power comes from wind or from coal. It only knows the socket. In a <b>hexagonal architecture</b>, your business logic is the lamp, and the database is the power station. In between is a socket (<b>port</b>) with a suitable plug (<b>adapter</b>). You can exchange the power station without touching the lamp."},
 remember:["Business rules must not know which database you use.","Conway: systems look like the communication of the teams that build them. So plan both together.","Cells limit the damage: a fault affects one cell, not all customers."],
 traps:["Hexagonal for a form with three fields. Too much structure is also a fault.","One BFF for all apps. Then it's just another monolith."],
 qc:[{q:"What does Conway's law say?",o:["Computers get twice as fast","Systems reflect the communication structure of the organisation","Every service needs a database","Late projects get later with more people"],a:1,e:"Three teams build a compiler with three stages. If you want other boundaries, you change the teams too."},{q:"You're replacing PostgreSQL with DynamoDB. In a clean hexagonal architecture, what changes?",o:["All the business logic","Only the adapter for the database","The user interface","Everything"],a:1,e:"The port, such as \"save order\", stays the same."}]},`
@@ -1254,7 +1243,6 @@ t-o 3 | w
 mod("tradeoffs","eval",{id:"procure",title:"Choosing and protecting: RFP, build or buy, threats, landing zone",short:"Buying & protecting",blurb:"Selection processes, total cost, threat modelling, multi-tenancy and the foundation in the cloud.",
 lede:"A solution architect often decides about more money than any programmer. So you need a method that others can follow, and that also stands up when the cheapest supplier complains.",
 tags:["build or buy","RFI","RFP","STRIDE","landing zone","multi-tenant"],
-analogy:{icon:"🏠",t:"Building a house",p:"Do you bake the bricks yourself or buy them (<b>build or buy</b>)? You obtain three offers with the same list (<b>RFP</b>). Before moving in, you think about where a burglar would get in (<b>threat model</b>). And before the first house stands, the settlement needs streets, electricity and water (<b>landing zone</b>)."},
 remember:["Build what sets you apart. Buy what everybody needs.","Fix the criteria and weights before you see the offers.","Threat modelling: what are we building, what can go wrong, what do we do about it, was it good enough?"],
 traps:["Comparing only the licence price. Introduction, operation and exit often cost more.","Choosing the product first and writing the criteria afterwards."],
 qc:[{q:"A bank needs accounting software and a new way of judging loans that sets it apart. What do you advise?",o:["Build both","Buy accounting, build the loan judgement","Buy both","Build accounting, buy the judgement"],a:1,e:"Everybody has accounting. The judgement is the advantage over the competition."},{q:"In what order do you work in a selection?",o:["Demo, criteria, offer","Criteria and weights, offers, scoring, trial","Price, contract, criteria","Contract, trial"],a:1,e:"Whoever sees the demo first writes criteria that fit their favourite."}]},`
@@ -1353,7 +1341,6 @@ w-v 4 | w
 mod("integration","int",{id:"aisolution",title:"AI in the solution: where it fits and what it needs",short:"AI solutions",blurb:"Choosing the approach, reference architecture, costs, data protection and failure.",
 lede:"\"Put some AI in it\" is now the most common request to architects. Your job is to ask: for which task, how good must it be, what happens when it's wrong, and what does it cost per use?",
 tags:["LLM","RAG","evaluation","guardrails","cost per request","EU AI Act"],
-analogy:{icon:"🧑‍🎓",t:"The very well-read intern",p:"They've read everything, write quickly and are always friendly. But they don't know your company, sometimes say wrong things with great confidence, and believe every note that's put on their desk. So you give them the right files (<b>RAG</b>), clear tasks, limited keys, and someone who checks important things."},
 remember:["First a fixed rule, then a simple model, then an LLM, and an agent last of all.","No launch without test cases with known answers.","Plan for errors: show sources, let people confirm, make it possible to undo."],
 traps:["Building the demo in a week and believing that's 80% of the work.","Giving an agent the rights of an administrator."],
 qc:[{q:"Invoices with a fixed layout, always the same five fields. What do you try first?",o:["An agent with ten tools","A simple rule or ready-made text recognition","Your own language model","A vector database"],a:1,e:"Cheaper, faster and predictable. Use a model where the layouts vary."},{q:"An assistant costs 2 cents per question. 20,000 employees ask 10 questions on 20 days a month. What does that cost?",o:["€400","€8,000","€80,000","€4 million"],a:2,e:"20,000 × 10 × 20 = 4 million questions × €0.02 = €80,000 a month. Calculate this before the project."}]},`
@@ -1397,7 +1384,7 @@ ask("style","A fault caused by one customer's data takes the whole platform down
 ask("role","Two departments score suppliers very differently on the same criterion. What do you do?",["Take the average and go on","Talk about it: they probably understand the criterion differently","Drop the criterion","Ask the supplier"],1,"The difference is the most valuable information in the scoring.");
 ask("doc","What are the four basic questions of threat modelling?",["Who, when, where, why","What are we building? What can go wrong? What do we do about it? Was it good enough?","Cost, time, quality, scope","Plan, do, check, act"],1,"More isn't needed for a start. STRIDE helps with the second one.");
 lab({title:"Hands-on lab: be the architect",blurb:"One case study, from the first conversation to the decision paper.",lede:"The case: a chain of 120 bakeries wants customers to order in an app and collect in the shop. 40,000 orders a day, 60% of them between 6 and 9 in the morning. There's an old till system, two developers and €300,000. Work it through on paper. Each step gives you something for your portfolio.",
-remember:["Good architects write. A two-page paper that everyone understands beats a 60-page one that nobody reads."],traps:["Beginning with the technology. Begin with the bakery."],
+remember:["Good architects write. A two-page paper that everyone understands beats a 60-page one that nobody reads."],traps:["Beginning with the technology. Begin with the business problem."],
 qc:[{q:"40,000 orders, 60% in 3 hours. How many per second on average in this window?",o:["About 2","About 22","About 220","About 2,200"],a:0,e:"24,000 ÷ 10,800 s = 2.2 per second. Even ten times that is easy for one small system. No reason for microservices!"}]},
 [["Write down 10 questions for the owner","At least 3 about the business, not the technology","Understanding requirements"],["5 quality goals with numbers","\"95% of orders confirmed within 2 s\"","Measurable instead of \"fast\""],["Calculate the load: average, peak, data per year","2.2 per second, peak perhaps 20","Estimating"],["C4: context and container diagram","Two pages, understandable for the owner","Drawing for different readers"],["Build or buy for payment, login, till, app","A table with reasons","Where the two developers are really needed"],["3 ADRs: style, database, connection to the till","Half a page each, with rejected alternatives","Deciding in a traceable way"],["Threat model with 8 arrows","8 threats, 8 measures","STRIDE"],["Costs over 3 years","Building, cloud, people, payment fees","TCO"],["What if the till is offline?","A queue, and a message for the shop","Planning for failure"],["5 minutes for the owner, without a technical term. Record yourself","You notice where you escape into jargon","The most important skill of all"]]);
 
@@ -1692,7 +1679,11 @@ function inner(e,s,uid){const R=rect(e,s);
   if(s.b>=0)o+=`<rect x="10" y="${R.h-9}" width="${R.w-20}" height="5" rx="2.5" class="an-bar"/><rect data-bar x="10" y="${R.h-9}" width="0" height="5" rx="2.5"/>`;
   return o;}
 const LIST=[];
-const anim=(t,sub,src)=>{const c=compile(t,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
+// The heading says what you learn. Many scenes have a playful title and a technical subtitle: then the subtitle becomes the heading.
+const TECH=/\b([A-Z]{2,}\w*|[a-z]+[A-Z]\w+|\w*\d\w*|SQL|Kafka|Redis|Lambda|DynamoDB|CloudFront|Kerberos|\w+\.\w+)\b|[-/_][a-z-]+|\b(server|cache|queue|index|replica|shard|partition|container|image|kernel|process|thread|token|login|key|hash|network|router|packet|port|firewall|module|state|plan|stream|batch|query|join|table|topic|broker|pod|node|volume|layer|class|list|dict|function|decorator|generator|model|prompt|agent|alert|backup|lock|transaction|consumer|producer|architecture|error|load|database|bucket|role|policy|log|disk|memory)s?\b/g;
+const CAP=s=>/^(mTLS|eBPF|acks|stdin|createdAt|x|epoll|strace|tcpdump|iptables|heapq|rsync|chrony|fsync|fork|exec|runc|cgroup|seccomp|bpftrace|perf|iter|set|bash|ssh|trap|export|if|break|yield|docker|ref|rate|iptables)\b|^\S*[._(\[=*&]/.test(s)?s:s[0].toUpperCase()+s.slice(1);
+const heading=(t,s)=>{const n=x=>(x.match(TECH)||[]).length;if(t[0]==="=")return[t.slice(1),s];if(!s||((W.GUIDE||{}).id||"")==="k8s-guide")return[t,s];if(s.split(' ').length<5&&!/^(Three|Five|Four|Two|Your|Which|Who|Where|Slow|The best|The right|The same|And|With|This|Once|Other|Left|Cross|Page by|Both|When|Getting|What|An?) |\?$/.test(s))return[CAP(s),""];if(/^(And|The same|Your|That|What you|Both|Once|With|After|Even|Then|This|How you|In )\b/.test(s)||n(t)>n(s)||s.length>62)return[t,s];return n(s)||/[?!…]|^(A|The|One|Two|Three|Four|Five) /.test(t)?[CAP(s),""]:[t,s];};
+const anim=(t0,sub0,src)=>{const[t,sub]=heading(t0,sub0),c=compile(t0,src),isNote=id=>c.E[id]&&c.E[id].kind==="note",dot=x=>/[?!.…:"”)]$/.test(x)?x:x+".",said=s=>s.ev.filter(e=>e.k==="set"&&isNote(e.id)&&e.p.t).map(e=>dot(e.p.t)).join(" "),intro=Object.values(c.E).filter(e=>e.kind==="note"&&e.i.o).map(e=>dot(e.i.t)).join(" ");const meta={t,n:c.scenes.length};
   const b={anim:meta,widget:{t:"▶ "+t,sub,html:`<div class="an"><div class="an-stage" tabindex="0" role="group" aria-label="${esc(t).replace(/"/g,"&quot;")}. Animation with ${c.scenes.length} steps"></div><div class="an-seg"></div><div class="an-ctl"><button class="btn" type="button" data-p>▶ Play</button><button class="btn ghost" type="button" data-b aria-label="Previous step">‹ Back</button><button class="btn ghost" type="button" data-f aria-label="Next step">Next ›</button><button class="btn ghost" type="button" data-v aria-label="Speed">Speed 1×</button><span class="an-cnt"></span></div><div class="an-cap" aria-live="polite"></div><pre class="an-term" hidden></pre><details class="an-all"><summary>Read all steps as text</summary>${intro?`<p class="an-in">${esc(intro)}</p>`:""}<ol>${c.scenes.map(s=>`<li><b>${s.t}${/[?!.…]$/.test(s.t)?"":"."}</b> ${s.x}${said(s)?` <span class="an-nt">${esc(said(s))}</span>`:""}</li>`).join("")}</ol></details></div>`,
     init:(root,x)=>mount(root,c,meta,x)}};return b;};
 function mount(root,c,meta,{$,$$}){
@@ -1749,43 +1740,43 @@ return{anim,into,levels,index};
 ;(A=>{const{anim,into,levels,index}=A,{fig,sq,words,table,code,cards,add,ask,mod,terms}=window.__B;
 // ===== BEGINNER =====
 into("zero",
-anim("The house and the plan","What an architect is for",`
-box f 0,1.2,2.4 Family | wants a house | b
+anim("Four good teams, one broken checkout","What an architect is for",`
+box f 0,1.2,2.4 Retailer | 9 million orders a year | b
 box a 3.4,1.2,2.4 Architect | | x
-box p 6.8,0,2.4 Plan | | x
-box b 6.8,2.4,2.4 Builders | ready to start | t
-box h 9.8,1.2,2.1 House | | x
-note n 0,3.8,11.8 Nobody would build a house without a plan. With software, it happens every day | | x
-# Without an architect | The builders begin at once, each with their own idea.
-f>b "a nice house!" | r
-h: no stairs | r
-n: | r | | Four good builders, four different ideas. Everybody did good work, and it doesn't fit together
-# First come questions | How many people? How much money? Stairs or no stairs?
+box p 6.8,0,2.4 Design | | x
+box b 6.8,2.4,2.4 4 teams | ready to start | t
+box h 9.8,1.2,2.1 New checkout | | x
+note n 0,3.8,11.8 A retailer replaces its checkout: basket, payment, stock, delivery. One team for each | | x
+# Without an architect | The teams begin at once, each with its own idea.
+f>b "a faster checkout" | r
+h: paid, but not in stock | r
+n: | r | | Payment calls stock directly, stock updates every 15 minutes, and nobody has said which system knows the truth. Each team did good work, and customers pay for goods that aren't there
+# First come questions | How many orders in the peak hour? What may be lost? What must stay?
 h: . | x
-f>a "a nice house!" | b
-a>f how many? | v
-a: asks and listens | v
-n: | v | | Half of the work is asking. "Nice" isn't something you can build
-# Then a plan | A drawing that everybody understands.
-a>p draws | v
-p: 4 rooms, 2 floors | t
+f>a "a faster checkout" | b
+a>f how many a second? | v
+a: 40/s on Black Friday | v
+n: | v | | "Faster" isn't something you can build. "p95 below 800 ms at 40 orders a second, no order lost, SAP stays" is
+# Then a design | Two pages, and each decision with its reason.
+a>p | v
+p: reserve stock, then pay | t
 p>f OK? | b
-n: | t | | Changing a line on paper costs one minute. Moving a wall costs a month
+n: | t | | One rule settles most of it: stock is reserved for 15 minutes before the payment starts. Changing this on paper takes an hour, in four running services a quarter of a year
 # Now build | The architect stays, because something always turns up.
 p>b | t
 b>h | t
-h: fits | t
-a: visits every week | t
-n: | t | | It's exactly the same with software: ask, draw, decide, go along with the building
+h: load test passed | t
+a: reviews every week | t
+n: | t | | In week 5, the payment provider turns out to confirm by webhook, sometimes twice. So the order service gets an idempotency key. That's the job: ask, design, decide, stay
 `),
-anim("The hairdresser's booking system","Your first design",`
-box c 0,0.2,2.2 Customer | | b
+anim("An appointment system for 60 clinics","Your first design",`
+box c 0,0.2,2.2 Patient | | b
 box w 3.2,0.2,2.2 Website | | x
 box s 6.4,0.2,2.4 Booking service | | x
 box d 9.7,0.2,2.2 Database | | x
-box l 0,2.4,2.2 Hairdresser | has a paper book | b
+box l 0,2.4,2.2 Reception | uses the practice system | b
 box m 6.4,2.4,2.4 SMS provider | | x
-note n 0,3.8,11.8 "Our customers should be able to book on the internet." What do we need for that? | | x
+note n 0,3.8,11.8 "Our patients should be able to book on the internet." What do we need for that? | | x
 # What they see | Something to click on.
 w: shows free times | t
 c>w | b
@@ -1803,14 +1794,14 @@ m: a few cents each | g
 s>m "See you at 3" | g
 m>c | g
 n: | g | | Somebody else has been doing that for 20 years. So you'd rather build what only you need
-# The other side | The salon uses the same system.
+# The other side | The reception uses the same system.
 l: sees all dates | t
 l>s | t
-n: | t | | One system, two kinds of users. Customers only see free times, the salon sees names, too
-# The real work | Two people press "book" in the same second.
+n: | t | | One system, two kinds of users. Patients only see free times, the reception sees names, too
+# The real work | Two people press "book" in the same second. A unique index lets one insert through, the other gets an error and a new suggestion.
 &c>w 4 pm | r
 &l>s 4 pm | r
-d: only one can win | r
+d: UNIQUE (doctor, start) | r
 n: | r | | Ask at every arrow: what if it's slow? What if it fails? What if it comes twice? That's architecture
 `),
 anim("Cheap, quick, good","You can't have everything",`
@@ -1886,7 +1877,7 @@ a>o | t
 n: | t | | What we're doing, what we're not doing, and why. That one page prevents most of the arguments
 `));
 into("role",
-anim("From the city to the socket","Three kinds of architect",`
+anim("=Enterprise, solution and software architect","Three kinds of architect",`
 zone z 0,0.1,11.9,4.2 The company | | b
 box e 0.4,0.6,3.2 Enterprise architect | | x
 box s 4.4,1.7,3.2 Solution architect | | x
@@ -1992,36 +1983,36 @@ n: | t | | Why 95 of 100? Because there's always one that's slow. "Always" would
 s: 96 of 100: passed | t
 n: | t | | A sentence with a number ends arguments. A sentence without one starts them
 `),
-anim("What it does, and how well","Two kinds of requirements",`
-box f 0,0.2,3.4 Order bread | what it does | b
-box g 0,1.7,3.4 1 shop | | x
-box h 0,3.2,3.4 120 shops, 6 am rush | | x
-box w 4.8,0.2,3 Website | | x
+anim("The same checkout for 30 or 40,000 orders","Two kinds of requirements",`
+box f 0,0.2,3.4 Place an order | what it does | b
+box g 0,1.7,3.4 B2B dealer | | x
+box h 0,3.2,3.4 Retail chain | | x
+box w 4.8,0.2,3 Web service | | x
 box q 8.6,0.2,3.3 Queue | | x
 box d 4.8,1.7,3 Database | | x
 box e 8.6,1.7,3.3 Second database | | x
 box m 4.8,3.2,7.1 Cost per month | | x | 0
-note n 0,4.7,11.8 Two bakeries want the same thing: "Customers order bread in the app" | | x
-# What: the same | Choose, pay, collect.
-f: choose, pay, collect | b
+note n 0,4.7,11.8 Two companies ask for the same thing: "Customers place orders on the web" | | x
+# What: the same | Choose, pay, get a confirmation.
+f: choose, pay, confirm | b
 n: | b | | That's the functional requirement. It's the same for both, word for word
 # How well: relaxed | 30 orders a day, and it may be down for an hour.
 g: 30 orders a day | t
-w: small | t
-d: small | t
-m: 20 euros | t | 4
-n: | t | | One small server is enough. If it breaks down, people simply ring up
-# How well: strict | 40,000 orders, most of them between 6 and 9.
+w: 1 container | t
+d: db.t4g.small, 1 zone | t
+m: about 60 dollars | t | 4
+n: | t | | One small database with a daily backup is enough. If it breaks down, the dealers ring up
+# How well: strict | 40,000 orders a day, a third of them within one hour.
 g: . | x
-h: 40,000 a day | r
-q: catches the rush | v
-e: if one breaks | v
-w: three of them | v
-m: 2,000 euros | r | 100
+h: 13,000 in the peak hour | r
+q: SQS: takes the peak | v
+e: standby, 2nd zone | v
+w: 3 to 12 containers, 3 zones | v
+m: about 2,000 dollars | r | 100
 n: | r | | The same function, a completely different design. "How well" decides, not "what"
 # So ask about it | It's hardly ever on the wish list.
-h: fast? safe? always? | v
-n: | v | | People tell you what they want. How well, they take for granted. Figures are examples
+h: RPO 0, RTO 5 min, p95 800 ms | v
+n: | v | | People tell you what they want. How well, they take for granted. Write numbers down and have them signed. The costs here are rough estimates
 `),
 anim("The scenario with six blanks","Making quality measurable",`
 box s 0,0.2,2.8 Shoppers | | x
@@ -2387,7 +2378,7 @@ o>d order 7 | b
 d: order 7 | t
 x: 7 still to send | g
 n: | t | | Both or neither. A database can guarantee that
-# The postman | A small program empties the outbox.
+# The relay | A small program empties the outbox.
 x>q 7 | t
 q>w | t
 x: 7 sent | t
@@ -2714,7 +2705,7 @@ b: 4: small now | t
 l: a new one: supplier | g
 n: | t | | A risk list that nobody opens is a diary
 `),
-anim("Doors that open both ways","How much time does a decision need?",`
+anim("=One-way and two-way door decisions","How much time does a decision need?",`
 box a 0,0.2,3 Colour of the page | | x
 box b 4.4,0.2,3 Program language | | x
 box c 8.9,0.2,3 Customer data model | | x
@@ -2812,7 +2803,7 @@ t1>s1 | b
 t2>s2 | g
 t3>s3 | v
 n: | b | | Nobody decided that. It simply happens, because people talk to those in their own team
-# A tiny change | "Please add a field for the birthday."
+# A tiny change | "Please add a field for the VAT number."
 t1>t2 ticket | r
 t2>t3 ticket | r
 z: 5 weeks | r
@@ -2825,7 +2816,7 @@ s1: search, all layers | b
 s2: orders, all layers | g
 s3: bills, all layers | v
 n: | t | | The software follows after a few months. That's called the inverse Conway manoeuvre
-# The birthday, again | One team, nobody to wait for.
+# The VAT number, again | One team, nobody to wait for.
 t2>s2 | t
 z: 2 days | t
 n: | t | | So look at the organisation chart before you draw boxes. The weeks and days are examples
@@ -3029,20 +3020,20 @@ box k 4.4,0,3 Build | programs of your own | x
 box b 4.4,2.4,3 Buy | rent a product | x
 box e 9,0,2.9 Code | | x
 box f 9,2.4,2.9 Contract | | x
-note n 0,3.8,11.8 A bakery chain needs four things. Which of them does it build itself? | | x
+note n 0,3.8,11.8 A food retailer with 120 stores needs two systems. Which of them does it build itself? | | x
 # Accounting | Everybody needs it, and everywhere it's the same.
 q: accounting | b
 q>b | t
 b: finished products | t
-n: | t | | Nobody buys bread there because the accounting is so beautiful. So buy it
+n: | t | | No customer chooses the store because of its accounting. So buy it
 # "But we do it differently" | 60 special wishes for the product.
 b: with 60 changes | r
 f: 5 x dearer, no updates | r
 n: | r | | Bent standard software is the worst of both worlds. First ask: why do we actually do it differently?
-# Predicting how much to bake | Nobody else can do that as they can.
+# Forecasting fresh goods per store | Nobody else can do that as they can.
 b: . | x
 f: . | x
-q: how many rolls tomorrow? | b
+q: demand per store, per day | b
 q>k | v
 k: our own data, our edge | v
 k>e | v
@@ -3143,7 +3134,7 @@ m/w 100,000 x | r
 w: brake: 10 a second | t
 n: | t | | D for denial of service, E for elevation of privilege. Six letters, six questions, no hacker needed
 `),
-anim("Prepare the ground first","A landing zone",`
+anim("=A landing zone","A landing zone",`
 box o 0,1.2,2.6 Company | | b
 box s 4.2,0,3 Security account | | x
 box n1 4.2,1.2,3 Network | | x
@@ -3298,7 +3289,6 @@ n: | t | | The 47 slides aren't wasted. They're in the appendix, and give you th
 mod("migration","role",{id:"fullcase",title:"One project from the first call to handing over",short:"A whole project",blurb:"A clinic wants online appointments: asking, calculating, drawing, deciding, planning for failure. All the tools of this guide in one story.",
 lede:"So far you've seen each tool on its own. Now you use <b>all of them together</b>, in the order in which you need them in real life. A clinic with 40 doctors wants patients to book appointments online. The clinic and its figures are made up, the way of working isn't.",
 tags:["discovery","estimation","C4","ADR","failure modes"],
-analogy:{icon:"🍲",t:"Cooking a whole meal",p:"You can cut onions, make a sauce and cook pasta. <b>A meal is when everything is ready at the same time.</b> That's what this module practises: not a new trick, but which one comes when."},
 remember:["The order: understand, calculate, draw, decide, plan for failure.","Every number leads to a decision. If it doesn't change anything, you don't need it.","Write down what you're NOT building."],
 traps:["Falling in love with the first design.","Leaving out operations: who gets the call at night?"],
 qc:[{q:"The clinic expects 600 bookings a day. What does that mean for the design?",o:["It needs a cluster of many servers","Load is no problem, so other qualities decide: data protection and availability","It needs a cache around the world","Nothing at all"],a:1,e:"600 a day are far less than one per second. The numbers show where you do NOT need to put any effort."},{q:"The old practice system can only take files at night. What does a good design do?",o:["Wait until it's replaced","Keep the bookings itself and hand them over through an interpreter","Let the patients wait until night","Copy its data model everywhere"],a:1,e:"The new system owns the booking and an anti-corruption layer passes it on. The old limit stays outside."}]},`
@@ -3426,7 +3416,7 @@ q>e | b
 e: 3 pages, 5 minutes | t
 n: | t | | The answer is there: health data. Nobody has to ask you, and nobody moves it by mistake
 `),
-anim("Break it on paper","Failure modes and handing over",`
+anim("=Failure modes and handing over","Failure modes and handing over",`
 box s 0,1.2,2.8 Booking service | | t
 box d 4.4,0,2.8 Database | | t
 box o 4.4,1.2,2.8 Old system | | t
@@ -3620,7 +3610,6 @@ n: | t | | Risks, places where one screw moves two things, and things that are f
 mod("quant","mig",{id:"solfails",title:"Real failures: what went wrong for others",short:"Real failures",blurb:"A bank that locks its customers out, 45 minutes that cost 460 million, a website nobody was in charge of, and a council that can't close its books.",
 lede:"Four <b>true stories</b>. In none of them was a missing technology the problem. It was always something from this guide: <b>no way back, no clear responsibility, nobody who checked, or a product bent out of shape</b>.",
 tags:["cutover","deployment","governance","ERP","post-mortem"],
-analogy:{icon:"🧭",t:"Wrecks on the chart",p:"Sailors mark wrecks on their charts. Not to laugh at the captain, but so that <b>the next one steers around them</b>. Read these stories like that: at which point would you have asked a question?"},
 remember:["Before every big change: how do we get back, and who decides it?","One person must be in charge of the whole. Not of a part.","Signs of trouble are only useful if somebody may say stop."],
 traps:["\"We can't move the date any more.\" You nearly always can.","Believing that a supplier carries your risk for you."],
 qc:[{q:"New code has to go onto eight servers, by hand. What makes that safe?",o:["Working particularly carefully","An automatic check that all eight run the same version, and a second pair of eyes","Doing it at night","Fewer servers"],a:1,e:"People forget one of eight. A machine that compares doesn't."},{q:"What was named as the most critical cause in the review of HealthCare.gov?",o:["The wrong database","A lack of clear leadership","Too few servers","Hackers"],a:1,e:"The inspector general's case study names the absence of clear leadership first. Decisions came late, and nobody saw the whole."}]},`
@@ -3748,7 +3737,6 @@ n: | t | | And: what MUST work on the first day? For a city, that's knowing how 
 mod("solfails","role",{id:"solinterview",title:"Job and interview: thinking out loud",short:"Job & interview",blurb:"What interviewers look for, a case in 45 minutes, defending a decision, and a portfolio from paper.",
 lede:"In an architecture interview, nobody is looking for the right drawing. They want to see <b>how you think</b>: whether you ask, calculate, weigh up and can explain. You can practise that, on paper, without a single server.",
 tags:["whiteboard","case study","trade-offs","portfolio"],
-analogy:{icon:"🚗",t:"The driving test",p:"The examiner doesn't want to know whether you reach the station. They want to see that you <b>look in the mirror, indicate and brake in time</b>. So say out loud what you see and why you turn."},
 remember:["Ask, calculate, draw, weigh up, break it. In this order.","Say the price of every decision yourself, before somebody asks.","\"I don't know, but this is how I'd find out\" is a good answer."],
 traps:["Drawing for ten minutes in silence.","Naming products before anybody knows the problem."],
 qc:[{q:"\"Design a ticket shop for concerts.\" What do you do first?",o:["Draw a load balancer","Ask how many people, how many at once, and what must never happen","Choose a database","Talk about your last project"],a:1,e:"What must never happen: a seat sold twice. Such an answer shapes the entire design."},{q:"The interviewer says: \"I'd do it differently.\" What's the best reaction?",o:["Give in at once","Ask what they're thinking of, and compare both by the goals","Insist on it","Change the subject"],a:1,e:"It's usually a test of how you work with others. Compare, and change your mind if the reason is good."}]},`
@@ -3847,7 +3835,7 @@ box c 6.06,0.2,2.8 Calculator | | x
 box d 9.1,0.2,2.8 Report | | x
 box g 0,1.7,11.9 Convincing | | x | 0
 note n 0,3.1,11.8 "I've never been an architect." How are you supposed to show that you can do it? | | x
-# Take a real case | The bakery chain from the lab, or your sports club.
+# Take a real case | The bakery chain from the lab, or a system from your own company.
 a: 2 pages, C4 | t
 g: . | t | 25
 n: | t | | Not Netflix. Something small that you really understand
@@ -3865,14 +3853,14 @@ g: . | t | 100
 n: | t | | Ten pages in all. Take one of them along to the interview and tell it as a story in five minutes
 `));
 into("handson",
-anim("The bakery chain: what's coming","Ten steps on paper",`
+anim("120 stores, 40,000 orders: what's coming","Ten steps on paper",`
 box a 0,0.2,2.2 Questions | | x
 box b 2.42,0.2,2.2 Calculator | | x
 box c 4.84,0.2,2.2 Drawing | | x
 box d 7.26,0.2,2.2 Decision | | x
 box e 9.7,0.2,2.2 Threats | | x
 box t 0,1.7,11.9 Folder | your portfolio | x | 0
-note n 0,3.1,11.8 120 bakeries, 40,000 orders a day, two developers, 300,000 euros. You're the architect | | x
+note n 0,3.1,11.8 120 bakery stores, 40,000 orders a day, two developers, 300,000 euros. You're the architect | | x
 # Steps 1 and 2 | Ask, and set goals.
 a: 10 questions, 5 goals | b
 t: 2 pages | t | 20
@@ -3933,6 +3921,7 @@ o.lede+=" This course takes you from <b>beginner to expert</b>: in every module,
 })(window.__A);
 ;(G=>{const P={"zero":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Draw your first system\u003c/h3>\u003cp>\u003cb>Linux terminal.\u003c/b> On Windows, use Ubuntu in WSL: \u003ccode>wsl --install -d Ubuntu\u003c/code>, once. Work in a new folder: \u003ccode>mkdir -p ~/lab &amp;&amp; cd ~/lab\u003c/code>.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>A picture from text\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>cat &gt; system.md &lt;&lt;'END'\n```mermaid\nflowchart LR\n  C([Customer]) --&gt;|HTTPS| W[Web shop]\n  W --&gt;|SQL| D[(Orders)]\n  W --&gt;|event| Q[[Queue]] --&gt; M[Mail service]\n```\nEND\ngrep -c -- '--&gt;' system.md\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>3\u003c/pre>\u003c/div>\u003cp>Mermaid turns text into a diagram. GitHub shows it by itself, or paste it into https://mermaid.live.\u003c/p>\u003c/li>\u003cli>\u003ch4>Who depends on whom?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>sed -E 's/\\|[^|]*\\|//g; s/[[({]+[^])}]*[])}]+//g' system.md | grep -- '--&gt;' | tr -s ' '\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre> C --&gt; W\n W --&gt; D\n W --&gt; Q --&gt; M\u003c/pre>\u003c/div>\u003cp>Read the arrows out of the text. That's how you check drawings automatically.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>rm system.md\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: Draw who talks when (sequence)\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>printf 'sequenceDiagram\\n  Customer-&gt;&gt;Shop: order\\n  Shop-&gt;&gt;Bank: charge 50 EUR\\n  Bank--&gt;&gt;Shop: ok\\n' &gt; seq.mmd\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","requirements":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Turn wishes into numbers\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>\"It must be fast\"\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>q = dict(who=\"customer\", does=\"opens the cart\", where=\"shop\", when=\"Black Friday, 2,000 per second\", then=\"the page appears\", measured=\"95% under 500 ms\")\nprint(\"When a {who} {does} ({when}), {then}: {measured}.\".format(**q))\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>When a customer opens the cart (Black Friday, 2,000 per second), the page appears: 95% under 500 ms.\u003c/pre>\u003c/div>\u003cp>Six parts make a sentence you can test.\u003c/p>\u003c/li>\u003cli>\u003ch4>Look for soft words\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import re\ntext = \"The system must be fast and user-friendly and should support many users if possible.\"\nre.findall(r\"\\b(fast|user-friendly|many|flexible|if possible|simple|secure|should)\\b\", text)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['fast', 'user-friendly', 'should', 'many', 'if possible']\u003c/pre>\u003c/div>\u003cp>They mean something different to everybody.\u003c/p>\u003c/li>\u003cli>\u003ch4>What's most important?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>need = {\"pay\": (9, 5), \"wish list\": (3, 4), \"search\": (8, 3)}; sorted(need, key=lambda k: -need[k][0] / need[k][1])\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['search', 'pay', 'wish list']\u003c/pre>\u003c/div>\u003cp>Value against effort, the best first.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Test the requirement in real life\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>hey -z 60s -c 50 https://shop.test/cart   # or k6; then look at the 95% line\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","docs":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Decisions next to the code\u003c/h3>\u003cp>\u003cb>Linux terminal.\u003c/b> On Windows, use Ubuntu in WSL: \u003ccode>wsl --install -d Ubuntu\u003c/code>, once. Work in a new folder: \u003ccode>mkdir -p ~/lab &amp;&amp; cd ~/lab\u003c/code>.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Write down a decision (ADR)\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>mkdir -p docs/adr &amp;&amp; adr() { n=$(printf '%04d' $(( $(ls docs/adr | wc -l) + 1 ))); f=\"docs/adr/$n-$(echo \"$1\" | tr 'A-Z ' 'a-z-').md\"; printf '# %s. %s\\n\\nDate: %s\\nStatus: accepted\\n\\n## Context\\n\\n## Decision\\n\\n## Consequences\\n' \"$n\" \"$1\" \"$(date +%F)\" &gt; \"$f\"; echo \"$f\"; }\nadr \"Use PostgreSQL for orders\"; adr \"Send mails through a queue\"\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>docs/adr/0001-use-postgresql-for-orders.md\ndocs/adr/0002-send-mails-through-a-queue.md\u003c/pre>\u003c/div>\u003cp>One page: situation, decision, consequences. Never changed later, only replaced.\u003c/p>\u003c/li>\u003cli>\u003ch4>The list\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for f in docs/adr/*; do echo \"$(sed -n '1s/# //p' $f) [$(grep -oP 'Status: \\K.*' $f)]\"; done\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>0001. Use PostgreSQL for orders [accepted]\n0002. Send mails through a queue [accepted]\u003c/pre>\u003c/div>\u003cp>What's still valid?\u003c/p>\u003c/li>\u003cli>\u003ch4>Replace an old one\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>sed -i 's/Status: accepted/Status: replaced by 0003/' docs/adr/0001*; grep -h Status docs/adr/*\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>Status: replaced by 0003\nStatus: accepted\u003c/pre>\u003c/div>\u003cp>Both point to each other.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>rm -r docs\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: When was a decision made, and by whom?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>git log --follow --format='%as %an %s' -- docs/adr/0001-use-postgresql-for-orders.md\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","styles":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Check the rules of your structure\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The rule\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>order = {\"web\": 3, \"app\": 2, \"domain\": 1, \"db\": 3}\ncode = {\"web/cart.py\": \"from app import checkout\", \"app/checkout.py\": \"from domain import order\\nfrom db import save\", \"domain/order.py\": \"import math\"}\u003c/code>\u003c/pre>\u003c/div>\u003cp>Inside knows nothing about outside. Arrows only point inwards.\u003c/p>\u003c/li>\u003cli>\u003ch4>A test for it (fitness function)\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import re\ndef broken():\n    for f, t in code.items():\n        me = f.split(\"/\")[0]\n        for m in re.findall(r\"^(?:from|import) (\\w+)\", t, re.M):\n            if m in order and order[m] &gt; order[me]: yield f\"{f} must not use {m}\"\n\nlist(broken())\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['app/checkout.py must not use db']\u003c/pre>\u003c/div>\u003cp>It runs in the pipeline, so the structure can't slowly fall apart.\u003c/p>\u003c/li>\u003cli>\u003ch4>Put it right\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>code[\"app/checkout.py\"] = \"from domain import order\\n# save is passed in from outside\"; list(broken())\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[]\u003c/pre>\u003c/div>\u003cp>The application says what it needs, and the database part delivers it.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: A ready-made tool for Python projects\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>pip install import-linter &amp;&amp; lint-imports   # for Java: ArchUnit\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","integration":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Compare the ways to connect\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Direct or through a queue?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>direct = 0.999 * 0.995 * 0.99; f\"direct {direct:.2%}, only the first has to be there {0.999:.2%}\"\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>'direct 98.41%, only the first has to be there 99.90%'\u003c/pre>\u003c/div>\u003cp>Three services in a row: chances multiply. With a queue, the customer no longer notices.\u003c/p>\u003c/li>\u003cli>\u003ch4>Everybody with everybody\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>[(n, n * (n - 1) // 2) for n in (4, 10, 30)]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[(4, 6), (10, 45), (30, 435)]\u003c/pre>\u003c/div>\u003cp>n × (n − 1) ÷ 2 connections. With something in the middle: n.\u003c/p>\u003c/li>\u003cli>\u003ch4>A promise between two teams (contract)\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>promise = {\"id\": int, \"total\": int}\ndef keeps(a): return [k for k, t in promise.items() if not isinstance(a.get(k), t)]\n\nkeeps({\"id\": 1, \"total\": 50, \"new\": \"x\"}), keeps({\"id\": \"1\", \"sum\": 50})\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>([], ['id', 'total'])\u003c/pre>\u003c/div>\u003cp>More may come. What was promised must stay.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: Compare two versions of an OpenAPI file\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>oasdiff breaking old.yaml new.yaml\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","dataqa":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Calculate availability and data loss\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>One after the other, side by side\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>row = lambda *a: __import__(\"math\").prod(a); side = lambda a, n: 1 - (1 - a) ** n\ntotal = row(side(0.99, 2), 0.9995, side(0.995, 2)); f\"{total:.4%}\", round((1 - total) * 365 * 24, 1), \"hours a year\"\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>('99.9375%', 5.5, 'hours a year')\u003c/pre>\u003c/div>\u003cp>In a row it gets worse, side by side better.\u003c/p>\u003c/li>\u003cli>\u003ch4>Which part hurts most?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>parts = {\"web x2\": side(.99, 2), \"database\": .9995, \"cache x2\": side(.995, 2)}; min(parts, key=parts.get)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>'database'\u003c/pre>\u003c/div>\u003cp>Improve that one, not the others.\u003c/p>\u003c/li>\u003cli>\u003ch4>What does losing data cost?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>orders_h, value = 600, 40; {f\"every {m} min\": orders_h * m / 60 / 2 * value for m in (1440, 60, 5)}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'every 1440 min': 288000.0, 'every 60 min': 12000.0, 'every 5 min': 1000.0}\u003c/pre>\u003c/div>\u003cp>Backup every hour: on average half an hour is lost.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What does it cost when the shop stands still for an hour?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>print(600 * 40, \"of sales, and some customers never come back\")\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","tradeoffs":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Decide so that others can follow\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>A table with weights\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>W = {\"cost\": 3, \"time\": 5, \"know-how\": 4}\nO = {\"buy\": {\"cost\": 2, \"time\": 5, \"know-how\": 4}, \"build\": {\"cost\": 4, \"time\": 1, \"know-how\": 3}}\nscore = lambda w: {o: sum(w[k] * v for k, v in p.items()) for o, p in O.items()}; score(W)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'buy': 47, 'build': 29}\u003c/pre>\u003c/div>\u003cp>First the weights, then the points. Not the other way round.\u003c/p>\u003c/li>\u003cli>\u003ch4>Does it still hold?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>{k: max(s, key=s.get) for k in W for s in [score({**W, k: W[k] * 3})]}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'cost': 'buy', 'time': 'buy', 'know-how': 'buy'}\u003c/pre>\u003c/div>\u003cp>Change one weight at a time. If the winner never changes, the decision is solid.\u003c/p>\u003c/li>\u003cli>\u003ch4>Can we go back?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>sorted({\"colour of the button\": 1, \"programming language\": 60, \"cloud provider\": 400}.items(), key=lambda x: x[1])   # days to change it back\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[('colour of the button', 1), ('programming language', 60), ('cloud provider', 400)]\u003c/pre>\u003c/div>\u003cp>Doors that swing both ways: decide quickly. One-way doors: take your time.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What belongs in the text next to the table?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>What we give up, and at which sign we would decide again\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","inside":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Find the cuts in real code\u003c/h3>\u003cp>\u003cb>Linux terminal.\u003c/b> On Windows, use Ubuntu in WSL: \u003ccode>wsl --install -d Ubuntu\u003c/code>, once. Work in a new folder: \u003ccode>mkdir -p ~/lab &amp;&amp; cd ~/lab\u003c/code>.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Which files change together?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>printf 'cart.py price.py\\ncart.py price.py\\nmail.py\\ncart.py price.py mail.py\\nstock.py\\nstock.py\\n' &gt; commits.txt\nawk '{for (i=1;i&lt;NF;i++) for (j=i+1;j&lt;=NF;j++) print $i, $j}' commits.txt | sort | uniq -c | sort -rn\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>      3 cart.py price.py\n      1 price.py mail.py\n      1 cart.py mail.py\u003c/pre>\u003c/div>\u003cp>From the history of a repository. Here a small, made-up one.\u003c/p>\u003c/li>\u003cli>\u003ch4>What changes most often?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>tr ' ' '\\n' &lt; commits.txt | sort | uniq -c | sort -rn | head -3\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>      3 price.py\n      3 cart.py\n      2 stock.py\u003c/pre>\u003c/div>\u003cp>Hot spots: often changed and complicated = look there first.\u003c/p>\u003c/li>\u003cli>\u003ch4>In your own repository\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode># git log --since=1.year --name-only --format= | grep . | sort | uniq -c | sort -rn | head -20\u003c/code>\u003c/pre>\u003c/div>\u003cp>One line per file, the most-changed first.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>rm commits.txt\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: Who knows this folder best?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>git shortlog -sn --since=1.year -- src/cart/\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","aisolution":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Plan an AI solution with numbers\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Cost per month\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def month(q_day, tin, tout, pin, pout, cached=0): return round(q_day * 30 * (tin * (1 - cached * .9) * pin + tout * pout) / 1e6)\n\nmonth(20_000, 4000, 400, 2, 10), month(20_000, 4000, 400, 2, 10, cached=.7)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(7200, 4176)\u003c/pre>\u003c/div>\u003cp>Questions × tokens × price. The prices are examples: look up today's.\u003c/p>\u003c/li>\u003cli>\u003ch4>Is it good enough?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>def per_case(err, check, miss_cost=20, minute=0.75): return round((1 - check) * err * miss_cost + check * 2 * minute, 2)\n\n{f\"check {c:.0%}\": per_case(.04, c) for c in (0, .2, 1)}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'check 0%': 0.8, 'check 20%': 0.94, 'check 100%': 1.5}\u003c/pre>\u003c/div>\u003cp>A mistake costs money, a human check costs time.\u003c/p>\u003c/li>\u003cli>\u003ch4>Where does the data go?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for r in [(\"question\", \"yes\", \"no\", \"0 days\"), (\"customer's name\", \"replaced\", \"no\", \"0 days\"), (\"log\", \"no\", \"-\", \"30 days\")]: print(\"{:16} sent: {:9} trained on: {:3} kept: {}\".format(*r))\n\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>question         sent: yes       trained on: no  kept: 0 days\ncustomer's name  sent: replaced  trained on: no  kept: 0 days\nlog              sent: no        trained on: -   kept: 30 days\u003c/pre>\u003c/div>\u003cp>A small table that settles half of the discussion.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What's the plan if the model is unavailable?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>A second model, a normal search, or \"a person will answer you\", but never nothing\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","procure":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Compare offers\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The full price over 5 years\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>tco = lambda once, year, people: once + 5 * (year + people * 80_000)\n{\"buy\": tco(60_000, 90_000, .3), \"build\": tco(400_000, 30_000, 1.5), \"open source\": tco(80_000, 20_000, 1)}\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>{'buy': 630000.0, 'build': 1150000.0, 'open source': 580000}\u003c/pre>\u003c/div>\u003cp>Not only the licence.\u003c/p>\u003c/li>\u003cli>\u003ch4>When does building pay off?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>next((y for y in range(1, 30) if 400_000 + y * 150_000 &lt; 60_000 + y * 170_000), \"never within 30 years\")\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>18\u003c/pre>\u003c/div>\u003cp>The year in which the lines cross.\u003c/p>\u003c/li>\u003cli>\u003ch4>What would leaving cost?\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>[q for q, ok in {\"export all data in an open format\": True, \"end the contract every year\": True, \"our own domain\": False}.items() if not ok]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>['our own domain']\u003c/pre>\u003c/div>\u003cp>Ask before you sign.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: What do you want to see in a trial?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Your hardest real case with your own data, not the seller's demo\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","migration":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: Move without stopping\u003c/h3>\u003cp>\u003cb>Linux terminal with Docker.\u003c/b> Docker Desktop must be running. On Windows, use Ubuntu in WSL and switch on Settings → Resources → WSL integration.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>The old system\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>docker network create mig &gt;/dev/null; for n in old new; do docker run -d --name $n --network mig nginx:1.27 sh -c \"mkdir -p /usr/share/nginx/html/cart /usr/share/nginx/html/pay; for p in cart pay; do echo \\\"$n \\$p\\\" &gt; /usr/share/nginx/html/\\$p/index.html; done; exec nginx -g 'daemon off;'\" &gt;/dev/null; done\nprintf 'server { listen 80; location / { proxy_pass http://old; } }\\n' &gt; m.conf; docker run -d --name door --network mig -p 127.0.0.1:8100:80 nginx:1.27 &gt;/dev/null; docker cp -q m.conf door:/etc/nginx/conf.d/default.conf; docker exec door nginx -s reload 2&gt;/dev/null; sleep 1; for p in cart pay; do curl -s http://127.0.0.1:8100/$p/; done\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>old cart\nold pay\u003c/pre>\u003c/div>\u003cp>It has been running for 20 years.\u003c/p>\u003c/li>\u003cli>\u003ch4>Move one part (strangler fig)\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>printf 'server { listen 80; location /cart { proxy_pass http://new; } location / { proxy_pass http://old; } }\\n' &gt; m.conf; docker cp -q m.conf door:/etc/nginx/conf.d/default.conf; docker exec door nginx -s reload 2&gt;/dev/null; sleep 1; for p in cart pay; do curl -s http://127.0.0.1:8100/$p/; done\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>new cart\nold pay\u003c/pre>\u003c/div>\u003cp>Only the cart. Nobody notices.\u003c/p>\u003c/li>\u003cli>\u003ch4>Compare old and new\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>for n in old new; do docker run --rm --network mig nginx:1.27 curl -s http://$n/cart/ | sed 's/^[a-z]* //' | sha256sum | cut -c1-12; done | uniq | wc -l\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>1\u003c/pre>\u003c/div>\u003cp>Before you switch off the old one, ask both and compare the answers. 1 = there's only one kind of answer, so both say the same.\u003c/p>\u003c/li>\u003c/ol>\u003cdiv class=\"pz-c\">\u003ch4>Clean up\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>docker rm -f door old new; docker network rm mig; rm m.conf\u003c/code>\u003c/pre>\u003c/div>\u003c/div>\u003cdetails>\u003csummary>Your turn: How do you compare two databases after a move?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>Count per table, add up important columns, and compare a random 1,000 rows field by field\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>","quant":"\u003csection class=\"pz\">\u003cdiv class=\"pz-h\">\u003cspan aria-hidden=\"true\">⌨\u003c/span>\u003cdiv>\u003ch3>Practise it: The sums an architect needs\u003c/h3>\u003cp>\u003cb>Python.\u003c/b> Type \u003ccode>python3\u003c/code> (Windows: \u003ccode>python\u003c/code>) and paste the lines. No packages needed.\u003c/p>\u003c/div>\u003c/div>\u003col>\u003cli>\u003ch4>Servers from users\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>import math\nrps, sec, per = 1200, 0.15, 40; n = math.ceil(rps * sec / per / 0.65); n, \"+1 =\", n + 1\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(7, '+1 =', 8)\u003c/pre>\u003c/div>\u003cp>With a reserve for one that fails.\u003c/p>\u003c/li>\u003cli>\u003ch4>Why more isn't always faster (Amdahl)\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>[(n, round(1 / (.05 + .95 / n), 1)) for n in (2, 8, 64, 1000)]\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>[(2, 1.9), (8, 5.9), (64, 15.4), (1000, 19.6)]\u003c/pre>\u003c/div>\u003cp>If 5% can only be done one after the other …\u003c/p>\u003c/li>\u003cli>\u003ch4>Memory and lines\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>.5 * 24 * 400 * 2 / 1000, \"TB\", round(.5 * 8000 / 3600, 2), \"Mbit/s\"\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(9.6, 'TB', 1.11, 'Mbit/s')\u003c/pre>\u003c/div>\u003cp>500 MB of new data an hour, kept for 400 days, twice. And how thick must the line be?\u003c/p>\u003c/li>\u003cli>\u003ch4>An honest estimate\u003c/h4>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>Type this\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>o, m, p = 10, 15, 40; round((o + 4 * m + p) / 6, 1), \"days, give or take\", round((p - o) / 6, 1)\u003c/code>\u003c/pre>\u003c/div>\u003cdiv class=\"pz-o\">\u003cb>You see something like\u003c/b>\u003cpre>(18.3, 'days, give or take', 5.0)\u003c/pre>\u003c/div>\u003cp>Best, normal, worst case.\u003c/p>\u003c/li>\u003c/ol>\u003cdetails>\u003csummary>Your turn: 1 TB over a 100 Mbit/s line. How long?\u003c/summary>\u003cdiv class=\"codebox\">\u003cdiv class=\"code-h\">\u003cb>One solution\u003c/b>\u003cbutton class=\"copy\" type=\"button\" data-copy>Copy\u003c/button>\u003c/div>\u003cpre class=\"code\">\u003ccode>print(round(8e12 / 100e6 / 3600, 1), \"hours\")\u003c/code>\u003c/pre>\u003c/div>\u003c/details>\u003c/section>"},W=window.__W=window.__W||[];for(const k in P){const m=G.modules.find(x=>x.id===k);if(m)m.blocks.push({html:P[k]});else W.push('practice: no module '+k);}})(window.GUIDE);
 ;(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);
+;(c=>window.GUIDE.modules.forEach(m=>{if(c[m.id])m.analogy=c[m.id];}))({"zero":{"icon":"⚙","t":"Two teams, two truths about stock","p":"Payment and stock each decided for themselves which data are right. After going live, 300 orders a day are paid for goods that aren't there. An architect would have asked one question in week 1: \"Which system decides whether something's in stock?\" The job is asking such questions early."},"role":{"icon":"⚙","t":"A decision in the corridor","p":"\"Let's take MongoDB\", said between two meetings. Two years later, nobody knows why, and the costs of changing are 200,000. One page would have been enough: the question, three options, the reason, the consequences. And ten minutes with operations, who have to get up at night for it."},"requirements":{"icon":"⚙","t":"\"The system must be fast\"","p":"Everybody nods, and after going live, everybody is disappointed. Written down: \"95% of searches under 300 ms, at 200 requests a second, with 5 million products, measured at the load balancer.\" Now it can be tested, costs a known amount, and you can argue about it <b>before</b> building."},"docs":{"icon":"⚙","t":"The diagram with 94 boxes","p":"It hangs in the corridor, was right in 2021, and explains nothing to anybody. Three pages instead: the system and its neighbours for the management, the containers for developers, the deployment for operations. As text in the repository (Structurizr, Mermaid), changed in the same pull request as the code."},"styles":{"icon":"⚙","t":"6 developers, 22 microservices","p":"Each feature needs four deployments, and a third of the time goes into operating the platform. One program with clean modules, one database, one deployment would be twice as quick. Take a piece out when it has a different load or a team of its own, not because Netflix does it."},"integration":{"icon":"⚙","t":"The CRM is down, and nobody can order","p":"The checkout calls the CRM directly and waits. But the CRM only needs to <b>know</b> about the order, not agree to it. With an event through a queue, the order goes through, and the CRM catches up an hour later. Ask at each arrow: do I need the answer now?"},"dataqa":{"icon":"⚙","t":"\"We want zero data loss and zero downtime\"","p":"For everything? Two active regions cost about 2.5 times as much and make each write slower. After a conversation with the business: payments RPO 0 and RTO 5 minutes, product catalogue 1 hour, reports a day. That's three levels, a quarter of the price."},"tradeoffs":{"icon":"⚙","t":"Lambda or containers?","p":"200 requests a day: Lambda for cents. 800 a second, day and night: containers at about a fifth of the price. In between, what counts is what the team can operate. Write the two or three criteria down <b>before</b> comparing, or everybody will find numbers for their favourite."},"inside":{"icon":"⚙","t":"Changing the payment provider in a week","p":"It worked because the core only knows an interface <code>PaymentPort</code>. The new provider is a second adapter, 300 lines, with the same tests. In the neighbouring system, the provider's fields were in 60 places down to the database: five months."},"aisolution":{"icon":"⚙","t":"\"Can't AI do that?\"","p":"Assign incoming mail to 12 departments. A rule by sender and subject gets 70%, a small model 94%, for 0.2 cents per mail. The other 6% go to a person, with the model's suggestion. Where a mistake costs a lot, plan the way for the 6% first, and then the model."},"procure":{"icon":"⚙","t":"The cheap product with the expensive exit","p":"40,000 a year, and an export only as a PDF. After three years, the price rises by 60%, and there's no way out. Two sentences belong in the contract: data export in an open format at any time, and a limit on price rises. Test the export <b>before</b> signing."},"migration":{"icon":"⚙","t":"280 servers in 18 months","p":"Not all of them need rebuilding. A look at the list: 60 can be switched off (nobody uses them), 90 replaced by software as a service, 110 moved as they are, 20 rebuilt, because they earn the money. The first six are harmless ones, for practice. The switch-off list pays for the start."},"fullcase":{"icon":"⚙","t":"From \"we need an app\" to 90 fewer calls","p":"A group of clinics wants an app. A morning at the reception: 140 calls, 90 only about appointments. It becomes a booking page connected to the old practice system, live after 11 weeks. No app, no AI, a number that everybody understands, and a page on what it <b>doesn't</b> do."},"quant":{"icon":"⚙","t":"Will one database be enough?","p":"40,000 orders a day, a third in one hour: 3.7 a second, with 20 queries each, 74. PostgreSQL does thousands. So no sharding, no Kafka, and that saves half a year. Five minutes of calculating with rough numbers settle most architecture discussions."},"solfails":{"icon":"⚙","t":"TSB, April 2018","p":"5 million customers were moved to a new system on one weekend. On Monday, 1.9 million couldn't get at their money, and it took months. The tests had shown problems, the date stood. Costs: over 330 million pounds. No way back had been planned that would have still worked after the switch."},"solinterview":{"icon":"⚙","t":"\"Why not Kafka?\"","p":"You proposed SQS, and the interviewer pushes. Don't give way, and don't insist: \"One reader, 50 orders a minute, two developers. Nobody needs to read the messages again. If a second and third reader come, or we need the history, I'd change my mind.\" Decision, reason, limit."},"handson":{"icon":"⚙","t":"120 stores, two developers, 300,000 euros","p":"You design an ordering system on paper: goals, load, two drawings, three decisions, threats, costs, failure. Ten pages that you can put on the table in an interview, and that show how you think, better than any certificate."}});
 </script>
 <script>
 (function(){
@@ -4013,7 +4002,7 @@ function updProg(){const n=MODS.length-1,d=MODS.slice(1).filter(m=>learned.inclu
 
 function modHTML(m,i){
   let h=`<div class="mod-head"><div class="eyebrow">${i===0?"Start here":`Module ${i} of ${MODS.length-1}`}</div><h2>${m.title}</h2>${m.lede?`<p class="lede">${m.lede}</p>`:""}${m.tags?`<div class="tags">${m.tags.map(t=>`<span class="dtag">${t}</span>`).join("")}</div>`:""}</div>`;
-  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
+  if(m.analogy)h+=`<div class="analogy"><div class="analogy-ico" aria-hidden="true">${m.analogy.icon||"≈"}</div><div><b class="prod">In production</b><h3>${m.analogy.t}</h3><p>${m.analogy.p}</p></div></div>`;
   (m.blocks||[]).forEach((b,bi)=>{
     if(b.fig)h+=figHTML(b.fig,i,bi);
     else if(b.h)h+=`<h3 class="sec-h">${b.h}</h3>${b.p?`<p class="muted" style="margin-top:4px">${b.p}</p>`:""}`;

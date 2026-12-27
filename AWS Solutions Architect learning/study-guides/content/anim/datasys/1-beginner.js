@@ -31,7 +31,7 @@ a>f sell 1 | t
 b>f sell 1 | t
 n: | t | | One after the other, nothing gets lost, quickly found, survives a power cut. That's what a database is for
 `),
-anim("Four specialists","The same shop, four questions",`
+anim("=Kafka, MongoDB, Redis, Elasticsearch: one shop","The same shop, four questions",`
 box q 0,1.6,3 Shop | | b
 disk k 5,0,3.2 Kafka | the diary | x
 disk m 5,1.1,3.2 MongoDB | the filing cabinet | x
@@ -63,7 +63,7 @@ r: later | x
 e: later | x
 n: | g | | Each further system has to be run, backed up and kept in step. Only add one if it really hurts
 `),
-anim("Try it out in a minute","Your first commands",`
+anim("=First commands for all four systems","Your first commands",`
 box y 0,1.2,2.6 You | | b
 disk r 5,0.1,3 Redis | empty | x
 disk m 5,1.4,3 MongoDB | empty | x
@@ -98,7 +98,7 @@ n: | t | | You've just used three databases. Kafka comes in its own module
 `));
 
 into("choose",
-anim("Ask before you choose","Five questions",`
+anim("=Five questions before you choose a system","Five questions",`
 box a 0,0.2,3.6 1 How do I search? | | x
 box b 0,1.2,3.6 2 How much, how often? | | x
 box c 0,2.2,3.6 3 May I lose any? | | x
@@ -153,7 +153,7 @@ e: down | r
 k: remembers where e was | g
 n: | t | | One failure isn't everyone's failure. That's the point of the exercise
 `),
-anim("When you don't need it","The cost of one more system",`
+anim("=When PostgreSQL alone is enough","The cost of one more system",`
 box s 4.6,1.4,2.8 Shop | 200 orders a day | t
 disk p 0,1.4,3 PostgreSQL | | t
 disk r 9,0.1,2.8 Redis | | x

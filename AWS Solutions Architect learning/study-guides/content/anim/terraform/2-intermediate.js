@@ -2,7 +2,6 @@
 mod("providers","lang",{id:"loops",title:"Loops, conditions and data: one block, many things",short:"Loops & data",blurb:"count, for_each, dynamic, for expressions and the types behind them.",
 lede:"You need three subnets, ten buckets or one server only in production. Copying the block ten times would be bad. Here you see how <b>one block becomes many</b>, why the name of each copy matters so much, and how you reshape data until it fits.",
 tags:["count","for_each","toset","for expression","dynamic","conditional","merge"],
-analogy:{icon:"🧥",t:"The cloakroom",p:"<b>count</b> gives your coats numbers: hook 0, 1, 2. If the first guest leaves and everybody moves up one hook, all the coats hang in the wrong place. <b>for_each</b> writes the <b>name</b> on the hook. If Ana leaves, only Ana's hook gets empty."},
 remember:["Different things: for_each. Identical things, or on/off: count.","The key is the name of the copy. Never use something that changes.","for rebuilds data, dynamic rebuilds blocks."],
 traps:["Deleting the first element of a count list. Everything after it moves up.","Keys that are known only after the apply: \"Invalid for_each argument\"."],
 qc:[{q:"Three files come from <code>count</code> over [\"a\",\"b\",\"c\"]. You delete \"a\" from the list. What does the plan say?",o:["1 to destroy","2 to add, 3 to destroy","Nothing","3 to change"],a:1,e:"Number 0 is now b and number 1 is now c, so both are replaced, and number 2 goes."},{q:"You want a resource only in prod. What do you write?",o:["if env == prod","count = var.env == \"prod\" ? 1 : 0","for_each = prod","enabled = true"],a:1,e:"0 copies means: it doesn't exist. The address is then name[0]."}]},`
@@ -90,7 +89,7 @@ n: | t | | Later add a d = 10.0.4.0/24: 1 to add, nothing else moves
 m: list of names | v
 n: | g | | Without toset: "Invalid for_each argument"
 `),
-anim("Reshaping data","The for expression as a conveyor belt",`
+anim("=for expressions","The for expression as a conveyor belt",`
 box a 0,0.3,3 ana | admin, active | b
 box b 0,1.5,3 ben | dev, active | b
 box c 0,2.7,3 cem | dev, left | b
@@ -132,7 +131,7 @@ $ terraform console
 c: . | x
 n: | t | | If a long expression doesn't work: take it apart in the console
 `),
-anim("Many rules in one block","What dynamic does, and when it's too much",`
+anim("=dynamic blocks","What dynamic does, and when it's too much",`
 box s 0,1.6,3 security_group | web | a
 box p 0,0.2,3 var.ports | 80, 443 | v
 box? a 4.4,0.6,3.2 ingress { 80 } | | t
@@ -179,7 +178,7 @@ ask("hcl","for_each = [\"a\",\"b\"] gives an error. Why?",["Lists must have thre
 ask("hcl","A resource has count = var.create ? 1 : 0. How do you get its ID safely in an output?",["aws_eip.x.id","one(aws_eip.x[*].id)","aws_eip.x[1].id","data.aws_eip.x"],1,"With count, it's a list. one() returns the only element, or null if it's empty.");
 
 into("plan",
-anim("Everything that can, at the same time","How the graph saves time",`
+anim("=The graph and -parallelism","How the graph saves time",`
 box v 0,1.6,2 vpc | | x
 box a 3,0.3,2 subnet a | | x
 box b 3,1.6,2 subnet b | | x
@@ -434,7 +433,7 @@ g>a v2.0.0 | v
 a: works | t
 n: | t | | From the registry: version = "~> 1.4". For Git: ?ref=
 `),
-anim("Moving into a module","Without a moved block, it gets expensive",`
+anim("=moved blocks when refactoring to a module","Without a moved block, it gets expensive",`
 box r 0,0.5,3.6 aws_instance.web | in the root | b
 box m 8,0.5,3.8 module.shop.aws_instance.web | | x
 disk s 0,2.3,3.6 State | aws_instance.web = i-07c1 | v
@@ -578,7 +577,6 @@ n: | r | | What's only in prod, you test on your customers
 mod("envs","mod",{id:"project",title:"A real project: a shop on AWS, step by step",short:"A real project",blurb:"Network, servers, database: how the pieces grow together in a tidy repository.",
 lede:"Up to now, you've seen the pieces one by one. Now they come together: you build a <b>shop on AWS</b>, as a team would do it. First the place for the state, then the network, then the data, and the app last. Each step is small, and after each one, everything works.",
 tags:["bootstrap","repository layout","data sources","remote_state","SSM Parameter Store"],
-analogy:{icon:"🏠",t:"Building a house",p:"Nobody starts with the curtains. First the <b>plot of land</b> (account and state), then the <b>foundation and pipes</b> (network), then the <b>safe</b> (database), and the <b>furniture</b> last (app). You change the furniture every week, the foundation almost never. That's why they're separate."},
 remember:["Build in layers: what changes rarely at the bottom, what changes daily on top.","Layers talk through outputs or parameters, not through copied IDs.","The bucket for the state is made first, and protected best."],
 traps:["Putting network, database and app into one state. Every small change to the app then risks the database.","Writing IDs such as subnet-9f into the code by hand. They don't match in the next environment."],
 qc:[{q:"Why do the network and the app get states of their own?",o:["It looks nicer","They change at a different pace, and a mistake in the app can't touch the network","Terraform requires it","Because of the costs"],a:1,e:"Small states mean fast plans and small damage."},{q:"The app needs the subnet IDs of the network layer. What's good?",o:["Copy them in by hand","Read them with a data source, remote_state or an SSM parameter","Build the subnets again","Put everything in one state"],a:1,e:"Then it's always right, in every environment."}]},`
@@ -615,7 +613,7 @@ n: | t | | The bucket now remembers itself. Sounds strange, works well
 b: protected, only 3 people | t
 n: | t | | Public access off, versions on, encryption on. One bucket per account is enough
 `),
-anim("The layers","From the foundation to the furniture",`
+anim("=Layered state: network, data, app","From the foundation to the furniture",`
 box a 0.5,0.3,5 4 app | | x
 box d 0.5,1.5,5 3 data | | x
 box w 0.5,2.7,5 2 network | | x

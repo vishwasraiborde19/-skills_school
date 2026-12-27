@@ -85,7 +85,7 @@ n: | t | | It's also a table row "Admin, password", or a bucket called "salaries
 t: plan ready | t
 n: | g | | Otherwise a colleague will trigger it while tidying up, and three people will come out at night
 `),
-anim("Hired burglars","Penetration test and red team",`
+anim("=Penetration test and red team","Penetration test and red team",`
 box o 0,1.2,2.8 Order | | x
 box t 4.4,1.2,2.8 Testers | | b
 box r 9,1.2,2.8 Report | | x
@@ -425,7 +425,7 @@ n: | t | | Auditors trust a list with explained gaps more than one that's perfec
 p: "minimum met" | g
 n: | g | | Companies with a certificate have been broken into, too. It's the floor, not the ceiling
 `),
-anim("\"No\" is not an answer","Security that people like using",`
+anim("=Paved roads: secure by default","Security that people like using",`
 box e 0,1.2,2.8 Team | wants to get done | b
 box s 4.4,1.2,2.8 Security | | v
 box w 9,1.2,2.8 Way round | | x

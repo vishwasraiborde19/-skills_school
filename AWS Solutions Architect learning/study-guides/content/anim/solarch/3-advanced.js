@@ -72,7 +72,7 @@ t1>s1 | b
 t2>s2 | g
 t3>s3 | v
 n: | b | | Nobody decided that. It simply happens, because people talk to those in their own team
-# A tiny change | "Please add a field for the birthday."
+# A tiny change | "Please add a field for the VAT number."
 t1>t2 ticket | r
 t2>t3 ticket | r
 z: 5 weeks | r
@@ -85,7 +85,7 @@ s1: search, all layers | b
 s2: orders, all layers | g
 s3: bills, all layers | v
 n: | t | | The software follows after a few months. That's called the inverse Conway manoeuvre
-# The birthday, again | One team, nobody to wait for.
+# The VAT number, again | One team, nobody to wait for.
 t2>s2 | t
 z: 2 days | t
 n: | t | | So look at the organisation chart before you draw boxes. The weeks and days are examples
@@ -289,20 +289,20 @@ box k 4.4,0,3 Build | programs of your own | x
 box b 4.4,2.4,3 Buy | rent a product | x
 box e 9,0,2.9 Code | | x
 box f 9,2.4,2.9 Contract | | x
-note n 0,3.8,11.8 A bakery chain needs four things. Which of them does it build itself? | | x
+note n 0,3.8,11.8 A food retailer with 120 stores needs two systems. Which of them does it build itself? | | x
 # Accounting | Everybody needs it, and everywhere it's the same.
 q: accounting | b
 q>b | t
 b: finished products | t
-n: | t | | Nobody buys bread there because the accounting is so beautiful. So buy it
+n: | t | | No customer chooses the store because of its accounting. So buy it
 # "But we do it differently" | 60 special wishes for the product.
 b: with 60 changes | r
 f: 5 x dearer, no updates | r
 n: | r | | Bent standard software is the worst of both worlds. First ask: why do we actually do it differently?
-# Predicting how much to bake | Nobody else can do that as they can.
+# Forecasting fresh goods per store | Nobody else can do that as they can.
 b: . | x
 f: . | x
-q: how many rolls tomorrow? | b
+q: demand per store, per day | b
 q>k | v
 k: our own data, our edge | v
 k>e | v
@@ -403,7 +403,7 @@ m/w 100,000 x | r
 w: brake: 10 a second | t
 n: | t | | D for denial of service, E for elevation of privilege. Six letters, six questions, no hacker needed
 `),
-anim("Prepare the ground first","A landing zone",`
+anim("=A landing zone","A landing zone",`
 box o 0,1.2,2.6 Company | | b
 box s 4.2,0,3 Security account | | x
 box n1 4.2,1.2,3 Network | | x
@@ -558,7 +558,6 @@ n: | t | | The 47 slides aren't wasted. They're in the appendix, and give you th
 mod("migration","role",{id:"fullcase",title:"One project from the first call to handing over",short:"A whole project",blurb:"A clinic wants online appointments: asking, calculating, drawing, deciding, planning for failure. All the tools of this guide in one story.",
 lede:"So far you've seen each tool on its own. Now you use <b>all of them together</b>, in the order in which you need them in real life. A clinic with 40 doctors wants patients to book appointments online. The clinic and its figures are made up, the way of working isn't.",
 tags:["discovery","estimation","C4","ADR","failure modes"],
-analogy:{icon:"🍲",t:"Cooking a whole meal",p:"You can cut onions, make a sauce and cook pasta. <b>A meal is when everything is ready at the same time.</b> That's what this module practises: not a new trick, but which one comes when."},
 remember:["The order: understand, calculate, draw, decide, plan for failure.","Every number leads to a decision. If it doesn't change anything, you don't need it.","Write down what you're NOT building."],
 traps:["Falling in love with the first design.","Leaving out operations: who gets the call at night?"],
 qc:[{q:"The clinic expects 600 bookings a day. What does that mean for the design?",o:["It needs a cluster of many servers","Load is no problem, so other qualities decide: data protection and availability","It needs a cache around the world","Nothing at all"],a:1,e:"600 a day are far less than one per second. The numbers show where you do NOT need to put any effort."},{q:"The old practice system can only take files at night. What does a good design do?",o:["Wait until it's replaced","Keep the bookings itself and hand them over through an interpreter","Let the patients wait until night","Copy its data model everywhere"],a:1,e:"The new system owns the booking and an anti-corruption layer passes it on. The old limit stays outside."}]},`
@@ -686,7 +685,7 @@ q>e | b
 e: 3 pages, 5 minutes | t
 n: | t | | The answer is there: health data. Nobody has to ask you, and nobody moves it by mistake
 `),
-anim("Break it on paper","Failure modes and handing over",`
+anim("=Failure modes and handing over","Failure modes and handing over",`
 box s 0,1.2,2.8 Booking service | | t
 box d 4.4,0,2.8 Database | | t
 box o 4.4,1.2,2.8 Old system | | t

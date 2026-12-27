@@ -1,6 +1,6 @@
 // ===== INTERMEDIATE =====
 into("tcp",
-anim("Hello, hello, good: the handshake","Why a connection costs time before the first byte",`
+anim("=The TCP three-way handshake","Why a connection costs time before the first byte",`
 pod c 0,0.6,2.6 Client | port 51514 | b
 pod s 9.3,0.6,2.6 Server | port 443, LISTEN | t
 box a 0,2.2,4 Client knows | nothing yet | x
@@ -317,7 +317,6 @@ n: | t | | Rule: idle time of the app > idle time of the balancer
 mod("http","sec",{id:"certs",title:"Certificates: how do you know who's there?",short:"Certificates",blurb:"Chain of trust, the TLS handshake, automatic renewal, mTLS.",
 lede:"Encryption alone isn't enough. You could have a perfectly secret conversation with a <b>fraud</b>. A certificate answers the question: \"Am I really talking to shop.example?\" It's also the most frequent cause of outages that nobody expected, because it <b>expires</b>.",
 tags:["certificate","CA","chain of trust","Let's Encrypt","ACME","mTLS"],
-analogy:{icon:"🪪",t:"A passport",p:"Anyone can print a card with a name on it. A passport is worth something because a <b>state you trust</b> has checked and signed it. The certificate is the passport, the CA is the state, and the <b>private key</b> is your face: you must show that it belongs to you."},
 remember:["The certificate is public. The private key never leaves the server.","The server must send its own <b>and</b> the intermediate certificate.","Renew automatically and watch the expiry date from outside."],
 traps:["<code>curl -k</code> or \"verify=False\" switches the check off. Then you have encryption with anyone.","The browser helps itself with a missing intermediate certificate. Programs don't."],
 qc:[{q:"What proves that the server really owns the certificate?",o:["It sends the certificate","It signs the handshake with the private key","The certificate is expensive","The address is right"],a:1,e:"Anyone can copy the certificate. Only the owner has the matching private key."},{q:"You need a certificate for *.shop.example from Let's Encrypt. Which check?",o:["HTTP-01","DNS-01","Email","None"],a:1,e:"Wildcards are only possible with the DNS check."}]},`
@@ -565,7 +564,7 @@ n: | g | | The spare line takes over
 !a
 n: | t | | And BPDU guard on all ports for users
 `),
-anim("Walking through the building","Wi-Fi: joining, the air, and moving on",`
+anim("=Wi-Fi roaming between access points","Wi-Fi: joining, the air, and moving on",`
 box a1 0.6,0.4,3 Access point 1 | channel 36 | v
 box a2 8.2,0.4,3 Access point 2 | channel 44 | v
 pod p 1.1,2.4,2 Phone | | b
@@ -630,7 +629,7 @@ n: | g | | Trust this header only if your own balancer wrote it
 !l
 n: | t | | ALB reads, NLB passes on
 `),
-anim("A server falls ill","Health checks, and the check that makes it worse",`
+anim("=Load balancer health checks","Health checks, and the check that makes it worse",`
 box l 0,1.4,2.8 Balancer | asks every 10 s | a
 pod a 5,0.2,2.6 Server 1 | healthy | t
 pod b 5,1.4,2.6 Server 2 | healthy | t
@@ -671,7 +670,7 @@ b: healthy | t
 c: healthy | t
 n: | t | | If all are sick: AWS sends traffic to all of them (fail open)
 `),
-anim("The CDN: next door instead of round the world","What a hit saves",`
+anim("=What a CDN hit saves","What a hit saves",`
 box u 0,1,2.2 Sydney | visitor | b
 box e 4,1,2.8 Edge Sydney | empty | a
 box o 9.2,1,2.7 Frankfurt | the shop | t
@@ -712,7 +711,7 @@ e: somebody's account page! | r
 e>u | r
 n: | r | | Personal pages: never into a shared cache
 `),
-anim("A server goes: who must move?","Simple sharing out, or a ring",`
+anim("=Modulo or consistent hashing","Simple sharing out, or a ring",`
 zone z1 0,0.2,5.8,4.6 Number ÷ servers, take the rest | | r
 zone z2 6.1,0.2,5.8,4.6 Ring (consistent hashing) | | t
 box a1 0.2,0.8,1.8 S0 | 0 3 6 9 | b
@@ -848,7 +847,7 @@ a/d
 v: 203.0.113.10 | b | 0
 n: | t | | Good neighbours stop the attack at its source
 `),
-anim("From the web server to the database?","Why one wall isn't enough",`
+anim("=Network segmentation","Why one wall isn't enough",`
 box i 0,1.2,2 Internet | attacker | r
 zone z1 2.8,0.4,2.8,2.4 DMZ | | g
 zone z2 6,0.4,2.8,2.4 Apps | | b

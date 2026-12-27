@@ -1,6 +1,6 @@
 // ===== EXPERT =====   Lines with redis> mongo> es> kafka$ are run by content/anim/dbtest.js
 into("internals",
-anim("One trick, four names","First a note, then tidy up",`
+anim("=The write-ahead log","First a note, then tidy up",`
 box w 0,1.7,2.4 A change | | b
 box m 3.6,0.1,3.4 In memory | | x
 disk j 3.6,2.9,3.4 Note | | x
@@ -58,7 +58,6 @@ n: | t | | The old c is gone. This costs disk work, but in the background, and n
 mod("internals","gen",{id:"trouble",title:"When it's burning: five incidents and how to put them out",short:"Incidents",blurb:"The lag grows, Redis is full, MongoDB has no connections, Elasticsearch only reads, and everyone retries at once.",
 lede:"It's 3 o'clock in the morning, and the phone is ringing. At such a moment, nobody thinks up clever solutions. You need an <b>order</b>: look, stop the damage, find the cause, and only then repair it properly. Here are the five incidents that nearly everyone who runs these systems experiences at some point.",
 tags:["lag","OOM","eviction","connection storm","watermark","retry storm","runbook"],
-analogy:{icon:"🚒",t:"The fire brigade",p:"First they <b>look</b> where it's burning. Then they stop it <b>spreading</b>. Then they put it out. And only the next day does somebody look for the <b>cause</b>. Nobody repairs the wiring while the roof is on fire."},
 remember:["What has changed? In most cases, it's the last deployment or the last configuration.","First stop the damage, then look for the cause.","An alarm must come before it hurts: at 75% full, not at 100%."],
 traps:["Restarting everything at once. Then the traces are gone, and the cache is empty as well.","Deleting something in a hurry to make space."],
 qc:[{q:"Consumer lag grows, but the consumers' CPU is at 5%. What's most likely?",o:["Too few partitions","They're waiting for something slow, such as a database or an external service","Kafka is broken","The network is too fast"],a:1,e:"Little CPU and slow means: waiting. More consumers would only make the slow thing slower."},{q:"Elasticsearch suddenly refuses all writes to an index, but searching works. What do you check first?",o:["The password","The disk space","The number of shards","The Kibana version"],a:1,e:"At 95% full (flood stage), the indices on this node are set to read only."}]},`
@@ -143,7 +142,7 @@ r: cache: allkeys-lru | t
 e: carts: a Redis of their own | t
 n: | t | | And an alarm at 75%. On the way there, you still have time
 `),
-anim("Too many at the door","MongoDB has run out of connections",`
+anim("=MongoDB has run out of connections","MongoDB has run out of connections",`
 box p 0,1.3,2.8 Pods | 40, pool of 100 each | b
 box d 4.8,1.3,3 MongoDB | | t
 box c 4.8,2.7,7 Connections | 300 | t | 10
@@ -249,7 +248,6 @@ cards(["The first five minutes","red","1. Who's affected, since when?","2. What 
 mod("trouble","gen",{id:"puzzles",title:"Think it through: five tasks as in an interview",short:"Design tasks",blurb:"Counters, leaderboards, orders, chat and search: step by step from the simplest solution to the one that holds.",
 lede:"In an interview, nobody asks \"What's a partition?\" They ask: \"<b>How would you build it?</b>\" The best way is always the same: start with the <b>simplest</b> solution, find out where it breaks, and only then add something. Whoever begins with four systems straight away hasn't understood the task.",
 tags:["interview","trade-offs","simplest first","estimates"],
-analogy:{icon:"🔧",t:"One screwdriver first",p:"A good craftsperson doesn't carry the whole workshop to the customer. They bring <b>one screwdriver</b>, look, and fetch the drill when it's really needed. And they can say <b>why</b> they need it."},
 remember:["First ask how much, how fast, and how wrong it may be.","Start with one database. Say at what point it's no longer enough.","Name the price of every addition."],
 traps:["Naming technologies before you've understood the task.","Answering \"exactly once\" with \"Kafka can do that\"."],
 qc:[{q:"What's the best first sentence for a design task?",o:["\"I'd take Kafka\"","\"How many users are there, and what may never go wrong?\"","\"Microservices\"","\"That's easy\""],a:1,e:"The numbers and the most important promise decide everything else."},{q:"What's a good reason for a second data system?",o:["It's modern","The first one measurably can't do this one job, and we can keep the copy in step","The team wants to try it out","The other company has it as well"],a:1,e:"Each additional system also has to be monitored, updated and backed up."}]},`
@@ -441,7 +439,7 @@ ask("choose","\"How often has this article been read?\" 20,000 a second, and a f
 ask("choose","In an interview, you're to design a system for 200 orders a day. What makes the best impression?",["Kafka, Redis, Elasticsearch and MongoDB","One relational database, with a reason and a statement of when it's no longer enough","A blockchain","Refusing the question"],1,"200 a day is one every 7 minutes.");
 
 into("handson",
-anim("Four boxes on your laptop","This is how you practise",`
+anim("=All four systems in Docker Compose","This is how you practise",`
 box l 0,1.3,2.6 Your laptop | Docker | b
 box k 4.4,0,3.2 Kafka | 9092 | x
 box m 4.4,1.05,3.2 MongoDB | 27017 | x
@@ -482,7 +480,7 @@ m: | x
 r: . | x
 e: . | x
 `),
-anim("Break it on purpose","The best exercise",`
+anim("=Failure drills in the lab","The best exercise",`
 box p 0,1.3,2.6 Writer | 1, 2, 3 … | b
 box a 4.6,0.1,3 Copy A | leader | a
 box b 4.6,1.3,3 Copy B | | t

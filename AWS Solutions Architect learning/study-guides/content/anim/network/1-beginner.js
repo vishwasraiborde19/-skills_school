@@ -2,7 +2,6 @@
 mod("overview","link",{id:"zero",title:"Start from zero: how two computers talk",short:"Start from zero",blurb:"Question and answer, addresses, ports, names, and the boxes in your home.",
 lede:"You need no background here. A network is nothing but computers that send each other <b>small messages</b>. Everything else in this guide answers one of four questions: <b>Who</b> should get the message? <b>Which way</b> does it go? <b>Did it arrive?</b> And <b>who else can read it?</b>",
 tags:["client","server","packet","address","port","router"],
-analogy:{icon:"📮",t:"The post",p:"A packet is a <b>letter</b>. The IP address is the <b>street and house number</b>. The port is the <b>name on the letterbox</b>, because many people live in one house. DNS is the <b>phone book</b>, and routers are the <b>sorting offices</b> on the way."},
 remember:["A client asks, a server answers. The same computer can be both.","Address = which computer. Port = which program on it.","Big things travel as many small packets of up to about 1,500 bytes."],
 traps:["\"Wi-Fi connected\" only means you reach your router. It says nothing about the internet behind it.","The web isn't the internet. The web is one of many services that use the internet."],
 qc:[{q:"What does the port number say?",o:["Which computer is meant","Which program on the computer is meant","How fast the line is","Which cable is used"],a:1,e:"The IP address finds the computer, the port finds the program, for example 443 for a website."},{q:"Why is a large picture cut into packets?",o:["To make it prettier","So that many users can share a line, and only lost pieces must be sent again","Because computers can't count","To save electricity"],a:1,e:"Small pieces take turns on the line, and a lost piece is quickly repaired."}]},`
@@ -381,7 +380,7 @@ q>l | r
 l: ARP, nobody answers | r
 n: | r | | Some targets work, others don't: check the mask
 `),
-anim("Cutting a cake with /26","One network of 256 addresses becomes four",`
+anim("Splitting 10.0.5.0/24 into four subnets","A /26 plan for a VPC with two zones",`
 zone z 0,0.2,12,2 10.0.5.0/24 = 256 addresses | | x
 box? a 0.2,0.9,2.8 10.0.5.0/26 | .0 to .63 | b
 box? b 3.1,0.9,2.8 10.0.5.64/26 | .64 to .127 | t
@@ -390,26 +389,31 @@ box? d 8.9,0.9,2.8 10.0.5.192/26 | .192 to .255 | g
 box w 0.2,2.8,3.6 Network part | 24 bits | b | 75
 box h 4.2,2.8,3.6 Device part | 8 bits = 256 | a | 25
 note n 0,4.1,11.9 32 bits in total, always | | x
-# The whole cake | With /24, 24 bits are fixed and 8 are free. 2 to the power of 8 is 256 addresses.
+# The starting point | With /24, 24 bits are fixed and 8 are free. 2 to the power of 8 is 256 addresses.
 !z
-# Lend 2 bits | The network takes 2 bits from the device part: /26. 2 bits make 4 pieces, 6 bits are left for devices.
+# Lend 2 bits | The network takes 2 bits from the device part: /26. 2 bits make 4 subnets, 6 bits are left for devices.
 w: 26 bits | b | 81
 h: 6 bits = 64 | a | 19
 n: | b | | 2² = 4 networks, 2⁶ = 64 addresses each
-# Four pieces | They start at 0, 64, 128 and 192: always steps of 64.
+# Four subnets | They start at 0, 64, 128 and 192: always steps of 64.
 +a b c d
-# Two are taken in each | The first is the name of the network, the last is the broadcast. So 64 − 2 = <b>62</b> devices.
+# Not all 64 are yours | The first is the network, the last is the broadcast. So 64 − 2 = <b>62</b> devices.
 a: .1 to .62 usable | b
-n: | t | | 62 devices per piece. In AWS 59, because 5 are taken
-# Who gets which piece? | Office, servers, phones and guests. Between them, there's a router that can check.
-b: servers | t
-a: office | b
-c: phones | v
-d: guests | g
-n: | t | | Four networks, four sets of rules
-# Where's 10.0.5.200? | Look for the last start that's not bigger than 200. That's 192, so the guests.
+n: | t | | In an AWS subnet, 59: AWS takes the first four and the last one (.0, .1 router, .2 DNS, .3 reserved, .63)
+# Who gets which subnet? | Two for the application, two for the database, one of each per zone.
+a: app, zone a | b
+b: app, zone b | b
+c: database, zone a | v
+d: database, zone b | v
+n: | t | | Is 59 enough? With EKS and the AWS VPC CNI, every pod takes an address from the subnet. An app subnet of /26 is full after about 50 pods, and you can't enlarge a subnet later. So plan /20 or so for pods
+# Where's 10.0.5.200? | Look for the last start that's not bigger than 200. That's 192: the database in zone b.
 !d
-n: | g | | 192 ≤ 200 ≤ 255: 10.0.5.192/26
+>>> import ipaddress
+>>> [str(n) for n in ipaddress.ip_network("10.0.5.0/24").subnets(new_prefix=26)]
+~ ['10.0.5.0/26', '10.0.5.64/26', '10.0.5.128/26', '10.0.5.192/26']
+>>> ipaddress.ip_address("10.0.5.200") in ipaddress.ip_network("10.0.5.192/26")
+~ True
+n: | g | | That's how you read a flow log: from the address to the subnet, from the subnet to the team
 `),
 anim("Two companies, the same numbers","Why you plan addresses before you need them",`
 zone a 0,0.2,4.2,3 Company A | 10.0.0.0/16 | b

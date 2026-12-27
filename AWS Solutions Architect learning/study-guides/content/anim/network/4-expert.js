@@ -102,7 +102,7 @@ n: | g | | So also watch the counter for dropped packets (ifOutDiscards)
 `));
 
 into("modernnet",
-anim("Leaves and trunks","Spine–leaf: every way has the same length",`
+anim("=Spine–leaf architecture","Spine–leaf: every way has the same length",`
 box s1 1.8,0.2,2.6 Spine 1 | | v
 box s2 6.6,0.2,2.6 Spine 2 | | v
 box l1 0.2,2,2.4 Leaf 1 | | t
@@ -241,7 +241,7 @@ h: interrupt off, collect | v
 h: 3 packets become 1 | v
 # Checks | First the traffic rules (tc), then the firewall and NAT, then: "Is this for me, or pass it on?"
 h: tc, netfilter, routing | v
-# Into the right drawer | Addresses and ports lead to the right socket. The program wakes up and reads.
+# Into the right socket | Addresses and ports lead to the right socket. The program wakes up and reads.
 k>s | t
 s: 4 KB | t | 10
 s>p read() | t
@@ -269,7 +269,7 @@ pod p 8.7,0.4,3.2 Server program | one thread | t
 box l 4.3,2,3.2 Ready list | empty | x
 box t 0,3.4,11.9 Work per round | – | x | 0
 note n 0,4.8,11.9 How does it find out who wants something? | | x
-# One waiter per table | One thread for each connection. 100,000 threads: gigabytes of memory, and the processor only switches back and forth.
+# One thread per connection | One thread for each connection. 100,000 threads: gigabytes of memory, and the processor only switches back and forth.
 p: 100,000 threads | r
 t: most of the time is lost with switching | r | 100
 # One asks everyone | <b>select</b> and <b>poll</b>: "Do you want something? And you? And you?" Every single time, all 100,000.
@@ -291,7 +291,7 @@ l>p 17, 402, 9981 | t
 t: looked at 3 to find 3 | t | 1
 l: empty | x
 n: | t | | nginx, Node.js, Redis, Go: all of them work this way
-# The golden rule | The one waiter must never stand still. One slow calculation, and <b>everybody</b> waits.
+# The golden rule | The event loop must never stand still. One slow calculation, and <b>everybody</b> waits.
 p: calculating for 2 s … | r
 a>k*3 | r
 k>l | r

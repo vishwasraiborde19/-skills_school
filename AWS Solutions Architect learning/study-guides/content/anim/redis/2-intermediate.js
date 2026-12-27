@@ -1,7 +1,6 @@
 mod("redis","redis",{id:"cachepat",title:"Caching without surprises",short:"Caching patterns",blurb:"What belongs in a cache, how it stays correct, and why it brings the database down when it fails.",
 lede:"A cache is the simplest way to make something fast, and the easiest way to show people <b>wrong numbers</b>. Phil Karlton said that there are only two hard things in computer science: cache invalidation and naming things. Here you see the four classic accidents and the cure for each.",
 tags:["cache-aside","TTL","jitter","stampede","penetration","write-through","hot key"],
-analogy:{icon:"📋",t:"The board at the station",p:"The departure board is a copy of the timetable. It's quick to read, but somebody has to <b>change</b> it when a train is late. If everybody ran to the information desk at the same moment because the board has gone blank, the desk would <b>collapse</b>."},
 remember:["First change the original, then delete the copy.","Every entry gets an expiry time, with a bit of chance in it.","Ask: what happens if the cache is empty? The database has to survive that."],
 traps:["Caching without an expiry date. An error then stays for ever.","Caching personal things under a general key. Then Ben sees Ana's data."],
 qc:[{q:"Why do you delete the entry after a change instead of overwriting it?",o:["It's shorter","With two changes at the same time, the older value could end up in the cache","Redis can't overwrite","It saves memory"],a:1,e:"Deleting is harmless in any order. The next one reads the original."},{q:"All 10,000 entries were written at 8 o'clock with 1 hour TTL. What happens at 9?",o:["Nothing","They all expire together, and the database gets 10,000 queries at once","Redis stops","They're extended"],a:1,e:"Add a random bit to each: 3,600 s plus 0 to 600 s."}]},`
@@ -227,14 +226,14 @@ m: replica | t
 r: master | a
 n: | r | | So orders and payments don't belong only in Redis. Caches, sessions and counters: gladly
 `),
-anim("16,384 drawers","Redis Cluster",`
+anim("16,384 slots","Redis Cluster",`
 box c 0,1.3,2.6 Shop | | b
 box a 5,0.1,3.4 Node A | slots 0 – 5460 | t
 box b 5,1.3,3.4 Node B | 5461 – 10922 | v
 box d 5,2.5,3.4 Node C | 10923 – 16383 | g
 box k 9.6,1.3,2.2 Key | | x
 note n 0,4,11.8 One server isn't enough any more. Who has which key? | | x
-# From the key to the drawer | A checksum (CRC16) modulo 16,384. Always the same result.
+# From the key to the slot | A checksum (CRC16) modulo 16,384. Always the same result.
 k: foo | b
 c: foo: slot 12182 | b
 c>d GET foo | b
@@ -253,7 +252,7 @@ n: | r | | Transactions, Lua and MGET only work within one slot
 k: {ana}:cart, {ana}:order | t
 c: the same slot | t
 n: | t | | But don't tie everything to one: {shop}:… for everything, and one node does all the work
-# A new node | Drawers move over, one at a time, while everything keeps running.
+# A new node | Slots move over, one at a time, while everything keeps running.
 a: slots 0 – 4095 | t
-n: | t | | That's why there are fixed drawers: only their owner changes, not the calculation
+n: | t | | That's why there are fixed slots: only their owner changes, not the calculation
 `));

@@ -311,7 +311,7 @@ p: 2 of 2 answer | t
 w: quiet | t
 n: | t | | Service discovery. You never enter addresses by hand
 `),
-anim("Up, up and down, or into drawers","Counter, gauge, histogram",`
+anim("Up, up and down, or into buckets","Counter, gauge, histogram",`
 box c 0,0.2,3.4 Counter | | x
 box g 0,1.3,3.4 Gauge | | x
 box h 0,2.4,3.4 Histogram | | x
@@ -325,16 +325,16 @@ n: | b | | Requests, errors, bytes. The number itself is boring, only its change
 g: 38 litres | v
 q: how much now? Highest? | v
 n: | v | | Memory, queue, temperature. Never use rate() here
-# Histogram | Drawers: how many took up to 0.1 s? Up to 0.5 s? Up to 1 s?
+# Histogram | Buckets: how many took up to 0.1 s? Up to 0.5 s? Up to 1 s?
 h: 90, 97, 99, 100 | t
 q: how many were slower than …? | t
 >>> times = [0.05] * 90 + [0.3] * 7 + [0.8] * 2 + [4.0]
 >>> {le: sum(t <= le for t in times) for le in (0.1, 0.5, 1, float("inf"))}
 ~ {0.1: 90, 0.5: 97, 1: 99, inf: 100}
-n: | t | | Each drawer contains the ones before it. That's why the numbers only ever get larger
-# So the SLI is there | Under 0.5 seconds: the drawer 0.5, divided by all of them.
+n: | t | | Each bucket contains the ones before it. That's why the numbers only ever get larger
+# So the SLI is there | Under 0.5 seconds: the bucket 0.5, divided by all of them.
 q: 97 of 100 under 0.5 s | t
-n: | t | | So choose a drawer exactly at your target. Otherwise you have to guess
+n: | t | | So choose a bucket exactly at your target. Otherwise you have to guess
 # Too many labels | Each combination is a line of its own. Method × code × path × customer …
 c: × 1 million customers | r
 >>> 4 * 6 * 50, 4 * 6 * 50 * 1_000_000
@@ -368,10 +368,9 @@ s: CPU, memory, disk, network | v
 n: | v | | RED for services, USE for machines. RED says where it hurts, USE says why
 `));
 
-mod("metrics","met",{id:"promql",title:"PromQL step by step",short:"PromQL",blurb:"What's a time series, what does rate() really calculate, summing by label, percentiles out of drawers, and predicting when the disk is full.",
+mod("metrics","met",{id:"promql",title:"PromQL step by step",short:"PromQL",blurb:"What's a time series, what does rate() really calculate, summing by label, percentiles out of buckets, and predicting when the disk is full.",
 lede:"PromQL looks like magic: <code>histogram_quantile(0.99, sum by (le) (rate(…[5m])))</code>. But it's built from only four or five small steps. Here you calculate each one by hand in Python. After that, you can read any dashboard, and write alarms yourself.",
 tags:["instant vector","range vector","rate","sum by","histogram_quantile","predict_linear","absent"],
-analogy:{icon:"🚗",t:"The mileage reading",p:"Every 15 seconds, someone photographs the <b>mileage</b> of all the taxis. From two photos, you can work out the <b>speed</b> (rate). From all the taxis of one city, the <b>sum</b> (sum by city). If a taxi gets a new engine, its counter starts at 0, and you have to notice that. That's all PromQL does."},
 remember:["First rate(), then sum(). Never the other way round.","The window in rate() should be at least four times the scrape interval.","The result keeps only the labels that you name in by (…)."],
 traps:["rate() on a gauge. It takes every fall for a restart.","A query without data returns nothing, not 0. An alarm on it stays silent."],
 qc:[{q:"Why first rate() and then sum()?",o:["It's quicker to type","If one copy restarts, the sum drops, and rate() would take that for a restart of everything","sum() doesn't exist without rate()","It makes no difference"],a:1,e:"rate() can only recognise a reset in the single counter."},{q:"The alarm error rate > 5% stays silent although the shop is completely down. Why?",o:["Prometheus is broken","Without requests there's no data, and nothing > 5% is nothing","5% is too little","The window is too large"],a:1,e:"For that, you need a second alarm: absent(…), up == 0, or a test purchase."}]},`
@@ -495,38 +494,38 @@ o: shop 2: 9.4% | r
 ~ (2.0, 9.4)
 n: | t | | Shop 1: 2%, shop 2: 9.4%. When you divide, both sides must have the same labels
 `),
-anim("The 95th percentile out of drawers","histogram_quantile",`
+anim("The 95th percentile out of buckets","histogram_quantile",`
 box a 0,0,3.4 up to 0.1 s | 900 | b
 box b 0,1,3.4 up to 0.5 s | 980 | b
 box c 0,2,3.4 up to 1 s | 995 | b
 box d 0,3,3.4 endless | 1000 | b
 box q 5.4,1.4,2.6 95% of 1000 | | v
 box o 9.4,1.4,2.4 p95 | | x
-note n 0,4.4,11.8 We only know how many were in each drawer, no longer each single time | | x
+note n 0,4.4,11.8 We only know how many were in each bucket, no longer each single time | | x
 # Which number are we looking for? | 95% of 1,000: the 950th.
 q: number 950 | v
-n: | v | | Up to 0.1 s, there are 900. Up to 0.5 s, 980. So number 950 is in the second drawer
-# Go into the drawer | Of the 80 in this drawer, it's the 50th. So 50/80 of the way.
+n: | v | | Up to 0.1 s, there are 900. Up to 0.5 s, 980. So number 950 is in the second bucket
+# Go into the bucket | Of the 80 in this bucket, it's the 50th. So 50/80 of the way.
 q>b | v
 b: 0.1 to 0.5: number 50 of 80 | v
 o: 0.35 s | t
 >>> 0.1 + (0.5 - 0.1) * (950 - 900) / (980 - 900)
 ~ 0.35
-n: | t | | It's assumed that they're evenly spread in the drawer. So it's an estimate
+n: | t | | It's assumed that they're evenly spread in the bucket. So it's an estimate
 # How wrong can it be? | Perhaps all 80 took 0.12 s. Then p95 was 0.12, not 0.35.
 b: really all at 0.12? | r
 o: 0.35 s ± | g
-n: | r | | So small drawers where it matters: around your target
-# Slower than the last drawer | p99.9 would be in "endless". Then Prometheus gives the last limit: 1 s.
+n: | r | | So small buckets where it matters: around your target
+# Slower than the last bucket | p99.9 would be in "endless". Then Prometheus gives the last limit: 1 s.
 d: 30 seconds? 60? | r
 o: 1 s, at least | r
-n: | r | | If a percentile stays stuck exactly on a limit, your last drawer is too small
-# Several copies | First sum up the drawers, then take the percentile. Keep the label le (less or equal).
+n: | r | | If a percentile stays stuck exactly on a limit, your last bucket is too small
+# Several copies | First sum up the buckets, then take the percentile. Keep the label le (less or equal).
 q: sum by (le) | t
 $ histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m])))
-n: | t | | Native histograms choose the drawers themselves. Stable since Prometheus 3.8, but you have to switch them on
+n: | t | | Native histograms choose the buckets themselves. Stable since Prometheus 3.8, but you have to switch them on
 `),
-anim("Nothing isn't zero","Missing data and looking ahead",`
+anim("=absent() and predict_linear()","Missing data and looking ahead",`
 box s 0,1.2,2.6 Shop | | t
 box q 4.4,1.2,3 errors > 5% | | v
 box w 9.2,1.2,2.6 Alarm | quiet | t
@@ -563,7 +562,7 @@ table(["You want to know","PromQL"],["Requests per second","<code>sum(rate(http_
 cards(["Reading a long query","teal","From the inside to the outside","1. Which series? 2. Which window?","3. rate or increase? 4. Which labels are left?","5. Division, percentile, comparison"],["Recording rules","blue","The dashboard calculates the same thing for 40 people? Do it once a minute, and store it","Name: level:metric:operation, such as <code>job:http_errors:ratio_rate5m</code>"],["Often wrong","red","<code>avg()</code> of percentiles","<code>increase()</code> gives 3.4 errors: that's from the extension to the edges, not a fault","A label that's only on one side of the division: empty result"])
 );
 ask("obs","Why does increase() sometimes give 3.02 errors, although only whole errors exist?",["A bug","The measurements don't fit the window exactly, so it's extended to the edges","A counter has decimals","Because of rounding in Grafana"],1,"Extrapolation to the full window.");
-ask("obs","p99 has been showing exactly 10 s for an hour. What's likely?",["Everyone waits exactly 10 s","The slow ones are above the largest drawer, and its limit is 10 s","Prometheus is slow","The network is broken"],1,"In the +Inf bucket, histogram_quantile gives the last finite limit.");
+ask("obs","p99 has been showing exactly 10 s for an hour. What's likely?",["Everyone waits exactly 10 s","The slow ones are above the largest bucket, and its limit is 10 s","Prometheus is slow","The network is broken"],1,"In the +Inf bucket, histogram_quantile gives the last finite limit.");
 
 into("logstraces",
 anim("Who, what, when, and to whom?","From a sentence to a structured log",`

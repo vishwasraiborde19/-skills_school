@@ -21,7 +21,6 @@ blocks:[
 {id:"workflow",title:"IaC and the core workflow",short:"Core workflow",blurb:"write → init → plan → apply → destroy.",
 lede:"The whole Terraform loop in one picture: write configuration, initialize the working directory, preview the plan, apply it, and repeat. Everything else in this guide makes that loop safer for teams.",
 tags:["init","plan","apply","destroy","providers"],
-analogy:{icon:"🏗️",t:"An architect's blueprint",p:"Your .tf files are the blueprint. terraform plan is the site survey that lists exactly what needs building, changing or demolishing. apply is the construction crew. The state file is the site log of what was actually built."},
 blocks:[
 {fig:{t:"terraform init → plan → apply",sub:"Building an S3 bucket and an EC2 instance on AWS",steps:["You write .tf files: a terraform block (required providers, backend), a provider \"aws\" block and resources.","<code>terraform init</code> downloads the AWS provider plugin into .terraform/, writes .terraform.lock.hcl to pin its version, and configures the backend.","<code>terraform plan</code> refreshes state from real infrastructure, diffs it against your code and shows + create, ~ update, -/+ replace, - destroy.","<code>terraform apply</code> walks the dependency graph and calls the provider, which calls the AWS APIs.","State is written with the new resource IDs and attributes, so the next plan knows what exists."],
 svg:S=>S.svg(820,320,
@@ -49,7 +48,6 @@ qc:[{q:"You added a new provider to your configuration. What must you run before
 {id:"hcl",title:"The HCL language",short:"HCL language",blurb:"Resources, data, variables, outputs, locals, loops.",
 lede:"HashiCorp Configuration Language is a small declarative language: blocks with arguments, references between them, and a handful of expressions for loops, conditionals and functions.",
 tags:["variable","output","locals","data","count","for_each","dynamic"],
-analogy:{icon:"🧩",t:"A form with inputs and outputs",p:"Variables are the form's input fields, locals are your scratch calculations, resources are what gets built, data sources look things up, and outputs are the summary you hand back."},
 blocks:[
 {fig:{t:"How the blocks connect",sub:"Inputs flow through locals into resources; outputs expose results",steps:["Input variables come from terraform.tfvars, -var flags, TF_VAR_ environment variables or defaults.","Data sources read existing information, e.g. the latest Amazon Linux AMI or an existing VPC.","Locals compute reusable values (naming prefixes, merged tag maps).","Resources reference variables, locals, data sources and each other's attributes.","Outputs expose values to the CLI, to calling modules, or to other configurations via remote state."],
 svg:S=>S.svg(820,280,
@@ -73,7 +71,6 @@ qc:[{q:"You manage subnets with count from a list. Removing the first element ca
 {id:"state",title:"State and remote backends",short:"State & backends",blurb:"What state is, remote storage, locking, state commands.",
 lede:"State is how Terraform knows which real object each resource in your code corresponds to. On a team it must live in one shared, locked, encrypted place, never on laptops.",
 tags:["tfstate","S3 backend","locking","terraform state"],
-analogy:{icon:"📒",t:"The shared ledger",p:"State is the accountant's ledger. If two accountants edit their own copies, the books no longer match reality. A remote backend is the single ledger in the safe; the lock is the rule that only one person writes at a time."},
 blocks:[
 {fig:{t:"Remote state with locking",sub:"Two engineers run apply at the same moment",steps:["Both engineers' configurations point to the same S3 backend: bucket, key prod/network.tfstate, encryption on, versioning on.","Ana runs apply first and acquires the lock (an S3 lock file with use_lockfile, or a DynamoDB item on older setups).","Ben's apply tries to take the lock, fails with \"Error acquiring the state lock\", and waits or exits. No corruption.","Ana's apply finishes, writes the new state version to S3 and releases the lock.","Ben re-runs plan and now sees Ana's changes. S3 versioning lets you recover an older state if anything goes wrong."],
 svg:S=>S.svg(820,300,
@@ -100,7 +97,6 @@ qc:[{q:"Why does a team need state locking?",o:["To encrypt state","To stop two 
 {id:"plan",title:"Plans, the dependency graph and lifecycle",short:"Plan & graph",blurb:"Reading plans, ordering, replacement, lifecycle rules.",
 lede:"Reading a plan correctly is the most important Terraform skill. Know what each symbol means, why some changes force replacement, and how to control ordering and lifecycle.",
 tags:["+ ~ -/+ -","dependency graph","depends_on","lifecycle"],
-analogy:{icon:"🗺️",t:"A recipe's prep order",p:"You can chop vegetables and boil water at the same time, but you can't drain pasta before boiling it. Terraform builds the same kind of order (a graph) from references, then does independent work in parallel."},
 blocks:[
 {widget:{t:"Plan simulator",sub:"Pick changes to the configuration and see what terraform plan would say about them.",
 html:`<div class="wg-row" id="psOpts" style="flex-direction:column;align-items:flex-start;gap:8px"></div><div class="term" id="psOut"></div>`,
@@ -140,7 +136,6 @@ qc:[{q:"A plan line shows <code>-/+ resource \"aws_instance\" \"web\"</code> wit
 {id:"modules",title:"Modules: reusable building blocks",short:"Modules",blurb:"Structure, inputs/outputs, sources, versions, registry.",
 lede:"A module is just a folder of .tf files. Calling it with inputs gives you a reusable, tested building block: one VPC module used by every team, instead of 30 copy-pasted VPCs.",
 tags:["root module","child module","registry","versioning"],
-analogy:{icon:"🧱",t:"Prefab building parts",p:"Instead of building every wall by hand, a factory makes standard wall panels (modules) with a few options (inputs). Builders order panels by catalogue number and version, and get the same quality everywhere."},
 blocks:[
 {fig:{t:"Root module calling child modules",sub:"Prod environment built from three reusable modules",steps:["The root module is the directory where you run terraform. Here: envs/prod.","It calls a VPC module from the public Terraform Registry, pinned to a version.","It calls internal modules from a git repository (or a private registry), passing inputs such as cidr and the VPC's outputs.","Each module exposes outputs (vpc_id, private_subnets). The root wires one module's outputs into another's inputs."],
 svg:S=>S.svg(820,290,
@@ -163,7 +158,6 @@ qc:[{q:"How does a root module read the vpc_id produced inside module \"network\
 {id:"envs",title:"Environments: dev, staging, prod",short:"Environments",blurb:"Workspaces vs directories, tfvars, providers per account.",
 lede:"You'll run the same infrastructure in several environments. The safe patterns isolate their state and credentials so a dev mistake can never touch production.",
 tags:["workspaces","tfvars","multi-account","provider aliases"],
-analogy:{icon:"🏬",t:"Franchise stores",p:"Every store follows the same blueprint (modules) but has its own address, size and books (variables, state, account). You'd never keep two stores' accounts in one ledger."},
 blocks:[
 {fig:{t:"Two common layouts",sub:"Directory per environment vs CLI workspaces",steps:["Directory per environment: envs/dev, envs/staging, envs/prod each have their own backend key and tfvars, and call shared modules. Most teams use this for real environments.","Each directory's state lives under its own key, and ideally each environment is a separate AWS account with its own credentials.","CLI workspaces: one directory, several named states (dev, prod) under the same backend. Select with terraform workspace select.","Workspaces share the same code and backend credentials, so they're better for short-lived copies (feature branches, tests) than for prod isolation."],
 svg:S=>S.svg(820,300,
@@ -187,7 +181,6 @@ qc:[{q:"What do Terraform CLI workspaces give you?",o:["Separate code per enviro
 {id:"drift",title:"Drift, import and refactoring",short:"Drift & import",blurb:"Refresh-only, import blocks, moved blocks, removed blocks.",
 lede:"Real life is messy: someone clicks in the console, an old bucket was never in code, or you want to rename things. Terraform has safe, reviewable tools for all three.",
 tags:["drift","import","moved","removed","refresh-only"],
-analogy:{icon:"🔧",t:"Updating the floor plan",p:"Drift is when the building no longer matches the floor plan. Import is adding an existing room to the plan. moved is relabelling a room on the plan without knocking down walls."},
 blocks:[
 {fig:{t:"Three situations, three tools",sub:"All reviewable in a normal plan",steps:["Drift: someone changed a security group in the console. <code>terraform plan</code> shows the change needed to revert it; <code>plan -refresh-only</code> shows only what changed in reality.","Import: an S3 bucket exists but isn't in code. An import block (plus generated config) brings it under management without recreating it.","Rename/refactor: you renamed aws_instance.web to aws_instance.app or moved it into a module. A moved block tells Terraform it's the same object, so nothing is destroyed.","Stop managing without deleting: a removed block with lifecycle destroy = false (or state rm) forgets the resource but leaves it running."],
 svg:S=>S.svg(820,280,
@@ -206,7 +199,6 @@ qc:[{q:"You move a resource into a new module. How do you avoid Terraform destro
 {id:"team",title:"Team workflow, CI/CD and security",short:"Teams & security",blurb:"PR-based plans, policy as code, secrets, HCP Terraform, testing.",
 lede:"In a team, nobody runs apply from a laptop. Plans run on pull requests, humans review them, policies check them automatically, and a pipeline applies the exact reviewed plan.",
 tags:["CI/CD","policy as code","OIDC","HCP Terraform","terraform test"],
-analogy:{icon:"✅",t:"Two-person rule",p:"Like a bank requiring two signatures on large payments, every infrastructure change gets a second pair of eyes (PR review) and an automated compliance officer (policy checks) before the money moves (apply)."},
 blocks:[
 {fig:{t:"A pull-request workflow for Terraform",sub:"GitHub Actions + AWS, no stored keys",steps:["An engineer opens a pull request changing .tf files.","CI runs fmt -check, validate, tflint and a security scan (Checkov, Trivy), then terraform plan.","Policy as code (OPA/Conftest or Sentinel in HCP Terraform) checks the plan, e.g. no public S3 buckets, required tags, allowed instance types.","The plan is posted as a PR comment; a teammate reviews and approves.","On merge, the pipeline applies the saved plan using short-lived AWS credentials from OIDC (no access keys in CI)."],
 svg:S=>S.svg(820,280,

@@ -21,7 +21,6 @@ blocks:[
 {id:"model",title:"Names, objects and mutability",short:"Names & objects",blurb:"The mental model that explains Python's surprises.",
 lede:"In Python, a variable is a name bound to an object. Two names can point to the same object. Whether changing it through one name shows up through the other depends only on whether the object is mutable.",
 tags:["id","is vs ==","mutable","immutable","copy"],
-analogy:{icon:"🏷️",t:"Name tags, not boxes",p:"Assignment sticks a name tag on an object. <code>b = a</code> sticks a second tag on the same object; it doesn't make a copy. If the object can be changed (a list), both tags see the change."},
 blocks:[
 {widget:{t:"References playground",sub:"Step through the code. Watch which names point to which objects.",
 html:`<div class="term" id="rpCode" style="min-height:0"></div><div id="rpView" style="display:grid;grid-template-columns:120px 1fr;gap:8px 16px;align-items:center;margin:12px 0"></div><div class="wg-row"><button class="btn ghost" type="button" id="rpPrev">‹ Back</button><button class="btn" type="button" id="rpNext">Run next line ›</button><span class="pill info" id="rpNote"></span></div>`,
@@ -52,7 +51,6 @@ qc:[{q:"<code>a = [1]; b = a; b.append(2); print(a)</code> prints?",o:["[1]","[1
 {id:"collections",title:"Collections: list, tuple, dict, set",short:"Collections",blurb:"Choosing the right container and its cost.",
 lede:"Four built-in containers cover most needs. Picking the right one is the single biggest performance win in everyday Python: a set or dict lookup is instant even with millions of items, while searching a list checks items one by one.",
 tags:["list","tuple","dict","set","Big-O","collections"],
-analogy:{icon:"🗄️",t:"Shelves, sealed boxes, phone books and guest lists",p:"A list is a numbered shelf. A tuple is a sealed box (fixed contents). A dict is a phone book: jump straight to a name. A set is a guest list: just \"is this person in?\", no duplicates."},
 blocks:[
 {fig:{t:"How a dict finds a key instantly",sub:"phone = {\"ana\": \"555-1234\", ...}",steps:["You ask for phone[\"ben\"]. Python calls hash(\"ben\") to get a big integer.","The hash picks a slot in an internal table (hash modulo table size), so no scanning is needed.","The slot holds the key and value. Python checks the stored key == \"ben\" (to handle rare hash collisions) and returns the value.","A list search, by contrast, compares item by item: up to n comparisons. That's why <code>x in big_list</code> is slow and <code>x in big_set</code> is fast."],
 svg:S=>S.svg(820,300,
@@ -79,7 +77,6 @@ qc:[{q:"You check whether each of 1,000,000 IDs is in a collection of 1,000,000 
 {id:"functions",title:"Functions, scope and closures",short:"Functions",blurb:"Arguments, defaults, LEGB scope, lambdas, decorators.",
 lede:"Functions are objects: you can pass them, return them and wrap them. Understanding how arguments are passed and how names are looked up (LEGB) removes most confusion, and unlocks decorators.",
 tags:["*args","**kwargs","LEGB","closure","decorator","lambda"],
-analogy:{icon:"🎁",t:"Gift wrapping",p:"A decorator wraps a present (your function) in paper (extra behaviour like timing or logging). The present inside is unchanged; whoever opens it gets the wrapping first."},
 blocks:[
 {fig:{t:"LEGB: how Python finds a name",sub:"Inside inner(), print(x) searches four scopes in order",steps:["Local: names assigned inside the current function (inner).","Enclosing: names in any outer function (outer). This is what makes closures work.","Global: names at the top level of the module.","Built-in: names like len, print, range. If nothing is found anywhere, NameError."],
 svg:S=>S.svg(820,300,
@@ -102,7 +99,6 @@ qc:[{q:"<code>def f(x, acc=[]): acc.append(x); return acc</code>. What does <cod
 {id:"iter",title:"Iterators, generators and comprehensions",short:"Iteration",blurb:"The iterator protocol, yield, lazy pipelines, itertools.",
 lede:"Every for loop asks an object for an iterator and calls next() until StopIteration. Generators let you write such iterators with yield, producing values lazily: one at a time, using almost no memory.",
 tags:["iter","next","yield","generator expression","itertools"],
-analogy:{icon:"🚰",t:"A tap, not a bucket",p:"A list is a bucket filled up front. A generator is a tap: water (values) flows only when you open it (ask for the next value), so you can process an endless stream with a small cup."},
 blocks:[
 {fig:{t:"A lazy generator pipeline",sub:"Find the first 5 error lines in a 20 GB log without loading it",steps:["open() returns a file object that is itself an iterator over lines: nothing is read yet.","A generator expression filters lines containing ERROR. Still nothing has run.","Another generator parses each matching line into a dict.","islice(…, 5) asks for 5 items. Each next() pulls one line through the whole chain, so memory holds one line at a time.","After the 5th item, the pipeline stops; the rest of the 20 GB is never read."],
 svg:S=>S.svg(820,260,
@@ -126,7 +122,6 @@ qc:[{q:"<code>g = (x*2 for x in range(3)); list(g); print(list(g))</code> prints
 {id:"oop",title:"Classes and object-oriented Python",short:"Classes",blurb:"Classes, dunder methods, inheritance, dataclasses, protocols.",
 lede:"Classes bundle data with behaviour. Python keeps them light: dataclasses remove boilerplate, dunder methods make your objects work with built-ins like len() and ==, and duck typing means you rarely need deep inheritance.",
 tags:["class","__init__","dunder","inheritance","dataclass","property"],
-analogy:{icon:"🍪",t:"Cookie cutter and cookies",p:"A class is the cookie cutter; instances are the cookies. Every cookie has the same shape (methods) but its own decorations (attributes)."},
 blocks:[
 {fig:{t:"Attribute lookup and the MRO",sub:"order.total() on a DiscountOrder instance",steps:["Python first looks in the instance's own __dict__ (attributes set on self, like items).","If not found, it looks in the class (DiscountOrder), where methods live.","Then up the Method Resolution Order: the parent class Order, then object.","super().total() inside DiscountOrder explicitly continues the search from the next class in the MRO."],
 svg:S=>S.svg(820,280,
@@ -148,7 +143,6 @@ qc:[{q:"Which decorator gives a class __init__, __repr__ and __eq__ from type-an
 {id:"errors",title:"Exceptions, files and context managers",short:"Errors & files",blurb:"try/except/else/finally, custom errors, with, pathlib, JSON.",
 lede:"Errors are objects that travel up the call stack until something handles them. Handle the specific ones you expect, let the rest surface, and use with-blocks so files and locks are always cleaned up.",
 tags:["try","except","finally","raise","with","pathlib"],
-analogy:{icon:"🧯",t:"A fire alarm escalating floor by floor",p:"An exception rings at the function where it happened. If no one on that floor handles it, it escalates to the caller, then the caller's caller, until someone does, or the building (program) is evacuated with a traceback."},
 blocks:[
 {fig:{t:"An exception travelling up the call stack",sub:"main() → process() → parse() raises ValueError",steps:["parse(\"abc\") calls int(\"abc\"), which raises ValueError. parse has no handler.","The exception propagates to process(). Its finally block runs (cleanup always happens), but it doesn't catch ValueError.","main() has <code>except ValueError</code>, so it handles the error: log it, skip the record, carry on.","If no frame had caught it, Python would print the traceback and exit with an error code."],
 svg:S=>S.svg(820,280,
@@ -169,7 +163,6 @@ qc:[{q:"In try/except/else/finally, when does the else block run?",o:["Always","
 {id:"tooling",title:"Modules, packages and environments",short:"Packaging",blurb:"Imports, venv, pip/uv, pyproject.toml, project layout.",
 lede:"Real projects need isolated dependencies and a predictable layout. A virtual environment per project, dependencies declared in pyproject.toml, and a lock file make your code run the same on every machine.",
 tags:["import","venv","pip","uv","pyproject.toml","__name__"],
-analogy:{icon:"🧰",t:"A toolbox per job",p:"A virtual environment is a separate toolbox for each project, so upgrading a tool for one job never breaks another."},
 blocks:[
 {fig:{t:"From pyproject.toml to a running app",sub:"Project-isolated dependencies",steps:["pyproject.toml declares the project, Python version and dependencies (e.g. requests>=2.32).","<code>uv sync</code> (or python -m venv + pip install) creates .venv, a private Python with its own site-packages.","Packages download from PyPI into .venv/site-packages; a lock file (uv.lock) pins exact versions for reproducible installs.","When your code does <code>import requests</code>, Python searches sys.path: your project first, then the standard library, then .venv's site-packages. That's why a file of your own called json.py hides the real one."],
 svg:S=>S.svg(820,270,
@@ -193,7 +186,6 @@ qc:[{q:"Why use a virtual environment?",o:["It makes Python faster","It isolates
 {id:"concurrency",title:"Concurrency: threads, processes and asyncio",short:"Concurrency",blurb:"The GIL, I/O-bound vs CPU-bound, async/await.",
 lede:"Choose the concurrency tool by what your program waits on. Waiting on the network or disk (I/O-bound)? Threads or asyncio. Crunching numbers (CPU-bound)? Multiple processes, because of the GIL.",
 tags:["GIL","threading","multiprocessing","asyncio","concurrent.futures"],
-analogy:{icon:"👨‍🍳",t:"One chef, many pots",p:"asyncio is one chef juggling many pots: while one simmers (waiting on the network), they stir another. Great when most time is waiting. For chopping a mountain of vegetables (CPU work), you need more chefs: processes."},
 blocks:[
 {fig:{t:"asyncio's event loop",sub:"Fetching 3 URLs concurrently with one thread",steps:["asyncio.gather starts three coroutines. The event loop runs fetch(A) until it awaits a network response.","While A waits, the loop switches to fetch(B), then fetch(C). Each yields control at await.","As responses arrive, the loop resumes each coroutine where it paused.","Total time ≈ the slowest request (~1 s), not the sum (~3 s). One thread, no locks needed for this flow."],
 svg:S=>{let o="";const lanes=[["fetch(A)",0,"node-acc"],["fetch(B)",1,"node-teal"],["fetch(C)",2,"node-vio"]];
@@ -216,7 +208,6 @@ qc:[{q:"You need to resize 10,000 images as fast as possible on an 8-core machin
 {id:"testing",title:"Testing, debugging and clean code",short:"Testing",blurb:"pytest, fixtures, mocking, logging, debugging.",
 lede:"Tests let you change code without fear. pytest keeps them short; fixtures share setup; mocks replace slow or external things. Add logging and a debugger and you can find any bug methodically.",
 tags:["pytest","fixture","parametrize","mock","logging","pdb"],
-analogy:{icon:"🧪",t:"A lab with controlled experiments",p:"A unit test is a controlled experiment: fix the inputs, replace unpredictable things (the network) with stand-ins (mocks), and check the output. Same experiment, same result, every time."},
 blocks:[
 {fig:{t:"The test pyramid",sub:"Many fast tests at the bottom, few slow ones at the top",steps:["Unit tests: one function or class, no network or disk. Milliseconds each; hundreds of them.","Integration tests: real database (e.g. in Docker), real HTTP calls between your components.","End-to-end tests: the whole system through its API or UI. Slow and brittle, so keep a few for critical paths.","CI runs them all on every pull request, with ruff and mypy as quick first gates."],
 svg:S=>S.svg(820,280,

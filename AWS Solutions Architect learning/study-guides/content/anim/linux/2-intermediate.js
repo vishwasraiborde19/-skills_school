@@ -37,7 +37,7 @@ $ systemctl is-active shop; systemctl is-enabled shop
 ~ enabled
 !a l
 `),
-anim("It falls over, and gets up again","Restart, and when systemd gives up",`
+anim("=Restart=, and when systemd gives up","Restart, and when systemd gives up",`
 box s 0,1.2,2.8 systemd | watches | v
 box a 4.8,1.2,2.8 shop | PID 3001 | t
 box c 9,0.2,2.9 Starts | in the last 10 s | x
@@ -76,7 +76,7 @@ s: watches | v
 a: PID 3120 | t
 n: | t | | A restart hides errors. So look at the counter: systemctl show -p NRestarts shop
 `),
-anim("Stop, politely","What happens on systemctl stop",`
+anim("=What systemctl stop does","What happens on systemctl stop",`
 box s 0,1.2,2.6 systemd | | v
 box a 4.4,1.2,3 shop | 3 open orders | t
 box k 9.2,1.2,2.7 Kernel | | x

@@ -217,7 +217,6 @@ n: | v | | SPIFFE says what the passport looks like, SPIRE hands them out. Servi
 mod("governance","oauth",{id:"appauth",title:"Login in your own app, step by step",short:"Login in your app",blurb:"Where the token belongs, how an API checks it, stolen tokens, calling on somebody's behalf, and accounts by SCIM.",
 lede:"Up to now, you've watched the protocols. Now you build: <b>a web page, a server and an API</b>, with a finished login server. You'll see where each thing belongs, and where most apps go wrong.",
 tags:["BFF","token validation","DPoP","token exchange","SCIM","passkeys"],
-analogy:{icon:"🏨",t:"The hotel reception",p:"The guest shows their passport <b>once</b> at reception and gets a <b>room card</b>. The passport stays in the <b>safe behind the counter</b>, and isn't carried round the pool. The lift doesn't ask who you are; it reads the card and checks: this hotel, still valid, which floor?"},
 remember:["Use a finished login server and a tried and tested library. Don't build either yourself.","In the browser there's only a cookie with HttpOnly. The tokens stay on your server.","Every API checks for itself: seal, from whom, for whom, until when, and may they do that?"],
 traps:["Token in localStorage: any foreign script on the page can read it.","Only decoding the JWT, but not checking it. It then looks right, too, when it's forged."],
 qc:[{q:"Where should a web app with a server of its own keep the refresh token?",o:["In localStorage","In the address","On the server","In a cookie that can be read by scripts"],a:2,e:"The browser only gets a session cookie. That's called \"backend for frontend\"."},{q:"An API gets a token with a valid signature, but aud = \"canteen\". What should it do?",o:["Accept it","Refuse it with 401","Change aud","Restart"],a:1,e:"The token is genuine, but meant for somebody else."}]},`
@@ -424,7 +423,6 @@ ask("found","Your business customers want accounts to be locked in your app auto
 mod("appauth","found",{id:"design",title:"Designing a login system for a company",short:"Designing",blurb:"One source of truth, rules by risk, two clouds, customers instead of employees, and what happens if the login server fails.",
 lede:"You know the parts. Here you put them together the way an <b>architect</b> does: for 5,000 employees, 200 programs, three clouds and a million customers. Each picture is a decision that you'll have to defend in a meeting.",
 tags:["conditional access","availability","B2B","CIAM","break glass","migration"],
-analogy:{icon:"🏗️",t:"A station, not a door",p:"A login server is like a <b>main station</b>: everything runs through it. So it needs <b>two entrances</b>, a <b>plan for snow</b>, and signs that a tourist understands. And nobody would ever rebuild it with <b>all the lines at once</b>."},
 remember:["One truth per person (usually HR), one login server, and everything else hangs on that.","Not equally strict everywhere, but according to risk: who, from where, on what device, for what?","Plan for the failure of the login server on day one, and try it out."],
 traps:["Emergency accounts that are subject to the same rule that's just locked everybody out.","Employees and customers in the same directory."],
 qc:[{q:"A new rule \"only from managed devices\" is to be switched on for everybody. What first?",o:["Friday evening, for everybody","Only report whom it would hit, and exempt the emergency accounts","Tell nobody","Switch off MFA"],a:1,e:"Report-only mode, then a small group, then everybody."},{q:"What's most important for a login for a million customers?",o:["Group policy","Little friction, protection against robots, easy recovery","Kerberos","A domain controller"],a:1,e:"Customers simply leave if it's difficult. Employees can't."}]},`
@@ -574,7 +572,7 @@ ask("found","Why does \"everything runs through one login server\" also have a d
 ask("oauth","A partner company's employee should be able to use a project. What's the best way?",["Create an account with a password","Federation: she logs in with her own company","Share one account","Send the admin password"],1,"If she leaves her company, access here ends by itself.");
 
 into("journey",
-anim("Three keys in one morning","From the laptop to the web app",`
+anim("=Kerberos, SAML and OIDC in one morning","From the laptop to the web app",`
 box a 0,1.2,2.4 Ana's laptop | | b
 box k 4,0,2.8 Domain controller | Kerberos | v
 box i 4,2.4,2.8 Login server | SAML, OIDC | v
@@ -740,7 +738,7 @@ a: golden ticket? | g
 n: | g | | Missing things are hard to see. So all controllers have to send their logs to one place
 l: 4769 without 4768 | g
 `),
-anim("Take a random number apart","How secure is a session number?",`
+anim("=Entropy of a session ID","How secure is a session number?",`
 box s 0,1.2,3 Server | invents numbers | b
 box n1 4.8,1.2,2.8 Session number | | x
 box m 9.2,1.2,2.6 Mallory | guesses | r

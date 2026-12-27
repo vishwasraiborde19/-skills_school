@@ -39,7 +39,7 @@ n: | t | | Word by word, until it says "finished". It never plans the whole sent
 c: "is new": sounds good | r
 n: | r | | Is claim 4711 open? It doesn't know. It only knows that "open" often stands there. Remember this for the whole guide
 `),
-anim("The model with no memory","Why your program does the remembering",`
+anim("=The API is stateless","Why your program does the remembering",`
 box u 0,1.2,2.4 Ana | | b
 box p 4,1.2,3 Your program | | t
 box m 8.8,1.2,3 Model | | v
@@ -75,7 +75,7 @@ h: saved: name, claim | t
 h>p | t
 n: | t | | You decide what's kept, how long, and who may read it. That's part of your job, not the model's
 `),
-anim("With the book, without the book","Why facts belong in the question",`
+anim("=Grounding: facts belong in the context","Why facts belong in the question",`
 box q 0,1.2,2.8 Question | "Where's order 8812?" | b
 box m 4.6,1.2,2.6 Model | | v
 box a 9,1.2,2.8 Answer | | x
@@ -535,7 +535,7 @@ o: date: null allowed | t
 c: asks the customer | t
 n: | t | | If a field is compulsory, something will stand in it. Compulsory fields breed inventions
 `),
-anim("Letter in a letter","Keeping orders and data apart",`
+anim("=Separating instructions from data","Keeping orders and data apart",`
 box s 0,0.2,4 Your orders | "Translate the email" | b
 box d 0,2.2,4 The email | | x
 box m 5.8,1.2,2.2 Model | | v
