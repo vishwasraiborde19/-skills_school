@@ -25,6 +25,8 @@ body{background:var(--desk);min-height:100vh;overflow-x:clip}
 .bk-sheet{max-width:1080px;margin:26px auto 100px;background:var(--paper);border-radius:4px 12px 12px 4px;min-height:72vh;padding:34px clamp(16px,5vw,64px) 48px;box-shadow:inset 16px 0 22px -18px rgba(0,0,0,.4),1px 0 0 var(--edge),4px 1px 0 -1px var(--paper),5px 1px 0 var(--edge),8px 2px 0 -1px var(--paper),9px 2px 0 var(--edge),0 14px 40px rgba(0,0,0,.16)}
 .bk-run{display:flex;justify-content:space-between;gap:16px;font-size:.82rem;font-weight:700;color:var(--muted);border-bottom:1px solid var(--edge);padding-bottom:8px;margin-bottom:28px}
 .bk-run span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk-jump{flex:none;margin-left:auto;display:flex;gap:4px;margin-block:-9px}.bk-jump[hidden]{display:none}.bk-jump button{font:800 .84rem var(--font-body);border:0;background:none;color:var(--accent);cursor:pointer;min-height:36px;padding:0 8px;border-radius:8px;white-space:nowrap}.bk-jump button:hover{background:var(--surface-2)}.bk-jump button:disabled{opacity:.35;cursor:default}.bk-jump button:focus-visible{outline:3px solid var(--accent)}
+.bk-next{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;text-align:left;margin-top:26px;padding:18px 20px;border:2px solid var(--accent);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none;break-inside:avoid}.bk-next:hover{background:var(--surface-2)}.bk-next small{display:block;color:var(--muted);font-weight:700}.bk-next b{font:800 1.2rem var(--font-display)}.bk-next i{font-style:normal;font-size:1.6rem;color:var(--accent)}
 .bk-host .top,.bk-host .rail,.bk-host .mod-foot .controls,.bk-host .roadmap{display:none!important}
 .bk-host .shell{padding:0;max-width:none}.bk-host .learn{display:block}
 .bk-host .gl-tools,.bk-host .svc-tools{position:static;background:none}
@@ -52,6 +54,7 @@ body{background:var(--desk);min-height:100vh;overflow-x:clip}
 .bk-hit{grid-template-columns:minmax(0,1fr) auto;margin:0;border-top:1px solid var(--edge)}.bk-hit b{font-weight:700}
 .bk-az{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0 18px}.bk-az button{font:800 .92rem var(--font-body);min-width:36px;min-height:36px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;cursor:pointer}.bk-az button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 .bk-ix{columns:2 320px;column-gap:36px;font-size:.95rem}.bk-ix div{break-inside:avoid;padding:3px 0 3px 1em;text-indent:-1em}.bk-ix a{color:var(--blue);text-decoration:none;font-size:.86rem;font-weight:700;margin-left:.5em;display:inline-block;text-indent:0;padding:2px 0}.bk-ix a:hover{text-decoration:underline}
+@media(max-width:480px){.bk-long{display:none}.bk-bar-in{gap:5px}}
 @media(max-width:700px){.bk-sheet{margin:0 0 84px;border-radius:0;padding:18px 14px 40px;box-shadow:none}.bk-hide{display:none}.bk-run{margin-bottom:18px}.bk-b{padding:6px 10px}.bk-foot .btn{padding:9px 12px}.bk-toc a{margin-left:0}.bk-dots{display:none}}
 /* The spread: picture on the left, its text on the right, both in one view */
 @media screen and (min-width:960px){
@@ -91,20 +94,21 @@ body{background:var(--desk);min-height:100vh;overflow-x:clip}
 .bk-host .bk-two>*{margin-bottom:22px}
 .bk-host .bk-two>*{break-inside:avoid}.bk-host .bk-two>.sec-h{break-after:avoid;margin-top:0}
 }
-@media print{@page{margin:16mm}.bk-bar,.bk-foot,.an-ctl,.an-seg,.fig-head .controls,.copy{display:none!important}body{background:#fff}.bk-sheet{margin:0;padding:0;box-shadow:none;max-width:none}.figure,.card,.qc,.codebox,.analogy,.box-rem,.box-trap,tr{break-inside:avoid}.an-stage svg,.fig-body svg{min-width:0!important}.an-cap{min-height:0!important}.an-term,pre.code{white-space:pre-wrap!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+@media print{@page{margin:16mm}.bk-jump,.bk-next,.bk-bar,.bk-foot,.an-ctl,.an-seg,.fig-head .controls,.copy{display:none!important}body{background:#fff}.bk-sheet{margin:0;padding:0;box-shadow:none;max-width:none}.figure,.card,.qc,.codebox,.analogy,.box-rem,.box-trap,tr{break-inside:avoid}.an-stage svg,.fig-body svg{min-width:0!important}.an-cap{min-height:0!important}.an-term,pre.code{white-space:pre-wrap!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
 /*[DEFS]*/
 <header class="bk-bar"><div class="bk-bar-in">
-  <a class="bk-name" href="#/cover">The Visual Book</a>
+  <a class="bk-name" href="#/cover"><span class="bk-long">The Visual </span>Book</a>
   <a class="bk-b" href="#/contents">Contents</a>
   <a class="bk-b" href="#/index">Index</a>
+  <button class="bk-b" type="button" id="bkFlow">Scroll</button>
   <button class="bk-b bk-hide" type="button" id="bkSize">Text size</button>
   <button class="bk-b" type="button" id="bkTheme">Dark</button>
   <button class="bk-b bk-hide" type="button" id="bkPrint">Print chapter</button>
 </div></header>
-<div class="bk-sheet" id="bkSheet"><div class="bk-run" id="bkRun"><span></span><span></span></div><div id="bkPage" tabindex="-1" style="outline:none"></div></div>
+<div class="bk-sheet" id="bkSheet"><div class="bk-run" id="bkRun"><span></span><span></span><div class="bk-jump" id="bkJump"><button type="button" id="bkPrevCh" aria-label="Previous chapter" title="Previous chapter">‹</button><button type="button" id="bkNextCh">Next chapter ›</button></div></div><div id="bkPage" tabindex="-1" style="outline:none"></div></div>
 <nav class="bk-foot" aria-label="Turn the page"><div class="bk-foot-in"><button class="btn ghost" type="button" id="bkPrev">‹ Back</button><div class="bk-pos" id="bkPos" aria-live="polite"></div><button class="btn" type="button" id="bkNext">Next page ›</button></div></nav>
 <script>
 window.BOOK={data:/*[DATA]*/,bodyGuide:/*[BODY_GUIDE]*/,bodyAws:/*[BODY_AWS]*/,engine:function(window,document,location,addEventListener){/*[ENGINE]*/
@@ -125,7 +129,7 @@ P.forEach((p,i)=>{p.i=i;p.no=i+1;});
 const SEQ=[{k:"cover"},{k:"contents"}];P.forEach(p=>{p.ch.forEach((c,ci)=>SEQ.push({k:"ch",p,c,ci}));SEQ.push({k:"terms",p});SEQ.push({k:"test",p});});SEQ.push({k:"index"});
 const key=s=>s.k==="ch"?`${s.p.id}/${s.c.id}`:s.p?`${s.p.id}/${s.k}`:s.k;
 const AT={};SEQ.forEach((s,i)=>AT[key(s)]=i);
-let cur=0,pg=0,pages=[],live=null;
+let cur=0,pg=0,pages=[],live=null,flow=get("book-flow",false);
 
 /* sandbox: each part runs its guide's own code, but sees only its own part of the page */
 const parts={};
@@ -161,8 +165,8 @@ function split(root){
     if(!now||shut||n>=2)fresh();now.push(el);n++;});
   return out;}
 function quiet(){if(live)$$("[data-an] [data-p]",live.host).forEach(b=>{if(/Pause/.test(b.textContent))b.click();});}
-function turnTo(n){pg=Math.max(0,Math.min(pages.length-1,n));pages.forEach((g,i)=>g.forEach(e=>e.classList.toggle("bk-off",i!==pg)));
-  const g=pages[pg]||[],box=g[0]&&g[0].parentNode;if(box)box.classList.toggle("bk-two",g.filter(e=>!e.matches(".sec-h,h3")).length>1&&!g.some(e=>e.matches(".figure,[data-anim],.bk-part")||e.querySelector("table,pre,.figure")));
+function turnTo(n){pg=Math.max(0,Math.min(pages.length-1,n));pages.forEach((g,i)=>g.forEach(e=>e.classList.toggle("bk-off",!flow&&i!==pg)));
+  const g=pages[pg]||[],box=g[0]&&g[0].parentNode;if(box)box.classList.toggle("bk-two",!flow&&g.filter(e=>!e.matches(".sec-h,h3")).length>1&&!g.some(e=>e.matches(".figure,[data-anim],.bk-part")||e.querySelector("table,pre,.figure")));
   dress();}
 /* the steps of an animation are its text: always visible beside it on wide screens, click one to see it */
 const wide=matchMedia("(min-width:960px)");
@@ -179,25 +183,29 @@ function show(i,want,dir){
     if(s.k==="ch"){o.show("#m-"+s.c.id);const root=s.p.aws?$("#m-"+s.c.id,o.host):$("#mod",o.host);
       if(s.ci===0&&!$(".bk-part",root)){const t=document.createElement("div");t.className="bk-part";const sec=D.sections.find(x=>x.ids.includes(s.p.id));t.innerHTML=`<b>Part ${s.p.no} · ${esc(sec.t)}</b><h2>${esc(s.p.title)}</h2>${s.p.blurb?`<p class="lede">${esc(s.p.blurb)}</p>`:""}`;root.prepend(t);}
       const eb=$(".mod-head .eyebrow",root);if(eb)eb.textContent=s.ci?`Chapter ${s.p.no}.${s.ci}`:"Introduction";
-      pages=split(root);
+      $$(".bk-next",root).forEach(e=>e.remove());pages=split(root);
+      const nx=SEQ[i+1];if(nx&&pages.length){const a=document.createElement("a");a.className="bk-next";a.href="#/"+key(nx);a.innerHTML=`<span><small>Up next</small><b>${esc(nx.k!=="ch"?where(nx):nx.ci?`${nx.p.no}.${nx.ci} ${nx.c.t}`:`Part ${nx.p.no}: ${nx.p.title}`)}</b></span><i aria-hidden="true">›</i>`;a.addEventListener("click",e=>{e.preventDefault();e.stopPropagation();jump(1);});root.append(a);pages[pages.length-1].push(a);}
       let n=0;if(want==="last")n=pages.length-1;else if(/^a\d+$/.test(want||"")){n=Math.max(0,pages.findIndex(g=>g.some(e=>e.getAttribute("data-an")===want.slice(1)||e.getAttribute("data-anim")===want.slice(1))));}else if(want)n=(+want||1)-1;
       turnTo(n);}
     else{o.show(s.k==="test"?"#practice":s.p.aws?"#services":"#concepts");if(s.k==="terms"){const q=$(s.p.aws?"#svcQ":"#glQ",o.host);const v=want&&want!=="last"&&!/^\d+$/.test(want)?want:"";if(q&&q.value!==v){q.value=v;q.dispatchEvent(new Event("input",{bubbles:true}));}}}
   }else{plain();({cover,contents,index})[s.k]();}
   if(!s.p||s.k!=="ch")pages=[[]];
-  after(dir);setTimeout(dress);}
+  after(dir);if(flow&&pg)toPage();setTimeout(dress);}
+function toPage(){const e=(pages[pg]||[])[0];if(e)scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-$(".bk-bar").offsetHeight-14));}
 function where(s){return s.k==="cover"?"Cover":s.k==="contents"?"Contents":s.k==="index"?"Index":s.k==="terms"?(s.p.aws?"Services A–Z":"Key terms A–Z"):s.k==="test"?"Practice test":s.ci?`${s.p.no}.${s.ci} ${s.c.s}`:"Introduction";}
 function after(dir){
   const s=SEQ[cur],r=$$("#bkRun span");r[0].textContent=s.p?`Part ${s.p.no}: ${s.p.title}`:"The Visual Book";r[1].textContent=where(s);
   $("#bkPos").innerHTML=(s.k==="ch"?`<b>Page ${pg+1}</b> of ${pages.length}`:`<b>${esc(where(s))}</b>`)+(pages.length>1&&pages.length<26?`<div class="bk-dots">${pages.map((_,i)=>`<i class="${i<=pg?"on":""}"></i>`).join("")}</div>`:"");
-  $("#bkPrev").disabled=!cur&&!pg;const end=pg>=pages.length-1;$("#bkNext").disabled=end&&cur===SEQ.length-1;
+  $("#bkPrev").disabled=!cur&&!pg;$("#bkPrevCh").disabled=!cur;const end=flow||pg>=pages.length-1;$("#bkJump").hidden=!s.p;$("#bkNext").disabled=end&&cur===SEQ.length-1;
   $("#bkNext").textContent=!end?"Next page ›":cur===0?"Open the book ›":(SEQ[cur+1]||{}).k==="ch"&&SEQ[cur+1].ci===0?"Next part ›":(SEQ[cur+1]||{}).k==="ch"?"Next chapter ›":"Next ›";
   document.title=(s.k==="cover"?"":where(s)+" · ")+"The Visual Book of Cloud, Systems and AI";
   const u=`#/${key(s)}`+(s.k==="ch"&&pg?`/${pg+1}`:"");if(s.k!=="terms"&&location.hash!==u)try{history.replaceState(null,"",u);}catch(e){}
   if(s.p)put("book-place",{u,t:`Part ${s.p.no}, ${where(s)}`+(s.k==="ch"?`, page ${pg+1}`:"")});
   window.scrollTo(0,0);if(dir){page.focus({preventScroll:true});if(!reduce&&sheet.animate){sheet.style.transformOrigin=dir>0?"left center":"right center";sheet.animate([{transform:`perspective(2200px) rotateY(${dir>0?-16:16}deg)`,opacity:.35},{transform:"none",opacity:1}],{duration:340,easing:"cubic-bezier(.2,.7,.3,1)"});}}}
 function push(){const s=SEQ[cur],u=`#/${key(s)}`+(s.k==="ch"&&pg?`/${pg+1}`:"");try{history.pushState(null,"",u);}catch(e){}}
+function jump(d){const n=cur+d;if(n<0||n>=SEQ.length)return;cur=n;pg=0;push();show(n,"",d);}
 function turn(d){
+  if(flow)return jump(d);
   if(d>0?pg<pages.length-1:pg>0){quiet();turnTo(pg+d);push();after(d);return;}
   const n=cur+d;if(n<0||n>=SEQ.length)return;cur=n;pg=0;push();show(n,d<0?"last":"",d);}
 function route(){const m=location.hash.replace(/^#\/?/,"").split("/");let i=0,w="";if(m[0]&&AT[m[0]]!==undefined)i=AT[m[0]];else if(m.length>1&&AT[m[0]+"/"+m[1]]!==undefined){i=AT[m[0]+"/"+m[1]];try{w=decodeURIComponent(m.slice(2).join("/"));}catch(e){}}
@@ -207,7 +215,7 @@ function route(){const m=location.hash.replace(/^#\/?/,"").split("/");let i=0,w=
 const watched=()=>P.reduce((s,p)=>s+Math.min(p.n,(get((p.key||p.id)+"-watched",[])||[]).length),0),TOTAL=P.reduce((s,p)=>s+p.n,0),CH=P.reduce((s,p)=>s+p.ch.length-1,0);
 function cover(){const pl=get("book-place",null),w=watched();
   const row=["Linux","Containers","AWS","Data","MLOps"].map((t,i)=>{const x=i*180,c=["blue","teal","gold","vio","red"][i];return`<g><rect x="${x+4}" y="${i%2?62:14}" width="132" height="50" rx="10" class="node-${c}"/><text x="${x+70}" y="${i%2?92:44}" text-anchor="middle" class="t-m">${t}</text></g>`+(i<4?`<path id="cv${i}" d="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}" class="flow"/><circle r="5" class="pkt"><animateMotion dur="1.8s" begin="${i*.35}s" repeatCount="indefinite" path="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}"/></circle>`:"");}).join("");
-  page.innerHTML=`<div class="bk-cover"><h1>The Visual Book of Cloud, Systems and AI</h1><p class="lede">From the first Linux command to AI in production. ${P.length} parts, ${CH} chapters and ${TOTAL.toLocaleString("en")} animations that you can play, pause and step through.</p><svg viewBox="0 0 860 126" aria-hidden="true">${row}</svg><div class="bk-act">${pl?`<a class="btn" href="${esc(pl.u)}">Continue: ${esc(pl.t)}</a>`:`<a class="btn" href="#/${P[0].id}/${P[0].ch[0].id}">Start reading</a>`}<a class="btn ghost" href="#/contents">Contents</a></div><p class="muted small">Turn pages with the buttons below or the ← and → keys. ${w?`You've watched ${w} of ${TOTAL.toLocaleString("en")} animations so far.`:"The book remembers your page on this device."}</p></div>`;}
+  page.innerHTML=`<div class="bk-cover"><h1>The Visual Book of Cloud, Systems and AI</h1><p class="lede">From the first Linux command to AI in production. ${P.length} parts, ${CH} chapters and ${TOTAL.toLocaleString("en")} animations that you can play, pause and step through.</p><svg viewBox="0 0 860 126" aria-hidden="true">${row}</svg><div class="bk-act">${pl?`<a class="btn" href="${esc(pl.u)}">Continue: ${esc(pl.t)}</a>`:`<a class="btn" href="#/${P[0].id}/${P[0].ch[0].id}">Start reading</a>`}<a class="btn ghost" href="#/contents">Contents</a></div><p class="muted small">Turn pages with the buttons below or the ← and → keys, or choose Scroll at the top to read a whole chapter in one go. ${w?`You've watched ${w} of ${TOTAL.toLocaleString("en")} animations so far.`:"The book remembers your page on this device."}</p></div>`;}
 function contents(){
   page.innerHTML=`<h2 class="bk-h">Contents</h2><input class="bk-q" id="bkQ" type="search" placeholder="Find a chapter, an animation or a word" aria-label="Search the book"><div id="bkHits"></div><div id="bkToc">${D.sections.map(s=>`<section class="bk-sec"><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p>${s.ids.map(id=>{const p=P.find(x=>x.id===id);return`<details class="bk-toc"><summary><i>${p.no}</i><span>${esc(p.title)}</span><small>${p.ch.length-1} chapters${p.n?` · ${p.n} animations`:""}</small></summary><ol>${p.ch.map((c,i)=>`<li><a href="#/${p.id}/${c.id}"><i>${i?p.no+"."+i:""}</i><span>${esc(i?c.t:"Introduction")}</span><small>${c.a.length?"▶ "+c.a.length:""}</small></a></li>`).join("")}<li><a href="#/${p.id}/terms"><i></i><span>${p.aws?"Services A–Z":"Key terms A–Z"}</span><small></small></a></li><li><a href="#/${p.id}/test"><i></i><span>Practice test</span><small></small></a></li></ol></details>`;}).join("")}</section>`).join("")}</div>`;
   const ALL=[];P.forEach(p=>p.ch.forEach((c,i)=>{ALL.push([i?c.t:p.title,`${p.no}.${i} · ${p.title}`,`#/${p.id}/${c.id}`,0]);c.a.forEach(a=>ALL.push(["▶ "+a[1],`${p.no}.${i} · ${p.title}`,`#/${p.id}/${c.id}/a${a[0]}`,1]));}));D.terms.forEach(([t,ps])=>ps.forEach(k=>ALL.push([t,`Key terms · ${P[k].title}`,`#/${P[k].id}/terms/${encodeURIComponent(t)}`,2])));
@@ -225,13 +233,18 @@ const look=()=>{if(theme)root.setAttribute("data-theme",theme);root.style.fontSi
 $("#bkTheme").addEventListener("click",()=>{theme=isDark()?"light":"dark";put("book-theme",theme);look();});
 $("#bkSize").addEventListener("click",()=>{size=(size+1)%3;put("book-size",size);look();});look();
 $("#bkPrint").addEventListener("click",()=>window.print());
+const mode=()=>{const b=$("#bkFlow");b.textContent=flow?"Pages":"Scroll";b.title=flow?"Turn page by page":"Show the whole chapter and scroll";};mode();
+$("#bkFlow").addEventListener("click",()=>{flow=!flow;put("book-flow",flow);mode();if(pages.length>1){const n=pg;turnTo(n);after(0);if(flow&&n)toPage();}else after(0);});
+$("#bkNextCh").addEventListener("click",()=>jump(1));$("#bkPrevCh").addEventListener("click",()=>jump(-1));
+/* scroll mode: the page number, the address and the bookmark follow the reader */
+let tick=0;addEventListener("scroll",()=>{if(!flow||tick||pages.length<2)return;tick=setTimeout(()=>{tick=0;if(!flow||pages.length<2)return;const y=innerHeight*.35;let n=0;pages.forEach((g,i)=>{if(g[0].getBoundingClientRect().top<=y)n=i;});if(n===pg)return;pg=n;const s=SEQ[cur],u=`#/${key(s)}`+(pg?`/${pg+1}`:"");const b=$("#bkPos b");if(b)b.textContent=`Page ${pg+1}`;$$("#bkPos i").forEach((e,i)=>e.className=i<=pg?"on":"");try{history.replaceState(null,"",u);}catch(e){}put("book-place",{u,t:`Part ${s.p.no}, ${where(s)}, page ${pg+1}`});},120);},{passive:true});
 let opened=[];
 addEventListener("beforeprint",()=>{if(!live)return;pages.forEach(g=>g.forEach(e=>e.classList.remove("bk-off")));$$("[data-an]",live.host).forEach(d=>{if(d.offsetParent&&d.__an)d.__an.end(d.__an.N-1);});opened=$$("details:not([open])",live.host).filter(d=>d.offsetParent);opened.forEach(d=>d.open=true);});
 addEventListener("afterprint",()=>{opened.forEach(d=>d.open=false);opened=[];if(pages.length>1)turnTo(pg);});
 $("#bkPrev").addEventListener("click",()=>turn(-1));$("#bkNext").addEventListener("click",()=>turn(1));
 addEventListener("keydown",e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest("input,textarea,select,.an-stage,dialog,[contenteditable]"))return;if(e.key==="ArrowRight")turn(1);else if(e.key==="ArrowLeft")turn(-1);});
 addEventListener("hashchange",route);addEventListener("popstate",()=>{});
-window.__book={SEQ,show,turn,key,state:()=>({cur,pg,pages:pages.length,at:key(SEQ[cur])}),pagesOf:()=>pages};
+window.__book={SEQ,show,turn,jump,key,state:()=>({cur,pg,pages:pages.length,at:key(SEQ[cur])}),pagesOf:()=>pages};
 route();
 })();
 </script>
