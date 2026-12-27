@@ -1,0 +1,547 @@
+@ zero | Talk to Python | py
+# Use it as a calculator | `//` divides without decimals, `%` is the rest.
+$ 17 / 5, 17 // 5, 17 % 5
+~ (3.4, 3, 2)
+# Give things a name | The f in front lets you put values into the text.
+$ price, n = 2.5, 4
+$ print(f"{n} teas cost {price * n:.2f}")
+~ 4 teas cost 10.00
+# Text and numbers aren't the same | Read the last line of the error first: it says what's wrong.
+$ "4" + 4
+~ TypeError: can only concatenate str (not "int") to str
+# Ask what something is | `type` and `dir` work on everything.
+$ type(price), [m for m in dir("x") if m.startswith("is")][:4]
+~ (<class 'float'>, ['isalnum', 'isalpha', 'isascii', 'isdecimal'])
+? Turn the text "4" into a number and double it | print(int("4") * 2)
+@ flow | Decide and repeat | py
+# Decide | The first condition that fits wins.
+$ def grade(p):
+.     if p >= 90: return "great"
+.     elif p >= 50: return "passed"
+.     return "again"
+$ [grade(p) for p in (95, 50, 12)]
+~ ['great', 'passed', 'again']
+# Repeat with a counter | `enumerate` counts for you.
+$ for i, tea in enumerate(["green", "black"], start=1):
+.     print(i, tea)
+~ 1 green
+~ 2 black
+# Leave a loop early | `else` runs only if there was no `break`.
+$ for n in (4, 6, 9):
+.     if n % 2: print("odd:", n); break
+. else:
+.     print("all even")
+~ odd: 9
+# Choose by shape | `match` looks at how the data is built.
+$ def route(cmd):
+.     match cmd.split():
+.         case ["add", item]: return f"adding {item}"
+.         case ["quit"]: return "bye"
+.         case _: return "?"
+$ route("add tea"), route("quit"), route("dance")
+~ ('adding tea', 'bye', '?')
+? Print the numbers from 1 to 15, but "Fizz" for multiples of 3 | for i in range(1, 16): print("Fizz" if i % 3 == 0 else i)
+@ text | Text, money and time | py
+# Clean up text | Cut off spaces, split, join again.
+$ raw = "  Tea, BREAD ,milk "
+$ [w.strip().lower() for w in raw.split(",")]
+~ ['tea', 'bread', 'milk']
+# Never count money with float | Decimal counts like you do on paper.
+$ from decimal import Decimal
+$ 0.1 + 0.2, Decimal("0.1") + Decimal("0.2")
+~ (0.30000000000000004, Decimal('0.3'))
+# Find patterns | The names in the brackets become keys.
+$ import re
+$ re.search(r"(?P<user>\w+)@(?P<host>[\w.]+)", "mail anna@shop.test now").groupdict()
+~ {'user': 'anna', 'host': 'shop.test'}
+# Time always with a time zone | One moment, two clocks.
+$ from datetime import datetime, timezone, timedelta
+$ t = datetime(2027, 1, 5, 23, 30, tzinfo=timezone.utc)
+$ t.isoformat(), t.astimezone(timezone(timedelta(hours=1))).strftime("%d.%m. %H:%M")
+~ ('2027-01-05T23:30:00+00:00', '06.01. 00:30')
+? How many days until the end of the year? | from datetime import date; print((date(date.today().year, 12, 31) - date.today()).days)
+@ model | Names, objects, copies | py
+# Two names, one list | `is` asks: is it the same object?
+$ a = [1, 2]; b = a; b.append(3)
+$ a, a is b
+~ ([1, 2, 3], True)
+# A real copy | Now they're two.
+$ c = a.copy(); c.append(99)
+$ a, c, a is c
+~ ([1, 2, 3], [1, 2, 3, 99], False)
+# Only the top layer is copied | The inner list is still shared.
+$ x = [[1], [2]]; y = x.copy(); y[0].append("!")
+$ x
+~ [[1, '!'], [2]]
+# Copy everything | For lists in lists.
+$ import copy
+$ z = copy.deepcopy(x); z[0].append("?")
+$ x[0], z[0]
+~ ([1, '!'], [1, '!', '?'])
+# The famous trap | The default list is made once and stays.
+$ def add(item, box=[]): box.append(item); return box
+$ add(1), add(2)
+~ ([1, 2], [1, 2])
+? Repair the function | def add(item, box=None): box = [] if box is None else box; box.append(item); return box
+@ collections | Choose the right container | py
+# Count | Ready-made for you.
+$ from collections import Counter, defaultdict, deque
+$ Counter("tea milk tea bread tea".split()).most_common(2)
+~ [('tea', 3), ('milk', 1)]
+# Group | A missing key starts with an empty list.
+$ g = defaultdict(list)
+$ for name, team in [("Anna", "shop"), ("Ben", "pay"), ("Cy", "shop")]: g[team].append(name)
+$ dict(g)
+~ {'shop': ['Anna', 'Cy'], 'pay': ['Ben']}
+# What do two groups share? | Sets can calculate.
+$ {"tea", "milk"} & {"milk", "rice"}, {"tea", "milk"} - {"milk", "rice"}
+~ ({'milk'}, {'tea'})
+# Is it in there? | A list looks through everything, a set jumps straight there.
+$ import timeit
+$ L = list(range(100_000)); S = set(L)
+$ t1 = timeit.timeit(lambda: 99_999 in L, number=100); t2 = timeit.timeit(lambda: 99_999 in S, number=100)
+$ print("the set is more than 100 times faster:", t1 > 100 * t2)
+~ the set is more than 100 times faster: True
+# Only the last three | An old one falls out at the other end.
+$ d = deque(maxlen=3); d.extend([1, 2, 3, 4, 5]); d
+~ deque([3, 4, 5], maxlen=3)
+? Turn keys and values of a dictionary around | {v: k for k, v in {"a": 1, "b": 2}.items()}
+@ functions | Functions that take everything | py
+# Any number of values | `*` collects values, `**` collects named ones.
+$ def show(*args, **kw): return args, kw
+$ show(1, 2, size="big")
+~ ((1, 2), {'size': 'big'})
+# Force people to use the name | Everything after `*` must be named. That prevents mix-ups.
+$ def pay(amount, *, currency): return f"{amount} {currency}"
+$ pay(5, "EUR")
+~ TypeError: pay() takes 1 positional argument but 2 were given
+# A function that remembers | The inner one keeps `n`.
+$ def counter():
+.     n = 0
+.     def tick():
+.         nonlocal n; n += 1; return n
+.     return tick
+$ c = counter(); c(), c(), c()
+~ (1, 2, 3)
+# Wrap a function | A decorator adds something without changing the inside.
+$ import functools
+$ def loud(f):
+.     @functools.wraps(f)
+.     def inner(*a, **k): print("calling", f.__name__); return f(*a, **k)
+.     return inner
+$ @loud
+. def add(a, b): return a + b
+$ add(2, 3)
+~ calling add
+~ 5
+? Let Python remember results | @functools.cache ;; def fib(n): return n if n < 2 else fib(n-1) + fib(n-2) ;; print(fib(80))
+@ iter | Work through a lot with little memory | py
+# A generator makes one at a time | It stops at `yield` and goes on from there.
+$ def lines():
+.     for i in range(3): print("reading", i); yield i
+$ g = lines(); next(g)
+~ reading 0
+~ 0
+# How much memory? | The list holds everything, the generator only its place.
+$ import sys
+$ sys.getsizeof([i for i in range(1_000_000)]), sys.getsizeof(i for i in range(1_000_000))
+~ (8448728, 192)
+# A pipeline | Nothing is calculated until `sum` asks.
+$ nums = range(1, 1_000_001); even = (n for n in nums if n % 2 == 0); sq = (n * n for n in even)
+$ sum(sq)
+~ 166667166667000000
+# Used up | It only runs once.
+$ e = (x for x in "ab"); list(e), list(e)
+~ (['a', 'b'], [])
+# Ready-made tools | In portions of two, and running totals.
+$ from itertools import batched, accumulate
+$ list(batched("abcde", 2)), list(accumulate([1, 2, 3, 4]))
+~ ([('a', 'b'), ('c', 'd'), ('e',)], [1, 3, 6, 10])
+? Take the first 5 from an endless counter | from itertools import count, islice; print(list(islice(count(10), 5)))
+@ oop | Build a class that behaves well | py
+# The short way | A dataclass writes the boring parts for you.
+$ from dataclasses import dataclass, field
+$ @dataclass
+. class Cart:
+.     owner: str
+.     items: dict = field(default_factory=dict)
+.     def add(self, name, price): self.items[name] = price; return self
+.     @property
+.     def total(self): return sum(self.items.values())
+.     def __len__(self): return len(self.items)
+$ c = Cart("Anna").add("tea", 3).add("bread", 2)
+$ c, c.total, len(c)
+~ (Cart(owner='Anna', items={'tea': 3, 'bread': 2}), 5, 2)
+# A child class | It takes over everything and changes one thing.
+$ class VipCart(Cart):
+.     @property
+.     def total(self): return super().total * 0.9
+$ VipCart("Ben").add("tea", 10).total
+~ 9.0
+# Unchangeable | Good for keys and for values that shouldn't move.
+$ @dataclass(frozen=True)
+. class Point: x: int; y: int
+$ p = Point(1, 2); p.x = 5
+~ dataclasses.FrozenInstanceError: cannot assign to field 'x'
+# In which order does Python search? | From left to right.
+$ [k.__name__ for k in VipCart.__mro__]
+~ ['VipCart', 'Cart', 'object']
+? Compare two points: are Point(1,2) and Point(1,2) equal? | Point(1, 2) == Point(1, 2), Point(1, 2) is Point(1, 2)
+@ errors | Expect trouble | py
+# Catch exactly what you expect | A bare `except:` hides real mistakes.
+$ def read(n):
+.     try: return int(n)
+.     except ValueError as e: return f"not a number ({e})"
+$ read("7"), read("seven")
+~ (7, "not a number (invalid literal for int() with base 10: 'seven')")
+# An error of your own | With `from`, the cause stays visible.
+$ class OutOfStock(Exception): pass
+$ try:
+.     try: {}["tea"]
+.     except KeyError as e: raise OutOfStock("tea") from e
+. except OutOfStock as e: print(repr(e), "because of", repr(e.__cause__))
+~ OutOfStock('tea') because of KeyError('tea')
+# Write and read a file | `with` closes it, even after an error.
+$ from pathlib import Path
+$ p = Path("demo.txt"); p.write_text("tea\nbread\n", encoding="utf-8")
+$ with p.open(encoding="utf-8") as f: [line.strip() for line in f]
+~ 10
+~ ['tea', 'bread']
+# JSON there and back | The most common format for settings and web services.
+$ import json
+$ json.loads(json.dumps({"tea": 3, "sold_out": False})), p.unlink()
+~ ({'tea': 3, 'sold_out': False}, None)
+? Tidy up in every case | f = open("x"); ;; try: ... ;; finally: f.close()
+@ tooling | A clean room for every project | sh
+# Make a virtual environment | Its own folder for packages, so projects don't disturb each other.
+$ python3 -m venv .venv && ls .venv
+# Go in | On Windows PowerShell: `.venv\Scripts\Activate.ps1`. The prompt then shows `(.venv)`.
+$ source .venv/bin/activate && which python
+# Install and write down | So that others get the same.
+$ pip install requests
+$ pip freeze > requirements.txt && cat requirements.txt
+# Faster, with `uv` | It makes the project, the environment and a lock file.
+$ uv init demo && cd demo && uv add requests && uv run python -c "import requests; print(requests.__version__)"
+- deactivate; rm -rf .venv requirements.txt demo
+? Which packages are out of date? | pip list --outdated
+@ testing | Let the computer check your code | py
+# A function and its test | The tools are already in Python.
+$ import unittest
+$ def discount(price, pct):
+.     if not 0 <= pct <= 100: raise ValueError("pct")
+.     return round(price * (100 - pct) / 100, 2)
+$ class T(unittest.TestCase):
+.     def test_normal(self): self.assertEqual(discount(80, 25), 60)
+.     def test_edges(self):
+.         for pct, want in ((0, 80), (100, 0)):
+.             with self.subTest(pct=pct): self.assertEqual(discount(80, pct), want)
+.     def test_wrong(self):
+.         with self.assertRaises(ValueError): discount(80, 101)
+$ import sys; r = unittest.TextTestRunner(verbosity=0, stream=sys.stdout).run(unittest.defaultTestLoader.loadTestsFromTestCase(T))
+~ ----------------------------------------------------------------------
+~ Ran 3 tests in 0.000s
+~ 
+~ OK
+# Replace the outside world | No real network. You also see how it was called.
+$ from unittest.mock import Mock
+$ api = Mock(); api.get_price.return_value = 5
+$ api.get_price("tea") * 2, api.get_price.call_args
+~ (10, call('tea'))
+# The same with pytest | Shorter. In a file `test_shop.py`, then `pytest -q` in the terminal.
+$ code = "def test_discount():\n    assert discount(80, 25) == 60\n"; print(code)
+~ def test_discount():
+~     assert discount(80, 25) == 60
+? Run only tests with "price" in their name, and stop at the first mistake | pytest -k price -x
+@ solve | Four patterns for puzzles | py
+# Dictionary: which two add up to 9? | One pass, instead of comparing everybody with everybody.
+$ def two(nums, target):
+.     seen = {}
+.     for i, n in enumerate(nums):
+.         if target - n in seen: return seen[target - n], i
+.         seen[n] = i
+$ two([2, 11, 7, 5], 9)
+~ (0, 2)
+# Sliding window: the longest piece without repeats | The left edge only ever moves forward.
+$ def longest(s):
+.     last, start, best = {}, 0, 0
+.     for i, c in enumerate(s):
+.         if last.get(c, -1) >= start: start = last[c] + 1
+.         last[c] = i; best = max(best, i - start + 1)
+.     return best
+$ longest("abcabcbb"), longest("bbbb")
+~ (3, 1)
+# Binary search | 1 million values, 20 questions.
+$ from bisect import bisect_left
+$ a = list(range(0, 2_000_000, 2)); i = bisect_left(a, 777_778); i, a[i]
+~ (388889, 777778)
+# Heap: the three largest | Without sorting everything.
+$ import heapq
+$ heapq.nlargest(3, [5, 1, 9, 7, 3])
+~ [9, 7, 5]
+? Are "listen" and "silent" made of the same letters? | sorted("listen") == sorted("silent")
+@ webapi | Ask a web service | py
+# A service to practise on, in the same program | It answers with JSON, and with 503 the first two times.
+$ import http.server, threading, json, time, urllib.request, urllib.error
+$ class H(http.server.BaseHTTPRequestHandler):
+.     n = 0
+.     def do_GET(self):
+.         H.n += 1; ok = H.n > 2
+.         self.send_response(200 if ok else 503); self.end_headers(); self.wfile.write(json.dumps({"tea": 3} if ok else {}).encode())
+.     def log_message(self, *a): pass
+$ srv = http.server.HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start(); url = f"http://127.0.0.1:{srv.server_port}/"
+# Ask once | Always with a timeout. Without one, a program can wait for ever.
+$ urllib.request.urlopen(url, timeout=2)
+~ urllib.error.HTTPError: HTTP Error 503: Service Unavailable
+# Try again, with longer and longer breaks | Only for 5xx and 429. A 404 won't get better.
+$ def get(url, tries=4):
+.     for i in range(tries):
+.         try:
+.             with urllib.request.urlopen(url, timeout=2) as r: return json.load(r)
+.         except urllib.error.HTTPError as e:
+.             if e.code < 500 or i == tries - 1: raise
+.             wait = 0.1 * 2 ** i; print(e.code, "waiting", wait); time.sleep(wait)
+$ get(url)
+~ 503 waiting 0.1
+~ {'tea': 3}
+# Build an address safely | Special characters are translated for you.
+$ from urllib.parse import urlencode
+$ "https://shop.test/search?" + urlencode({"q": "tea & milk", "page": 2})
+~ 'https://shop.test/search?q=tea+%26+milk&page=2'
+? The same with the package requests | requests.get(url, params={"q": "tea"}, headers={"Authorization": "Bearer ..."}, timeout=5).json()
+@ concurrency | Wait for many at once | py
+# One after the other, and together | Three waits of 0.2 seconds.
+$ import time, asyncio
+$ from concurrent.futures import ThreadPoolExecutor
+$ def fetch(i): time.sleep(0.2); return i
+$ t = time.perf_counter(); r = [fetch(i) for i in range(3)]; one = time.perf_counter() - t
+$ t = time.perf_counter()
+$ with ThreadPoolExecutor(3) as ex: r = list(ex.map(fetch, range(3)))
+$ print(r, "one by one", round(one, 1), "together", round(time.perf_counter() - t, 1))
+~ [0, 1, 2] one by one 0.6 together 0.2
+# The same with asyncio | One thread that never stands around waiting.
+$ async def f(i): await asyncio.sleep(0.2); return i
+$ async def main():
+.     async with asyncio.TaskGroup() as g: ts = [g.create_task(f(i)) for i in range(100)]
+.     return sum(x.result() for x in ts)
+$ t = time.perf_counter(); s = asyncio.run(main()); print(s, round(time.perf_counter() - t, 1), "s for 100")
+~ 4950 0.2 s for 100
+# Only 10 at the same time | Kind to the other side.
+$ async def polite():
+.     sem = asyncio.Semaphore(10)
+.     async def one(i):
+.         async with sem: return await f(i)
+.     return len(await asyncio.gather(*(one(i) for i in range(30))))
+$ t = time.perf_counter(); n = asyncio.run(polite()); print(n, round(time.perf_counter() - t, 1), "s")
+~ 30 0.6 s
+? Give up after one second | asyncio.run(asyncio.wait_for(f(1), timeout=1))
+@ realworld | Small helpers for the working day | py
+# Tidy up a folder | Count the files by ending.
+$ from pathlib import Path; from collections import Counter; import tempfile
+$ d = Path(tempfile.mkdtemp()); [(d / n).write_text("x") for n in ("a.log", "b.log", "c.csv")]
+$ Counter(p.suffix for p in d.iterdir())
+~ [1, 1, 1]
+~ Counter({'.log': 2, '.csv': 1})
+# Read a CSV | Every line becomes a dictionary.
+$ import csv, io
+$ data = io.StringIO("item,price\ntea,3\nbread,2\n")
+$ sum(float(r["price"]) for r in csv.DictReader(data))
+~ 5.0
+# Start another program | As a list, never `shell=True` with input from strangers.
+$ import subprocess, sys
+$ subprocess.run([sys.executable, "-c", "print('hi')"], capture_output=True, text=True, check=True).stdout
+~ 'hi\n'
+# Log instead of print | With time and level, and it can be switched off.
+$ import logging
+$ logging.basicConfig(format="%(levelname)s %(name)s: %(message)s", level=logging.INFO, stream=sys.stdout, force=True)
+$ logging.getLogger("shop").warning("stock low: %s", "tea")
+~ WARNING shop: stock low: tea
+? A program with options on the command line | import argparse; p = argparse.ArgumentParser(); p.add_argument("--n", type=int, default=1); print(p.parse_args([]).n)
+@ service | A web service with a database | py
+# A database in memory | sqlite3 comes with Python. `?` protects against injected commands.
+$ import sqlite3, json
+$ db = sqlite3.connect(":memory:"); db.execute("create table item(id integer primary key, name text unique, price int)")
+$ db.execute("insert into item(name, price) values (?, ?)", ("tea", 3)); db.commit()
+~ <sqlite3.Cursor object at 0x7fd75f8c8540>
+~ <sqlite3.Cursor object at 0x7fd75f8c9240>
+# One function answers everything (WSGI) | Flask and Django work like this underneath.
+$ def app(env, start):
+.     name = env["PATH_INFO"].rsplit("/", 1)[-1]
+.     row = db.execute("select name, price from item where name = ?", (name,)).fetchone()
+.     start("200 OK" if row else "404 Not Found", [("Content-Type", "application/json")])
+.     return [json.dumps(dict(zip(("name", "price"), row)) if row else {"error": "unknown"}).encode()]
+# Test it without a network | You call it like the web server would.
+$ for path in ("/items/tea", "/items/x"): print(app({"PATH_INFO": path}, lambda s, h: print(s)))
+~ 200 OK
+~ [b'{"name": "tea", "price": 3}']
+~ 404 Not Found
+~ [b'{"error": "unknown"}']
+# Try an attack | The text is only text, nothing gets executed.
+$ app({"PATH_INFO": "/items/x' or '1'='1"}, lambda s, h: print(s))
+~ 404 Not Found
+~ [b'{"error": "unknown"}']
+? The same with FastAPI | uvicorn main:app --reload   # then http://127.0.0.1:8000/docs shows a page to try it out
+@ frames | Think in columns | py
+# The idea without packages | Filter, group, add up: this is what pandas does.
+$ rows = [("tea", "north", 3), ("tea", "south", 5), ("milk", "north", 2)]
+$ out = {}
+$ for item, region, n in rows: out[item] = out.get(item, 0) + n
+$ out
+~ {'tea': 8, 'milk': 2}
+# The same in pandas | After `pip install pandas`, in one line.
+$ code = """
+. import pandas as pd
+. df = pd.DataFrame(rows, columns=["item", "region", "n"])
+. print(df.groupby("item")["n"].sum())
+. print(df.pivot_table(index="item", columns="region", values="n", fill_value=0))
+. df.info(); print(df.describe())
+. """
+# A missing value spoils everything | nan isn't even equal to itself.
+$ nan = float("nan"); sum([1, nan]), nan == nan
+~ (nan, False)
+? Read a huge CSV in portions | for part in pd.read_csv("big.csv", chunksize=100_000): total += part["n"].sum()
+@ design | Improve code step by step | py
+# Before | One function decides everything by itself. Every new type needs a change here.
+$ def ship(kind, kg):
+.     if kind == "post": return 4 + kg
+.     elif kind == "express": return 9 + 2 * kg
+# After | A table of functions. New types come from outside.
+$ RATES = {}
+$ def rate(name):
+.     def reg(f): RATES[name] = f; return f
+.     return reg
+$ @rate("post")
+. def post(kg): return 4 + kg
+$ @rate("express")
+. def express(kg): return 9 + 2 * kg
+$ {k: f(3) for k, f in RATES.items()}
+~ {'post': 7, 'express': 15}
+# Prove that nothing has changed | Compare old and new for many values.
+$ all(ship(k, kg) == RATES[k](kg) for k in RATES for kg in range(100))
+~ True
+# Demand a skill, not a family | A Protocol fits everything that has the right method.
+$ from typing import Protocol, runtime_checkable
+$ @runtime_checkable
+. class Sender(Protocol):
+.     def send(self, text: str) -> None: ...
+$ class Mail:
+.     def send(self, text): print("mail:", text)
+$ isinstance(Mail(), Sender), isinstance("x", Sender)
+~ (True, False)
+? Let tools check the style and the types | ruff check . ;; mypy --strict shop/
+@ advanced | Behind the magic | py
+# Your own `with` | Before `yield` = come in, after = go out.
+$ from contextlib import contextmanager
+$ @contextmanager
+. def room(name):
+.     print("open", name)
+.     try: yield name.upper()
+.     finally: print("close", name)
+$ with room("lab") as r: print("in", r)
+~ open lab
+~ in LAB
+~ close lab
+# A property you can use again | A descriptor checks every value.
+$ class Positive:
+.     def __set_name__(self, o, n): self.n = "_" + n
+.     def __get__(self, o, t=None): return getattr(o, self.n)
+.     def __set__(self, o, v):
+.         if v <= 0: raise ValueError("must be positive")
+.         setattr(o, self.n, v)
+$ class Item:
+.     price = Positive()
+$ i = Item(); i.price = 5; print(i.price); i.price = -1
+~ 5
+~ ValueError: must be positive
+# Know about every child class | Plug-ins work like this.
+$ class Plugin:
+.     all = []
+.     def __init_subclass__(cls): Plugin.all.append(cls.__name__)
+$ class A(Plugin): pass
+$ class B(Plugin): pass
+$ Plugin.all
+~ ['A', 'B']
+? What does `with` really call? | [m for m in dir(open(__file__ if "__file__" in globals() else "/dev/null")) if "enter" in m or "exit" in m]
+@ speed | Measure, then make it faster | py
+# Where does the time go? | The profile counts calls and seconds.
+$ import cProfile, pstats, io, sys
+$ def slow(n): return sum(1 for i in range(n) if i in list(range(100)))
+$ pr = cProfile.Profile(); pr.runcall(slow, 3000); print("calls:", pstats.Stats(pr).total_calls)
+~ 100
+~ calls: 104
+# Compare two ways | Put 30,000 things in at the front. A list has to move everything along each time, a deque doesn't.
+$ import timeit; from collections import deque
+$ def front(box, name): return timeit.timeit(lambda: getattr(box, name)(*((0, 1) if name == "insert" else (1,))), number=30_000)
+$ a, b = front([], "insert"), front(deque(), "appendleft"); print("deque is more than 5 times faster:", a > 5 * b)
+~ deque is more than 5 times faster: True
+! Always measure. "Everybody knows that this is faster" is often no longer true in new versions.
+# Who holds the memory? | tracemalloc names the line.
+$ import tracemalloc
+$ tracemalloc.start(); big = [str(i) for i in range(100_000)]; now, peak = tracemalloc.get_traced_memory(); print(round(now / 1e6, 1), "MB")
+~ 5.4 MB
+# Slim objects | With `__slots__`, there's no dictionary inside.
+$ class P: pass
+$ class Q: __slots__ = ("x",)
+$ hasattr(P(), "__dict__"), hasattr(Q(), "__dict__")
+~ (True, False)
+? Look into a program that's already running | py-spy top --pid 1234
+@ ship | Turn it into a package | sh
+# The smallest package | One settings file, one folder with the code.
+$ mkdir -p hello/src/hello && cd hello && cat > pyproject.toml <<'END'
+. [build-system]
+. requires = ["hatchling"]
+. build-backend = "hatchling.build"
+. [project]
+. name = "hello-practice"
+. version = "0.1.0"
+. requires-python = ">=3.11"
+. [project.scripts]
+. hello = "hello:main"
+. END
+$ echo 'def main(): print("hello from my package")' > src/hello/__init__.py
+# Install it so that changes work at once | `-e` = editable. The command `hello` then exists.
+$ python3 -m venv .venv && .venv/bin/pip install -e . && .venv/bin/hello
+# Build the file for others | A wheel is a zip file.
+$ .venv/bin/pip install build && .venv/bin/python -m build && ls dist
+$ unzip -l dist/*.whl
+- cd .. && rm -r hello
+? Run a tool without installing it for good | uvx ruff check .   # or: pipx run ruff check .
+@ cpython | Look under Python's bonnet | py
+# What does the machine really do? | `dis` shows the small steps.
+$ import dis, sys, gc
+$ [i.opname for i in dis.get_instructions(lambda a, b: a + b)]
+~ ['RESUME', 'LOAD_FAST', 'LOAD_FAST', 'BINARY_OP', 'RETURN_VALUE']
+# Who still points at me? | One more than you'd think: the question itself also counts.
+$ x = []; y = x; sys.getrefcount(x)
+~ 3
+# A circle of two | Counting isn't enough here. The garbage collector finds it.
+$ class N: pass
+$ gc.collect(); a = N(); b = N(); a.o = b; b.o = a; del a, b
+$ gc.collect() >= 2
+~ 0
+~ True
+# A list grows in jumps | So `append` is nearly always fast.
+$ l, seen = [], []
+$ for i in range(40):
+.     l.append(i); s = sys.getsizeof(l)
+.     if not seen or seen[-1] != s: seen.append(s)
+$ seen
+~ [88, 120, 184, 248, 312, 376]
+? Is the GIL switched on? (Python 3.13 and later) | import sys; print(sys._is_gil_enabled())
+@ puzzles | Predict, then check | py
+# Late looking | All three look at `i` only when they're called.
+$ [f() for f in [lambda: i for i in range(3)]], [f() for f in [lambda i=i: i for i in range(3)]]
+~ ([2, 2, 2], [0, 1, 2])
+# Rows that belong together | `*` copies the arrow, not the row.
+$ g = [[0] * 2] * 2; g[0][0] = 1; g
+~ [[1, 0], [1, 0]]
+# True is a number | So these are the same key.
+$ {1: "a", True: "b", 1.0: "c"}
+~ {1: 'c'}
+# Change a tuple? | Both: it changes, **and** you get an error.
+$ t = ([1],)
+$ try: t[0] += [2]
+. except TypeError as e: print(e)
+$ t
+~ 'tuple' object does not support item assignment
+~ ([1, 2],)
+? Make the grid correctly | g = [[0] * 2 for _ in range(2)]

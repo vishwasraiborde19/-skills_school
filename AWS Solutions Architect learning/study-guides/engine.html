@@ -148,6 +148,14 @@ tr:last-child td{border-bottom:0}
 .copy{border:1px solid var(--line);background:var(--surface-2);border-radius:8px;padding:3px 10px;font-size:.78rem;font-weight:800;cursor:pointer}
 pre.code{margin:0;padding:14px 16px;overflow-x:auto;color:var(--code-ink);font-family:var(--font-mono);font-size:.84rem;line-height:1.65;tab-size:4}
 pre.code .c{color:var(--code-c);font-style:italic} pre.code .p{color:var(--code-k);user-select:none} pre.code .s{color:var(--code-s)}
+.pz{border:2px solid var(--teal);border-radius:var(--r);background:var(--surface);overflow:hidden;min-width:0}
+.pz-h{display:flex;gap:14px;padding:16px 18px;background:var(--teal-soft)}.pz-h>span{font-size:1.7rem;line-height:1}.pz-h h3{margin:0}.pz-h p{margin:4px 0 0;font-size:.92rem}
+.pz code{font-family:var(--font-mono);font-size:.88em;overflow-wrap:anywhere}.pz>ol{list-style:none;counter-reset:pz;margin:0;padding:6px 18px}
+.pz>ol>li{counter-increment:pz;padding:14px 0 14px 42px;position:relative;border-bottom:1px solid var(--line);min-width:0}.pz>ol>li:last-child{border:0}.pz>ol>li::before{content:counter(pz);position:absolute;left:0;top:13px;width:28px;height:28px;border-radius:50%;background:var(--teal);color:var(--surface);display:grid;place-items:center;font-weight:800;font-size:.85rem}
+.pz h4{margin:0 0 8px;font-size:1rem}.pz li p{margin:8px 0 0}.pz .codebox{border-radius:12px;overflow:hidden;border:1px solid var(--line);background:var(--code-bg)}.pz .code-h{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--surface-2);font-size:.8rem}.pz pre{margin:0;padding:10px 14px;overflow-x:auto;font-family:var(--font-mono);font-size:.82rem;line-height:1.6;white-space:pre}.pz pre.code{color:var(--code-ink);background:var(--code-bg)}.pz pre.code code{font-size:1em;overflow-wrap:normal}
+.pz-o{margin-top:8px;border-left:3px solid var(--teal);background:var(--surface-2);border-radius:0 10px 10px 0}.pz-o b{display:block;padding:7px 14px 0;font-size:.78rem;color:var(--muted)}.pz-w{border-left:3px solid var(--red);padding-left:12px}.pz-c{padding:0 18px 16px}
+.pz details{border-top:1px solid var(--line);padding:14px 18px}.pz summary{cursor:pointer;font-weight:800}.pz details .codebox{margin-top:10px}
+@media(max-width:640px){.pz>ol{padding:4px 12px}.pz>ol>li{padding-left:0}.pz>ol>li::before{position:static;margin-bottom:8px}}
 .code-note{padding:10px 16px;font-size:.88rem;background:var(--surface);border-top:1px solid var(--line);color:var(--muted)}
 .code-note b{color:var(--ink)}
 
@@ -384,7 +392,7 @@ function hl(src,lang){
 function codeBox(c){
   return `<div class="codebox"><div class="code-h"><b>${c.t}</b><span>${c.lang||""}</span><button class="copy" type="button" data-copy>Copy</button></div><pre class="code"><code>${hl(c.src,c.lang)}</code></pre>${c.note?`<div class="code-note">${c.note}</div>`:""}</div>`;
 }
-document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const txt=b.closest(".codebox").querySelector("pre").innerText;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});
+document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const txt=b.closest(".codebox").querySelector("pre").textContent;(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});
 
 /* quick check */
 function qcHTML(q,i){return `<div class="qc" data-qc="${i}"><div class="qc-h">Quick check</div><div class="qc-q">${q.q}</div><div class="opts">${q.o.map((o,j)=>`<button class="opt" type="button" data-j="${j}"><span class="k">${"ABCDE"[j]}</span><span>${o}</span></button>`).join("")}</div><div class="explain" hidden></div></div>`;}

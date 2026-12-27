@@ -1,0 +1,604 @@
+@ zero | A first table and a first question | pg
+# Make a table and fill it | Every column has a type.
+$ create table sales(day date, item text, n int, price numeric(6,2));
+$ insert into sales values ('2027-01-04','tea',3,2.50),('2027-01-04','bread',1,3.20),('2027-01-05','tea',5,2.50),('2027-01-05','milk',2,1.10);
+~ CREATE TABLE
+~ INSERT 0 4
+# Look at it | Columns, condition, order.
+$ select item, n from sales where n > 1 order by n desc;
+~  item | n
+~ ------+---
+~  tea  | 5
+~  tea  | 3
+~  milk | 2
+~ (3 rows)
+# Add up | One line per item.
+$ select item, sum(n * price) as money from sales group by item order by money desc;
+~  item  | money
+~ -------+-------
+~  tea   | 20.00
+~  bread |  3.20
+~  milk  |  2.20
+~ (3 rows)
+# Take it out as CSV | For a spreadsheet.
+$ \copy (select * from sales) to stdout csv header
+~ day,item,n,price
+~ 2027-01-04,tea,3,2.50
+~ 2027-01-04,bread,1,3.20
+~ 2027-01-05,tea,5,2.50
+~ 2027-01-05,milk,2,1.10
+- drop table sales;
+? How much money per day? | select day, sum(n * price) from sales group by day order by day;
+@ sql | Joins, with a trap | pg
+# Two tables | Cy has never ordered anything.
+$ create table cust(id int primary key, name text); create table ord(id int, cust_id int, total int);
+$ insert into cust values (1,'Anna'),(2,'Ben'),(3,'Cy'); insert into ord values (10,1,50),(11,1,30),(12,2,20);
+# Inner and left | LEFT keeps Cy, with an empty field.
+$ select c.name, count(o.id) as orders, coalesce(sum(o.total),0) as money from cust c left join ord o on o.cust_id = c.id group by c.name order by 1;
+~  name | orders | money
+~ ------+--------+-------
+~  Anna |      2 |    80
+~  Ben  |      1 |    20
+~  Cy   |      0 |     0
+~ (3 rows)
+# Who has never ordered? | The left side without a partner.
+$ select name from cust c where not exists (select 1 from ord o where o.cust_id = c.id);
+~  name
+~ ------
+~  Cy
+~ (1 row)
+# The trap with NULL | One NULL in the list, and `not in` finds nobody any more.
+$ insert into ord values (13, null, 5);
+$ select count(*) from cust where id not in (select cust_id from ord);
+~ INSERT 0 1
+~  count
+~ -------
+~      0
+~ (1 row)
+# Sums that are too high | A second table multiplies the rows: Anna's 80 becomes 160.
+$ create table visit(cust_id int); insert into visit values (1),(1);
+$ select c.name, sum(o.total) from cust c join ord o on o.cust_id=c.id join visit v on v.cust_id=c.id group by 1;
+~ CREATE TABLE
+~ INSERT 0 2
+~  name | sum
+~ ------+-----
+~  Anna | 160
+~ (1 row)
+- drop table cust, ord, visit;
+? Only customers with more than one order | select cust_id, count(*) from ord group by cust_id having count(*) > 1;
+@ clean | Bring order into bad data | pg
+# Raw data as text | First take everything in, then check.
+$ create table raw(id text, mail text, amount text, at timestamptz default now());
+$ insert into raw(id,mail,amount) values ('1',' Anna@Shop.test ','12.50'),('1','anna@shop.test','12.50'),('2','ben@shop','abc'),('3',null,'7');
+# How bad is it? | Count before you change anything.
+$ select count(*) as rows, count(distinct id) as ids, count(*) filter (where mail is null) as no_mail, count(*) filter (where amount !~ '^\d+(\.\d+)?$') as bad_amount from raw;
+~  rows | ids | no_mail | bad_amount
+~ ------+-----+---------+------------
+~     4 |   3 |       1 |          1
+~ (1 row)
+# Clean and keep one of each | `distinct on` keeps the first per id.
+$ create table good as select distinct on (id) id::int, lower(trim(mail)) as mail, amount::numeric from raw where amount ~ '^\d+(\.\d+)?$' order by id, at desc; select * from good;
+~ SELECT 2
+~  id |      mail      | amount
+~ ----+----------------+--------
+~   1 | anna@shop.test |  12.50
+~   3 |                |      7
+~ (2 rows)
+# Keep the bad ones too | With the reason. Never throw them away silently.
+$ select id, amount, 'amount is not a number' as reason from raw where amount !~ '^\d+(\.\d+)?$';
+~  id | amount |         reason
+~ ----+--------+------------------------
+~  2  | abc    | amount is not a number
+~ (1 row)
+- drop table raw, good;
+? Empty text should become NULL | select nullif(trim('  '), '');
+@ modeling | A small star | pg
+# Facts in the middle, dimensions around it | The dimension has its own key and remembers from when to when.
+$ create table dim_cust(sk int generated always as identity primary key, cust_id int, city text, valid_from date, valid_to date, current boolean);
+$ create table fact_sale(cust_sk int references dim_cust, day date, amount int);
+$ insert into dim_cust(cust_id,city,valid_from,valid_to,current) values (7,'Bonn','2026-01-01','9999-12-31',true); insert into fact_sale values (1,'2026-05-01',100);
+# Anna moves house (type 2) | Close the old line, begin a new one. In one transaction.
+$ begin; update dim_cust set valid_to='2026-09-01', current=false where cust_id=7 and current; insert into dim_cust(cust_id,city,valid_from,valid_to,current) values (7,'Köln','2026-09-01','9999-12-31',true); insert into fact_sale values (2,'2026-10-01',40); commit;
+$ select * from dim_cust order by sk;
+~ BEGIN
+~ UPDATE 1
+~ INSERT 0 1
+~ INSERT 0 1
+~ COMMIT
+~  sk | cust_id | city | valid_from |  valid_to  | current
+~ ----+---------+------+------------+------------+---------
+~   1 |       7 | Bonn | 2026-01-01 | 2026-09-01 | f
+~   2 |       7 | Köln | 2026-09-01 | 9999-12-31 | t
+~ (2 rows)
+# Money per city, historically right | The old sale stays in Bonn.
+$ select city, sum(amount) from fact_sale f join dim_cust d on d.sk = f.cust_sk group by city order by 1;
+~  city | sum
+~ ------+-----
+~  Bonn | 100
+~  Köln |  40
+~ (2 rows)
+# Where did she live on 1 June? | From included, to excluded: so there's never a day with two answers.
+$ select city from dim_cust where cust_id=7 and date '2026-06-01' >= valid_from and date '2026-06-01' < valid_to;
+~  city
+~ ------
+~  Bonn
+~ (1 row)
+- drop table fact_sale, dim_cust;
+? Make a calendar table for a year | select d::date, extract(isodow from d) as weekday from generate_series(date '2027-01-01', date '2027-12-31', interval '1 day') d;
+@ pipelines | A load you may repeat | pg
+# The wrong way | Run it twice, and everything is there twice.
+$ create table t(day date, item text, n int); insert into t values ('2027-01-04','tea',3); insert into t values ('2027-01-04','tea',3); select sum(n) from t;
+~ CREATE TABLE
+~ INSERT 0 1
+~ INSERT 0 1
+~  sum
+~ -----
+~    6
+~ (1 row)
+# The right way: replace the whole day | Delete and insert in **one** transaction. As often as you like.
+$ truncate t;
+$ begin; delete from t where day='2027-01-04'; insert into t values ('2027-01-04','tea',3); commit;
+$ begin; delete from t where day='2027-01-04'; insert into t values ('2027-01-04','tea',3); commit;
+$ select sum(n) from t;
+~ TRUNCATE TABLE
+~ BEGIN
+~ DELETE 0
+~ INSERT 0 1
+~ COMMIT
+~ BEGIN
+~ DELETE 1
+~ INSERT 0 1
+~ COMMIT
+~  sum
+~ -----
+~    3
+~ (1 row)
+# Or: change if it's there | It needs a unique key.
+$ create table stock(item text primary key, n int); insert into stock values ('tea',3) on conflict (item) do update set n = excluded.n; insert into stock values ('tea',9) on conflict (item) do update set n = excluded.n; select * from stock;
+~ CREATE TABLE
+~ INSERT 0 1
+~ INSERT 0 1
+~  item | n
+~ ------+---
+~  tea  | 9
+~ (1 row)
+# How far did I get? | The mark moves in the same transaction as the data.
+$ create table mark(job text primary key, upto timestamptz); insert into mark values ('sales','2027-01-04 23:59+00') on conflict (job) do update set upto = greatest(mark.upto, excluded.upto) returning *;
+~ CREATE TABLE
+~   job  |          upto
+~ -------+------------------------
+~  sales | 2027-01-04 23:59:00+00
+~ (1 row)
+~ 
+~ INSERT 0 1
+- drop table t, stock, mark;
+? Load a CSV file into a table | \copy t from 'sales.csv' csv header
+@ advsql | Windows, ranks, running totals | pg
+# Rank inside a group | `partition by` = start again for each shop.
+$ create table s(shop text, day int, n int); insert into s values ('A',1,10),('A',2,30),('A',3,20),('B',1,5),('B',2,5),('B',4,9);
+$ select shop, day, n, rank() over (partition by shop order by n desc), sum(n) over (partition by shop order by day) as running from s order by shop, day;
+~ CREATE TABLE
+~ INSERT 0 6
+~  shop | day | n  | rank | running
+~ ------+-----+----+------+---------
+~  A    |   1 | 10 |    3 |      10
+~  A    |   2 | 30 |    1 |      40
+~  A    |   3 | 20 |    2 |      60
+~  B    |   1 |  5 |    2 |       5
+~  B    |   2 |  5 |    2 |      10
+~  B    |   4 |  9 |    1 |      19
+~ (6 rows)
+# Compare with the day before | `lag` looks one line back.
+$ select shop, day, n, n - lag(n) over (partition by shop order by day) as change from s order by shop, day;
+~  shop | day | n  | change
+~ ------+-----+----+--------
+~  A    |   1 | 10 |
+~  A    |   2 | 30 |     20
+~  A    |   3 | 20 |    -10
+~  B    |   1 |  5 |
+~  B    |   2 |  5 |      0
+~  B    |   4 |  9 |      4
+~ (6 rows)
+# The best one per shop | The rank must be calculated first, then filtered.
+$ with r as (select *, row_number() over (partition by shop order by n desc, day) as rn from s) select shop, day, n from r where rn = 1;
+~  shop | day | n
+~ ------+-----+----
+~  A    |   2 | 30
+~  B    |   4 |  9
+~ (2 rows)
+# Climb a tree | Recursive: start, then always the next step.
+$ with recursive up(id, boss, way) as (select 1, null::int, 'Ann' union all select e.id, e.boss, up.way || ' > ' || e.name from (values (2,1,'Ben'),(3,2,'Cy')) e(id,boss,name) join up on up.id = e.boss) select way from up;
+~       way
+~ ----------------
+~  Ann
+~  Ann > Ben
+~  Ann > Ben > Cy
+~ (3 rows)
+- drop table s;
+? Average of the last 3 days | avg(n) over (partition by shop order by day rows between 2 preceding and current row)
+@ plans | Read a plan, add an index | pg
+# 200,000 rows | Then find one of them.
+$ create table big as select i as id, (i * 7919) % 50000 as cust, md5(i::text) as txt from generate_series(1, 200000) i; analyze big;
+$ explain (analyze, costs off, timing off, summary off, buffers off) select * from big where cust = 42;
+~ SELECT 200000
+~ ANALYZE
+~                QUERY PLAN
+~ -----------------------------------------
+~  Seq Scan on big (actual rows=4 loops=1)
+~    Filter: (cust = 42)
+~    Rows Removed by Filter: 199996
+~ (3 rows)
+# With an index | From "read everything" to "go straight there".
+$ create index on big(cust);
+$ explain (analyze, costs off, timing off, summary off, buffers off) select * from big where cust = 42;
+~ CREATE INDEX
+~                            QUERY PLAN
+~ -----------------------------------------------------------------
+~  Bitmap Heap Scan on big (actual rows=4 loops=1)
+~    Recheck Cond: (cust = 42)
+~    Heap Blocks: exact=4
+~    ->  Bitmap Index Scan on big_cust_idx (actual rows=4 loops=1)
+~          Index Cond: (cust = 42)
+~ (5 rows)
+# How to spoil an index | A calculation on the column, and it reads everything again.
+$ explain (costs off) select * from big where cust + 0 = 42;
+~             QUERY PLAN
+~ -----------------------------------
+~  Gather
+~    Workers Planned: 1
+~    ->  Parallel Seq Scan on big
+~          Filter: ((cust + 0) = 42)
+~ (4 rows)
+# Everything from the index | `include` puts the column in, so the table isn't needed at all.
+$ create index on big(cust) include (id); vacuum big;
+$ explain (costs off) select id from big where cust = 42;
+~ CREATE INDEX
+~ VACUUM
+~                   QUERY PLAN
+~ ----------------------------------------------
+~  Index Only Scan using big_cust_id_idx on big
+~    Index Cond: (cust = 42)
+~ (2 rows)
+- drop table big;
+? Which queries cost the most time? | select query, calls, total_exec_time from pg_stat_statements order by 3 desc limit 5;
+@ ingest | Fetch data in pages, without gaps | py
+# A pretend service with pages | It gives 3 at a time and a mark for the next page.
+$ DATA = [{"id": i, "at": i} for i in range(1, 9)]
+$ def api(after=0, limit=3):
+.     p = [d for d in DATA if d["at"] > after][:limit]
+.     return {"items": p, "next": p[-1]["at"] if len(p) == limit else None}
+# Fetch everything | Until there's no next page.
+$ def fetch(after=0):
+.     while True:
+.         r = api(after); yield from r["items"]
+.         if r["next"] is None: return
+.         after = r["next"]
+$ [d["id"] for d in fetch()]
+~ [1, 2, 3, 4, 5, 6, 7, 8]
+# Next time, only the new ones | Remember the mark. A small overlap catches latecomers, the key removes doubles.
+$ store = {d["id"]: d for d in fetch()}; mark = max(d["at"] for d in store.values())
+$ DATA += [{"id": 9, "at": 9}, {"id": 10, "at": 7.5}]
+$ new = list(fetch(mark - 1)); store.update({d["id"]: d for d in new}); [d["id"] for d in new], len(store)
+~ ([8, 9, 10, 8, 9], 10)
+# Check at the end | Count on both sides. A silent gap is worse than an error.
+$ len(store) == len(DATA)
+~ True
+? Get a JSON file with curl and count its entries | curl -s https://api.github.com/repos/python/cpython/tags | jq length
+@ orchestration | Order, retries, catching up | py
+# A small Airflow | Tasks and who waits for whom.
+$ from graphlib import TopologicalSorter
+$ dag = {"clean": {"load_a", "load_b"}, "report": {"clean"}, "mail": {"report"}}
+$ list(TopologicalSorter(dag).static_order())
+~ ['load_a', 'load_b', 'clean', 'report', 'mail']
+# What can run at the same time? | Everything that's ready.
+$ ts = TopologicalSorter(dag); ts.prepare(); waves = []
+$ while ts.is_active(): r = sorted(ts.get_ready()); waves.append(r); ts.done(*r)
+$ waves
+~ [['load_a', 'load_b'], ['clean'], ['report'], ['mail']]
+# A circle is a mistake | It's found before anything starts.
+$ list(TopologicalSorter({"a": {"b"}, "b": {"a"}}).static_order())
+~ graphlib.CycleError: ('nodes are in a cycle', ['a', 'b', 'a'])
+# In real Airflow | Test one task, look at the errors, run the past again.
+$ cmds = ["airflow dags list-import-errors", "airflow tasks test sales load_a 2027-01-04", "airflow backfill create --dag-id sales --from-date 2027-01-01 --to-date 2027-01-07"]
+$ print(*cmds, sep="\n")
+~ airflow dags list-import-errors
+~ airflow tasks test sales load_a 2027-01-04
+~ airflow backfill create --dag-id sales --from-date 2027-01-01 --to-date 2027-01-07
+? Which tasks are left if load_b has failed? | load_a can finish, but clean, report and mail end up as "upstream_failed"
+@ dbtdeep | dbt on your own computer | sh
+# A project with a database in a file | DuckDB needs no server.
+$ python3 -m venv .venv && . .venv/bin/activate && pip install dbt-duckdb
+$ dbt init shop   # choose duckdb
+$ cd shop && dbt debug
+# A model is a SELECT | `ref` tells dbt the order.
+$ mkdir -p models/shop && echo "select 1 as id, 'tea' as item union all select 2, 'milk'" > models/shop/stg_item.sql
+$ echo "select count(*) as n from {{ ref('stg_item') }}" > models/shop/item_count.sql
+$ cat > models/shop/schema.yml <<'END'
+. models:
+.   - name: stg_item
+.     columns:
+.       - name: id
+.         data_tests: [unique, not_null]
+. END
+# Build and test | In the right order. If a test fails, what depends on it doesn't run.
+$ dbt build --select shop
+# See the finished SQL | Best help when something looks wrong.
+$ dbt compile --select item_count && cat target/compiled/shop/models/shop/item_count.sql
+# Only what depends on it | The plus sign means "and everything after it".
+$ dbt ls --select stg_item+
+? Only what has changed since the last run in production | dbt build --select state:modified+ --defer --state prod-artifacts/
+@ storage | Partitions save reading | pg
+# A table made of months | Each month is a table of its own.
+$ create table ev(at date, n int) partition by range (at);
+$ create table ev_01 partition of ev for values from ('2027-01-01') to ('2027-02-01'); create table ev_02 partition of ev for values from ('2027-02-01') to ('2027-03-01');
+$ insert into ev select date '2027-01-01' + i % 59, i from generate_series(1, 10000) i;
+# Only one month is read | The other one doesn't appear in the plan at all.
+$ explain (costs off) select sum(n) from ev where at >= '2027-02-01';
+~                  QUERY PLAN
+~ --------------------------------------------
+~  Aggregate
+~    ->  Seq Scan on ev_02 ev
+~          Filter: (at >= '2027-02-01'::date)
+~ (3 rows)
+# Delete a month in a moment | Take the whole partition away, instead of deleting line by line.
+$ alter table ev detach partition ev_01; drop table ev_01; select count(*), min(at) from ev;
+~ ALTER TABLE
+~ DROP TABLE
+~  count |    min
+~ -------+------------
+~   4732 | 2027-02-01
+~ (1 row)
+# What if nothing fits? | An error. A `default` partition catches such lines.
+$ insert into ev values ('2027-05-01', 1);
+~ ERROR:  no partition of relation "ev" found for row
+~ DETAIL:  Partition key of the failing row contains (at) = (2027-05-01).
+- drop table ev;
+? How big is each part? | select relname, pg_size_pretty(pg_total_relation_size(oid)) from pg_class where relname like 'ev%';
+@ quality | Tests that stop bad data | pg
+# A table with rules | The database itself is the first guard.
+$ create table o(id int primary key, amount numeric check (amount >= 0), status text not null);
+$ insert into o values (1, -5, 'new');
+~ CREATE TABLE
+~ ERROR:  new row for relation "o" violates check constraint "o_amount_check"
+~ DETAIL:  Failing row contains (1, -5, new).
+# One question for all tests | Every test counts mistakes. 0 = passed.
+$ insert into o values (1,10,'new'),(2,20,'payed'),(3,30,'paid');
+$ select 'status is known' as test, count(*) filter (where status not in ('new','paid')) as wrong from o union all select 'table is not empty', (count(*) = 0)::int from o union all select 'amount is plausible', count(*) filter (where amount > 10000) from o;
+~ INSERT 0 3
+~         test         | wrong
+~ ---------------------+-------
+~  status is known     |     1
+~  table is not empty  |     0
+~  amount is plausible |     0
+~ (3 rows)
+# Is today normal? | More than 3 standard deviations away = look at it.
+$ with d(day, n) as (values (1,100),(2,104),(3,98),(4,101),(5,99),(6,12)), h as (select avg(n) m, stddev_samp(n) s from d where day < 6) select n, round((n - m) / s, 1) as z, abs((n - m) / s) > 3 as alarm from d, h where day = 6;
+~  n  |   z   | alarm
+~ ----+-------+-------
+~  12 | -38.4 | t
+~ (1 row)
+- drop table o;
+? Does every order have a customer? | select count(*) from ord o left join cust c on c.id = o.cust_id where c.id is null;
+@ sqldeep | What happens with two people at once | pg
+# See the versions of a row | `xmin` = who wrote it. An update makes a new row and leaves the old one behind.
+$ create table acc(id int primary key, money int); insert into acc values (1,100);
+$ select xmin <> 0 as has_writer, ctid, * from acc; update acc set money = 90 where id = 1; select ctid, * from acc;
+~ CREATE TABLE
+~ INSERT 0 1
+~  has_writer | ctid  | id | money
+~ ------------+-------+----+-------
+~  t          | (0,1) |  1 |   100
+~ (1 row)
+~ 
+~ UPDATE 1
+~  ctid  | id | money
+~ -------+----+-------
+~  (0,2) |  1 |    90
+~ (1 row)
+# Dead rows | `vacuum` makes their place free again.
+$ update acc set money = money - 1; vacuum (verbose off) acc; select n_dead_tup from pg_stat_user_tables where relname = 'acc';
+~ UPDATE 1
+~ VACUUM
+~  n_dead_tup
+~ ------------
+~           0
+~ (1 row)
+# Lock the row while you calculate | A second person with the same command has to wait, or skips it.
+$ begin; select * from acc where id = 1 for update; update acc set money = money - 50 where id = 1; commit;
+$ select * from acc where id = 1 for update skip locked;
+~ BEGIN
+~  id | money
+~ ----+-------
+~   1 |    89
+~ (1 row)
+~ 
+~ UPDATE 1
+~ COMMIT
+~  id | money
+~ ----+-------
+~   1 |    39
+~ (1 row)
+# The strictest level | In case of doubt, the database cancels one: repeat it.
+$ begin isolation level serializable; show transaction_isolation; commit;
+~ BEGIN
+~  transaction_isolation
+~ -----------------------
+~  serializable
+~ (1 row)
+~ 
+~ COMMIT
+- drop table acc;
+? Who is blocking whom? | select pid, pg_blocking_pids(pid), left(query, 60) from pg_stat_activity where cardinality(pg_blocking_pids(pid)) > 0;
+@ formats | Rows or columns? | py
+# The same data, twice | Once line by line, once column by column.
+$ import json, zlib
+$ rows = [{"id": i, "city": "Bonn" if i % 3 else "Köln", "n": i % 5} for i in range(20_000)]
+$ by_row = "\n".join(json.dumps(r) for r in rows).encode()
+$ cols = {k: json.dumps([r[k] for r in rows]).encode() for k in rows[0]}
+# How small does it get? | Equal things next to each other compress better: here, columns are about a fifth smaller. The more often values repeat, the bigger the gain.
+$ {"rows": len(zlib.compress(by_row)), "columns": sum(len(zlib.compress(c)) for c in cols.values())}
+~ {'rows': 54873, 'columns': 44677}
+# How much must be read for one column? | That's why Parquet is so fast for reports.
+$ round(len(cols["n"]) / len(by_row) * 100, 1), "% of the bytes"
+~ (7.7, '% of the bytes')
+# Look into a real Parquet file | With DuckDB (`pip install duckdb`), without loading it.
+$ q = "select path_in_schema, compression, total_compressed_size from parquet_metadata('sales.parquet')"
+? Turn a CSV into Parquet | duckdb -c "copy (from 'sales.csv') to 'sales.parquet' (format parquet, compression zstd)"
+@ stream | Windows and latecomers | py
+# Events with their own clock | One arrives late: it happened in minute 0, but comes after minute 1.
+$ events = [(5, 1), (42, 1), (61, 1), (58, 1), (130, 1), (30, 1)]
+# Count per minute | The watermark says: "I no longer expect anything older than this." Here: 60 seconds of patience.
+$ def run(events, wait):
+.     win, out, wm = {}, [], 0
+.     for t, n in events:
+.         w = t // 60 * 60
+.         if w + 60 <= wm: out.append(("late", t)); continue
+.         win[w] = win.get(w, 0) + n; wm = max(wm, t - wait)
+.         for k in sorted(k for k in win if k + 60 <= wm): out.append((f"minute {k//60}", win.pop(k)))
+.     return out + [("still open", win)]
+$ run(events, 60)
+~ [('minute 0', 3), ('late', 30), ('still open', {60: 1, 120: 1})]
+# Less patience | The result comes sooner, but more events are too late.
+$ run(events, 0)
+~ [('minute 0', 2), ('late', 58), ('minute 1', 1), ('late', 30), ('still open', {120: 1})]
+# Twice the same event? | Remember the number, count only once.
+$ seen = set(); sum(1 for i in ["a", "b", "a"] if not (i in seen or seen.add(i)))
+~ 2
+? What are the three kinds of windows? | tumbling (one after the other), sliding (overlapping), session (until there's a break)
+@ spark | How Spark divides the work | py
+# Map, shuffle, reduce, by hand | Equal keys must come together: that's the shuffle, and it's the expensive part.
+$ from collections import Counter, defaultdict
+$ parts = [["tea", "milk", "tea"], ["tea", "rice"], ["milk", "tea"]]
+$ local = [Counter(p) for p in parts]; local
+~ [Counter({'tea': 2, 'milk': 1}), Counter({'tea': 1, 'rice': 1}), Counter({'milk': 1, 'tea': 1})]
+# Who gets which key? | The checksum of the key decides.
+$ import zlib
+$ buckets = defaultdict(Counter)
+$ for c in local:
+.     for k, n in c.items(): buckets[zlib.crc32(k.encode()) % 2][k] += n
+$ {b: dict(c) for b, c in sorted(buckets.items())}
+~ {0: {'tea': 4, 'milk': 2}, 1: {'rice': 1}}
+# Skew: one key has nearly everything | Spread it with a number at the end ("salt"), then add up twice.
+$ keys = ["big"] * 900 + [f"k{i}" for i in range(100)]
+$ load = lambda ks: sorted(Counter(zlib.crc32(k.encode()) % 4 for k in ks).values(), reverse=True)
+$ load(keys), load([f"{k}#{i % 8}" if k == "big" else k for i, k in enumerate(keys)])
+~ ([926, 26, 24, 24], [252, 252, 248, 248])
+# In real PySpark | Look for `Exchange` in the plan: each one is a shuffle.
+$ code = 'df.groupBy("item").count().explain()      # Exchange hashpartitioning(item, 200)'
+? A small table and a huge one: how do you avoid the shuffle? | from pyspark.sql.functions import broadcast ;; big.join(broadcast(small), "id")
+@ aidata | Documents for an AI | py
+# Cut into pieces | With an overlap, so that no sentence loses its connection.
+$ text = " ".join(f"w{i}" for i in range(100)); w = text.split()
+$ def chunks(w, size=40, over=10): return [w[i:i + size] for i in range(0, max(1, len(w) - over), size - over)]
+$ [(c[0], c[-1], len(c)) for c in chunks(w)]
+~ [('w0', 'w39', 40), ('w30', 'w69', 40), ('w60', 'w99', 40)]
+# The same document again? | The checksum tells you, before you pay for the work.
+$ import hashlib
+$ h = lambda t: hashlib.sha256(" ".join(t.lower().split()).encode()).hexdigest()[:12]
+$ h("Tea  is GOOD"), h("tea is good"), h("tea is bad")
+~ ('46e8a0069dc4', '46e8a0069dc4', '1ab922105bec')
+# Remove personal data first | Rough patterns catch the simple cases. For real ones, use a proper tool as well.
+$ import re
+$ re.sub(r"[\w.]+@[\w.]+\w", "[MAIL]", re.sub(r"\+?\d[\d /-]{7,}\d", "[PHONE]", "Call +49 170 1234567 or anna@shop.test"))
+~ 'Call [PHONE] or [MAIL]'
+? What must every piece know? | {"text": "...", "source": "handbook.pdf", "page": 7, "version": 3, "allowed_for": ["sales"]}
+@ engine | What's inside a page? | pg
+# Look into a real page | 8 KB. Every row has a pointer at the front, the data grows from the back.
+$ create extension if not exists pageinspect; create table p as select i, 'row ' || i as t from generate_series(1, 500) i;
+$ select lower, upper, special, pagesize from page_header(get_raw_page('p', 0));
+~ CREATE EXTENSION
+~ SELECT 500
+~  lower | upper | special | pagesize
+~ -------+-------+---------+----------
+~    764 |   792 |    8192 |     8192
+~ (1 row)
+# How many rows fit? | And what does the table weigh?
+$ select count(*) as rows_in_page_0 from heap_page_items(get_raw_page('p', 0)); select pg_relation_size('p') / 8192 as pages;
+~  rows_in_page_0
+~ ----------------
+~             185
+~ (1 row)
+~ 
+~  pages
+~ -------
+~      4
+~ (1 row)
+# The index tree | Level 1 means: root, then leaves.
+$ create index p_i on p(i); select level, fastroot from bt_metap('p_i');
+~ CREATE INDEX
+~  level | fastroot
+~ -------+----------
+~      1 |        3
+~ (1 row)
+# What comes from memory? | Close to 100% is good.
+$ select round(100.0 * sum(heap_blks_hit) / nullif(sum(heap_blks_hit + heap_blks_read), 0), 1) as hit_percent from pg_statio_user_tables;
+~  hit_percent
+~ -------------
+~        100.0
+~ (1 row)
+- drop table p;
+? How much has been written to the log (WAL) so far? | select pg_size_pretty(pg_current_wal_lsn() - '0/0'::pg_lsn);
+@ trouble | The database is slow. What now? | pg
+# Who is doing what? | Long transactions are the most common cause.
+$ select pid, state, now() - xact_start as since, left(query, 50) as query from pg_stat_activity where state <> 'idle' order by xact_start limit 5;
+~  pid | state  |  since   |                       query
+~ -----+--------+----------+----------------------------------------------------
+~  389 | active | 00:00:00 | select pid, state, now() - xact_start as since, le
+~ (1 row)
+# Which tables are read from front to back? | Big table, many full scans: an index is probably missing.
+$ create table z as select generate_series(1, 5000) i; select count(*) from z where i = 3; select pg_stat_force_next_flush(); select relname, seq_scan, seq_tup_read from pg_stat_user_tables where relname = 'z';
+~ SELECT 5000
+~  count
+~ -------
+~      1
+~ (1 row)
+~ 
+~  pg_stat_force_next_flush
+~ --------------------------
+~ 
+~ (1 row)
+~ 
+~  relname | seq_scan | seq_tup_read
+~ ---------+----------+--------------
+~  z       |        1 |         5000
+~ (1 row)
+# Old statistics, bad plans | Compare estimated and real rows. If they're far apart: `analyze`.
+$ explain (analyze, timing off, summary off, buffers off) select * from z where i < 100;
+~                                   QUERY PLAN
+~ -------------------------------------------------------------------------------
+~  Seq Scan on z  (cost=0.00..134.00 rows=2720 width=4) (actual rows=99 loops=1)
+~    Filter: (i < 100)
+~    Rows Removed by Filter: 4901
+~ (3 rows)
+# A safety belt | Stops any query that runs longer than 2 seconds. Test it.
+$ set statement_timeout = '500ms'; select pg_sleep(2);
+~ SET
+~ ERROR:  canceling statement due to statement timeout
+- drop table z;
+? End one query, but leave the connection alone | select pg_cancel_backend(12345);   -- pg_terminate_backend also closes the connection
+@ puzzles | Three classics from interviews | pg
+# Days in a row | Date minus line number stays the same as long as there's no gap.
+$ create table l(u text, d date); insert into l values ('a','2027-01-01'),('a','2027-01-02'),('a','2027-01-03'),('a','2027-01-07'),('b','2027-01-02');
+$ select u, min(d) as from_day, count(*) as days from (select u, d, d - (row_number() over (partition by u order by d))::int as grp from l) x group by u, grp order by u, from_day;
+~ CREATE TABLE
+~ INSERT 0 5
+~  u |  from_day  | days
+~ ---+------------+------
+~  a | 2027-01-01 |    3
+~  a | 2027-01-07 |    1
+~  b | 2027-01-02 |    1
+~ (3 rows)
+# The second-highest value | Also right when the highest exists twice.
+$ select v from (select v, dense_rank() over (order by v desc) r from (values (9),(9),(7),(5)) t(v)) x where r = 2;
+~  v
+~ ---
+~  7
+~ (1 row)
+# The median | The one in the middle. Outliers don't matter to it.
+$ select percentile_cont(0.5) within group (order by v) as median, round(avg(v)) as average from (values (1),(2),(3),(4),(1000)) t(v);
+~  median | average
+~ --------+---------
+~       3 |     202
+~ (1 row)
+- drop table l;
+? Turn rows into columns | select shop, sum(n) filter (where day = 1) as d1, sum(n) filter (where day = 2) as d2 from s group by shop;

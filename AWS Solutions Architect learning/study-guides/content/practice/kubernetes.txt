@@ -1,0 +1,575 @@
+@ zero | Your first app in the cluster | k8s
+# Is the cluster there? | One line per machine. `Ready` is what you want.
+$ kubectl get nodes
+~ NAME                     STATUS   ROLES           AGE   VERSION
+~ practice-control-plane   Ready    control-plane   27s   v1.31.1
+# Start an app | You describe what you want. Kubernetes makes it happen.
+$ kubectl create deployment hello --image=nginx:1.27
+$ kubectl rollout status deployment/hello
+~ deployment.apps/hello created
+~ Waiting for deployment "hello" rollout to finish: 0 of 1 updated replicas are available...
+~ deployment "hello" successfully rolled out
+# See what came out of it | One command made three things: Deployment → ReplicaSet → Pod.
+$ kubectl get deployment,replicaset,pod -l app=hello
+~ NAME                    READY   UP-TO-DATE   AVAILABLE   AGE
+~ deployment.apps/hello   1/1     1            1           2s
+~ 
+~ NAME                               DESIRED   CURRENT   READY   AGE
+~ replicaset.apps/hello-85fd89b4b7   1         1         1       2s
+~ 
+~ NAME                         READY   STATUS    RESTARTS   AGE
+~ pod/hello-85fd89b4b7-p89ck   1/1     Running   0          2s
+# Delete the Pod | A new one appears by itself, with a new name.
+$ kubectl delete pod -l app=hello; kubectl get pods -l app=hello
+~ pod "hello-85fd89b4b7-p89ck" deleted
+~ NAME                     READY   STATUS    RESTARTS   AGE
+~ hello-85fd89b4b7-wp45j   1/1     Running   0          3s
+# Ask what's going on | The events at the bottom are the best help for beginners.
+$ kubectl describe pod -l app=hello | sed -n '/^Events/,$p' | cut -c1-120
+~ Events:
+~   Type    Reason     Age   From               Message
+~   ----    ------     ----  ----               -------
+~   Normal  Scheduled  3s    default-scheduler  Successfully assigned default/hello-85fd89b4b7-wp45j to practice-control-p
+~   Normal  Pulled     2s    kubelet            Container image "nginx:1.27" already present on machine
+~   Normal  Created    2s    kubelet            Created container nginx
+~   Normal  Started    2s    kubelet            Started container nginx
+- kubectl delete deployment hello
+? Open the page in your browser | kubectl port-forward deployment/hello 8080:80   # then http://localhost:8080
+@ arch | Meet the parts of the cluster | k8s
+# The control plane, as Pods | API server, scheduler, controller manager and etcd.
+$ kubectl get pods -n kube-system -o custom-columns=NAME:.metadata.name,NODE:.spec.nodeName | head -9
+~ NAME                                             NODE
+~ coredns-7c65d6cfc9-l487b                         practice-control-plane
+~ coredns-7c65d6cfc9-z2jrb                         practice-control-plane
+~ etcd-practice-control-plane                      practice-control-plane
+~ kindnet-pwdsr                                    practice-control-plane
+~ kube-apiserver-practice-control-plane            practice-control-plane
+~ kube-controller-manager-practice-control-plane   practice-control-plane
+~ kube-proxy-rhnp7                                 practice-control-plane
+~ kube-scheduler-practice-control-plane            practice-control-plane
+# Is the API healthy? | Every check has its own line. `ok` everywhere is good.
+$ kubectl get --raw '/readyz?verbose' | tail -4
+~ [+]poststarthook/apiservice-openapi-controller ok
+~ [+]poststarthook/apiservice-openapiv3-controller ok
+~ [+]shutdown ok
+~ readyz check passed
+# What does kubectl really say? | `-v=6` shows the web address. Everything is a normal HTTP request.
+$ kubectl get pods -v=6 2>&1 | grep -oE 'GET http[^ ]+ 200[^ ]*.*' | head -2
+~ GET https://127.0.0.1:37379/api/v1/namespaces/default/pods?limit=500 200 OK in 20 milliseconds
+# What does a node offer? | How much it has, and how much can be given away.
+$ kubectl get node -o custom-columns=NAME:.metadata.name,CPU:.status.allocatable.cpu,MEMORY:.status.allocatable.memory,PODS:.status.allocatable.pods
+~ NAME                     CPU   MEMORY      PODS
+~ practice-control-plane   16    7801168Ki   110
+? Which version runs on client and server? | kubectl version
+@ pods | Write a Pod and look inside | k8s
+# Let kubectl write the first draft | `--dry-run=client -o yaml` prints it without creating anything. Remember this one, it saves typing for ever.
+$ kubectl run web --image=nginx:1.27 --port=80 --dry-run=client -o yaml > web.yaml; cat web.yaml
+~ apiVersion: v1
+~ kind: Pod
+~ metadata:
+~   creationTimestamp: null
+~   labels:
+~     run: web
+~   name: web
+~ spec:
+~   containers:
+~   - image: nginx:1.27
+~     name: web
+~     ports:
+~     - containerPort: 80
+~     resources: {}
+~   dnsPolicy: ClusterFirst
+~ …
+# Create it and wait | `apply` also works a second time, `create` doesn't.
+$ kubectl apply -f web.yaml && kubectl wait --for=condition=Ready pod/web --timeout=60s
+~ pod/web created
+~ pod/web condition met
+# Go in | `exec` starts one more program in the container.
+$ kubectl exec web -- sh -c 'hostname; ls /usr/share/nginx/html'
+~ web
+~ 50x.html
+~ index.html
+# Read the logs | What the program writes to the screen.
+$ kubectl logs web --tail=2
+~ 2026/12/27 00:08:18 [notice] 1#1: start worker process 46
+~ 2026/12/27 00:08:18 [notice] 1#1: start worker process 47
+# A second container next to it | Both share one address, so `localhost` leads to nginx.
+$ kubectl debug web --image=nginx:1.27 --quiet -c helper -- sleep 30 2>/dev/null; sleep 3; kubectl exec web -c helper -- curl -sI http://localhost | head -1
+~ HTTP/1.1 200 OK
+- kubectl delete -f web.yaml; rm web.yaml
+? Look up what a field means, without the internet | kubectl explain pod.spec.containers.resources
+@ objects | Labels, selectors, namespaces | k8s
+# Three Pods with labels | A label is a sticky note: key and value.
+$ kubectl create namespace lab-objects
+$ for x in a:prod b:prod c:test; do kubectl run ${x%%:*} -n lab-objects --image=nginx:1.27 --labels=env=${x##*:} >/dev/null; done; kubectl get pods -n lab-objects --show-labels
+~ namespace/lab-objects created
+~ NAME   READY   STATUS              RESTARTS   AGE   LABELS
+~ a      0/1     ContainerCreating   0          1s    env=prod
+~ b      0/1     ContainerCreating   0          1s    env=prod
+~ c      0/1     ContainerCreating   0          0s    env=test
+# Pick by label | Services and Deployments find their Pods exactly like this.
+$ kubectl get pods -n lab-objects -l env=prod -o name; kubectl get pods -n lab-objects -l 'env notin (prod)' -o name
+~ pod/a
+~ pod/b
+~ pod/c
+# Change a label | `--overwrite` because there's already one.
+$ kubectl label pod c -n lab-objects env=prod --overwrite; kubectl get pods -n lab-objects -L env
+~ pod/c labeled
+~ NAME   READY   STATUS    RESTARTS   AGE   ENV
+~ a      1/1     Running   0          2s    prod
+~ b      1/1     Running   0          2s    prod
+~ c      1/1     Running   0          1s    prod
+# Get exactly the piece you need | jsonpath walks through the object.
+$ kubectl get pods -n lab-objects -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.spec.containers[0].image}{"\n"}{end}'
+~ a nginx:1.27
+~ b nginx:1.27
+~ c nginx:1.27
+- kubectl delete namespace lab-objects
+? Set a namespace as your default | kubectl config set-context --current --namespace=lab-objects
+@ deploy | Roll out, break, roll back | k8s
+# Version 1 with three copies | Then look at the history.
+$ kubectl create deployment shop --image=nginx:1.27 --replicas=3 && kubectl rollout status deploy/shop | tail -1
+~ deployment.apps/shop created
+~ deployment "shop" successfully rolled out
+# A version that doesn't exist | The rollout gets stuck, but the old Pods keep working. That's the whole point.
+$ kubectl set image deploy/shop nginx=nginx:does-not-exist; kubectl rollout status deploy/shop --timeout=15s 2>&1 | tail -1; kubectl get pods -l app=shop
+~ deployment.apps/shop image updated
+~ error: timed out waiting for the condition
+~ NAME                    READY   STATUS             RESTARTS   AGE
+~ shop-675495cc59-74k99   1/1     Running            0          22s
+~ shop-675495cc59-rhfst   1/1     Running            0          22s
+~ shop-675495cc59-thpjp   1/1     Running            0          22s
+~ shop-86c6d999fd-bpgtn   0/1     ImagePullBackOff   0          16s
+# Back | One command, a few seconds.
+$ kubectl rollout undo deploy/shop; kubectl rollout status deploy/shop | tail -1; kubectl rollout history deploy/shop
+~ deployment.apps/shop rolled back
+~ deployment "shop" successfully rolled out
+~ deployment.apps/shop
+~ REVISION  CHANGE-CAUSE
+~ 2         <none>
+~ 3         <none>
+# How careful is it? | At most 25% more, at most 25% fewer Pods than wanted. For zero gaps: `maxUnavailable: 0`.
+$ kubectl get deploy shop -o jsonpath='{.spec.strategy}{"\n"}'
+~ {"rollingUpdate":{"maxSurge":"25%","maxUnavailable":"25%"},"type":"RollingUpdate"}
+# Compare before you apply | `diff` shows what would change.
+$ kubectl get deploy shop -o yaml > s.yaml; sed -i 's/replicas: 3/replicas: 5/' s.yaml; kubectl diff -f s.yaml | grep -E '^[-+] '
+~ -  generation: 3
+~ +  generation: 4
+~ -  replicas: 3
+~ +  replicas: 5
+- kubectl delete deploy shop; rm s.yaml
+? Start all Pods again without changing anything | kubectl rollout restart deployment/shop
+@ svc | One address for many Pods | k8s
+# Two Pods, one Service | The Service gets a fixed address and a name.
+$ kubectl create deployment api --image=nginx:1.27 --replicas=2 >/dev/null; kubectl expose deployment api --port=80; kubectl rollout status deploy/api >/dev/null; kubectl get svc api
+~ service/api exposed
+~ NAME   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+~ api    ClusterIP   10.96.156.235   <none>        80/TCP    2s
+# Who is behind it? | These are the addresses of the Pods. Empty? Then the selector doesn't match, the most common mistake.
+$ kubectl get endpointslices -l kubernetes.io/service-name=api
+~ NAME        ADDRESSTYPE   PORTS   ENDPOINTS                 AGE
+~ api-pj8cz   IPv4          80      10.244.0.14,10.244.0.13   2s
+# Call it by its name | From any Pod in the cluster.
+$ kubectl run probe --image=nginx:1.27 --restart=Never --rm -i --quiet -- curl -s -o /dev/null -w '%{http_code}\n' http://api.default.svc.cluster.local
+~ 200
+# Break the selector | The Service is there, but nobody answers.
+$ kubectl patch svc api -p '{"spec":{"selector":{"app":"typo"}}}'; sleep 2; kubectl get endpointslices -l kubernetes.io/service-name=api
+~ service/api patched
+~ NAME        ADDRESSTYPE   PORTS     ENDPOINTS   AGE
+~ api-pj8cz   IPv4          <unset>   <unset>     8s
+- kubectl delete deploy,svc api
+? Make it reachable on a port of every node | kubectl expose deployment api --name=api-np --port=80 --type=NodePort
+@ workloads | Jobs, CronJobs, StatefulSets | k8s
+# Work with an end | A Job counts successes. Three times, two at the same time.
+$ kubectl create job sum --image=python:3.12-slim --dry-run=client -o yaml -- python -c "print(sum(range(100)))" | sed 's/^spec:/spec:\n  completions: 3\n  parallelism: 2/' | kubectl apply -f - ; kubectl wait --for=condition=complete job/sum --timeout=90s; kubectl logs -l job-name=sum
+~ job.batch/sum created
+~ job.batch/sum condition met
+~ 4950
+~ 4950
+~ 4950
+# On a timetable | Every 5 minutes. You can start it now to test it.
+$ kubectl create cronjob tidy --image=python:3.12-slim --schedule="*/5 * * * *" -- python -c "print('tidy')"; kubectl create job tidy-now --from=cronjob/tidy; kubectl get cronjob tidy
+~ cronjob.batch/tidy created
+~ job.batch/tidy-now created
+~ NAME   SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+~ tidy   */5 * * * *   <none>     False     0        <none>          0s
+# Pods with fixed names | A StatefulSet counts: 0, 1. One after the other, and after a restart the name is the same.
+$ cat <<'END' | kubectl apply -f -
+. apiVersion: apps/v1
+. kind: StatefulSet
+. metadata: { name: db }
+. spec:
+.   serviceName: db
+.   replicas: 2
+.   selector: { matchLabels: { app: db } }
+.   template:
+.     metadata: { labels: { app: db } }
+.     spec: { containers: [ { name: c, image: "nginx:1.27" } ] }
+. END
+$ kubectl rollout status sts/db | tail -1; kubectl delete pod db-1; kubectl get pods -l app=db
+~ statefulset.apps/db created
+~ partitioned roll out complete: 2 new pods have been updated...
+~ pod "db-1" deleted
+~ NAME   READY   STATUS              RESTARTS   AGE
+~ db-0   1/1     Running             0          4s
+~ db-1   0/1     ContainerCreating   0          0s
+- kubectl delete job sum tidy-now; kubectl delete cronjob tidy; kubectl delete sts db
+? Which DaemonSets run in your cluster? | kubectl get daemonsets -A
+@ ingress | Rules for names and paths | k8s
+# Two services | They'll sit behind one door.
+$ for s in cart pay; do kubectl create deployment $s --image=nginx:1.27 >/dev/null; kubectl expose deployment $s --port=80 >/dev/null; done; kubectl get svc cart pay
+~ NAME   TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+~ cart   ClusterIP   10.96.238.199   <none>        80/TCP    1s
+~ pay    ClusterIP   10.96.244.253   <none>        80/TCP    0s
+# One Ingress with two paths | Read it as: name, path, service, port.
+$ kubectl create ingress shop --class=nginx --rule="shop.test/cart*=cart:80" --rule="shop.test/pay*=pay:80"; kubectl describe ingress shop | sed -n '/^Rules/,/^Annot/p'
+~ ingress.networking.k8s.io/shop created
+~ Rules:
+~   Host        Path  Backends
+~   ----        ----  --------
+~   shop.test
+~               /cart   cart:80 (10.244.0.20:80)
+~               /pay    pay:80 (10.244.0.22:80)
+~ Annotations:  <none>
+# Is there anybody who reads the rules? | An Ingress is only a piece of paper. Without a controller, nothing happens and ADDRESS stays empty.
+$ kubectl get ingressclass; kubectl get ingress shop
+~ No resources found
+~ NAME   CLASS   HOSTS       ADDRESS   PORTS   AGE
+~ shop   nginx   shop.test             80      1s
+# Test one with a pretend name | With a controller on port 80, you don't need DNS for this.
+$ # curl -H 'Host: shop.test' http://localhost/cart
+- kubectl delete ingress shop; kubectl delete deploy,svc cart pay
+? Add TLS to a rule | kubectl create ingress shop2 --class=nginx --rule="shop.test/*=cart:80,tls=shop-tls" --dry-run=client -o yaml
+@ config | Settings and secrets | k8s
+# Make both | One for settings, one for passwords.
+$ kubectl create configmap app --from-literal=COLOR=green --from-literal=LEVEL=info; kubectl create secret generic db --from-literal=PASSWORD=practice
+~ configmap/app created
+~ secret/db created
+# Give them to a Pod | One as variables, one as a file.
+$ cat <<'END' | kubectl apply -f -
+. apiVersion: v1
+. kind: Pod
+. metadata: { name: conf }
+. spec:
+.   containers:
+.   - name: c
+.     image: nginx:1.27
+.     envFrom: [ { configMapRef: { name: app } } ]
+.     volumeMounts: [ { name: s, mountPath: /secret, readOnly: true } ]
+.   volumes: [ { name: s, secret: { secretName: db } } ]
+. END
+$ kubectl wait --for=condition=Ready pod/conf >/dev/null; kubectl exec conf -- sh -c 'echo $COLOR $LEVEL; cat /secret/PASSWORD; echo'
+~ pod/conf created
+~ green info
+~ practice
+# A Secret isn't encrypted | base64 is only another way of writing. Anyone who may read it can turn it back.
+$ kubectl get secret db -o jsonpath='{.data.PASSWORD}'; echo; kubectl get secret db -o jsonpath='{.data.PASSWORD}' | base64 -d; echo
+~ cHJhY3RpY2U=
+~ practice
+# Who may read it? | Test before somebody else does.
+$ kubectl auth can-i get secrets --as=system:serviceaccount:default:default
+~ no
+- kubectl delete pod conf --now; kubectl delete cm app; kubectl delete secret db
+? Change a ConfigMap from a file, without deleting it | kubectl create configmap app --from-file=app.properties --dry-run=client -o yaml | kubectl apply -f -
+@ storage | A disk that outlives the Pod | k8s
+# Order a disk | Still `Pending`: this class waits until somebody uses it.
+$ cat <<'END' | kubectl apply -f -
+. apiVersion: v1
+. kind: PersistentVolumeClaim
+. metadata: { name: orders }
+. spec:
+.   accessModes: [ReadWriteOnce]
+.   resources: { requests: { storage: 1Gi } }
+. END
+$ kubectl get storageclass; kubectl get pvc orders
+~ persistentvolumeclaim/orders created
+~ NAME                 PROVISIONER             RECLAIMPOLICY   VOLUMEBINDINGMODE      ALLOWVOLUMEEXPANSION   AGE
+~ standard (default)   rancher.io/local-path   Delete          WaitForFirstConsumer   false                  35s
+~ NAME     STATUS    VOLUME   CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+~ orders   Pending                                      standard       <unset>                 1s
+# Use it and write something | Now it becomes `Bound`.
+$ mkpod() { kubectl run $1 --image=nginx:1.27 --overrides='{"spec":{"volumes":[{"name":"d","persistentVolumeClaim":{"claimName":"orders"}}],"containers":[{"name":"c","image":"nginx:1.27","volumeMounts":[{"name":"d","mountPath":"/data"}]}]}}'; kubectl wait --for=condition=Ready pod/$1 --timeout=90s; }
+$ mkpod writer; kubectl exec writer -- sh -c 'echo order-1 > /data/o.txt'; kubectl get pvc orders
+~ pod/writer created
+~ pod/writer condition met
+~ NAME     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+~ orders   Bound    pvc-7df61d91-54ed-4ce4-8758-6610e6bcc03f   1Gi        RWO            standard       <unset>                 9s
+# Another Pod, same disk | The first one is gone, the data isn't.
+$ kubectl delete pod writer --now; mkpod reader; kubectl exec reader -- cat /data/o.txt
+~ pod "writer" deleted
+~ pod/reader created
+~ pod/reader condition met
+~ order-1
+# What happens when you delete the claim? | `Delete` = the disk goes too. For important data: `Retain`.
+$ kubectl get pv -o custom-columns=CLAIM:.spec.claimRef.name,POLICY:.spec.persistentVolumeReclaimPolicy,STATUS:.status.phase
+~ CLAIM    POLICY   STATUS
+~ orders   Delete   Bound
+- kubectl delete pod reader --now; kubectl delete pvc orders
+? Make a claim bigger, if the class allows it | kubectl patch pvc orders -p '{"spec":{"resources":{"requests":{"storage":"2Gi"}}}}'
+@ scale | More copies, by hand and by itself | k8s
+# By hand | Immediately.
+$ kubectl create deployment calc --image=nginx:1.27 >/dev/null; kubectl set resources deploy/calc --requests=cpu=50m,memory=32Mi --limits=memory=64Mi; kubectl scale deploy/calc --replicas=3; kubectl rollout status deploy/calc | tail -1
+~ deployment.apps/calc resource requirements updated
+~ deployment.apps/calc scaled
+~ deployment "calc" successfully rolled out
+# By itself | Between 2 and 6 copies, aiming at 60% of the **requested** processor time.
+$ kubectl autoscale deploy/calc --cpu-percent=60 --min=2 --max=6; sleep 20; kubectl get hpa calc
+~ horizontalpodautoscaler.autoscaling/calc autoscaled
+~ NAME   REFERENCE         TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+~ calc   Deployment/calc   cpu: <unknown>/60%   2         6         3          21s
+# Why `<unknown>`? | There's nobody measuring. Install metrics-server, then `kubectl top` works as well.
+$ kubectl top pods 2>&1 | tail -1
+~ error: Metrics API not available
+# Protect against too much tidying | During maintenance, at least two must stay up.
+$ kubectl create pdb calc --selector=app=calc --min-available=2; kubectl get pdb calc
+~ poddisruptionbudget.policy/calc created
+~ NAME   MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+~ calc   2               N/A               1                     1s
+- kubectl delete hpa,pdb,deploy calc
+? Calculate: 4 copies at 90%, target 60%. How many will there be? | echo $(( (4*90 + 59) / 60 ))   # ceil(4 × 90 / 60) = 6
+@ health | Find the mistake | k8s
+# Three sick Pods | A wrong image, a program that ends, a check that never succeeds.
+$ kubectl run bad-image --image=nginx:nope >/dev/null; kubectl run bad-start --image=python:3.12-slim -- python -c "raise SystemExit('no config')" >/dev/null
+$ cat <<'END' | kubectl apply -f - >/dev/null
+. apiVersion: v1
+. kind: Pod
+. metadata: { name: bad-ready }
+. spec: { containers: [ { name: c, image: "nginx:1.27", readinessProbe: { httpGet: { path: /healthz, port: 80 }, periodSeconds: 2 } } ] }
+. END
+$ sleep 20; kubectl get pods bad-image bad-start bad-ready
+~ NAME        READY   STATUS             RESTARTS      AGE
+~ bad-image   0/1     ImagePullBackOff   0             22s
+~ bad-start   0/1     Error              2 (19s ago)   21s
+~ bad-ready   0/1     Running            0             21s
+# Patient 1: it can't get the image | The reason is in the events.
+$ kubectl get events --field-selector involvedObject.name=bad-image -o custom-columns=REASON:.reason,TEXT:.message | cut -c1-110 | tail -3
+~ Failed      Error: ErrImagePull
+~ BackOff     Back-off pulling image "nginx:nope"
+~ Failed      Error: ImagePullBackOff
+# Patient 2: it starts and dies | The program says why, and the exit code confirms it. When a Pod keeps restarting, `--previous` shows the attempt before.
+$ kubectl logs bad-start; kubectl get pod bad-start -o jsonpath='exit {.status.containerStatuses[0].lastState.terminated.exitCode}{"\n"}'
+~ no config
+~ exit 1
+# Patient 3: it runs, but isn't ready | 0/1 = it gets no visitors.
+$ kubectl describe pod bad-ready | grep -m1 Unhealthy | cut -c1-140
+~   Warning  Unhealthy  1s (x12 over 20s)  kubelet            Readiness probe failed: HTTP probe failed with statuscode: 404
+- kubectl delete pod bad-image bad-start bad-ready --now
+? Sort all events in the cluster by time | kubectl get events -A --sort-by=.lastTimestamp
+@ scheduling | Tell Pods where to go | k8s
+# A wish that nobody can meet | No machine has this label, so it stays `Pending`.
+$ kubectl run picky --image=nginx:1.27 --overrides='{"spec":{"nodeSelector":{"disk":"ssd"}}}' >/dev/null; sleep 2; kubectl get pod picky; kubectl get events --field-selector involvedObject.name=picky,reason=FailedScheduling -o jsonpath='{.items[0].message}' | cut -c1-120
+~ NAME    READY   STATUS    RESTARTS   AGE
+~ picky   0/1     Pending   0          3s
+~ 0/1 nodes are available: 1 node(s) didn't match Pod's node affinity/selector. preemption: 0/1 nodes are available: 1 Pre
+# Make the wish come true | Put the label on the machine, and the Pod starts by itself.
+$ N=$(kubectl get nodes -o jsonpath='{.items[0].metadata.name}'); kubectl label node $N disk=ssd; kubectl wait --for=condition=Ready pod/picky --timeout=30s
+~ node/practice-control-plane labeled
+~ pod/picky condition met
+# Ask for more than there is | The scheduler adds up the requests, not what's really used.
+$ kubectl run huge --image=nginx:1.27 --overrides='{"spec":{"containers":[{"name":"c","image":"nginx:1.27","resources":{"requests":{"cpu":"500"}}}]}}' >/dev/null; sleep 2; kubectl get events --field-selector involvedObject.name=huge,reason=FailedScheduling -o jsonpath='{.items[0].message}' | cut -c1-120
+~ 0/1 nodes are available: 1 Insufficient cpu. preemption: 0/1 nodes are available: 1 No preemption victims found for inco
+# How full is the machine? | Requests and limits of all Pods together.
+$ kubectl describe node $N | sed -n '/^Allocated/,/memory/p'
+~ Allocated resources:
+~   (Total limits may be over 100 percent, i.e., overcommitted.)
+~   Resource           Requests    Limits
+~   --------           --------    ------
+~   cpu                1100m (6%)  100m (0%)
+~   memory             386Mi (5%)  582Mi (7%)
+- kubectl delete pod picky huge --now; kubectl label node $N disk-
+? Empty a machine for maintenance and use it again | kubectl drain NODE --ignore-daemonsets --delete-emptydir-data ;; kubectl uncordon NODE
+@ security | Who may do what? | k8s
+# A robot account that may only read Pods | Account, role, and the binding that joins them.
+$ kubectl create serviceaccount viewer; kubectl create role pod-reader --verb=get,list --resource=pods; kubectl create rolebinding viewer --role=pod-reader --serviceaccount=default:viewer
+~ serviceaccount/viewer created
+~ role.rbac.authorization.k8s.io/pod-reader created
+~ rolebinding.rbac.authorization.k8s.io/viewer created
+# Test yes and no | `--as` lets you play the other one.
+$ for v in "list pods" "delete pods" "get secrets"; do echo "$v: $(kubectl auth can-i $v --as=system:serviceaccount:default:viewer 2>/dev/null)"; done
+~ list pods: yes
+~ delete pods: no
+~ get secrets: no
+# Forbid unsafe Pods in a whole namespace | One label is enough.
+$ kubectl create namespace strict; kubectl label namespace strict pod-security.kubernetes.io/enforce=restricted; kubectl run x -n strict --image=nginx:1.27 2>&1 | cut -c1-230
+~ namespace/strict created
+~ namespace/strict labeled
+~ Error from server (Forbidden): pods "x" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false 
+# Close all doors in the network | Empty selector = all Pods, no rule = nothing is allowed in.
+$ cat <<'END' | kubectl apply -n strict -f -
+. apiVersion: networking.k8s.io/v1
+. kind: NetworkPolicy
+. metadata: { name: deny-all }
+. spec: { podSelector: {}, policyTypes: [Ingress] }
+. END
+~ networkpolicy.networking.k8s.io/deny-all created
+- kubectl delete namespace strict; kubectl delete rolebinding viewer; kubectl delete role pod-reader; kubectl delete sa viewer
+? Make a token for the account that lasts 10 minutes | kubectl create token viewer --duration=10m
+@ delivery | Package an app with Helm | k8s
+# A new chart | Helm writes a complete example. Look at the files.
+$ helm create shop && ls shop shop/templates | head -12
+~ Creating shop
+~ shop:
+~ Chart.yaml
+~ charts
+~ templates
+~ values.yaml
+~ 
+~ shop/templates:
+~ NOTES.txt
+~ _helpers.tpl
+~ deployment.yaml
+~ hpa.yaml
+~ ingress.yaml
+# What would it make? | `template` only prints, nothing gets created.
+$ helm template demo ./shop --set image.tag=1.27 | grep -E '^kind|image:'
+~ kind: ServiceAccount
+~ kind: Service
+~ kind: Deployment
+~           image: "nginx:1.27"
+~ kind: Pod
+~       image: busybox
+# Install, change, look back | Each change gets a number.
+$ helm install demo ./shop --set image.tag=1.27 --wait | grep STATUS; helm upgrade demo ./shop --set image.tag=1.27 --set replicaCount=2 --wait | grep -E 'REVISION'; helm history demo
+~ STATUS: deployed
+~ REVISION: 2
+~ REVISION        UPDATED                         STATUS            CHART             APP VERSION        DESCRIPTION
+~ 1               Sun Dec 27 00:08:53 2026        superseded        shop-0.1.0        1.16.0             Install complete
+~ 2               Sun Dec 27 00:08:55 2026        deployed          shop-0.1.0        1.16.0             Upgrade complete
+# Back to number 1 | That's a new number, too.
+$ helm rollback demo 1 --wait; helm history demo --max 1; kubectl get deploy -l app.kubernetes.io/instance=demo
+~ Rollback was a success! Happy Helming!
+~ REVISION        UPDATED                         STATUS          CHART             APP VERSION        DESCRIPTION
+~ 3               Sun Dec 27 00:08:59 2026        deployed        shop-0.1.0        1.16.0             Rollback to 1
+~ NAME        READY   UP-TO-DATE   AVAILABLE   AGE
+~ demo-shop   1/1     1            1           6s
+# The same without templates | Kustomize puts changes on top of plain YAML. It's built into kubectl.
+$ mkdir k && kubectl create deploy web --image=nginx:1.27 --dry-run=client -o yaml > k/d.yaml; printf 'resources: [d.yaml]\nnamePrefix: test-\nreplicas: [{name: web, count: 3}]\n' > k/kustomization.yaml; kubectl kustomize k | grep -E 'name: test|replicas'
+~   name: test-web
+~   replicas: 3
+- helm uninstall demo; rm -r shop k
+? See the values a release was installed with | helm get values demo
+@ clusterops | Look after the cluster | k8s
+# When do the certificates end? | Usually after a year. Forgotten certificates stop whole clusters. (`docker exec` goes into the practice machine.)
+$ docker exec practice-control-plane kubeadm certs check-expiration 2>/dev/null | cut -c1-75 | sed -n '/^CERT/,/^etcd/p' | head -6
+~ CERTIFICATE                EXPIRES                  RESIDUAL TIME   CERTIFI
+~ admin.conf                 Dec 27, 2027 00:07 UTC   364d            ca
+~ apiserver                  Dec 27, 2027 00:07 UTC   364d            ca
+~ apiserver-etcd-client      Dec 27, 2027 00:07 UTC   364d            etcd-ca
+~ apiserver-kubelet-client   Dec 27, 2027 00:07 UTC   364d            ca
+~ controller-manager.conf    Dec 27, 2027 00:07 UTC   364d            ca
+# Save etcd | The whole memory of the cluster in one file.
+$ E="kubectl exec -n kube-system etcd-practice-control-plane -- etcdctl --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key"
+$ $E snapshot save /var/lib/etcd/practice.db 2>&1 | tail -1
+~ Snapshot saved at /var/lib/etcd/practice.db
+# Is etcd well? | Size, leader, version.
+$ $E endpoint status -w table
+~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+---
+~ |    ENDPOINT    |       ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ER
+~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+---
+~ | 127.0.0.1:2379 | e58c878e0e01014 |  3.5.15 |  2.8 MB |      true |      false |         2 |       1325 |               1325 |   
+~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+---
+# What would an upgrade do? | First look at the plan. Always one minor version at a time.
+$ # sudo kubeadm upgrade plan
+# Which old API versions are still in use? | Before an upgrade, this list should be empty.
+$ kubectl get --raw /metrics | grep '^apiserver_requested_deprecated_apis' | cut -c1-120 | head -3; echo "(end of list)"
+~ (end of list)
+- docker exec practice-control-plane rm -f /var/lib/etcd/practice.db
+? Give a machine a rest: no new Pods | kubectl cordon NODE
+@ apiinternals | Watch the API at work | k8s
+# Where does an object live? | Straight out of etcd: the key.
+$ kubectl create configmap spy --from-literal=a=1; kubectl exec -n kube-system etcd-practice-control-plane -- etcdctl --cacert=/etc/kubernetes/pki/etcd/ca.crt --cert=/etc/kubernetes/pki/etcd/server.crt --key=/etc/kubernetes/pki/etcd/server.key get /registry/configmaps/default --prefix --keys-only
+~ configmap/spy created
+~ /registry/configmaps/default/kube-root-ca.crt
+~ 
+~ /registry/configmaps/default/spy
+# Every change gets a number | Two people save at the same time: the second has an old number and is refused (409).
+$ kubectl get cm spy -o yaml > spy.yaml; kubectl patch cm spy -p '{"data":{"a":"2"}}'; kubectl replace -f spy.yaml 2>&1 | cut -c1-140
+~ configmap/spy patched
+~ Error from server (Conflict): error when replacing "spy.yaml": Operation cannot be fulfilled on configmaps "spy": the object has b
+# Who owns which field? | Server-side apply writes that down.
+$ kubectl apply --server-side --field-manager=robot -f - <<<'{"apiVersion":"v1","kind":"ConfigMap","metadata":{"name":"spy"},"data":{"b":"9"}}'; kubectl get cm spy --show-managed-fields -o jsonpath='{range .metadata.managedFields[*]}{.manager} {.operation}{"\n"}{end}'
+~ configmap/spy serverside-applied
+~ robot Apply
+~ kubectl-create Update
+~ kubectl-patch Update
+# Speak to it without kubectl get | Plain JSON.
+$ kubectl get --raw /api/v1/namespaces/default/configmaps/spy | cut -c1-130
+~ {"kind":"ConfigMap","apiVersion":"v1","metadata":{"name":"spy","namespace":"default","uid":"a0c81cb2-5e7a-45c8-b998-a39a1fda1c25",
+- kubectl delete cm spy; rm spy.yaml
+? Watch changes live | kubectl get pods --watch
+@ extend | Teach Kubernetes a new word | k8s
+# Define "Shop" | With a rule: at least 1 cashier.
+$ cat <<'END' | kubectl apply -f -
+. apiVersion: apiextensions.k8s.io/v1
+. kind: CustomResourceDefinition
+. metadata: { name: shops.practice.test }
+. spec:
+.   group: practice.test
+.   scope: Namespaced
+.   names: { plural: shops, singular: shop, kind: Shop, shortNames: [sh] }
+.   versions:
+.   - name: v1
+.     served: true
+.     storage: true
+.     additionalPrinterColumns: [ { name: Cashiers, type: integer, jsonPath: .spec.cashiers } ]
+.     schema:
+.       openAPIV3Schema:
+.         type: object
+.         properties: { spec: { type: object, required: [cashiers], properties: { cashiers: { type: integer, minimum: 1 } } } }
+. END
+$ kubectl wait --for=condition=Established crd/shops.practice.test
+~ customresourcedefinition.apiextensions.k8s.io/shops.practice.test created
+~ customresourcedefinition.apiextensions.k8s.io/shops.practice.test condition met
+# Use the new word | `kubectl` knows it at once.
+$ mkshop() { printf 'apiVersion: practice.test/v1\nkind: Shop\nmetadata: {name: %s}\nspec: {cashiers: %s}\n' $1 $2 | kubectl apply -f - 2>&1 | tail -1; }
+$ mkshop berlin 3; kubectl get shops
+~ shop.practice.test/berlin created
+~ NAME     CASHIERS
+~ berlin   3
+# Break the rule | The API itself says no.
+$ mkshop empty 0
+~ The Shop "empty" is invalid: spec.cashiers: Invalid value: 0: spec.cashiers in body should be greater than or equal to 1
+# What's missing? | Nobody **does** anything with a Shop yet. That's the job of a controller (an operator).
+$ kubectl get deploy,pods 2>&1 | grep berlin || echo "no Pods for the shop"
+~ no Pods for the shop
+- kubectl delete crd shops.practice.test
+? List every kind of object the cluster knows | kubectl api-resources
+@ nodeinternals | Go into the machine | k8s
+# The containers as the node sees them | Without Docker: `crictl` talks to containerd. (Practice cluster only: the node is a container.)
+$ kubectl run deep --image=nginx:1.27 >/dev/null; kubectl wait --for=condition=Ready pod/deep >/dev/null; docker exec practice-control-plane crictl ps --name deep | cut -c1-110
+~ CONTAINER           IMAGE               CREATED             STATE               NAME                ATTEMPT
+~ ae9566c18ff15       1e5f3c5b981a9       2 seconds ago       Running             deep                0
+# Every Pod has a silent helper | `pause` holds the network while the real containers come and go.
+$ docker exec practice-control-plane sh -c 'ps -ef | grep -c "[/]pause"'
+~ 13
+# What does the kubelet say? | The first place to look when a machine is `NotReady`.
+$ docker exec practice-control-plane systemctl is-active kubelet; docker exec practice-control-plane journalctl -u kubelet -n 200 --no-pager -o cat | grep deep | tail -1 | cut -c1-130
+~ active
+~ I1227 00:09:03.360161     753 pod_startup_latency_tracker.go:104] "Observed pod startup duration" pod="default/deep" podStartSLOdu
+# Which quality class? | Without requests: BestEffort, and first to go when memory gets tight.
+$ kubectl get pod deep -o jsonpath='{.status.qosClass}{"\n"}'
+~ BestEffort
+- kubectl delete pod deep --now
+? Pods that the kubelet starts from files | docker exec practice-control-plane ls /etc/kubernetes/manifests
+@ netinternals | Follow a packet to a Pod | k8s
+# Name to address | Pods ask CoreDNS. `search` is why a short name is enough.
+$ kubectl create deploy trace --image=nginx:1.27 --replicas=2 >/dev/null; kubectl expose deploy trace --port=80 >/dev/null; kubectl rollout status deploy/trace >/dev/null; kubectl exec deploy/trace -- cat /etc/resolv.conf
+~ search default.svc.cluster.local svc.cluster.local cluster.local
+~ nameserver 10.96.0.10
+~ options ndots:5
+# Service address to Pod address | kube-proxy writes rules. The first one takes 50% of the visitors, the second the rest.
+$ C=$(docker exec practice-control-plane sh -c "iptables-save -t nat | grep 'default/trace cluster IP' | grep -o 'KUBE-SVC-[A-Z0-9]*' | head -1"); docker exec practice-control-plane sh -c "iptables-save -t nat | grep -- '-A $C ' | grep -o 'default/trace.*'"
+~ default/trace cluster IP" -m tcp --dport 80 -j KUBE-MARK-MASQ
+~ default/trace -> 10.244.0.44:80" -m statistic --mode random --probability 0.50000000000 -j KUBE-SEP-UEXDTW6JILLDPS33
+~ default/trace -> 10.244.0.45:80" -j KUBE-SEP-JABSF3RJUNMPOAT6
+# Where does the Pod's cable end? | One `veth` per Pod on the machine.
+$ docker exec practice-control-plane sh -c 'ip -br link | grep -c veth'; kubectl get pods -l app=trace -o wide | awk '{print $1, $6}'
+~ 5
+~ NAME IP
+~ trace-7676bfb858-b65m6 10.244.0.45
+~ trace-7676bfb858-xsqfm 10.244.0.44
+# The route to the Pod | Straight to the cable of this one Pod.
+$ P=$(kubectl get pods -l app=trace -o jsonpath='{.items[0].status.podIP}'); docker exec practice-control-plane ip route get $P | head -1
+~ 10.244.0.45 dev veth0e338704 src 10.244.0.1 uid 0
+- kubectl delete deploy,svc trace
+? Does DNS in the cluster work? | kubectl run d --rm -i --restart=Never --image=nginx:1.27 -- getent hosts kubernetes.default

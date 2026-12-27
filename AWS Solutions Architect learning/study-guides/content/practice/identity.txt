@@ -1,0 +1,303 @@
+@ zero | Store a password properly | py
+# Never the password itself | A slow calculation with a random addition (salt). The same password gives two different results.
+$ import hashlib, os, hmac, time
+$ def store(pw, salt=None): salt = salt or os.urandom(16); return salt, hashlib.scrypt(pw.encode(), salt=salt, n=2**14, r=8, p=1)
+$ a, b = store("tea123"), store("tea123"); a[1] == b[1]
+~ False
+# Check at the login | Calculate again with the same salt and compare in constant time.
+$ check = lambda pw, rec: hmac.compare_digest(store(pw, rec[0])[1], rec[1])
+$ check("tea123", a), check("tea124", a)
+~ (True, False)
+# Slow on purpose | You log in once. The thief must do it billions of times.
+$ t = time.perf_counter(); _ = hashlib.sha256(b"tea123").digest(); fast = time.perf_counter() - t; t = time.perf_counter(); _ = store("tea123"); slow = time.perf_counter() - t; slow > 100 * fast
+~ True
+? Three proofs: what you know, have, are. Is password + PIN two factors? | No. Both are things you know
+@ web | Follow a cookie | linux
+# A small server that gives out a cookie | `HttpOnly` = scripts can't read it, `Secure` = only over HTTPS, `SameSite` = not from foreign sites.
+$ printf 'HTTP/1.1 200 OK\r\nSet-Cookie: sid=abc; HttpOnly; Secure; SameSite=Lax; Path=/\r\nContent-Length: 3\r\n\r\nhi\n'
+~ HTTP/1.1 200 OK
+~ Set-Cookie: sid=abc; HttpOnly; Secure; SameSite=Lax; Path=/
+~ Content-Length: 3
+~ 
+~ hi
+# See the cookies of a real site | Name, then the rules after the semicolons. The values are hidden here: a session cookie is as good as a password, so never show yours to anybody.
+$ curl -sI https://github.com | grep -i '^set-cookie' | sed -E 's/=[^;]*;/=(hidden);/; s/expires=[^;]*; //' | cut -c1-120
+~ set-cookie: _gh_sess=(hidden); path=/; HttpOnly; secure; SameSite=Lax
+~ set-cookie: _octo=(hidden); domain=.github.com; path=/; secure; SameSite=Lax
+~ set-cookie: logged_in=(hidden); domain=.github.com; path=/; HttpOnly; secure; SameSite=Lax
+# Keep and send back | `-c` writes them down, `-b` sends them again. That's all a "session" is.
+$ curl -s -c jar.txt -o /dev/null https://github.com; grep -vc '^$' jar.txt; curl -s -b jar.txt -o /dev/null -w '%{http_code}\n' https://github.com
+~ 6
+~ 200
+- rm -f jar.txt
+? Where do you find your cookies in the browser? | F12 → Application (Chrome, Edge) or Storage (Firefox) → Cookies
+@ basics | Who are you, and what may you do? | py
+# Two different questions | First "who?" (401 if unknown), then "may you?" (403 if not).
+$ tokens = {"t1": "anna", "t2": "ben"}; roles = {"anna": {"admin"}, "ben": {"reader"}}
+$ def ask(token, need):
+.     who = tokens.get(token)
+.     if not who: return 401
+.     return 200 if need in roles[who] or "admin" in roles[who] else 403
+$ ask("??", "reader"), ask("t2", "reader"), ask("t2", "admin"), ask("t1", "reader")
+~ (401, 200, 403, 200)
+# A session ID must be unguessable | 128 bits or more of real chance.
+$ import secrets; len(secrets.token_urlsafe(32)), secrets.token_urlsafe(32) != secrets.token_urlsafe(32)
+~ (43, True)
+# New number after the login | Otherwise an attacker can hand you a prepared one.
+$ sess = {"old": None}
+$ def login(sid, user): sess.pop(sid, None); new = secrets.token_urlsafe(32); sess[new] = user; return new
+$ n = login("old", "anna"); "old" in sess, sess[n]
+~ (False, 'anna')
+? Which status code for "logged in, but not allowed"? | 403
+@ authz | Roles, attributes, relations | py
+# By role (RBAC) | Person → role → right.
+$ can = {"editor": {"read", "write"}, "viewer": {"read"}}; has = {"anna": "editor", "ben": "viewer"}
+$ "write" in can[has["anna"]], "write" in can[has["ben"]]
+~ (True, False)
+# By attributes (ABAC) | The same department, and only during working hours.
+$ rule = lambda user, doc, hour: user["dept"] == doc["dept"] and 8 <= hour < 18
+$ rule({"dept": "hr"}, {"dept": "hr"}, 10), rule({"dept": "hr"}, {"dept": "hr"}, 22)
+~ (True, False)
+# By relations (ReBAC) | Anna is in the team, the team owns the folder, the document is in the folder.
+$ rel = {("doc1", "parent"): "folder1", ("folder1", "viewer"): {"team"}, ("team", "member"): {"anna"}}
+$ def view(user, obj):
+.     v = rel.get((obj, "viewer"), set())
+.     if user in v or any(user in rel.get((g, "member"), set()) for g in v): return True
+.     return (obj, "parent") in rel and view(user, rel[(obj, "parent")])
+$ view("anna", "doc1"), view("cy", "doc1")
+~ (True, False)
+? Test rules automatically: who must NOT get in? | assert not view("cy", "doc1")
+@ ldap | Search a directory | sh
+# One entry, one address | Read a DN from right to left: from the company to the person.
+$ echo "uid=anna,ou=people,dc=shop,dc=test" | tr ',' '\n' | tac
+~ dc=test
+~ dc=shop
+~ ou=people
+~ uid=anna
+# Ask a directory | `-b` where, `-s` how deep, then the filter, then the fields you want.
+$ ldapsearch -x -H ldaps://ldap.shop.test -D "uid=reader,ou=apps,dc=shop,dc=test" -W -b "ou=people,dc=shop,dc=test" -s sub "(&(objectClass=person)(mail=anna*))" cn mail
+# Check a login | That's how programs do it: try to sign in as this person. "Success" = right password.
+$ ldapwhoami -x -H ldaps://ldap.shop.test -D "uid=anna,ou=people,dc=shop,dc=test" -W
+# Change something | A small text file (LDIF) says what.
+$ printf 'dn: uid=anna,ou=people,dc=shop,dc=test\nchangetype: modify\nreplace: mail\nmail: anna@shop.test\n' > change.ldif
+$ ldapmodify -x -H ldaps://ldap.shop.test -D "cn=admin,dc=shop,dc=test" -W -f change.ldif
+! `-W` asks for the password. Never write it into the command, it would stay in the history.
+? Everybody in the group "shop" | "(memberOf=cn=shop,ou=groups,dc=shop,dc=test)"
+@ ad | Look round in Active Directory | ps
+# Who am I, with all groups? | On every Windows computer, without extra rights.
+$ whoami /user
+$ whoami /groups
+# Who logged me in? | The domain controller, and whether the connection to the domain works.
+$ nltest /dsgetdc:$env:USERDNSDOMAIN
+$ Test-ComputerSecureChannel
+# Search for people and groups | Needs the module "ActiveDirectory" (RSAT) and a domain.
+$ Get-ADUser anna -Properties MemberOf, LastLogonDate
+$ Get-ADGroupMember "Domain Admins" -Recursive | Select-Object name
+# Which rules apply here? | The result of all group policies, as a page for the browser.
+$ gpresult /r
+$ gpresult /h rules.html
+? Accounts that nobody has used for 90 days | Search-ADAccount -AccountInactive -TimeSpan 90.00:00:00 -UsersOnly | Select-Object Name, LastLogonDate
+@ kerberos | See your tickets | ps
+# The list | The first is your ticket for tickets (krbtgt), then one per service.
+$ klist
+# Get one on purpose | If this works, name, key and clock are all right.
+$ klist get cifs/fileserver.shop.test
+# Is the clock right? | More than 5 minutes off, and Kerberos refuses.
+$ w32tm /query /status
+$ w32tm /stripchart /computer:dc1.shop.test /samples:3 /dataonly
+# Which names belong to a service account? | A name that exists twice is a common mistake. `-X` looks for them.
+$ setspn -L svc-web
+$ setspn -X
+# On Linux | Get, show, throw away.
+$ # kinit anna@SHOP.TEST ; klist -e ; kdestroy
+? Throw all tickets away and start afresh | klist purge
+@ saml | Open a SAML message | py
+# A tiny answer from the login server | Real ones are bigger, but have the same parts.
+$ import base64, xml.etree.ElementTree as E
+$ x = '<r:Response xmlns:r="urn:oasis:names:tc:SAML:2.0:protocol" xmlns:a="urn:oasis:names:tc:SAML:2.0:assertion"><a:Assertion><a:Issuer>https://idp.test</a:Issuer><a:Subject><a:NameID>anna@shop.test</a:NameID></a:Subject><a:Conditions NotOnOrAfter="2027-01-05T10:05:00Z"><a:AudienceRestriction><a:Audience>https://app.test</a:Audience></a:AudienceRestriction></a:Conditions></a:Assertion></r:Response>'
+$ form = base64.b64encode(x.encode()).decode(); form[:40]
+~ 'PHI6UmVzcG9uc2UgeG1sbnM6cj0idXJuOm9hc2lz'
+# Read it | The browser sends it as `SAMLResponse`. Base64 isn't encryption.
+$ t = E.fromstring(base64.b64decode(form)); a = "{urn:oasis:names:tc:SAML:2.0:assertion}"
+$ [t.find(f".//{a}{n}").text for n in ("Issuer", "NameID", "Audience")]
+~ ['https://idp.test', 'anna@shop.test', 'https://app.test']
+# Check it | Who made it, is it for me, is it still valid? And first of all the signature, with a proper library.
+$ from datetime import datetime, timezone
+$ end = datetime.fromisoformat(t.find(f".//{a}Conditions").get("NotOnOrAfter")); ok = lambda now: now < end
+$ ok(datetime(2027, 1, 5, 10, 4, tzinfo=timezone.utc)), ok(datetime(2027, 1, 5, 10, 6, tzinfo=timezone.utc))
+~ (True, False)
+? Where do you catch the message in the browser? | F12 → Network → "Preserve log" → log in → the POST request → Payload → SAMLResponse
+@ oauth | Go through the login by hand, with PKCE | py
+# 1. A secret for this one time | Only its checksum goes on the journey.
+$ import secrets, hashlib, base64
+$ from urllib.parse import urlencode
+$ b64 = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("=")
+$ verifier = b64(b"0123456789abcdef0123456789abcdef"); challenge = b64(hashlib.sha256(verifier.encode()).digest()); challenge
+~ 'lCCDKDlTq8bBjwZVR19NQCqacFrzJhOEozO0hzjPZxo'
+# 2. Send the browser off | `state` protects against foreign answers.
+$ print("https://login.test/authorize?" + urlencode({"response_type": "code", "client_id": "shop", "redirect_uri": "https://app.test/cb", "scope": "orders.read", "state": "xyz", "code_challenge": challenge, "code_challenge_method": "S256"}))
+~ https://login.test/authorize?response_type=code&client_id=shop&redirect_uri=https%3A%2F%2Fapp.test%2Fcb&scope=orders.read&state=xy
+# 3. Swap the code | The server calculates the checksum again. A stolen code is worthless without the secret.
+$ codes = {"c1": challenge}
+$ def token(code, v): return "access token" if codes.pop(code, None) == b64(hashlib.sha256(v.encode()).digest()) else "invalid_grant"
+$ token("c1", "guessed"), token("c1", verifier)
+~ ('invalid_grant', 'invalid_grant')
+# Look closely | Even the right secret came too late: every code works only once, even after a wrong try.
+$ codes["c2"] = challenge; token("c2", verifier), token("c2", verifier)
+~ ('access token', 'invalid_grant')
+? Program to program, without a person | curl -s https://login.test/token -d grant_type=client_credentials -d client_id=shop -d client_secret="$SECRET" -d scope=orders.read
+@ oidc | Make, read and check a JWT | py
+# Make one | Three parts with dots: header, content, signature.
+$ import hmac, hashlib, base64, json
+$ e = lambda b: base64.urlsafe_b64encode(b).decode().rstrip("="); d = lambda s: base64.urlsafe_b64decode(s + "=" * (-len(s) % 4))
+$ KEY = b"practice-key"
+$ def make(c, alg="HS256"): h = e(json.dumps({"alg": alg}).encode()) + "." + e(json.dumps(c).encode()); return h + "." + e(hmac.new(KEY, h.encode(), hashlib.sha256).digest())
+$ t = make({"iss": "https://login.test", "aud": "shop", "sub": "42", "exp": 2000}); t[:50]
+~ 'eyJhbGciOiAiSFMyNTYifQ.eyJpc3MiOiAiaHR0cHM6Ly9sb2d'
+# Check in the right order | Algorithm, signature, who made it, for whom, still valid?
+$ def check(t, now):
+.     h, c, s = t.split("."); hd, cl = json.loads(d(h)), json.loads(d(c))
+.     if hd["alg"] != "HS256": return "wrong algorithm"
+.     if not hmac.compare_digest(d(s), hmac.new(KEY, f"{h}.{c}".encode(), hashlib.sha256).digest()): return "bad signature"
+.     if cl["iss"] != "https://login.test" or cl["aud"] != "shop": return "not for me"
+.     return "expired" if now >= cl["exp"] else "ok " + cl["sub"]
+$ check(t, 1000), check(t, 3000)
+~ ('ok 42', 'expired')
+# Two attacks | Change the content, or say "no signature needed".
+$ h, c, s = t.split("."); fake = e(json.dumps({"iss": "https://login.test", "aud": "shop", "sub": "1", "exp": 9999}).encode())
+$ check(f"{h}.{fake}.{s}", 1000), check(e(b'{"alg":"none"}') + f".{fake}.", 1000)
+~ ('bad signature', 'wrong algorithm')
+# A real provider | Everything a program needs to know is at this address.
+$ import urllib.request
+$ sorted(json.load(urllib.request.urlopen("https://accounts.google.com/.well-known/openid-configuration", timeout=10)))[:5]
+~ ['authorization_endpoint', 'authorization_response_iss_parameter_supported', 'claims_supported', 'code_challenge_methods_supported
+? Read the content of a token in the terminal (don't paste real tokens into websites) | cut -d. -f2 <<< "$TOKEN" | tr '_-' '/+' | base64 -d 2>/dev/null
+@ mfa | Build an authenticator app | py
+# Six digits from the time | The phone and the server share a secret and both look at the clock.
+$ import hmac, hashlib, struct, base64
+$ def totp(secret, now, step=30, digits=6):
+.     k = base64.b32decode(secret); m = hmac.new(k, struct.pack(">Q", int(now) // step), hashlib.sha1).digest()
+.     o = m[-1] & 15; return str((struct.unpack(">I", m[o:o + 4])[0] & 0x7FFFFFFF) % 10 ** digits).zfill(digits)
+$ S = base64.b32encode(b"12345678901234567890").decode(); totp(S, 59, digits=8)   # the standard says 94287082
+~ '94287082'
+# The clock is slightly wrong | Also accept one step before and after.
+$ ok = lambda code, now: code in {totp(S, now + d) for d in (-30, 0, 30)}
+$ ok(totp(S, 1000), 1025), ok(totp(S, 1000), 1100)
+~ (True, False)
+# Can you guess it? | 3 codes are valid at a time. With 5 tries, it's hopeless, without a limit it isn't.
+$ 5 * 3 / 1_000_000
+~ 1.5e-05
+? Why can a passkey not be caught by a fake site, but this code can? | The passkey only answers the real domain. A code can be typed in anywhere
+@ adfs | Look at AD FS | ps
+# On the AD FS server: who trusts whom? | One line per application.
+$ Get-AdfsRelyingPartyTrust | Select-Object Name, Identifier, Enabled
+# Which rules make the claims? | They're read from top to bottom.
+$ (Get-AdfsRelyingPartyTrust -Name "Shop").IssuanceTransformRules
+# When do the certificates end? | The most common cause of "suddenly nobody can log in".
+$ Get-AdfsCertificate -CertificateType Token-Signing | Select-Object IsPrimary, Thumbprint, @{n="Until"; e={$_.Certificate.NotAfter}}
+# Find an error by its number | The number (Activity ID) is on the user's error page.
+$ Get-WinEvent -LogName "AD FS/Admin" -MaxEvents 20 | Where-Object LevelDisplayName -eq "Error" | Format-List TimeCreated, Id, Message
+? Is the metadata reachable from outside? | (Invoke-WebRequest https://sts.shop.test/FederationMetadata/2007-06/FederationMetadata.xml).StatusCode
+@ governance | Who has too much? | py
+# People and rights | A small list, as you'd export it.
+$ staff = {"anna": "active", "ben": "left", "cy": "active"}
+$ rights = [("anna", "create_supplier"), ("anna", "pay_supplier"), ("ben", "vpn"), ("cy", "read")]
+# Gone, but still has rights | This list should be empty.
+$ [r for r in rights if staff[r[0]] == "left"]
+~ [('ben', 'vpn')]
+# Two rights that don't belong together | Whoever has both can pay money to themselves.
+$ BAD = {("create_supplier", "pay_supplier")}
+$ by = {}; [by.setdefault(u, set()).add(r) for u, r in rights] and None; [u for u, r in by.items() for pair in BAD if set(pair) <= r]
+~ ['anna']
+# Admin rights with an end | Only for one hour.
+$ grant = {"user": "cy", "role": "admin", "until": 3600}; [t < grant["until"] for t in (1800, 4000)]
+~ [True, False]
+? People who can use everything in Entra ID | Get-MgDirectoryRoleMember -DirectoryRoleId ROLE-ID -All   # PowerShell module Microsoft.Graph
+@ appauth | Protect your own app | py
+# Slow down guessing | After 5 mistakes, there's a break that gets longer.
+$ fails = {}
+$ def wait(user): n = fails.get(user, 0); return 0 if n < 5 else min(900, 2 ** (n - 5) * 30)
+$ out = []
+$ for i in range(8): fails["anna"] = fails.get("anna", 0) + 1; out.append(wait("anna"))
+$ out
+~ [0, 0, 0, 0, 30, 60, 120, 240]
+# A token against foreign forms (CSRF) | It belongs to this session only.
+$ import hmac, hashlib
+$ csrf = lambda sid: hmac.new(b"practice", sid.encode(), hashlib.sha256).hexdigest()[:16]
+$ hmac.compare_digest(csrf("s1"), csrf("s1")), hmac.compare_digest(csrf("s1"), csrf("s2"))
+~ (True, False)
+# Used the refresh token twice? | Then somebody has copied it: close the whole family.
+$ fam = {"valid": "r1", "used": set(), "open": True}
+$ def refresh(t):
+.     if t in fam["used"]: fam["open"] = False; return "ALARM: all logged out"
+.     if not fam["open"] or t != fam["valid"]: return "refused"
+.     fam["used"].add(t); fam["valid"] = "r" + str(int(t[1:]) + 1); return fam["valid"]
+$ refresh("r1"), refresh("r2"), refresh("r1"), refresh("r3")
+~ ('r2', 'r3', 'ALARM: all logged out', 'refused')
+? What does the login page say if the user doesn't exist? | The same as with a wrong password: "Name or password is wrong"
+@ design | Make the choice | py
+# Which method fits? | From top to bottom, the first one that fits.
+$ def pick(human, browser, old_app): return "client credentials or workload identity" if not human else "SAML" if old_app else "OIDC with code + PKCE" if browser else "device code"
+$ for c in [(True, True, False), (True, True, True), (True, False, False), (False, False, False)]: print(c, "->", pick(*c))
+~ (True, True, False) -> OIDC with code + PKCE
+~ (True, True, True) -> SAML
+~ (True, False, False) -> device code
+~ (False, False, False) -> client credentials or workload identity
+# How long may a token live? | Short = the thief has less time. But more requests to the login server.
+$ users = 20_000
+$ [(m, "min ->", round(users / (m * 60), 1), "per second") for m in (5, 15, 60)]
+~ [(5, 'min ->', 66.7, 'per second'), (15, 'min ->', 22.2, 'per second'), (60, 'min ->', 5.6, 'per second')]
+# What if the login server fails? | Everything stands still. Work out what that costs.
+$ round((1 - 0.999) * 365 * 24, 1), "hours a year with 99.9%"
+~ (8.8, 'hours a year with 99.9%')
+? What must every company have for that case? | Two emergency accounts (break-glass) without federation, with keys in a safe, and an alarm when they're used
+@ journey | Follow a real login | sh
+# Step 1: where am I sent? | A redirect to the login server, with all its parameters.
+$ curl -s -o /dev/null -w '%{http_code}\n%{redirect_url}\n' "https://github.com/settings/profile" | cut -c1-110
+~ 302
+~ https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2Fsettings%2Fprofile
+# Take the address apart | One parameter per line. Here a made-up example.
+$ echo "https://login.test/authorize?client_id=shop&scope=openid+email&state=xyz&code_challenge_method=S256" | tr '?&' '\n\n'
+~ https://login.test/authorize
+~ client_id=shop
+~ scope=openid+email
+~ state=xyz
+~ code_challenge_method=S256
+# Step 2: the keys to check with | Every provider publishes its public keys. `kid` says which one was used.
+$ curl -s https://www.googleapis.com/oauth2/v3/certs | grep -E '"(kid|alg)"' | sort -u | cut -c1-60 | head -3
+~       "alg": "RS256",
+~       "kid": "943a3a5d7d919625a454e489b75c29adab57acba",
+~       "kid": "9e7b714e8bfb4ef03bac2570eb322bfb7d686ee9",
+? See all steps of a login in the browser | F12 → Network → "Preserve log" → log in; watch for 302, code=, state=
+@ internals | The bytes underneath | py
+# An LDAP request in bytes | Type, length, value (BER). A login with name and password: 0x60.
+$ tlv = lambda t, v: bytes([t, len(v)]) + v
+$ bind = tlv(0x30, tlv(2, b"\x01") + tlv(0x60, tlv(2, b"\x03") + tlv(4, b"uid=anna") + tlv(0x80, b"practice"))); bind.hex(" ")
+~ '30 1c 02 01 01 60 17 02 01 03 04 08 75 69 64 3d 61 6e 6e 61 80 08 70 72 61 63 74 69 63 65'
+# You see the password | That's why LDAP only with TLS.
+$ b"practice" in bind
+~ True
+# A public key as JSON | n and e, that's RSA. e is nearly always 65537.
+$ import base64; int.from_bytes(base64.urlsafe_b64decode("AQAB"))
+~ 65537
+# Why Kerberos can be cracked offline | Whoever has a ticket can guess at home, without anybody noticing. Long passwords help.
+$ [(n, f"{62 ** n / 1e9 / 86400 / 365:.1e} years") for n in (8, 14, 25)]
+~ [(8, '6.9e-03 years'), (14, '3.9e+08 years'), (25, '2.0e+28 years')]
+? What helps against it for service accounts? | Group managed service accounts (gMSA): 120 random characters that change by themselves, and AES instead of RC4
+@ lab | Find the mistake | py
+# Five error messages | Learn what each is really saying.
+$ hint = {"redirect_uri_mismatch": "compare letter by letter, also the / at the end", "invalid_grant": "code used twice, too old, or wrong verifier", "invalid_client": "wrong secret, or it has run out", "KRB_AP_ERR_SKEW": "clocks differ by more than 5 minutes", "KRB_AP_ERR_MODIFIED": "SPN is on the wrong account"}
+$ for k, v in hint.items(): print(f"{k:22} {v}")
+~ redirect_uri_mismatch  compare letter by letter, also the / at the end
+~ invalid_grant          code used twice, too old, or wrong verifier
+~ invalid_client         wrong secret, or it has run out
+~ KRB_AP_ERR_SKEW        clocks differ by more than 5 minutes
+~ KRB_AP_ERR_MODIFIED    SPN is on the wrong account
+# Why is the token refused? | Always compare these four with what the program expects.
+$ want = {"iss": "https://login.test/", "aud": "shop"}; got = {"iss": "https://login.test", "aud": "shop"}
+$ [(k, want[k], got[k]) for k in want if want[k] != got[k]]
+~ [('iss', 'https://login.test/', 'https://login.test')]
+# The clock | 40 seconds off is enough for "not yet valid". Allow a little.
+$ nbf, now = 1040, 1000; now >= nbf, now + 60 >= nbf
+~ (False, True)
+? Your own login server to practise with | docker run -p 127.0.0.1:8080:8080 -e KC_BOOTSTRAP_ADMIN_USERNAME=admin -e KC_BOOTSTRAP_ADMIN_PASSWORD=practice quay.io/keycloak/keycloak start-dev

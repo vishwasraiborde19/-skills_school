@@ -1,0 +1,177 @@
+@ zero | Draw your first system | linux
+# A picture from text | Mermaid turns text into a diagram. GitHub shows it by itself, or paste it into https://mermaid.live.
+$ cat > system.md <<'END'
+. ```mermaid
+. flowchart LR
+.   C([Customer]) -->|HTTPS| W[Web shop]
+.   W -->|SQL| D[(Orders)]
+.   W -->|event| Q[[Queue]] --> M[Mail service]
+. ```
+. END
+$ grep -c -- '-->' system.md
+~ 3
+# Who depends on whom? | Read the arrows out of the text. That's how you check drawings automatically.
+$ sed -E 's/\|[^|]*\|//g; s/[[({]+[^])}]*[])}]+//g' system.md | grep -- '-->' | tr -s ' '
+~  C --> W
+~  W --> D
+~  W --> Q --> M
+- rm system.md
+? Draw who talks when (sequence) | printf 'sequenceDiagram\n  Customer->>Shop: order\n  Shop->>Bank: charge 50 EUR\n  Bank-->>Shop: ok\n' > seq.mmd
+@ requirements | Turn wishes into numbers | py
+# "It must be fast" | Six parts make a sentence you can test.
+$ q = dict(who="customer", does="opens the cart", where="shop", when="Black Friday, 2,000 per second", then="the page appears", measured="95% under 500 ms")
+$ print("When a {who} {does} ({when}), {then}: {measured}.".format(**q))
+~ When a customer opens the cart (Black Friday, 2,000 per second), the page appears: 95% under 500 ms.
+# Look for soft words | They mean something different to everybody.
+$ import re
+$ text = "The system must be fast and user-friendly and should support many users if possible."
+$ re.findall(r"\b(fast|user-friendly|many|flexible|if possible|simple|secure|should)\b", text)
+~ ['fast', 'user-friendly', 'should', 'many', 'if possible']
+# What's most important? | Value against effort, the best first.
+$ need = {"pay": (9, 5), "wish list": (3, 4), "search": (8, 3)}; sorted(need, key=lambda k: -need[k][0] / need[k][1])
+~ ['search', 'pay', 'wish list']
+? Test the requirement in real life | hey -z 60s -c 50 https://shop.test/cart   # or k6; then look at the 95% line
+@ docs | Decisions next to the code | linux
+# Write down a decision (ADR) | One page: situation, decision, consequences. Never changed later, only replaced.
+$ mkdir -p docs/adr && adr() { n=$(printf '%04d' $(( $(ls docs/adr | wc -l) + 1 ))); f="docs/adr/$n-$(echo "$1" | tr 'A-Z ' 'a-z-').md"; printf '# %s. %s\n\nDate: %s\nStatus: accepted\n\n## Context\n\n## Decision\n\n## Consequences\n' "$n" "$1" "$(date +%F)" > "$f"; echo "$f"; }
+$ adr "Use PostgreSQL for orders"; adr "Send mails through a queue"
+~ docs/adr/0001-use-postgresql-for-orders.md
+~ docs/adr/0002-send-mails-through-a-queue.md
+# The list | What's still valid?
+$ for f in docs/adr/*; do echo "$(sed -n '1s/# //p' $f) [$(grep -oP 'Status: \K.*' $f)]"; done
+~ 0001. Use PostgreSQL for orders [accepted]
+~ 0002. Send mails through a queue [accepted]
+# Replace an old one | Both point to each other.
+$ sed -i 's/Status: accepted/Status: replaced by 0003/' docs/adr/0001*; grep -h Status docs/adr/*
+~ Status: replaced by 0003
+~ Status: accepted
+- rm -r docs
+? When was a decision made, and by whom? | git log --follow --format='%as %an %s' -- docs/adr/0001-use-postgresql-for-orders.md
+@ styles | Check the rules of your structure | py
+# The rule | Inside knows nothing about outside. Arrows only point inwards.
+$ order = {"web": 3, "app": 2, "domain": 1, "db": 3}
+$ code = {"web/cart.py": "from app import checkout", "app/checkout.py": "from domain import order\nfrom db import save", "domain/order.py": "import math"}
+# A test for it (fitness function) | It runs in the pipeline, so the structure can't slowly fall apart.
+$ import re
+$ def broken():
+.     for f, t in code.items():
+.         me = f.split("/")[0]
+.         for m in re.findall(r"^(?:from|import) (\w+)", t, re.M):
+.             if m in order and order[m] > order[me]: yield f"{f} must not use {m}"
+$ list(broken())
+~ ['app/checkout.py must not use db']
+# Put it right | The application says what it needs, and the database part delivers it.
+$ code["app/checkout.py"] = "from domain import order\n# save is passed in from outside"; list(broken())
+~ []
+? A ready-made tool for Python projects | pip install import-linter && lint-imports   # for Java: ArchUnit
+@ integration | Compare the ways to connect | py
+# Direct or through a queue? | Three services in a row: chances multiply. With a queue, the customer no longer notices.
+$ direct = 0.999 * 0.995 * 0.99; f"direct {direct:.2%}, only the first has to be there {0.999:.2%}"
+~ 'direct 98.41%, only the first has to be there 99.90%'
+# Everybody with everybody | n × (n − 1) ÷ 2 connections. With something in the middle: n.
+$ [(n, n * (n - 1) // 2) for n in (4, 10, 30)]
+~ [(4, 6), (10, 45), (30, 435)]
+# A promise between two teams (contract) | More may come. What was promised must stay.
+$ promise = {"id": int, "total": int}
+$ def keeps(a): return [k for k, t in promise.items() if not isinstance(a.get(k), t)]
+$ keeps({"id": 1, "total": 50, "new": "x"}), keeps({"id": "1", "sum": 50})
+~ ([], ['id', 'total'])
+? Compare two versions of an OpenAPI file | oasdiff breaking old.yaml new.yaml
+@ dataqa | Calculate availability and data loss | py
+# One after the other, side by side | In a row it gets worse, side by side better.
+$ row = lambda *a: __import__("math").prod(a); side = lambda a, n: 1 - (1 - a) ** n
+$ total = row(side(0.99, 2), 0.9995, side(0.995, 2)); f"{total:.4%}", round((1 - total) * 365 * 24, 1), "hours a year"
+~ ('99.9375%', 5.5, 'hours a year')
+# Which part hurts most? | Improve that one, not the others.
+$ parts = {"web x2": side(.99, 2), "database": .9995, "cache x2": side(.995, 2)}; min(parts, key=parts.get)
+~ 'database'
+# What does losing data cost? | Backup every hour: on average half an hour is lost.
+$ orders_h, value = 600, 40; {f"every {m} min": orders_h * m / 60 / 2 * value for m in (1440, 60, 5)}
+~ {'every 1440 min': 288000.0, 'every 60 min': 12000.0, 'every 5 min': 1000.0}
+? What does it cost when the shop stands still for an hour? | print(600 * 40, "of sales, and some customers never come back")
+@ tradeoffs | Decide so that others can follow | py
+# A table with weights | First the weights, then the points. Not the other way round.
+$ W = {"cost": 3, "time": 5, "know-how": 4}
+$ O = {"buy": {"cost": 2, "time": 5, "know-how": 4}, "build": {"cost": 4, "time": 1, "know-how": 3}}
+$ score = lambda w: {o: sum(w[k] * v for k, v in p.items()) for o, p in O.items()}; score(W)
+~ {'buy': 47, 'build': 29}
+# Does it still hold? | Change one weight at a time. If the winner never changes, the decision is solid.
+$ {k: max(s, key=s.get) for k in W for s in [score({**W, k: W[k] * 3})]}
+~ {'cost': 'buy', 'time': 'buy', 'know-how': 'buy'}
+# Can we go back? | Doors that swing both ways: decide quickly. One-way doors: take your time.
+$ sorted({"colour of the button": 1, "programming language": 60, "cloud provider": 400}.items(), key=lambda x: x[1])   # days to change it back
+~ [('colour of the button', 1), ('programming language', 60), ('cloud provider', 400)]
+? What belongs in the text next to the table? | What we give up, and at which sign we would decide again
+@ inside | Find the cuts in real code | linux
+# Which files change together? | From the history of a repository. Here a small, made-up one.
+$ printf 'cart.py price.py\ncart.py price.py\nmail.py\ncart.py price.py mail.py\nstock.py\nstock.py\n' > commits.txt
+$ awk '{for (i=1;i<NF;i++) for (j=i+1;j<=NF;j++) print $i, $j}' commits.txt | sort | uniq -c | sort -rn
+~       3 cart.py price.py
+~       1 price.py mail.py
+~       1 cart.py mail.py
+# What changes most often? | Hot spots: often changed and complicated = look there first.
+$ tr ' ' '\n' < commits.txt | sort | uniq -c | sort -rn | head -3
+~       3 price.py
+~       3 cart.py
+~       2 stock.py
+# In your own repository | One line per file, the most-changed first.
+$ # git log --since=1.year --name-only --format= | grep . | sort | uniq -c | sort -rn | head -20
+- rm commits.txt
+? Who knows this folder best? | git shortlog -sn --since=1.year -- src/cart/
+@ aisolution | Plan an AI solution with numbers | py
+# Cost per month | Questions × tokens × price. The prices are examples: look up today's.
+$ def month(q_day, tin, tout, pin, pout, cached=0): return round(q_day * 30 * (tin * (1 - cached * .9) * pin + tout * pout) / 1e6)
+$ month(20_000, 4000, 400, 2, 10), month(20_000, 4000, 400, 2, 10, cached=.7)
+~ (7200, 4176)
+# Is it good enough? | A mistake costs money, a human check costs time.
+$ def per_case(err, check, miss_cost=20, minute=0.75): return round((1 - check) * err * miss_cost + check * 2 * minute, 2)
+$ {f"check {c:.0%}": per_case(.04, c) for c in (0, .2, 1)}
+~ {'check 0%': 0.8, 'check 20%': 0.94, 'check 100%': 1.5}
+# Where does the data go? | A small table that settles half of the discussion.
+$ for r in [("question", "yes", "no", "0 days"), ("customer's name", "replaced", "no", "0 days"), ("log", "no", "-", "30 days")]: print("{:16} sent: {:9} trained on: {:3} kept: {}".format(*r))
+~ question         sent: yes       trained on: no  kept: 0 days
+~ customer's name  sent: replaced  trained on: no  kept: 0 days
+~ log              sent: no        trained on: -   kept: 30 days
+? What's the plan if the model is unavailable? | A second model, a normal search, or "a person will answer you", but never nothing
+@ procure | Compare offers | py
+# The full price over 5 years | Not only the licence.
+$ tco = lambda once, year, people: once + 5 * (year + people * 80_000)
+$ {"buy": tco(60_000, 90_000, .3), "build": tco(400_000, 30_000, 1.5), "open source": tco(80_000, 20_000, 1)}
+~ {'buy': 630000.0, 'build': 1150000.0, 'open source': 580000}
+# When does building pay off? | The year in which the lines cross.
+$ next((y for y in range(1, 30) if 400_000 + y * 150_000 < 60_000 + y * 170_000), "never within 30 years")
+~ 18
+# What would leaving cost? | Ask before you sign.
+$ [q for q, ok in {"export all data in an open format": True, "end the contract every year": True, "our own domain": False}.items() if not ok]
+~ ['our own domain']
+? What do you want to see in a trial? | Your hardest real case with your own data, not the seller's demo
+@ migration | Move without stopping | docker
+# The old system | It has been running for 20 years.
+$ docker network create mig >/dev/null; for n in old new; do docker run -d --name $n --network mig nginx:1.27 sh -c "mkdir -p /usr/share/nginx/html/cart /usr/share/nginx/html/pay; for p in cart pay; do echo \"$n \$p\" > /usr/share/nginx/html/\$p/index.html; done; exec nginx -g 'daemon off;'" >/dev/null; done
+$ printf 'server { listen 80; location / { proxy_pass http://old; } }\n' > m.conf; docker run -d --name door --network mig -p 127.0.0.1:8100:80 nginx:1.27 >/dev/null; docker cp -q m.conf door:/etc/nginx/conf.d/default.conf; docker exec door nginx -s reload 2>/dev/null; sleep 1; for p in cart pay; do curl -s http://127.0.0.1:8100/$p/; done
+~ old cart
+~ old pay
+# Move one part (strangler fig) | Only the cart. Nobody notices.
+$ printf 'server { listen 80; location /cart { proxy_pass http://new; } location / { proxy_pass http://old; } }\n' > m.conf; docker cp -q m.conf door:/etc/nginx/conf.d/default.conf; docker exec door nginx -s reload 2>/dev/null; sleep 1; for p in cart pay; do curl -s http://127.0.0.1:8100/$p/; done
+~ new cart
+~ old pay
+# Compare old and new | Before you switch off the old one, ask both and compare the answers. 1 = there's only one kind of answer, so both say the same.
+$ for n in old new; do docker run --rm --network mig nginx:1.27 curl -s http://$n/cart/ | sed 's/^[a-z]* //' | sha256sum | cut -c1-12; done | uniq | wc -l
+~ 1
+- docker rm -f door old new; docker network rm mig; rm m.conf
+? How do you compare two databases after a move? | Count per table, add up important columns, and compare a random 1,000 rows field by field
+@ quant | The sums an architect needs | py
+# Servers from users | With a reserve for one that fails.
+$ import math
+$ rps, sec, per = 1200, 0.15, 40; n = math.ceil(rps * sec / per / 0.65); n, "+1 =", n + 1
+~ (7, '+1 =', 8)
+# Why more isn't always faster (Amdahl) | If 5% can only be done one after the other …
+$ [(n, round(1 / (.05 + .95 / n), 1)) for n in (2, 8, 64, 1000)]
+~ [(2, 1.9), (8, 5.9), (64, 15.4), (1000, 19.6)]
+# Memory and lines | 500 MB of new data an hour, kept for 400 days, twice. And how thick must the line be?
+$ .5 * 24 * 400 * 2 / 1000, "TB", round(.5 * 8000 / 3600, 2), "Mbit/s"
+~ (9.6, 'TB', 1.11, 'Mbit/s')
+# An honest estimate | Best, normal, worst case.
+$ o, m, p = 10, 15, 40; round((o + 4 * m + p) / 6, 1), "days, give or take", round((p - o) / 6, 1)
+~ (18.3, 'days, give or take', 5.0)
+? 1 TB over a 100 Mbit/s line. How long? | print(round(8e12 / 100e6 / 3600, 1), "hours")

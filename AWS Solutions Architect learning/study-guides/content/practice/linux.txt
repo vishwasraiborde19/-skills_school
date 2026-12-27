@@ -1,0 +1,546 @@
+@ zero | Your first ten minutes in a terminal | linux
+# Ask who and where you are | `whoami` is your user name, `pwd` the folder you stand in, `hostname` the computer's name. Lost? Type `pwd`.
+$ whoami; pwd; hostname
+~ root
+~ /root/lab
+~ lab
+# Make a folder, go in, write a file | `>` sends the text into a file instead of onto the screen. If the file exists, it's **replaced**.
+$ mkdir -p first && cd first
+$ echo "hello shop" > note.txt
+$ ls -l
+~ total 4
+~ -rw-r--r-- 1 root root 11 Dec 27 00:03 note.txt
+# Read it and add a line | `>>` adds to the end. `cat` shows the whole file.
+$ echo "second line" >> note.txt
+$ cat note.txt
+~ hello shop
+~ second line
+# Ask for help | Every command explains itself. In a full system, `man ls` opens the manual (press `q` to leave).
+$ ls --help | head -5
+~ Usage: ls [OPTION]... [FILE]...
+~ List information about the FILEs (the current directory by default).
+~ Sort entries alphabetically if none of -cftuvSUX nor --sort is specified.
+~ 
+~ Mandatory arguments to long options are mandatory for short options too.
+# Copy, rename, delete | `cp` copies, `mv` moves or renames, `rm` deletes.
+$ cp note.txt copy.txt && mv copy.txt old.txt && rm old.txt && ls
+~ note.txt
+! There's no recycle bin. What `rm` deletes is gone.
+- cd ~/lab && rm -r first
+? Make a folder `a/b/c` in one command and put a file in the last one | mkdir -p a/b/c && echo hi > a/b/c/x.txt ;; find a
+@ arch | See kernel, start-up and devices | linux
+# Which kernel, which distribution? | The kernel is the core, the distribution everything around it. Containers share the kernel of their host, so the two can come from different makers.
+$ uname -r
+$ grep PRETTY /etc/os-release
+~ 5.15.167.4-microsoft-standard-WSL2
+~ PRETTY_NAME="Debian GNU/Linux 12 (bookworm)"
+# Who is process number 1? | The first process starts all the others. On most servers it's systemd.
+$ ps -p 1 -o pid,comm,args
+~     PID COMMAND         COMMAND
+~       1 systemd         /sbin/init
+# What did the start wait for? | The slowest parts come first. This is where you look when a server starts slowly.
+$ systemd-analyze blame | head -4
+~ 477ms dev-hugepages.mount
+~ 420ms sys-kernel-debug.mount
+~ 397ms sys-kernel-tracing.mount
+~ 353ms sys-fs-fuse-connections.mount
+# What was the kernel told at the start? | These options come from the boot loader.
+$ cat /proc/cmdline | cut -c1-120
+~ initrd=\initrd.img WSL_ROOT_INIT=1 panic=-1 nr_cpus=16 hv_utils.timesync_implicit=1 console=hvc0 debug pty.legacy_count=
+# Make a system call visible | The program asks the kernel for everything. `/proc/self` is the process that's reading it, right now.
+$ grep -E "^(Name|Pid|PPid|Threads)" /proc/self/status
+~ Name:        grep
+~ Pid:        323
+~ PPid:        309
+~ Threads:        1
+? Find how long the machine has been running | uptime ;; cut -d. -f1 /proc/uptime
+@ fs | Find your way and find files | linux
+# Walk through the important folders | `/etc` holds settings, `/var` things that grow (logs), `/usr` programs, `/tmp` rubbish.
+$ ls /
+~ LICENSES
+~ bin
+~ boot
+~ dev
+~ etc
+~ home
+~ kind
+~ lib
+~ lib64
+~ media
+~ mnt
+~ opt
+~ proc
+~ root
+~ run
+~ …
+# Find files by name, size and age | Read it as: where, what kind, which condition. Three conditions together mean "and".
+$ find /var/log -type f -size +1k -mtime -1 | head -5
+$ find /etc -name "*.conf" 2>/dev/null | wc -l
+~ 55
+# Two names for one file | Both have the same inode number (first column) and the link count is 2.
+$ echo data > a.txt && ln a.txt hard.txt && ln -s a.txt soft.txt
+$ ls -li a.txt hard.txt soft.txt
+~ 344599 -rw-r--r-- 2 root root 5 Dec 27 00:03 a.txt
+~ 344599 -rw-r--r-- 2 root root 5 Dec 27 00:03 hard.txt
+~ 344600 lrwxrwxrwx 1 root root 5 Dec 27 00:03 soft.txt -> a.txt
+# Delete the original | The hard link still has the data. The soft link points to nothing.
+$ rm a.txt; cat hard.txt; cat soft.txt
+~ data
+~ cat: soft.txt: No such file or directory
+# Who uses the space? | Sorted by size, biggest at the bottom.
+$ du -h --max-depth=1 /usr 2>/dev/null | sort -h | tail -4
+~ 120M        /usr/lib
+~ 171M        /usr/local
+~ 218M        /usr/bin
+~ 527M        /usr
+- rm -f hard.txt soft.txt
+? List the 3 biggest files below /usr | find /usr -type f -printf '%s %p\n' | sort -n | tail -3
+@ perm | Give exactly the right access | linux
+# Read the permissions of a file | First the letters, then the same as a number: 6 = read + write, 4 = read.
+$ touch report.txt && chmod 640 report.txt
+$ stat -c '%A %a %U:%G %n' report.txt
+~ -rw-r----- 640 root:root report.txt
+# Make a user and a group | The user can only get in through the group.
+$ sudo useradd -m anna 2>/dev/null; sudo groupadd shop 2>/dev/null
+$ sudo usermod -aG shop anna && id anna
+~ uid=1000(anna) gid=1000(anna) groups=1000(anna),1001(shop)
+! Always `-aG`. Without the `a`, the user is thrown out of all other groups.
+# A shared folder that stays shared | The `2` in front is setgid: new files inherit the group `shop`.
+$ sudo mkdir -p /srv/shop && sudo chgrp shop /srv/shop && sudo chmod 2770 /srv/shop
+$ sudo touch /srv/shop/new.txt && ls -l /srv/shop && stat -c '%A %a' /srv/shop
+~ total 0
+~ -rw-r--r-- 1 root shop 0 Dec 27 00:03 new.txt
+~ drwxrws--- 2770
+# Test as another user | Always test the "no" as well as the "yes".
+$ sudo runuser -u anna -- ls /srv/shop
+$ sudo runuser -u nobody -- ls /srv/shop
+~ new.txt
+~ ls: cannot open directory '/srv/shop': Permission denied
+# See what umask does | New files get 666 minus the mask.
+$ (umask 077; touch private.txt); stat -c '%a %n' private.txt
+~ 600 private.txt
+- sudo userdel -r anna; sudo groupdel shop; sudo rm -r /srv/shop; rm -f report.txt private.txt
+? Make a script runnable by its owner only | chmod 700 script.sh ;; stat -c %a script.sh
+@ text | Answer questions from a log file | linux
+# Make a small web log | `cat > file <<'END'` writes everything up to `END` into the file.
+$ cat > access.log <<'END'
+. 10.0.0.5 GET /cart 200 31
+. 10.0.0.9 GET /pay 500 912
+. 10.0.0.5 GET /pay 500 870
+. 10.0.0.7 GET /cart 200 28
+. 10.0.0.5 POST /pay 200 240
+. 10.0.0.9 GET / 200 12
+. END
+$ wc -l access.log
+~ 6 access.log
+# Which addresses come most often? | The famous four: cut out, sort, count, sort by number. `uniq` only counts neighbours, so `sort` must come first.
+$ awk '{print $1}' access.log | sort | uniq -c | sort -rn
+~       3 10.0.0.5
+~       2 10.0.0.9
+~       1 10.0.0.7
+# Only the errors | A condition on the fourth column.
+$ awk '$4 >= 500 {print $3, $5 " ms"}' access.log
+~ /pay 912 ms
+~ /pay 870 ms
+# Average time per page | awk's tables use the page as the key.
+$ awk '{n[$3]++; t[$3]+=$5} END {for (p in n) printf "%-6s %d calls  %.0f ms\n", p, n[p], t[p]/n[p]}' access.log
+~ /      1 calls  12 ms
+~ /pay   3 calls  674 ms
+~ /cart  2 calls  30 ms
+# Change text safely | First look at the result. Then with `-i.bak`, which changes the file and keeps the old one.
+$ sed 's/10\.0\.0\./x.x.x./' access.log | head -2
+$ sed -i.bak 's/10\.0\.0\./x.x.x./' access.log && ls access.log*
+~ x.x.x.5 GET /cart 200 31
+~ x.x.x.9 GET /pay 500 912
+~ access.log
+~ access.log.bak
+- rm -f access.log access.log.bak
+? Show the slowest request | sort -k5 -n access.log | tail -1
+@ shell | Variables, quotes and exit codes | linux
+# Quotes decide | Double quotes put the value in, single quotes don't.
+$ name="big shop"; echo "$name"; echo '$name'
+~ big shop
+~ $name
+# Why quotes matter | Without quotes, the shell makes two words out of it, and two folders.
+$ mkdir q1 q2; (cd q1 && mkdir $name && ls -1); echo --; (cd q2 && mkdir "$name" && ls -1)
+~ big
+~ shop
+~ --
+~ big shop
+# Did it work? | 0 means yes, everything else no. `&&` goes on only after a yes, `||` only after a no.
+$ grep -q root /etc/passwd; echo $?
+$ grep -q nosuchuser /etc/passwd || echo "not there"
+~ 0
+~ not there
+# Two channels | Results go to channel 1, errors to channel 2, so you can separate them.
+$ ls /etc/hostname /nope > good.txt 2> bad.txt; head good.txt bad.txt
+~ ==> good.txt <==
+~ /etc/hostname
+~ 
+~ ==> bad.txt <==
+~ ls: cannot access '/nope': No such file or directory
+# Which program runs? | The shell looks through the folders in `PATH` from left to right.
+$ type cd ls; echo $PATH | tr ':' '\n' | head -3
+~ cd is a shell builtin
+~ ls is hashed (/usr/bin/ls)
+~ /usr/local/sbin
+~ /usr/local/bin
+~ /usr/sbin
+- rm -r q1 q2 good.txt bad.txt
+? Save today's date in a variable and use it in a file name | d=$(date +%F) ;; touch "backup-$d.txt" ;; ls backup-*
+@ proc | Watch, stop and repair processes | linux
+# Start something in the background | `&` gives you the prompt back. `$!` is the number of the process.
+$ sleep 300 & echo "PID $!"
+~ PID 314
+# Find it | `pgrep` searches by name, `ps` shows the details. State `S` means sleeping.
+$ pgrep -a sleep
+$ ps -o pid,ppid,stat,etime,cmd -C sleep
+~ 314 sleep 300
+~     PID    PPID STAT     ELAPSED CMD
+~     314     308 S          00:00 sleep 300
+# Pause and continue | State `T` means stopped. It keeps its memory.
+$ kill -STOP %1; ps -o stat= -C sleep; kill -CONT %1; ps -o stat= -C sleep
+~ T
+~ S
+# End it politely | `kill` sends TERM: please finish. Only if that doesn't help: `kill -9`, which gives no chance to tidy up.
+$ kill %1; wait %1; echo "exit code $?"
+~ exit code 143
+# The hungriest processes | 143 above is 128 + 15, and 15 is TERM. Here: the top three by memory.
+$ ps -eo pid,rss,comm --sort=-rss | head -4
+~     PID   RSS COMMAND
+~     293 55236 containerd
+~       1 11120 systemd
+~     278  8840 systemd-journal
+? Start `sleep 500` and end it by name | sleep 500 & ;; pkill -f "sleep 500"
+@ svc | Turn a program into a service | linux
+# Write a tiny program | It writes one line every 2 seconds.
+$ sudo tee /usr/local/bin/tick.sh >/dev/null <<'END'
+. #!/bin/bash
+. while true; do echo "tick $(date +%T)"; sleep 2; done
+. END
+$ sudo chmod +x /usr/local/bin/tick.sh
+# Describe the service | `Restart=on-failure` brings it back after a crash. `WantedBy` is for the start of the computer.
+$ sudo tee /etc/systemd/system/tick.service >/dev/null <<'END'
+. [Unit]
+. Description=Practice ticker
+. [Service]
+. ExecStart=/usr/local/bin/tick.sh
+. Restart=on-failure
+. RestartSec=1
+. [Install]
+. WantedBy=multi-user.target
+. END
+$ sudo systemctl daemon-reload && sudo systemctl enable --now tick
+$ sleep 3; systemctl is-active tick; systemctl is-enabled tick
+~ Created symlink /etc/systemd/system/multi-user.target.wants/tick.service → /etc/systemd/system/tick.service.
+~ active
+~ enabled
+# Read its log | `-u` picks the service, `-n` the last lines. Add `-f` to follow it live.
+$ journalctl -u tick -n 3 --no-pager -o cat
+~ Started tick.service - Practice ticker.
+~ tick 00:04:02
+~ tick 00:04:04
+# Crash it on purpose | systemd notices and starts it again. The counter goes up.
+$ sudo systemctl kill -s KILL tick; sleep 3
+$ systemctl show tick -p NRestarts -p ActiveState
+~ NRestarts=1
+~ ActiveState=active
+- sudo systemctl disable --now tick; sudo rm /etc/systemd/system/tick.service /usr/local/bin/tick.sh; sudo systemctl daemon-reload
+? Show only the errors of the whole system since the last start | journalctl -b -p err --no-pager
+@ net | Look at the network from inside | linux
+# Your addresses | One line per network card. `lo` is the computer talking to itself.
+$ ip -br addr
+~ lo               UNKNOWN        127.0.0.1/8 ::1/128
+~ sit0@NONE        DOWN
+~ eth0@if22172     UP             172.17.0.4/16
+# Which way out? | The kernel tells you the card and the next router, without sending anything.
+$ ip route
+$ ip route get 1.1.1.1
+~ default via 172.17.0.1 dev eth0
+~ 172.17.0.0/16 dev eth0 proto kernel scope link src 172.17.0.4
+~ 1.1.1.1 via 172.17.0.1 dev eth0 src 172.17.0.4 uid 0
+~     cache
+# Who is listening? | `-l` listening, `-t` TCP, `-n` numbers, `-p` program. `127.0.0.1` can only be reached from this computer, `0.0.0.0` or `*` from everywhere.
+$ sudo ss -ltnp | cut -c1-110 | head -5
+~ State  Recv-Q Send-Q Local Address:Port  Peer Address:PortProcess
+~ LISTEN 0      4096       127.0.0.1:45381      0.0.0.0:*    users:(("containerd",pid=293,fd=12))
+# Talk to a web server | `-I` asks for the headers only. The first line is the answer.
+$ curl -sI https://example.com | head -3
+~ HTTP/2 200
+~ date: Sun, 27 Dec 2026 00:04:02 GMT
+~ content-type: text/html; charset=utf-8
+# Make a key for SSH | The private key stays here. The `.pub` file goes to the server.
+$ ssh-keygen -t ed25519 -f demo_key -N "" -C practice -q; ls demo_key*
+$ ssh-keygen -lf demo_key.pub
+! For a real key, leave out `-N ""` and choose a passphrase.
+- rm -f demo_key demo_key.pub
+? Copy a public key to a server and log in | ssh-copy-id -i ~/.ssh/id_ed25519.pub anna@server ;; ssh anna@server
+@ disk | Build a disk out of a file | linux
+# Make a pretend disk | 100 MB of nothing, formatted with ext4. You practise with it, and your real disk isn't touched.
+$ truncate -s 100M disk.img && mkfs.ext4 -q disk.img && ls -lh disk.img
+~ -rw-r--r-- 1 root root 100M Dec 27 00:04 disk.img
+# Mount it | Now it's a folder. `loop` makes a disk out of the file.
+$ sudo mkdir -p /mnt/lab && sudo mount -o loop disk.img /mnt/lab && df -h /mnt/lab
+~ Filesystem      Size  Used Avail Use% Mounted on
+~ /dev/loop2       89M   14K   82M   1% /mnt/lab
+# Full, although there's space | Small files can use up all inodes. Then `df -h` looks fine and `df -i` tells the truth.
+$ df -i /mnt/lab
+~ Filesystem     Inodes IUsed IFree IUse% Mounted on
+~ /dev/loop2      25584    11 25573    1% /mnt/lab
+# A deleted file that still takes space | The program still holds it open. The space comes back when the program ends.
+$ sudo dd if=/dev/zero of=/mnt/lab/big bs=1M count=40 status=none; sleep 60 < /mnt/lab/big & sleep 1
+$ sudo rm /mnt/lab/big; df -h /mnt/lab | tail -1; kill %1; wait 2>/dev/null; df -h /mnt/lab | tail -1
+~ /dev/loop2       89M   41M   42M  50% /mnt/lab
+~ /dev/loop2       89M   14K   82M   1% /mnt/lab
+- sudo umount /mnt/lab; rm -f disk.img
+! Never try `mkfs` on a name like `/dev/sda` to practise: it wipes that disk.
+? Show all real disks and partitions | lsblk -f
+@ script | Write a script that fails safely | linux
+# A script with a safety belt | `-e` stops at the first error, `-u` at an unknown variable, `pipefail` at an error inside a pipe. `trap` tidies up in every case.
+$ cat > backup.sh <<'END'
+. #!/usr/bin/env bash
+. set -euo pipefail
+. src=${1:?usage: backup.sh FOLDER}
+. tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+. tar -czf "$tmp/b.tgz" -C "$src" .
+. mv "$tmp/b.tgz" "./backup-$(basename "$src").tgz"
+. echo "saved $(tar -tzf "./backup-$(basename "$src").tgz" | wc -l) entries"
+. END
+$ chmod +x backup.sh; ls -l backup.sh | cut -c1-10
+~ -rwxr-xr-x
+# Run it right and wrong | Without a folder, it explains itself and stops.
+$ mkdir -p data && touch data/{1..3}.txt && ./backup.sh data
+$ ./backup.sh; echo "exit $?"
+~ saved 4 entries
+~ ./backup.sh: line 3: 1: usage: backup.sh FOLDER
+~ exit 1
+# See every line as it runs | `-x` prints each command with its real values. The best tool for "why does it do that?"
+$ bash -x ./backup.sh data 2>&1 | head -6
+~ + set -euo pipefail
+~ + src=data
+~ ++ mktemp -d
+~ + tmp=/tmp/tmp.ddnL05DBMM
+~ + trap 'rm -rf "$tmp"' EXIT
+~ + tar -czf /tmp/tmp.ddnL05DBMM/b.tgz -C data .
+# Find mistakes without running | `-n` only checks the spelling. The tool `shellcheck` finds much more.
+$ echo 'if true; then echo hi' > broken.sh; bash -n broken.sh
+~ broken.sh: line 2: syntax error: unexpected end of file
+- rm -rf backup.sh backup-data.tgz data broken.sh
+? Loop over three names and greet each | for n in Anna Ben Cy; do echo "Hi $n"; done
+@ sysadmin | The daily checks on a server | linux
+# The one-minute check | Load, memory and disk. Load is only high compared with the number of processors.
+$ uptime; nproc; free -h | head -2; df -h / | tail -1
+~  00:04:03 up 3 days,  8:58,  0 user,  load average: 9.26, 4.36, 3.05
+~ 16
+~                total        used        free      shared  buff/cache   available
+~ Mem:           7.4Gi       4.5Gi       1.3Gi        58Mi       2.0Gi       3.0Gi
+~ overlay        1007G   34G  923G   4% /
+# What failed? | Zero is what you want to see.
+$ systemctl --failed --no-pager | tail -2
+~   UNIT LOAD ACTIVE SUB DESCRIPTION
+~ 0 loaded units listed.
+# Which timers run by themselves? | Timers are systemd's version of cron.
+$ systemctl list-timers --all --no-pager | cut -c1-120 | head -4
+~ NEXT                        LEFT       LAST PASSED UNIT                         ACTIVATES
+~ Sun 2026-12-27 00:18:59 UTC 14min left -    -      systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+~ 
+~ 1 timers listed.
+# A job with cron | Minute, hour, day, month, weekday. This one runs every day at 02:30.
+$ echo '30 2 * * * /usr/local/bin/backup.sh /srv/shop' > mycron; cat mycron
+$ command -v crontab || echo "cron is not installed here"
+~ 30 2 * * * /usr/local/bin/backup.sh /srv/shop
+~ cron is not installed here
+# Look after packages (Ubuntu, Debian) | First the list, then the packages. `-s` only pretends, so nothing changes.
+$ apt-get -s upgrade 2>/dev/null | tail -1
+~ 0 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+- rm -f mycron
+? Which package does the program `ls` belong to? | dpkg -S /bin/ls /usr/bin/ls
+@ access | Limits, capabilities and ACLs | linux
+# One user more, without a new group | An ACL adds one entry. The `+` at the end of the letters says that there are more rules.
+$ touch plan.txt; chmod 600 plan.txt; sudo setfacl -m u:nobody:r plan.txt && ls -l plan.txt && getfacl -c plan.txt
+# Which programs may do something special? | setuid programs run with the rights of their owner. Know this list on your server.
+$ find /usr/bin /usr/sbin -perm -4000 -printf '%m %p\n' 2>/dev/null | head -5
+~ 4755 /usr/bin/su
+~ 4755 /usr/bin/gpasswd
+~ 4755 /usr/bin/passwd
+~ 4755 /usr/bin/chfn
+~ 4755 /usr/bin/newgrp
+# Capabilities: root, cut into slices | This process has all of them or only a few. Compare it with your normal user.
+$ grep CapEff /proc/self/status; sudo runuser -u nobody -- grep CapEff /proc/self/status
+~ CapEff:        000001ffffffffff
+~ CapEff:        0000000000000000
+# Lock a file, even for root | `i` means immutable. Forget it, and you'll search for an hour.
+$ sudo chattr +i plan.txt; echo x >> plan.txt; lsattr plan.txt; sudo chattr -i plan.txt
+~ bash: line 8: plan.txt: Operation not permitted
+~ ----i---------e------- plan.txt
+# How much may I open? | The first is the limit in force, the second the highest you may choose.
+$ ulimit -Sn; ulimit -Hn
+~ 1048576
+~ 1048576
+- rm -f plan.txt
+? Give a program the right to use port 80 without root | sudo setcap cap_net_bind_service=+ep ./myserver ;; getcap ./myserver
+@ perf | Find out what's slow | linux
+# Make some work | Two loops that only burn processor time.
+$ for i in 1 2; do (while :; do :; done) & done; sleep 6; uptime
+~  00:04:18 up 3 days,  8:58,  0 user,  load average: 13.08, 5.44, 3.42
+# Who is it? | One look at the top of the list.
+$ top -bn1 -o %CPU | sed -n '1,3p;7,9p'
+~ top - 00:04:18 up 3 days,  8:58,  0 user,  load average: 13.08, 5.44, 3.42
+~ Tasks:   8 total,   3 running,   5 sleeping,   0 stopped,   0 zombie
+~ %Cpu(s): 42.9 us, 21.4 sy,  0.0 ni, 25.0 id,  0.0 wa,  0.0 hi, 10.7 si,  0.0 st
+~     PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+~     316 root      20   0    3924    256      0 R  93.8   0.0   0:06.02 bash
+~     317 root      20   0    3924    256      0 R  93.8   0.0   0:06.06 bash
+# Is it processor, memory or disk? | `r` = waiting for the processor, `b` = waiting for the disk, `si/so` = swapping, `wa` = waiting for input and output.
+$ vmstat 1 3 2>/dev/null || cat /proc/loadavg
+~ procs -----------memory---------- ---swap-- -----io---- -system-- ------cpu-----
+~  r  b   swpd   free   buff  cache   si   so    bi    bo   in   cs us sy id wa st
+~ 20  0 358808 1481920 528904 1544476    0    0     1    11  679 2086  7  3 90  0  0
+~ 21  1 358808 1481920 528904 1544476    0    0   596  8304 18697 76295 48 28 23  1  0
+~ 21  1 358808 1481920 528904 1544476    0    0     4  9220 18138 65913 56 21 21  2  0
+# Pressure: how much is lost by waiting? | `some avg10=20` means: in the last 10 seconds, somebody waited 20% of the time.
+$ cat /proc/pressure/cpu
+# Stop the work | `jobs -p` lists the numbers of your own background jobs, so you hit nobody else.
+$ kill $(jobs -p); wait 2>/dev/null; echo done
+~ done
+? Watch memory every 2 seconds | watch -n 2 free -m
+@ rescue | Get back in, and get data back | linux
+# Break it: a wrong line in fstab | A practice copy. In the real file, this can stop the computer from starting.
+$ printf '/dev/nope /data ext4 defaults 0 2\n' > fstab.test; findmnt --verify --tab-file fstab.test
+~ 0 parse errors, 1 error, 2 warnings
+~ /data
+~    [E] unreachable on boot required target: No such file or directory
+~    [W] unreachable source: /dev/nope: No such file or directory
+~    [W] cannot detect on-disk filesystem type (No such file or directory)
+! After each change of the real `/etc/fstab`: `sudo findmnt --verify` and `sudo mount -a`, before you restart.
+# Damage a file system on a pretend disk | We overwrite the first block, the superblock.
+$ truncate -s 64M r.img; mkfs.ext4 -q r.img; dd if=/dev/zero of=r.img bs=1024 seek=1 count=1 conv=notrunc status=none; dumpe2fs -h r.img 2>&1 | tail -1
+~ Couldn't find valid filesystem superblock.
+# Repair it from a spare copy | ext4 keeps copies. `-b 8193` names the first one for 1 KB blocks.
+$ e2fsck -fy -b 8193 -B 1024 r.img | tail -2; dumpe2fs -h r.img 2>/dev/null | grep -i state
+~ e2fsck 1.47.0 (5-Feb-2023)
+~ r.img: ***** FILE SYSTEM WAS MODIFIED *****
+~ r.img: 11/16384 files (0.0% non-contiguous), 9513/65536 blocks
+~ Filesystem state:         clean
+# See why the last start went wrong | `-b -1` is the start before this one. `-p err` shows only errors.
+$ journalctl --list-boots --no-pager | tail -2
+~ IDX BOOT ID                          FIRST ENTRY                 LAST ENTRY
+~   0 d29342473ffb44e280eea1dbdb60f2e4 Sun 2026-12-27 00:04:09 UTC Sun 2026-12-27 00:04:09 UTC
+- rm -f r.img fstab.test
+? Start into the smallest possible system for repairs | sudo systemctl rescue   # or add systemd.unit=rescue.target in the boot menu
+@ isolate | Build a container with three commands | linux
+# A process with its own view | `unshare` gives it new namespaces. Inside, it's process number 1 and sees no one else.
+$ sudo unshare --pid --fork --mount-proc ps -ef
+~ UID          PID    PPID  C STIME TTY          TIME CMD
+~ root           1       0  0 00:04 ?        00:00:00 ps -ef
+# Its own computer name | The name changes inside only.
+$ sudo unshare --uts bash -c 'hostname box; hostname'; hostname
+~ box
+~ lab
+# Its own network | A new network has only `lo`, and even that is switched off.
+$ sudo unshare --net ip -br addr
+~ lo               DOWN
+~ sit0@NONE        DOWN
+~ tunl0@NONE       DOWN
+# A memory limit | systemd puts the process into a cgroup with 50 MB. It wants 200 and gets killed.
+$ sudo systemd-run --quiet --wait -p MemoryMax=50M -p MemorySwapMax=0 bash -c 'x=$(head -c 200M /dev/zero | tr "\0" a)'; echo "exit $?"
+# Which namespaces does this shell use? | Same number = same view.
+$ ls -l /proc/$$/ns | awk '{print $9, $11}' | tail -n +2 | head -5
+~ cgroup cgroup:[4026531835]
+~ ipc ipc:[4026532880]
+~ mnt mnt:[4026532600]
+~ net net:[4026534408]
+~ pid pid:[4026532940]
+? Limit a service to half a processor | sudo systemctl set-property tick.service CPUQuota=50%
+@ secure | Check and harden | linux
+# Which doors are open? | Every line is a door. For each, you should be able to say why it's open.
+$ sudo ss -ltn | tail -n +2 | awk '{print $4}' | sort -u | head -5
+~ 127.0.0.1:37709
+# Who can log in? | Only accounts with a real shell.
+$ awk -F: '$7 !~ /(nologin|false|sync)$/ {print $1, $7}' /etc/passwd
+~ root /bin/bash
+# Files anyone may change | In system folders, this should print nothing.
+$ find /etc /usr -xdev -type f -perm -0002 2>/dev/null | head -3; echo "check finished"
+~ check finished
+# How well is a service locked in? | 0 is very well, 10 is not at all.
+$ systemd-analyze security --no-pager 2>/dev/null | sort -k2 -rn | head -3
+~ kubelet.service                           9.6 UNSAFE    :-{
+~ containerd.service                        9.6 UNSAFE    :-{
+~ systemd-fsckd.service                     9.5 UNSAFE    :-{
+# Safe SSH settings | Write them to their own file, test with `sshd -t`, then reload. Keep a second connection open while you do it.
+$ cat > 99-hardening.conf <<'END'
+. PermitRootLogin no
+. PasswordAuthentication no
+. MaxAuthTries 3
+. END
+$ grep -c . 99-hardening.conf
+~ 3
+- rm -f 99-hardening.conf
+? Show the last failed logins | sudo journalctl -u ssh -p warning --since today ;; sudo lastb | head
+@ kproc | See processes the way the kernel does | linux
+# The memory map of a program | Each line is a piece: code (`r-x`), data (`rw-`), libraries, stack.
+$ cat /proc/self/maps | awk '{print $2, $6}' | sort | uniq -c | head -6
+~       3 r--p /usr/bin/cat
+~       3 r--p /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+~       3 r--p /usr/lib/x86_64-linux-gnu/libc.so.6
+~       1 r--p [vvar]
+~       1 r-xp /usr/bin/cat
+~       1 r-xp /usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2
+# How much is really mine? | RSS counts shared pieces in full, PSS only your share.
+$ grep -E "^(Rss|Pss|Private_Dirty)" /proc/$$/smaps_rollup
+~ Rss:                2912 kB
+~ Pss:                 920 kB
+~ Pss_Anon:            264 kB
+~ Pss_File:            656 kB
+~ Pss_Shmem:             0 kB
+~ Private_Dirty:       264 kB
+# Make a zombie | The child is finished, but its parent hasn't asked for the result. State `Z`.
+$ (sleep 0.2 & exec sleep 3) & sleep 1; ps -eo pid,ppid,stat,comm | awk '$3 ~ /^Z/ || NR==1'
+~     PID    PPID STAT COMMAND
+~     325     323 Z    sleep
+# Who dies first when memory runs out? | The highest score goes first. -1000 means: never.
+$ cat /proc/$$/oom_score /proc/$$/oom_score_adj
+~ 666
+~ 0
+# Waiting or thrown out? | Voluntary = it waited for something. Nonvoluntary = its time was up.
+$ grep ctxt /proc/$$/status
+~ voluntary_ctxt_switches:        21
+~ nonvoluntary_ctxt_switches:        26
+? See the priority and the scheduler of a process | chrt -p $$ ;; ps -o pid,ni,pri,cls,cmd -p $$
+@ kio | Watch the page cache and sockets | linux
+# Read a file twice | The first time may come from the disk, the second from memory.
+$ dd if=/dev/zero of=c.bin bs=1M count=200 status=none; sync; echo 3 | sudo tee /proc/sys/vm/drop_caches >/dev/null
+$ for i in 1 2; do dd if=c.bin of=/dev/null bs=1M 2>&1 | tail -1; done
+~ 209715200 bytes (210 MB, 200 MiB) copied, 0.82429 s, 254 MB/s
+~ 209715200 bytes (210 MB, 200 MiB) copied, 0.0830797 s, 2.5 GB/s
+! `drop_caches` slows the whole machine down for a moment. Only on a practice machine.
+# Written, but not yet on the disk | "Dirty" goes up when you write and down after `sync`.
+$ dd if=/dev/zero of=d.bin bs=1M count=100 status=none; grep Dirty /proc/meminfo; sync; grep Dirty /proc/meminfo
+~ Dirty:            102220 kB
+~ Dirty:                88 kB
+# What a socket looks like inside | `cubic` is the brake against traffic jams, `rtt` the time there and back in ms.
+$ (exec 3<>/dev/tcp/example.com/80; ss -tin dst :80 | tail -1 | cut -c1-120)
+~          cubic wscale:7,7 rto:210 rtt:9.613/4.806 mss:1448 pmtu:1500 rcvmss:536 advmss:1448 cwnd:10 bytes_acked:1 segs_out:2 se
+# Which network settings are in force? | The queue for new connections and the range of ports for outgoing ones.
+$ sysctl net.core.somaxconn net.ipv4.ip_local_port_range net.ipv4.tcp_congestion_control
+~ net.core.somaxconn = 4096
+~ net.ipv4.ip_local_port_range = 32768        60999
+~ net.ipv4.tcp_congestion_control = cubic
+- rm -f c.bin d.bin
+? Which scheduler does the disk use? | cat /sys/block/*/queue/scheduler
+@ trace | Look over a program's shoulder | linux
+# Look for the tool | `strace` shows every question to the kernel. Install it with `sudo apt install strace`.
+$ command -v strace || echo "not installed yet"
+~ not installed yet
+# Without a tool: what is it waiting for? | `wchan` names the place in the kernel, `fd` the open files.
+$ sleep 30 & cat /proc/$!/wchan; echo; ls -l /proc/$!/fd | awk '{print $9,$10,$11}' | tail -n +2; kill $!
+~ hrtimer_nanosleep
+~ 0 -> /dev/null
+~ 1 -> pipe:[19676660]
+~ 2 -> pipe:[19676660]
+# Which files does a program open? | The summary counts, `-e` filters. (Output from a machine with strace.)
+$ strace -c ls >/dev/null
+$ strace -e trace=openat cat /etc/hostname
+# Which one line for the whole system? | bpftrace counts all system calls by program for 5 seconds.
+$ sudo bpftrace -e 'tracepoint:raw_syscalls:sys_enter { @[comm] = count(); } interval:s:5 { exit(); }'
+? Follow a running service with all its children | sudo strace -f -p $(pgrep -o nginx)

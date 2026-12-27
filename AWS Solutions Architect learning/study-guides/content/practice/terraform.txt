@@ -1,0 +1,352 @@
+@ zero | Create your first thing with Terraform | tf
+# Write what you want | One file, in words that nearly explain themselves.
+$ mkdir first && cd first && cat > main.tf <<'END'
+. resource "local_file" "note" {
+.   filename = "note.txt"
+.   content  = "hello from terraform"
+. }
+. END
+# Get ready, look, do it | `init` fetches the provider. `plan` only shows. `apply` asks, and does it after your "yes".
+$ terraform init
+$ terraform plan
+$ terraform apply
+~ Plan: 1 to add, 0 to change, 0 to destroy.
+~ …
+~ Apply complete! Resources: 1 added, 0 changed, 0 destroyed.
+# Do it again | Nothing happens, because everything is already as you want it.
+$ terraform apply
+~ No changes. Your infrastructure matches the configuration.
+- terraform destroy
+- cd .. && rm -r first
+? Change the text and read the plan. Why does it say "must be replaced"? | terraform plan   # a file can't be changed in place by this provider: -/+ means delete and create
+@ workflow | The daily round | tf
+# Tidy and check first | `fmt` makes it neat, `validate` finds spelling mistakes. Neither needs a cloud.
+$ terraform fmt -recursive
+$ terraform validate
+~ Success! The configuration is valid.
+# Save the plan, then run exactly that one | Nothing can slip in between looking and doing.
+$ terraform plan -out=tf.plan
+$ terraform show tf.plan
+$ terraform apply tf.plan
+# Let a script read the result | 0 = nothing to do, 2 = there are changes, 1 = error.
+$ terraform plan -detailed-exitcode >/dev/null; echo $?
+# What does Terraform know? | The list of all things it looks after.
+$ terraform state list
+~ local_file.note
+? Skip the question in an automatic pipeline | terraform apply -input=false tf.plan   # a saved plan never asks
+@ hcl | Try expressions in the console | tf
+# A calculator for Terraform's language | Leave it with Ctrl+D.
+$ terraform console
+# Lists and maps | Type these lines one after the other.
+$ [for n in ["web", "db"] : upper(n)]
+$ { for i, n in ["web", "db"] : n => i }
+$ merge({ env = "test" }, { team = "shop" })
+$ lookup({ small = 1, big = 4 }, "big", 2)
+~ [
+~   "WEB",
+~   "DB",
+~ ]
+# Networks | 8 bits more: the third /24 in the /16.
+$ cidrsubnet("10.0.0.0/16", 8, 2)
+~ "10.0.2.0/24"
+# When something is missing | `try` takes the first that works.
+$ try(tonumber("abc"), 0)
+$ coalesce("", "default")
+~ 0
+~ "default"
+? Filter: only names that begin with "w" | [for n in ["web", "db", "worker"] : n if startswith(n, "w")]
+@ state | Look into Terraform's memory | tf
+# What's in it? | One entry per thing, with every detail.
+$ terraform state list
+$ terraform state show local_file.note
+# Rename without rebuilding | Write a `moved` block. Then the plan says "has moved" instead of "destroy".
+$ cat >> main.tf <<'END'
+. moved {
+.   from = local_file.note
+.   to   = local_file.greeting
+. }
+. END
+$ sed -i 's/"local_file" "note"/"local_file" "greeting"/' main.tf && terraform plan
+~ # local_file.note has moved to local_file.greeting
+# Make a safe copy before you touch it | The state can contain passwords. Never put it into git.
+$ terraform state pull > backup.tfstate
+$ printf '*.tfstate*\n.terraform/\n*.tfplan\n' > .gitignore
+! Never edit the state file by hand.
+? Forget a thing without deleting it | terraform state rm local_file.greeting   # or a `removed` block with destroy = false
+@ providers | Pin and inspect providers | tf
+# Say which versions you accept | `~> 2.5` means 2.5 or higher, but below 3.
+$ cat > versions.tf <<'END'
+. terraform {
+.   required_version = ">= 1.6"
+.   required_providers {
+.     local  = { source = "hashicorp/local", version = "~> 2.5" }
+.     random = { source = "hashicorp/random", version = "~> 3.6" }
+.   }
+. }
+. END
+$ terraform init
+# Who needs what? | Including the modules.
+$ terraform providers
+# The lock file belongs in git | It records the exact version and its checksum, so everybody gets the same one.
+$ grep -A2 'provider "' .terraform.lock.hcl
+# Update on purpose | Only this command moves the lock.
+$ terraform init -upgrade
+? Lock for Linux and Mac at the same time | terraform providers lock -platform=linux_amd64 -platform=darwin_arm64
+@ loops | One block, many things | tf
+# Three files from a map | `for_each` gives everyone a name.
+$ mkdir loops && cd loops && cat > main.tf <<'END'
+. variable "teams" {
+.   default = { shop = "blue", pay = "green", mail = "red" }
+. }
+. resource "local_file" "team" {
+.   for_each = var.teams
+.   filename = "${each.key}.txt"
+.   content  = "colour: ${each.value}"
+. }
+. output "files" { value = [for f in local_file.team : f.filename] }
+. END
+$ terraform init && terraform apply -auto-approve
+$ ls *.txt
+~ mail.txt  pay.txt  shop.txt
+# Take one away | Only this one goes. With `count`, the others would move up and be rebuilt.
+$ sed -i 's/, mail = "red"//' main.tf && terraform plan
+~ # local_file.team["mail"] will be destroyed
+# Point at one of them | Quotes around the whole address, because of the brackets.
+$ terraform state show 'local_file.team["pay"]'
+- terraform destroy -auto-approve; cd .. && rm -r loops
+? Turn a list into something for_each accepts | for_each = toset(["a", "b"])
+@ plan | Read a plan like an expert | tf
+# The signs | `+` create, `~` change, `-` delete, `-/+` rebuild. Always look for the last two first.
+$ terraform plan -no-color | grep -E '^ +[-+~/]+ (resource|.*forces)'
+# As data | Which things get deleted? You can stop a pipeline with this.
+$ terraform plan -out=p.tfplan >/dev/null && terraform show -json p.tfplan | jq -r '.resource_changes[] | select(.change.actions | index("delete")) | .address'
+# Who waits for whom? | Prints the graph. Paste it into any Graphviz viewer.
+$ terraform graph
+# Rebuild one thing on purpose | Better than deleting it by hand.
+$ terraform apply -replace=local_file.greeting
+? Only look for changes that somebody made by hand | terraform plan -refresh-only
+@ modules | Write and use a module | tf
+# A module is a folder | Inputs, things, outputs.
+$ mkdir -p mod/modules/note && cd mod && cat > modules/note/main.tf <<'END'
+. variable "name" {
+.   type = string
+.   validation {
+.     condition     = length(var.name) >= 3
+.     error_message = "At least 3 characters, please."
+.   }
+. }
+. resource "local_file" "this" {
+.   filename = "${path.root}/${var.name}.txt"
+.   content  = "I am ${var.name}"
+. }
+. output "path" { value = local_file.this.filename }
+. END
+# Use it twice | Same recipe, two cakes.
+$ cat > main.tf <<'END'
+. module "a" {
+.   source = "./modules/note"
+.   name   = "alpha"
+. }
+. module "b" {
+.   source = "./modules/note"
+.   name   = "beta"
+. }
+. output "paths" { value = [module.a.path, module.b.path] }
+. END
+$ terraform init && terraform apply -auto-approve && terraform state list
+~ module.a.local_file.this
+~ module.b.local_file.this
+# Break the rule | The module explains itself before anything is made.
+$ sed -i 's/"beta"/"b"/' main.tf; terraform plan
+~ Error: Invalid value for variable
+~ At least 3 characters, please.
+- cd .. && rm -r mod
+? Use a module from git at a fixed version | source = "git::https://github.com/OWNER/REPO.git//modules/note?ref=v1.2.0"
+@ envs | Test and production | tf
+# One file of values per environment | The code stays the same.
+$ mkdir envs && cd envs && printf 'variable "env" {}\nvariable "size" { type = number }\nresource "local_file" "c" {\n  filename = "${var.env}.conf"\n  content  = "size=${var.size}"\n}\n' > main.tf
+$ printf 'env = "test"\nsize = 1\n' > test.tfvars; printf 'env = "prod"\nsize = 6\n' > prod.tfvars
+$ terraform init
+# A memory of its own for each | Workspaces keep the states apart.
+$ terraform workspace new test && terraform apply -auto-approve -var-file=test.tfvars
+$ terraform workspace new prod && terraform apply -auto-approve -var-file=prod.tfvars
+$ terraform workspace list; ls *.conf
+~   default
+~ * prod
+~   test
+~ prod.conf  test.conf
+! Easy to forget where you are. For real production, take separate folders and separate accounts.
+- cd .. && rm -r envs
+? Which value wins: -var, the .tfvars file, or TF_VAR_size? | echo "-var and -var-file (the last one on the line), then *.auto.tfvars, then terraform.tfvars, then TF_VAR_, then the default"
+@ project | A small, complete project | tf
+# The usual files | You'll find this layout nearly everywhere.
+$ mkdir -p site && cd site && touch versions.tf variables.tf main.tf outputs.tf README.md
+$ cat > main.tf <<'END'
+. resource "random_pet" "name" { length = 2 }
+. resource "local_file" "page" {
+.   filename = "${path.module}/public/index.html"
+.   content  = templatefile("${path.module}/page.tftpl", { name = random_pet.name.id, items = ["tea", "bread"] })
+. }
+. END
+$ printf 'output "name" { value = random_pet.name.id }\n' > outputs.tf
+# A template with a loop | Terraform fills it in.
+$ cat > page.tftpl <<'END'
+. <h1>Shop ${name}</h1>
+. %{ for i in items ~}
+. <li>${i}</li>
+. %{ endfor ~}
+. END
+$ terraform init && terraform apply -auto-approve && cat public/index.html
+~ <h1>Shop brave-otter</h1>
+~ <li>tea</li>
+~ <li>bread</li>
+# Read the output in a script | `-raw` without quotation marks.
+$ echo "The shop is called $(terraform output -raw name)"
+- terraform destroy -auto-approve; cd .. && rm -r site
+? Show all outputs as JSON | terraform output -json
+@ drift | When reality and code disagree | tf
+# Somebody changes it by hand | The file no longer has the right content.
+$ echo "changed by hand" > note.txt; terraform plan
+~ # local_file.note will be created
+# Decide | `apply` brings back what the code says. If the change was right, put it into the code instead.
+$ terraform apply -auto-approve; cat note.txt
+# Take over something that already exists | An `import` block, and Terraform writes the first draft of the code. (Example for AWS.)
+$ cat > import.tf <<'END'
+. import {
+.   to = aws_s3_bucket.logs
+.   id = "my-existing-bucket"
+. }
+. END
+$ terraform plan -generate-config-out=generated.tf
+- rm -f import.tf generated.tf
+? Look for drift every night | terraform plan -refresh-only -detailed-exitcode   # exit code 2 = something has changed: raise the alarm
+@ edges | Rules around a resource | tf
+# Check before and after | `precondition` stops early, `check` only warns.
+$ mkdir edge && cd edge && cat > main.tf <<'END'
+. variable "port" { default = 8080 }
+. resource "local_file" "conf" {
+.   filename = "app.conf"
+.   content  = "port=${var.port}"
+.   lifecycle {
+.     create_before_destroy = true
+.     precondition {
+.       condition     = var.port > 1023
+.       error_message = "Ports below 1024 need root."
+.     }
+.   }
+. }
+. check "file_is_there" {
+.   assert {
+.     condition     = fileexists("app.conf")
+.     error_message = "app.conf is missing."
+.   }
+. }
+. END
+$ terraform init && terraform apply -auto-approve
+# Try a forbidden value | It stops during the plan, before anything happens.
+$ terraform plan -var port=80
+~ Error: Resource precondition failed
+~ Ports below 1024 need root.
+# Protect something from being deleted | With `prevent_destroy = true` in `lifecycle`, every plan that would delete it fails.
+$ sed -i 's/create_before_destroy = true/prevent_destroy = true/' main.tf; terraform destroy
+~ Error: Instance cannot be destroyed
+- cd .. && rm -r edge
+? Ignore changes that another system makes to the tags | lifecycle { ignore_changes = [tags] }
+@ secrets | Keep passwords out | tf
+# Mark it as secret | It no longer shows on the screen, but it **is still in the state file**.
+$ mkdir sec && cd sec && cat > main.tf <<'END'
+. variable "password" {
+.   type      = string
+.   sensitive = true
+. }
+. resource "terraform_data" "db" { input = var.password }
+. output "pw" {
+.   value     = var.password
+.   sensitive = true
+. }
+. END
+$ export TF_VAR_password=practice; terraform init && terraform apply -auto-approve
+~ pw = <sensitive>
+# See the problem with your own eyes | Whoever has the state has the password.
+$ grep -c practice terraform.tfstate
+# Look for secrets before you commit | One of many tools for it.
+$ grep -rnE '(password|secret|token) *= *"[^"]+"' --include='*.tf' --include='*.tfvars' . || echo "nothing found"
+! So: store the state encrypted, let few people read it, and use `ephemeral` values or a secret manager.
+- unset TF_VAR_password; cd .. && rm -r sec
+? Never write it down at all (Terraform 1.10 and later) | variable "password" { ephemeral = true }   # works for providers and write-only arguments
+@ testing | Test your code | tf
+# A test file | `run` makes a plan and checks it. Nothing is really created.
+$ mkdir tst && cd tst && printf 'variable "env" { default = "test" }\nresource "local_file" "f" {\n  filename = "${var.env}.txt"\n  content  = "x"\n}\n' > main.tf
+$ cat > name.tftest.hcl <<'END'
+. run "name_uses_env" {
+.   command = plan
+.   variables { env = "prod" }
+.   assert {
+.     condition     = local_file.f.filename == "prod.txt"
+.     error_message = "wrong file name"
+.   }
+. }
+. END
+$ terraform init && terraform test
+~ run "name_uses_env"... pass
+~ Success! 1 passed, 0 failed.
+# Security check without running it | These read only the code.
+$ tflint
+$ trivy config .
+- cd .. && rm -r tst
+? Test without cloud access | mock_provider "aws" {}   # in the .tftest.hcl file
+@ team | Work together safely | tf
+# Shared memory in S3 | Encrypted, and with a lock, so two people can't work at the same time.
+$ cat > backend.tf <<'END'
+. terraform {
+.   backend "s3" {
+.     bucket       = "MY-STATE-BUCKET"
+.     key          = "shop/prod.tfstate"
+.     region       = "eu-central-1"
+.     encrypt      = true
+.     use_lockfile = true
+.   }
+. }
+. END
+# Move the memory there | Terraform asks, and copies it.
+$ terraform init -migrate-state
+# What a pipeline does | Check on every pull request, apply only after approval.
+$ terraform fmt -check -recursive && terraform init -input=false && terraform validate && terraform plan -input=false -out=tf.plan
+# A lock that got stuck | Only if you're sure that nobody is working.
+$ terraform force-unlock LOCK-ID
+? Wait up to 5 minutes for the lock instead of failing at once | terraform plan -lock-timeout=5m
+@ core | Watch Terraform think | tf
+# Its diary | TRACE shows everything, INFO only the most important.
+$ TF_LOG=INFO terraform plan 2>&1 | head -20
+$ TF_LOG=TRACE TF_LOG_PATH=trace.log terraform plan >/dev/null; grep -c 'vertex' trace.log
+# What's in the state file? | `serial` goes up with every change, `lineage` is the birth certificate.
+$ jq '{version, serial, lineage, things: (.resources | length)}' terraform.tfstate
+# What can a provider do? | Every field, as JSON.
+$ terraform providers schema -json | jq '.provider_schemas | keys'
+# Work with more or fewer hands | 10 at the same time is normal.
+$ terraform apply -parallelism=2
+- rm -f trace.log
+? Why is `depends_on` rarely needed? | terraform graph | grep -- '->'   # every reference is already an arrow
+@ scale | When plans take minutes | tf
+# Measure first | How many things, how many seconds?
+$ terraform state list | wc -l; time terraform plan >/dev/null
+# Look only at one part | For emergencies, not for every day: you don't see the rest.
+$ terraform plan -target=module.network
+# Without asking the cloud | Fast, but blind for changes made by hand.
+$ terraform plan -refresh=false
+# Cut a big state in two | Out of one and into the other. Make a copy first, and check that both plans say "No changes".
+$ terraform state pull > before.tfstate
+$ terraform state mv -state=before.tfstate -state-out=network.tfstate module.network module.network
+? Share one download of the providers between all projects | export TF_PLUGIN_CACHE_DIR="$HOME/.terraform.d/plugin-cache"
+@ rescue | First aid | tf
+# Get an old memory back | With versions switched on in S3, every state is still there. Look first.
+$ aws s3api list-object-versions --bucket MY-STATE-BUCKET --prefix shop/prod.tfstate --query 'Versions[].[VersionId,LastModified]' --output table
+# Compare before you put it back | `serial` must be higher than the current one, otherwise Terraform refuses.
+$ terraform state pull | jq .serial
+$ terraform state push restored.tfstate
+# A thing exists, but Terraform wants to create it | It's missing from the memory: bring it in.
+$ terraform import aws_s3_bucket.logs my-existing-bucket
+# `apply` stopped in the middle | Just run it again: what's finished is already written down.
+$ terraform plan
+! `state push -force` can make everything worse. Always keep a copy of the current state.
+? There's an errored.tfstate file in your folder. What now? | terraform state push errored.tfstate   # Terraform couldn't save its memory and put it there

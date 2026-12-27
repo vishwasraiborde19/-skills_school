@@ -1,0 +1,372 @@
+@ zero | Your first container | docker
+# Start a program you haven't installed | Docker gets the image if it's missing, starts it, and `--rm` tidies up afterwards.
+$ docker run --rm python:3.12-slim python -c "print('hello from a container')"
+~ hello from a container
+# Look inside | Another Linux, with its own files and only its own processes.
+$ docker run --rm python:3.12-slim sh -c 'head -1 /etc/os-release; hostname; ls /proc | grep -c "^[0-9]"'
+~ PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+~ 3ae5e9bcb6b1
+~ 3
+# A server in the background | `-d` background, `-p` opens a door: port 8090 on your computer leads to port 80 inside.
+$ docker run -d --name first -p 127.0.0.1:8090:80 nginx:1.27 >/dev/null; sleep 1; curl -s http://127.0.0.1:8090 | grep title
+~ <title>Welcome to nginx!</title>
+# What's running? | `docker ps -a` also shows the stopped ones.
+$ docker ps --filter name=first --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
+~ NAMES     IMAGE        STATUS         PORTS
+~ first     nginx:1.27   Up 3 seconds   127.0.0.1:8090->80/tcp
+- docker rm -f first
+? Open an interactive shell in a Python container and leave it again | docker run --rm -it python:3.12-slim bash ;; exit
+@ why | Prove that it isn't a small VM | docker
+# Same kernel, everywhere | Two different Linux systems, one kernel: that of the host.
+$ docker run --rm nginx:1.27 uname -r; docker run --rm python:3.12-slim uname -r
+~ 5.15.167.4-microsoft-standard-WSL2
+~ 5.15.167.4-microsoft-standard-WSL2
+# How long does a start take? | Well under a second or two. A VM needs far longer.
+$ time docker run --rm python:3.12-slim true
+~ real        0m5.967s
+~ user        0m0.230s
+~ sys        0m0.450s
+# A container is a process | `docker top` shows it with the numbers of the host.
+$ docker run -d --name proof nginx:1.27 >/dev/null; docker top proof | head -3
+~ UID                 PID                 PPID                C                   STIME               TTY                 TIME      
+~ root                1739260             1739106             3                   00:03               ?                   00:00:00  
+~ statd               1740152             1739260             0                   00:03               ?                   00:00:00  
+- docker rm -f proof
+? How much memory does it use? | docker stats --no-stream proof
+@ images | Take an image apart | docker
+# Its layers | Each line is one step of the Dockerfile. Only the ones with a size bring files.
+$ docker history nginx:1.27 --format '{{.Size}}\t{{.CreatedBy}}' | cut -c1-90 | head -6
+~ 0B        CMD ["nginx" "-g" "daemon off;"]
+~ 0B        STOPSIGNAL SIGQUIT
+~ 0B        EXPOSE map[80/tcp:{}]
+~ 0B        ENTRYPOINT ["/docker-entrypoint.sh"]
+~ 16.4kB        COPY 30-tune-worker-processes.sh /docker-ent…
+~ 12.3kB        COPY 20-envsubst-on-templates.sh /docker-ent…
+# What does it start? | Entrypoint + Cmd = the command. Plus ports and variables.
+$ docker image inspect nginx:1.27 --format 'entry {{.Config.Entrypoint}} cmd {{.Config.Cmd}} ports {{.Config.ExposedPorts}} arch {{.Architecture}} layers {{len .RootFS.Layers}}'
+~ entry [/docker-entrypoint.sh] cmd [nginx -g daemon off;] ports map[80/tcp:{}] arch amd64 layers 7
+# Changes stay in the container | The top layer belongs to this container only. `A` added, `C` changed.
+$ docker run --name tmp nginx:1.27 sh -c 'echo hi > /new.txt' ; docker diff tmp | head -3
+~ A /new.txt
+# The exact name | A tag can move. The digest (sha256) is always exactly this image.
+$ docker image inspect nginx:1.27 --format '{{index .RepoDigests 0}}'
+~ nginx@sha256:6784fb0834aa7dbbe12e3d7471e69c290df3e6ba810dc38b34ae33d3c1c05f7d
+- docker rm tmp
+? Turn a changed container into a new image (for a test only) | docker commit tmp my-test:1 ;; docker rmi my-test:1
+@ dockerfile | Build a small, good image | docker
+# A tiny web app | One Python file, no packages.
+$ mkdir -p shop && cat > shop/app.py <<'END'
+. import http.server, os
+. class H(http.server.BaseHTTPRequestHandler):
+.     def do_GET(self):
+.         self.send_response(200); self.end_headers(); self.wfile.write(f"shop v{os.environ['V']} as uid {os.getuid()}\n".encode())
+. http.server.HTTPServer(("", 8000), H).serve_forever()
+. END
+# The recipe | Things that rarely change go to the top. `USER` means: not as root.
+$ cat > shop/Dockerfile <<'END'
+. FROM python:3.12-slim
+. ENV PYTHONUNBUFFERED=1
+. WORKDIR /app
+. RUN useradd --uid 10001 app
+. COPY app.py .
+. ARG VERSION=1
+. ENV V=$VERSION
+. USER 10001
+. EXPOSE 8000
+. CMD ["python", "app.py"]
+. END
+$ printf '.git\n*.log\n.env\n' > shop/.dockerignore
+$ docker build -q -t shop:1 shop | cut -c1-20
+~ sha256:154743e7657e8
+# Start and ask it | Not root: exactly what we wanted.
+$ docker run -d --name shop -p 127.0.0.1:8091:8000 shop:1 >/dev/null; sleep 1; curl -s http://127.0.0.1:8091
+~ shop v1 as uid 10001
+# Change something and build again | `CACHED` = this step didn't have to run again.
+$ echo "# comment" >> shop/app.py; docker build --progress=plain -t shop:2 --build-arg VERSION=2 shop 2>&1 | grep -E "CACHED|COPY app" | head -4
+~ #6 CACHED
+~ #7 CACHED
+~ #8 [4/4] COPY app.py .
+~ #8 CACHED
+- docker rm -f shop; docker rmi shop:1 shop:2; rm -r shop
+? Which user does an image run as? | docker image inspect shop:1 --format '{{.Config.User}}'
+@ run | Every switch you need daily | docker
+# Name, variable, port, restart | `unless-stopped` starts it again after a crash or a restart of the computer.
+$ docker run -d --name web -e MODE=test -p 127.0.0.1:8092:80 --restart unless-stopped nginx:1.27 >/dev/null; docker exec web printenv MODE
+~ test
+# Look at the logs | What the program writes to the screen. `-f` follows live.
+$ curl -s http://127.0.0.1:8092 >/dev/null; docker logs --tail 1 web
+~ 172.17.0.1 - - [27/Dec/2026:00:03:48 +0000] "GET / HTTP/1.1" 200 615 "-" "curl/8.7.1" "-"
+# Copy files in and out | Good for a quick look, not for changes that should last.
+$ docker cp -q web:/etc/nginx/nginx.conf ./nginx.conf; wc -l nginx.conf
+~ 32 nginx.conf
+# Stop politely | TERM first, KILL after 10 seconds. Exit code 0 = it finished by itself, 137 = it was killed.
+$ docker stop web >/dev/null; docker inspect web --format '{{.State.Status}} exit={{.State.ExitCode}}'
+~ exited exit=0
+# Compare: a program that doesn't listen | As process 1, `sleep` ignores TERM. `--init` solves it.
+$ docker run -d --name deaf python:3.12-slim sleep 300 >/dev/null; docker stop -t 2 deaf >/dev/null; docker inspect deaf --format 'exit={{.State.ExitCode}}'
+~ exit=137
+- docker rm -f web deaf; rm nginx.conf
+? Start the "deaf" one with --init and stop it again. What's the exit code now? | docker run -d --init --name ok python:3.12-slim sleep 300 ;; docker stop ok ;; docker inspect ok --format '{{.State.ExitCode}}'   # 143 = 128 + 15 (TERM) ;; docker rm ok
+@ network | Let containers find each other by name | docker
+# Your own network | Only in networks you made yourself do names work.
+$ docker network create shopnet >/dev/null; docker run -d --name api --network shopnet nginx:1.27 >/dev/null
+$ docker run --rm --network shopnet nginx:1.27 curl -s -o /dev/null -w '%{http_code}\n' http://api
+~ 200
+# From outside that network | The name is unknown. That's a wall, for free.
+$ docker run --rm nginx:1.27 curl -sS -m 3 http://api 2>&1
+~ curl: (28) Resolving timed out after 3000 milliseconds
+# "localhost" is the container itself | The most common beginner's mistake.
+$ docker run --rm --network shopnet nginx:1.27 curl -sS -m 3 http://localhost 2>&1
+~ curl: (7) Failed to connect to localhost port 80 after 0 ms: Couldn't connect to server
+# Who's in it? | Name and address.
+$ docker network inspect shopnet --format '{{range .Containers}}{{.Name}} {{.IPv4Address}}{{end}}'
+~ api 172.21.0.2/16
+- docker rm -f api; docker network rm shopnet
+? Reach a program on your own computer from inside a container | docker run --rm nginx:1.27 curl -s http://host.docker.internal:8000
+@ storage | Keep data when the container goes | docker
+# Without a volume: gone | A new container starts with a fresh top layer.
+$ docker run --rm nginx:1.27 sh -c 'echo order > /data.txt'; docker run --rm nginx:1.27 cat /data.txt
+~ cat: /data.txt: No such file or directory
+# With a volume: still there | The volume belongs to nobody. It stays when the container goes.
+$ docker volume create orders >/dev/null; docker run --rm -v orders:/data nginx:1.27 sh -c 'echo order-1 > /data/o.txt'; docker run --rm -v orders:/data nginx:1.27 cat /data/o.txt
+~ order-1
+# Save a volume | A helper container packs it into a file on your computer.
+$ docker run --rm -v orders:/data:ro -v "$PWD":/out nginx:1.27 tar czf /out/orders.tgz -C /data . && ls -l orders.tgz | awk '{print $5, $NF}'
+~ 150 orders.tgz
+# Read only | The container may look but not write.
+$ docker run --rm -v orders:/data:ro nginx:1.27 sh -c 'echo x > /data/x'
+~ sh: 1: cannot create /data/x: Read-only file system
+- docker volume rm orders; rm orders.tgz
+! `docker volume prune` deletes unused volumes, and the data in them. Look at `docker volume ls` first.
+? Only in memory, never on the disk | docker run --rm --tmpfs /secret nginx:1.27 df -h /secret
+@ compose | A shop with a database | docker
+# One file for everything | `healthcheck` says when the database is really ready. `depends_on` waits for it.
+$ mkdir -p cshop && cat > cshop/compose.yaml <<'END'
+. name: cshop
+. services:
+.   db:
+.     image: postgres:17
+.     environment: { POSTGRES_PASSWORD: practice }
+.     volumes: [ "data:/var/lib/postgresql/data" ]
+.     healthcheck: { test: ["CMD-SHELL", "pg_isready -U postgres -h 127.0.0.1"], interval: 2s, retries: 20 }
+.   web:
+.     image: nginx:1.27
+.     ports: [ "127.0.0.1:8093:80" ]
+.     depends_on: { db: { condition: service_healthy } }
+. volumes: { data: {} }
+. END
+$ docker compose -f cshop/compose.yaml config --services
+~ db
+~ web
+# Start everything | `--wait` comes back when all are healthy.
+$ docker compose -f cshop/compose.yaml up -d --wait 2>&1 | tail -3
+$ docker compose -f cshop/compose.yaml ps --format '{{.Service}} {{.Status}}'
+~  Container cshop-db-1  Waiting
+~  Container cshop-db-1  Healthy
+~  Container cshop-web-1  Healthy
+~ db Up 10 seconds (healthy)
+~ web Up 4 seconds
+# Work in it | Always with the name of the service, not of the container.
+$ docker compose -f cshop/compose.yaml exec -T db psql -U postgres -c "create table t(x int); insert into t values (42); select * from t"
+~ CREATE TABLE
+~ INSERT 0 1
+~  x
+~ ----
+~  42
+~ (1 row)
+# Down and up again | The volume keeps the data.
+$ docker compose -f cshop/compose.yaml down 2>/dev/null; docker compose -f cshop/compose.yaml up -d --wait 2>/dev/null; docker compose -f cshop/compose.yaml exec -T db psql -U postgres -tc "select x from t"
+~  42
+- docker compose -f cshop/compose.yaml down -v 2>/dev/null; rm -r cshop
+! `down -v` also deletes the volumes. Never in a hurry.
+? Follow the logs of the web service only | docker compose logs -f web
+@ registry | Tags, digests and architectures | docker
+# Give it a second name | A tag is only a label. Both have the same ID.
+$ docker tag nginx:1.27 localhost:5000/shop/web:1.0.0; docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | grep -E 'nginx:1.27|shop/web'
+~ nginx:1.27 6784fb0834aa
+~ localhost:5000/shop/web:1.0.0 6784fb0834aa
+# Which processors does it run on? | One name, several images. Docker takes the fitting one.
+$ docker buildx imagetools inspect nginx:1.27 | grep Platform | sort -u | head -4
+~   Platform:    linux/386
+~   Platform:    linux/amd64
+~   Platform:    linux/arm/v5
+~   Platform:    linux/arm/v7
+# Take an image with you as a file | For machines without internet.
+$ docker save nginx:1.27 | gzip > web.tgz; ls -lh web.tgz | awk '{print $5}'
+~ 69M
+# Push (needs your own registry) | Sign in, give it the registry's name, push.
+$ # docker login ghcr.io && docker push ghcr.io/YOUR-NAME/web:1.0.0
+- docker rmi localhost:5000/shop/web:1.0.0; rm web.tgz
+? Pull by digest instead of tag | docker pull nginx@$(docker image inspect nginx:1.27 --format '{{index .RepoDigests 0}}' | cut -d@ -f2)
+@ limits | Too much memory, too much work | docker
+# Hit the memory limit | It wants 200 MB and may have 50. The kernel ends it: 137 = 128 + 9.
+$ docker run --name greedy -m 50m --memory-swap 50m python:3.12-slim python -c "x = bytearray(200_000_000)"; docker inspect greedy --format 'exit={{.State.ExitCode}} oom={{.State.OOMKilled}}'
+~ exit=137 oom=true
+# Half a processor | It isn't killed, only slowed down.
+$ docker run -d --name busy --cpus 0.5 python:3.12-slim python -c "while True: pass" >/dev/null; sleep 3; docker stats --no-stream --format '{{.Name}} {{.CPUPerc}}' busy
+~ busy 51.21%
+# See the brake | `nr_throttled` counts how often it had to wait.
+$ docker exec busy grep -E 'nr_periods|nr_throttled' /sys/fs/cgroup/cpu.stat 2>/dev/null || docker exec busy sh -c 'cat /sys/fs/cgroup/cpu/cpu.stat'
+~ nr_periods 92
+~ nr_throttled 89
+~ throttled_time 3933981600
+# Change it while it runs | No restart needed.
+$ docker update --cpus 1 busy >/dev/null; sleep 3; docker stats --no-stream --format '{{.CPUPerc}}' busy
+~ 99.38%
+- docker rm -f greedy busy
+? Stop a container from starting endless processes | docker run --rm --pids-limit 50 python:3.12-slim sh -c 'cat /sys/fs/cgroup/pids.max'
+@ debug | It doesn't start. What now? | docker
+# A container that dies at once | Always the same three questions: state, logs, settings.
+$ docker run -d --name broken nginx:1.27 nginx -c /nope.conf >/dev/null; sleep 1; docker ps -a --filter name=broken --format '{{.Status}}'
+~ Exited (1) 2 seconds ago
+# What did it say? | The answer is nearly always here.
+$ docker logs broken 2>&1 | tail -1
+~ nginx: [emerg] open() "/nope.conf" failed (2: No such file or directory)
+# What was it told to do? | Command and folders, as Docker sees them.
+$ docker inspect broken --format '{{.Path}} {{.Args}} exit={{.State.ExitCode}} {{.State.Error}}'
+~ /docker-entrypoint.sh [nginx -c /nope.conf] exit=1
+# Go in through another door | Same image, but a shell instead of the program.
+$ docker run --rm --entrypoint sh nginx:1.27 -c 'ls /etc/nginx'
+~ conf.d
+~ fastcgi_params
+~ mime.types
+~ modules
+~ nginx.conf
+~ scgi_params
+~ uwsgi_params
+# What has happened lately? | The daemon's diary.
+$ docker events --since 1m --until 0s --filter container=broken --format '{{.Action}}' | sort | uniq -c
+~       1 create
+~       1 die
+~       1 start
+- docker rm broken
+? Look into the network of a container that has no tools | docker run --rm --network container:web nginx:1.27 curl -sI http://localhost
+@ buildkit | Faster builds, no secrets left behind | docker
+# A recipe with a secret and a cache | The secret is only there during this one step, and the cache stays for the next build.
+$ mkdir -p bk && cat > bk/Dockerfile <<'END'
+. FROM python:3.12-slim AS build
+. RUN --mount=type=secret,id=token sh -c 'echo "token has $(wc -c < /run/secrets/token) characters" > /info.txt'
+. RUN --mount=type=cache,target=/cache sh -c 'date >> /cache/runs; wc -l < /cache/runs > /runs.txt'
+. FROM python:3.12-slim
+. COPY --from=build /info.txt /runs.txt /
+. CMD ["cat", "/info.txt", "/runs.txt"]
+. END
+$ printf 'abc123' > bk/token.txt; docker build -q --secret id=token,src=bk/token.txt -t bk bk | cut -c1-20; docker run --rm bk
+~ sha256:fc75ff5d8005e
+~ token has 6 characters
+~ 2
+# Is the secret in the image? | Search the history and the files. Zero hits is what you want.
+$ docker history --no-trunc bk | grep -c abc123; docker run --rm bk sh -c 'ls /run/secrets 2>&1'
+~ 0
+~ ls: cannot access '/run/secrets': No such file or directory
+# Build only a part | Good for finding mistakes in a multi-stage file.
+$ docker build -q --target build --secret id=token,src=bk/token.txt -t bk:build bk | cut -c1-12; docker images bk --format '{{.Tag}} {{.Size}}'
+~ sha256:f3175
+~ latest 177MB
+~ build 177MB
+# How much does the cache take? | `docker builder prune` clears it away.
+$ docker system df
+~ TYPE            TOTAL     ACTIVE    SIZE      RECLAIMABLE
+~ Images          12        3         4.1GB     2.9GB (70%)
+~ Build Cache     40        0         1.8GB     1.8GB
+- docker rmi bk bk:build; rm -r bk
+? Why was `ARG TOKEN=abc123` a bad idea? | docker history --no-trunc IMAGE | grep TOKEN   # build arguments stay readable for everyone
+@ harden | Lock a container in | docker
+# The normal case has too much | root, and 14 capabilities.
+$ docker run --rm python:3.12-slim sh -c 'id -u; grep CapEff /proc/self/status'
+~ 0
+~ CapEff:        00000000a80425fb
+# Take everything away | Not root, no rights, no way to get more, nothing to write.
+$ docker run --rm --user 10001 --cap-drop ALL --security-opt no-new-privileges --read-only --tmpfs /tmp python:3.12-slim sh -c 'id -u; grep CapEff /proc/self/status; touch /x; touch /tmp/ok && echo "tmp works"'
+~ 10001
+~ CapEff:        0000000000000000
+~ touch: cannot touch '/x': Read-only file system
+~ tmp works
+# Does a real program still work? | nginx needs a few folders to write to, and a port above 1024 without root.
+$ docker run --rm --read-only --tmpfs /var/cache/nginx --tmpfs /run nginx:1.27 nginx -t 2>&1 | tail -1
+~ nginx: configuration file /etc/nginx/nginx.conf test is successful
+# Find known holes | Docker Scout and Trivy compare the image with lists of known holes.
+$ # docker scout quickview nginx:1.27     or:   trivy image --severity HIGH,CRITICAL nginx:1.27
+? Give back exactly one right: a port below 1024 | docker run --rm --cap-drop ALL --cap-add NET_BIND_SERVICE nginx:1.27 true
+@ prod | Health, stopping and logs | docker
+# A health check | Docker asks every 2 seconds.
+$ docker run -d --name hc --health-cmd 'curl -fs http://localhost || exit 1' --health-interval 2s --health-retries 2 nginx:1.27 >/dev/null; sleep 5; docker inspect hc --format '{{.State.Health.Status}}'
+~ healthy
+# Make it sick | The program runs, but gives errors. Docker only **shows** that. Kubernetes and Swarm act on it.
+$ docker exec hc rm /usr/share/nginx/html/index.html; sleep 6; docker inspect hc --format '{{.State.Status}} {{.State.Health.Status}}'
+~ running unhealthy
+# Don't let logs fill the disk | At most 3 files of 10 MB each.
+$ docker run -d --name lg --log-opt max-size=10m --log-opt max-file=3 nginx:1.27 >/dev/null; docker inspect lg --format '{{json .HostConfig.LogConfig}}'
+~ {"Type":"json-file","Config":{"max-file":"3","max-size":"10m"}}
+# Clean, but look first | What takes up the space?
+$ docker system df --format 'table {{.Type}}\t{{.TotalCount}}\t{{.Size}}\t{{.Reclaimable}}'
+~ TYPE            TOTAL     SIZE      RECLAIMABLE
+~ Images          12        4.1GB     2.9GB (70%)
+~ Containers      5         1.2MB     300kB (25%)
+- docker rm -f hc lg
+! `docker system prune -a` deletes every image that no container uses. Pulling them again can take hours.
+? Show the last health check with its answer | docker inspect hc --format '{{(index .State.Health.Log 0).Output}}'
+@ byhand | Make a container without Docker | docker
+# Get a file system | Take the files out of an image. They're just files.
+$ docker rm -f byhand >/dev/null 2>&1; docker run -d --privileged --name byhand nginx:1.27 sleep 600 >/dev/null
+$ docker create --name src python:3.12-slim >/dev/null; docker export src | docker exec -i byhand sh -c 'mkdir -p /box && tar -x -C /box'; docker rm src >/dev/null; docker exec byhand ls /box | head -4 | tr '\n' ' '
+~ bin boot dev etc
+# Lock a process into it | `chroot` = other files, `unshare` = other view. The process is number 1 and doesn't see nginx's.
+$ docker exec byhand unshare --pid --fork --mount --uts sh -c 'hostname mybox; mount -t proc proc /box/proc; chroot /box sh -c "hostname; python3 --version; ls /proc | grep -c ^[0-9]"'
+~ mybox
+~ Python 3.12.16
+~ 4
+# Two layers on top of each other | overlayfs: the lower one stays clean, changes go to the upper one.
+$ docker exec byhand sh -c 'mkdir -p /t && mount -t tmpfs t /t && cd /t && mkdir low up work all && echo old > low/f && mount -t overlay o -o lowerdir=low,upperdir=up,workdir=work all && echo new > all/f && cat low/f up/f'
+~ old
+~ new
+- docker rm -f byhand
+? Which three things make a container? | echo "namespaces (what it sees), cgroups (how much it gets), its own file system"
+@ internals | Find the container on the host | docker
+# Its main process | The number as the host sees it.
+$ docker run -d --name peek -m 64m nginx:1.27 >/dev/null; docker inspect peek --format 'pid={{.State.Pid}} memory={{.HostConfig.Memory}}'
+~ pid=1751509 memory=67108864
+# Its limits from the inside | The same number, in the kernel's words.
+$ docker exec peek sh -c 'cat /sys/fs/cgroup/memory.max 2>/dev/null || cat /sys/fs/cgroup/memory/memory.limit_in_bytes'
+~ 67108864
+# Its layers | `lowerdir` = the image, `upperdir` = what this container changed.
+$ docker inspect peek --format '{{.GraphDriver.Name}}'; docker exec peek sh -c 'grep " / " /proc/mounts | cut -c1-60'
+~ overlayfs
+~ overlay / overlay rw,relatime,lowerdir=/var/lib/desktop-cont
+# Which system calls are forbidden? | `Seccomp: 2` means that a filter is active.
+$ docker exec peek grep -E 'Seccomp:|NoNewPrivs' /proc/1/status
+~ NoNewPrivs:        0
+~ Seccomp:        2
+- docker rm -f peek
+? Share the process view of another container | docker run --rm --pid container:peek nginx:1.27 cat /proc/1/comm
+@ deepint | Read an image by hand | docker
+# Unpack it | An image is a tar file with JSON and more tar files in it.
+$ mkdir -p img && docker save nginx:1.27 | tar -x -C img && ls img
+~ blobs
+~ index.json
+~ manifest.json
+~ oci-layout
+# The index leads to the manifest | Every arrow is a sha256, the checksum of the next file.
+$ head -c 300 img/index.json; echo
+~ {"schemaVersion":2,"mediaType":"application/vnd.oci.image.index.v1+json","manifests":[{"mediaType":"application/vnd.oci.image.inde
+# The checksum is the file name | Work it out again. If they're the same, nobody has changed a thing.
+$ f=$(ls -S img/blobs/sha256 | tail -1); echo $f; sha256sum img/blobs/sha256/$f | cut -d' ' -f1
+~ 979e6233a40af9a51ee2c9894bd42ebf78a79c87cbed70cc6a3840a0952f3d57
+~ 979e6233a40af9a51ee2c9894bd42ebf78a79c87cbed70cc6a3840a0952f3d57
+- rm -r img
+? List the files in one layer | tar -tf img/blobs/sha256/LAYER | head
+@ runtimes | Who really starts it? | docker
+# Docker's helpers | containerd looks after images and containers, runc makes the process.
+$ docker info --format 'runtime {{.DefaultRuntime}} | storage {{.Driver}} | cgroup v{{.CgroupVersion}} | {{.OperatingSystem}}'
+$ docker version --format '{{range .Server.Components}}{{.Name}} {{.Version}}{{"\n"}}{{end}}'
+~ runtime runc | storage overlayfs | cgroup v1 | Docker Desktop
+~ Engine 28.0.1
+~ containerd 1.7.25
+~ runc 1.2.4
+~ docker-init 0.19.0
+# Which runtimes are there? | Extra ones such as gVisor (`runsc`) would show up here.
+$ docker info --format '{{range $k, $v := .Runtimes}}{{$k}} {{end}}'
+~ io.containerd.runc.v2 nvidia runc
+# The same without Docker | On a Kubernetes node there's often only containerd. The tool is `crictl`.
+$ # sudo crictl ps && sudo crictl logs CONTAINER-ID
+? Start a container with another runtime | docker run --rm --runtime=runsc nginx:1.27 true   # only if gVisor is installed

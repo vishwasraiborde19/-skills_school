@@ -1,0 +1,268 @@
+@ zero | Train your first model, without packages | py
+# Data | Size in square metres and rent. Which line fits best?
+$ X, Y = [30, 45, 60, 75, 90], [450, 610, 800, 950, 1130]
+# Learn | Guess, look at the mistake, move a little in the right direction. Thousands of times.
+$ a = b = 0.0
+$ for _ in range(20_000):
+.     e = [a * x / 100 + b - y / 1000 for x, y in zip(X, Y)]
+.     a -= 0.5 * sum(i * x / 100 for i, x in zip(e, X)) / 5; b -= 0.5 * sum(e) / 5
+$ round(a * 10, 2), "per square metre, plus", round(b * 1000)
+~ (11.33, 'per square metre, plus', 108)
+# Predict | For a size it has never seen.
+$ round((a * 50 / 100 + b) * 1000)
+~ 675
+# How wrong is it? | On average, in euros.
+$ round(sum(abs((a * x / 100 + b) * 1000 - y) for x, y in zip(X, Y)) / 5, 1)
+~ 6.4
+? What would it say for 500 square metres, and would you believe it? | print(round((a * 5 + b) * 1000))   # far outside of what it has seen: don't trust it
+@ lifecycle | Everything written down | linux
+# One run, one folder | Code version, data version, settings, result. Then you can repeat it.
+$ mkdir -p runs data && printf 'x,y\n1,2\n2,4\n' > data/train.csv
+$ run=runs/$(date +%Y%m%d-%H%M%S); mkdir $run; printf '{"data":"%s","lr":0.1,"seed":1}\n' $(sha256sum data/train.csv | cut -c1-12) > $run/params.json; echo '{"rmse":3.2}' > $run/metrics.json; cat $run/*.json
+~ {"rmse":3.2}
+~ {"data":"8e0151c3a9f1","lr":0.1,"seed":1}
+# Has the data changed? | A different checksum = a different model, even with the same code.
+$ echo "3,7" >> data/train.csv; sha256sum data/train.csv | cut -c1-12
+~ 1fc1d524c2c2
+# The best run | From all folders.
+$ for r in runs/*; do echo "$(jq .rmse $r/metrics.json) $r"; done | sort -n | head -1 | awk '{print "best rmse:", $1}'
+~ best rmse: 3.2
+- rm -r runs data
+? What do you need to repeat a run a year later? | code (git commit), data (checksum), packages (lock file), settings, seed
+@ mlbasics | Judge a model honestly | py
+# 1,000 payments, 10 of them fraud | A model that always says "no" is right 99% of the time, and useless.
+$ truth = [1] * 10 + [0] * 990; lazy = [0] * 1000
+$ sum(t == p for t, p in zip(truth, lazy)) / 1000
+~ 0.99
+# Better questions | Precision: when it raises the alarm, is it right? Recall: how many does it find?
+$ pred = [1] * 7 + [0] * 3 + [1] * 14 + [0] * 976
+$ tp = sum(t and p for t, p in zip(truth, pred)); fp = sum(p and not t for t, p in zip(truth, pred)); fn = 10 - tp
+$ {"precision": round(tp / (tp + fp), 2), "recall": tp / (tp + fn)}
+~ {'precision': 0.33, 'recall': 0.7}
+# Move the limit | It's a decision about money, not mathematics.
+$ scores = [(0.9, 1), (0.8, 0), (0.7, 1), (0.4, 0), (0.35, 1), (0.1, 0)]
+$ for lim in (0.75, 0.5, 0.3): f = [t for s, t in scores if s >= lim]; print(lim, "alarms", len(f), "found", sum(f), "cost", (len(f) - sum(f)) * 5 + (3 - sum(f)) * 100)
+~ 0.75 alarms 2 found 1 cost 205
+~ 0.5 alarms 3 found 2 cost 105
+~ 0.3 alarms 5 found 3 cost 10
+# Ranking (AUC) | How often is a real case ahead of a harmless one?
+$ P = [s for s, t in scores if t]; N = [s for s, t in scores if not t]; round(sum(p > n for p in P for n in N) / len(P) / len(N), 2)
+~ 0.67
+? Why is 99.9% on the training data no reason to celebrate? | It may have learned it by heart. Only data it has never seen counts
+@ mldata | Find leaks and split properly | py
+# The future in the past | What did we know at that moment? Not the newest value, but the last one before.
+$ from bisect import bisect_right
+$ hist = [(1, 0), (5, 2), (9, 7)]   # day, number of complaints
+$ at = lambda day: hist[bisect_right(hist, (day, float("inf"))) - 1][1]
+$ at(6), "not", hist[-1][1]
+~ (2, 'not', 7)
+# Split by time | Train on old data, test on new. Never shuffle when time matters.
+$ days = list(range(1, 11)); days[:8], days[8:]
+~ ([1, 2, 3, 4, 5, 6, 7, 8], [9, 10])
+# The same customer on both sides? | Then the test is too easy. Split by the customer's number.
+$ import zlib
+$ side = lambda cust: "test" if zlib.crc32(str(cust).encode()) % 5 == 0 else "train"
+$ rows = [(c, n) for c in range(100) for n in range(3)]; tr = {c for c, _ in rows if side(c) == "train"}; te = {c for c, _ in rows if side(c) == "test"}; len(tr), len(te), tr & te
+~ (83, 17, set())
+? Your model is suspiciously good. What first? | Look at the most important feature: is it something you'd only know after the event?
+@ tracking | A tracker and a shelf for models | py
+# Write down every run | sqlite is enough. MLflow does the same, with a website on top.
+$ import sqlite3, json
+$ db = sqlite3.connect(":memory:"); _ = db.execute("create table run(id integer primary key, params text, auc real, stage text default '')")
+$ for lr, auc in ((0.1, 0.81), (0.01, 0.86), (0.001, 0.79)): _ = db.execute("insert into run(params, auc) values (?, ?)", (json.dumps({"lr": lr}), auc))
+$ db.execute("select id, params, auc from run order by auc desc limit 1").fetchone()
+~ (2, '{"lr": 0.01}', 0.86)
+# Put the best one on the shelf | Programs ask for "the champion", not for a file name.
+$ _ = db.execute("update run set stage = 'champion' where id = 2"); champion = lambda: db.execute("select id from run where stage = 'champion'").fetchone()[0]; champion()
+~ 2
+# Back to the old one | Just move the sign.
+$ _ = db.execute("update run set stage = ''"); _ = db.execute("update run set stage = 'champion' where id = 1"); champion()
+~ 1
+# The same with MLflow | After `pip install mlflow`. Then `mlflow ui` shows it at http://127.0.0.1:5000.
+$ code = """
+. import mlflow
+. with mlflow.start_run():
+.     mlflow.log_param("lr", 0.01); mlflow.log_metric("auc", 0.86)
+. """
+? Set the sign with MLflow | mlflow.MlflowClient().set_registered_model_alias("fraud", "champion", 2)
+@ pipelines | A pipeline with a gate | py
+# Steps that only run when something has changed | The checksum of the input decides.
+$ import hashlib
+$ memo, ran = {}, []
+$ def step(name, f, *inp):
+.     k = name + hashlib.sha256(repr(inp).encode()).hexdigest()
+.     if k not in memo: ran.append(name); memo[k] = f(*inp)
+.     return memo[k]
+$ def pipe(raw): c = step("clean", lambda r: [x for x in r if x is not None], raw); m = step("train", lambda d: sum(d) / len(d), c); return m
+$ pipe([1, None, 3]), pipe([1, None, 3]), ran
+~ (2.0, 2.0, ['clean', 'train'])
+# The gate | Only if it's clearly better than the one in use, and for no group much worse.
+$ def gate(new, old): return new["auc"] >= old["auc"] + 0.005 and all(new[g] >= old[g] - 0.02 for g in ("young", "old"))
+$ gate({"auc": .87, "young": .86, "old": .85}, {"auc": .86, "young": .86, "old": .85}), gate({"auc": .88, "young": .90, "old": .75}, {"auc": .86, "young": .86, "old": .85})
+~ (True, False)
+? What does the pipeline do if the gate says no? | Stop, keep the old model, and tell a person why
+@ serving | A model as a service | docker
+# The service | One question, one answer, and one address that says "I'm well".
+$ cat > app.py <<'END'
+. import http.server, json
+. class H(http.server.BaseHTTPRequestHandler):
+.     def _s(s, c, o): b = json.dumps(o).encode(); s.send_response(c); s.send_header("Content-Length", str(len(b))); s.end_headers(); s.wfile.write(b + b"")
+.     def do_GET(s): s._s(200, {"ok": True, "model": "rent-v1"})
+.     def do_POST(s):
+.         try: m2 = float(json.loads(s.rfile.read(int(s.headers["Content-Length"])))["m2"])
+.         except Exception: return s._s(422, {"error": "m2 must be a number"})
+.         s._s(200, {"rent": round(11.4 * m2 + 105), "model": "rent-v1"})
+. http.server.ThreadingHTTPServer(("", 8000), H).serve_forever()
+. END
+$ docker create --name mlsrv -p 127.0.0.1:8099:8000 python:3.12-slim python /app.py >/dev/null; docker cp -q app.py mlsrv:/app.py; docker start mlsrv >/dev/null; sleep 2; curl -s http://127.0.0.1:8099
+~ {"ok": true, "model": "rent-v1"}
+# Ask | The answer also says which model it came from. You'll need that when something goes wrong.
+$ curl -s http://127.0.0.1:8099 -d '{"m2": 50}'; echo; curl -s -w ' %{http_code}\n' http://127.0.0.1:8099 -d '{"m2": "big"}'
+~ {"rent": 675, "model": "rent-v1"}
+~ {"error": "m2 must be a number"} 422
+# How fast? | Not the average. The slowest 5% count.
+$ for i in $(seq 40); do curl -so /dev/null -w '%{time_total}\n' http://127.0.0.1:8099 -d '{"m2": 50}'; done | sort -n | sed -n '20p;38p' | tr '\n' ' '; echo "(middle, 95%)"
+~ 0.004216 0.004982 (middle, 95%)
+- docker rm -f mlsrv; rm app.py
+? Test a new model without risk | Shadow: send it a copy of every question, store its answers, and show nobody
+@ monitoring | Has the world changed? | py
+# Compare then and now (PSI) | Under 0.1 all is well, over 0.25 look at it.
+$ import math
+$ psi = lambda a, b: round(sum((y - x) * math.log(y / x) for x, y in zip(a, b)), 3)
+$ train = [.2, .5, .3]; psi(train, [.21, .48, .31]), psi(train, [.05, .35, .60])
+~ (0.002, 0.469)
+# More than numbers | Missing values and unknown words are often the first sign that something upstream is broken.
+$ rows = [{"city": "Bonn"}, {"city": None}, {"city": "Atlantis"}]; known = {"Bonn", "Berlin"}
+$ sum(r["city"] is None for r in rows), sum(r["city"] not in known and r["city"] is not None for r in rows)
+~ (1, 1)
+# The truth arrives late | Then compare week by week.
+$ auc = [.86, .86, .85, .84, .81]; [w + 1 for w, a in enumerate(auc) if a < auc[0] - 0.03]
+~ [5]
+? Is drift always bad? | No. Only if the results get worse too. First ask why, then train again
+@ llmplatform | A gateway for language models | py
+# Who may use how much? | A budget per team, stopped before the request, not after the bill.
+$ left = {"shop": 1.00}; price = {"small": (0.10, 0.50), "big": (4.00, 20.00)}   # example: $ per million tokens, in and out
+$ cost = lambda m, i, o: i / 1e6 * price[m][0] + o / 1e6 * price[m][1]
+$ round(cost("big", 3000, 500), 4), round(cost("small", 3000, 500), 5)
+~ (0.022, 0.00055)
+# Fall back to another | Only for errors that will pass.
+$ def call(model): return (529, "") if model == "big" else (200, "hello")
+$ def ask(models):
+.     for m in models:
+.         c, t = call(m)
+.         if c == 200: return m, t
+.         if c not in (429, 500, 503, 529): return m, f"error {c}"
+$ ask(["big", "small"])
+~ ('small', 'hello')
+# Asked before? | An exact copy costs nothing. The model and the version of the prompt belong in the key.
+$ import hashlib; key = lambda m, v, q: hashlib.sha256(f"{m}|{v}|{q.strip().lower()}".encode()).hexdigest()[:8]
+$ key("small", 3, "Opening hours?") == key("small", 3, " opening hours? "), key("small", 4, "Opening hours?") == key("small", 3, "Opening hours?")
+~ (True, False)
+? 10,000 questions a day, 3,000 tokens in and 500 out, with the small one. Per month? | print(round(cost("small", 3000, 500) * 10_000 * 30, 2), "$")
+@ vectors | Search by meaning | py
+# Direction instead of words | The cosine: 1 = same direction, 0 = nothing in common.
+$ import math, random, heapq
+$ cos = lambda a, b: sum(x * y for x, y in zip(a, b)) / math.hypot(*a) / math.hypot(*b)
+$ V = {"cat": (.9, .1, .0), "kitten": (.85, .2, .05), "invoice": (.0, .1, .95)}
+$ sorted(((round(cos(V["cat"], v), 2), k) for k, v in V.items()), reverse=True)
+~ [(1.0, 'cat'), (0.99, 'kitten'), (0.01, 'invoice')]
+# Exact is slow | Compare with every single one. Good up to some 10,000.
+$ random.seed(1); D = [[random.gauss(0, 1) for _ in range(16)] for _ in range(5000)]; q = D[7]
+$ [i for _, i in heapq.nlargest(3, ((cos(q, d), i) for i, d in enumerate(D)))][0]
+~ 7
+# Fast is approximate | Into drawers, then look in only a few of them (IVF). How many of the true 10 do you find?
+$ C = random.sample(D, 50); box = {}
+$ for i, d in enumerate(D): box.setdefault(max(range(50), key=lambda c: cos(C[c], d)), []).append(i)
+$ def recall(probe):
+.     hit = 0
+.     for q in D[:20]:
+.         best = {i for _, i in heapq.nlargest(10, ((cos(q, d), i) for i, d in enumerate(D)))}
+.         cand = [i for c in heapq.nlargest(probe, range(50), key=lambda c: cos(C[c], q)) for i in box.get(c, [])]
+.         hit += len(best & {i for _, i in heapq.nlargest(10, ((cos(q, D[i]), i) for i in cand))})
+.     return hit / 200
+$ recall(3), recall(15)
+~ (0.5, 0.9)
+? 1 million vectors with 1,024 numbers of 4 bytes. How much memory? | print(round(1e6 * 1024 * 4 / 1e9, 1), "GB")
+@ gpu | Does the model fit? | py
+# The weights | Billions of numbers × bytes per number.
+$ gb = lambda b, bits: b * bits / 8
+$ {bits: gb(8, bits) for bits in (32, 16, 8, 4)}   # 8 billion
+~ {32: 32.0, 16: 16.0, 8: 8.0, 4: 4.0}
+# The short-term memory (KV cache) | It grows with every token and every visitor.
+$ kv = lambda layers, heads, dim, tokens, users: 2 * layers * heads * dim * 2 * tokens * users / 1e9
+$ round(kv(32, 8, 128, 8000, 1), 2), round(kv(32, 8, 128, 8000, 20), 1)
+~ (1.05, 21.0)
+# So how many at once? | 24 GB, minus the weights, minus 2 GB in reserve.
+$ int((24 - gb(8, 8) - 2) / kv(32, 8, 128, 8000, 1))
+~ 13
+# Look at the card | In a terminal: memory, load, temperature. Repeats every 2 seconds.
+$ # nvidia-smi --query-gpu=name,memory.used,memory.total,utilization.gpu,temperature.gpu --format=csv -l 2
+? Start a model as a service on one card | vllm serve Qwen/Qwen3-8B --max-model-len 8192 --gpu-memory-utilization 0.9
+@ bigtrain | Train on many cards | py
+# Everyone calculates a part, then the average | The result is the same as with one big card.
+$ data = [1.0, 2.0, 3.0, 6.0]; w = 0.5
+$ grad = lambda xs: sum(2 * (w * x - 2 * x) * x for x in xs) / len(xs)
+$ grad(data), (grad(data[:2]) + grad(data[2:])) / 2
+~ (-37.5, -37.5)
+# Too little memory? | Small portions, add them up, then take one step.
+$ sum(grad([x]) for x in data) / 4 == grad(data)
+~ True
+# How often should you save? | A failure every 500 minutes, saving takes 2. The rule: √(2 × 2 × 500).
+$ import math; round(math.sqrt(2 * 2 * 500)), "minutes"
+~ (45, 'minutes')
+# LoRA: only train a narrow strip | Two thin matrices instead of a thick one.
+$ full, r = 4096 * 4096, 16; f"{2 * 4096 * r / full:.2%} of the weights"
+~ '0.78% of the weights'
+? Start training on 4 cards in one machine | torchrun --standalone --nproc-per-node=4 train.py
+@ agentsprod | Keep an agent on a leash | py
+# Limits from outside | Steps, money, the same thing again.
+$ def run(plan, steps=6, budget=0.10):
+.     seen, cost = {}, 0
+.     for n, (tool, arg, c) in enumerate(plan, 1):
+.         cost += c; seen[(tool, arg)] = seen.get((tool, arg), 0) + 1
+.         if tool == "done": return f"finished after {n} steps, ${cost:.2f}"
+.         if n >= steps: return "stopped: too many steps"
+.         if cost > budget: return "stopped: too expensive"
+.         if seen[(tool, arg)] >= 3: return "stopped: going in circles"
+$ run([("search", "a", .01), ("read", "x", .01), ("done", "", .01)]), run([("search", "a", .01)] * 9), run([("think", str(i), .04) for i in range(9)])
+~ ('finished after 3 steps, $0.03', 'stopped: going in circles', 'stopped: too expensive')
+# Carry on after a crash | Write down each step. What's finished isn't done again.
+$ log = {"1": "mail sent"}; did = []
+$ def once(i, f):
+.     if i not in log: log[i] = f(); did.append(i)
+.     return log[i]
+$ [once(i, lambda: "done") for i in ("1", "2")], did
+~ (['mail sent', 'done'], ['2'])
+# How often does it work? | One success proves nothing. 20 tries, and all of the last 5 matter too.
+$ 0.95 ** 10, "if each of 10 steps works 95% of the time"
+~ (0.5987369392383787, 'if each of 10 steps works 95% of the time')
+? What must always be confirmed by a person? | Everything that can't be undone: paying, deleting, sending to the outside
+@ mlsec | Trust no model file | py
+# A pickle can run code | It happens on loading, before you've asked it anything. This one is harmless.
+$ import pickle, pickletools, hashlib
+$ class Bad:
+.     def __reduce__(self): return (print, ("this ran while loading!",))
+$ f = pickle.dumps(Bad()); _ = pickle.loads(f)
+~ this ran while loading!
+# Look inside without starting it | `GLOBAL` and `REDUCE` mean: something gets called here.
+$ [o.name for o, a, p in pickletools.genops(f) if "GLOBAL" in o.name or o.name == "REDUCE"]
+~ ['STACK_GLOBAL', 'REDUCE']
+# Is it the right file? | Compare the checksum with the one from the maker. Better still: only use `safetensors`.
+$ want = hashlib.sha256(f).hexdigest(); hashlib.sha256(f + b"x").hexdigest() == want
+~ False
+? Look through a model file for dangerous parts | pip install picklescan && picklescan --path model.pkl
+@ gpuinternals | Why does the first word take longer? | py
+# Reading and writing are two jobs | Reading the question: all at once. Writing: one word at a time.
+$ def times(inp, out, read=8000, write=60): ttft = inp / read; return round(ttft, 2), round(ttft + out / write, 1)
+$ times(2000, 300), times(32000, 300)   # first word, everything (seconds)
+~ ((0.25, 5.2), (4.0, 9.0))
+# Why is writing so slow? | For each word, all weights go through the memory once.
+$ bandwidth, weights = 1000, 16; bandwidth / weights, "words per second at most, for one person"
+~ (62.5, 'words per second at most, for one person')
+# Together it pays off | 20 people share one pass. Until the calculating becomes the limit.
+$ [(n, round(min(n * 62.5, 900))) for n in (1, 8, 32)]
+~ [(1, 62), (8, 500), (32, 900)]
+# Guess ahead (speculative decoding) | A small model suggests 4 words, 70% of them are right.
+$ p, k = 0.7, 4; round((1 - p ** (k + 1)) / (1 - p), 2), "words per pass instead of 1"
+~ (2.77, 'words per pass instead of 1')
+? What helps with long questions that always begin the same? | Prefix caching: the beginning is only read once

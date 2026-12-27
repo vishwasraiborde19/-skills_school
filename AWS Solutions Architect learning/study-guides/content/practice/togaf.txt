@@ -1,0 +1,189 @@
+@ zero | Your first map of a company | py
+# People, work, programs, machines | Four layers, and arrows between them.
+$ uses = {"sell tea": ["web shop"], "web shop": ["order database"], "order database": ["server 7"], "send bill": ["billing"], "billing": ["server 7"]}
+# What's behind it? | Follow the arrows down.
+$ def down(x): return [x] + [z for y in uses.get(x, []) for z in down(y)]
+$ down("sell tea")
+~ ['sell tea', 'web shop', 'order database', 'server 7']
+# What happens if server 7 fails? | Follow them up. That's the question a map must be able to answer.
+$ def up(x): return {k for k, v in uses.items() if x in v} | {z for k, v in uses.items() if x in v for z in up(k)}
+$ sorted(up("server 7"))
+~ ['billing', 'order database', 'sell tea', 'send bill', 'web shop']
+? What do you draw first in a new company? | What it does (capabilities), not which programs it has
+@ ea | Clean up a list of programs | linux
+# The list | Every company has it, usually as a spreadsheet.
+$ cat > apps.csv <<'END'
+. name,does,cost,users,ends
+. CRM-A,customers,80,400,2029
+. CRM-B,customers,60,20,2026
+. Shop,selling,120,900,2030
+. OldBill,billing,90,300,2025
+. END
+# The same thing twice? | Two programs for the same job.
+$ tail -n +2 apps.csv | cut -d, -f2 | sort | uniq -d
+~ customers
+# Expensive and rarely used? | Cost per user.
+$ awk -F, 'NR>1 {printf "%-8s %5.2f per user\n", $1, $3/$4}' apps.csv | sort -k2 -rn
+~ CRM-B     3.00 per user
+~ OldBill   0.30 per user
+~ CRM-A     0.20 per user
+~ Shop      0.13 per user
+# Already out of support? | These are risks, not opinions.
+$ awk -F, 'NR>1 && $5 < 2027 {print $1, "ended/ends", $5}' apps.csv
+~ CRM-B ended/ends 2026
+~ OldBill ended/ends 2025
+- rm apps.csv
+? What are the four choices for each program? (TIME) | Tolerate, Invest, Migrate, Eliminate
+@ adm | Keep the round in view | py
+# The phases with their most important result | Learn them in this order.
+$ ADM = {"Preliminary": "principles, framework", "A": "architecture vision, statement of work", "B": "business architecture", "C": "data and application architecture", "D": "technology architecture", "E": "first roadmap, transition architectures", "F": "migration plan", "G": "architecture contract, compliance reviews", "H": "change requests"}
+$ for k, v in ADM.items(): print(f"{k:12} {v}")
+~ Preliminary  principles, framework
+~ A            architecture vision, statement of work
+~ B            business architecture
+~ C            data and application architecture
+~ D            technology architecture
+~ E            first roadmap, transition architectures
+~ F            migration plan
+~ G            architecture contract, compliance reviews
+~ H            change requests
+# Test yourself | Which phase fits?
+$ find = lambda w: [k for k, v in ADM.items() if w in v]; find("contract"), find("vision"), find("roadmap")
+~ (['G'], ['A'], ['E'])
+# What do I need today? | Leave out what brings nothing. TOGAF itself tells you to adapt it.
+$ small = [p for p in ADM if p not in ("Preliminary", "H")]; small
+~ ['A', 'B', 'C', 'D', 'E', 'F', 'G']
+? What's in the middle of the circle, connected with every phase? | Requirements Management
+@ vision | Who has to be on board? | py
+# Power and interest | This decides how much you talk to whom.
+$ P = {"CFO": (9, 4), "sales": (5, 9), "works council": (8, 8), "canteen": (2, 1)}
+$ def how(p, i): return "work closely with" if p > 5 and i > 5 else "keep satisfied" if p > 5 else "keep informed" if i > 5 else "watch"
+$ {n: how(*x) for n, x in P.items()}
+~ {'CFO': 'keep satisfied', 'sales': 'keep informed', 'works council': 'work closely with', 'canteen': 'watch'}
+# What does each of them want to see? | A different picture for everyone. That's what "viewpoint" means.
+$ {"CFO": "cost and use per year", "sales": "what changes in the daily work", "operations": "servers, networks, alarms"}["CFO"]
+~ 'cost and use per year'
+# Is the goal clear? | Number, start, target, date. What's missing?
+$ g = {"what": "days until delivery", "start": 5, "target": 2, "date": None}; [k for k, v in g.items() if v is None]
+~ ['date']
+? Principles have four parts. Which? | Name, statement, reason (rationale), consequences (implications)
+@ domains | Find the gaps | py
+# Today and tomorrow | The famous gap matrix, as two sets.
+$ now, then = {"shop", "fax", "billing", "crm-a", "crm-b"}, {"shop", "billing", "crm-a", "app"}
+$ {"new": sorted(then - now), "goes": sorted(now - then), "stays": sorted(now & then)}
+~ {'new': ['app'], 'goes': ['crm-b', 'fax'], 'stays': ['billing', 'crm-a', 'shop']}
+# Went by accident? | Everything that disappears needs a reason.
+$ reason = {"fax": "nobody uses it"}; [x for x in now - then if x not in reason]
+~ ['crm-b']
+# Who works with which data? | C = create, R = read, U = update, D = delete. Two creators are a warning sign.
+$ crud = {("shop", "customer"): "CRU", ("crm-a", "customer"): "CRUD", ("billing", "customer"): "R"}
+$ [a for (a, d), x in crud.items() if d == "customer" and "C" in x]
+~ ['shop', 'crm-a']
+? The two orders for phase C? | Data first or applications first. Both are allowed
+@ bizarch | A heat map of what the company can do | py
+# How important, how good? | 1 to 5.
+$ cap = {"sell": (5, 4), "deliver": (5, 2), "advise": (4, 2), "canteen": (1, 1), "bill": (3, 4)}
+$ for n, (imp, good) in sorted(cap.items(), key=lambda x: x[1][1] - x[1][0]): print(f"{n:8} important {'#' * imp:5} good {'#' * good:5} gap {imp - good}")
+~ deliver  important ##### good ##    gap 3
+~ advise   important ####  good ##    gap 2
+~ sell     important ##### good ####  gap 1
+~ canteen  important #     good #     gap 0
+~ bill     important ###   good ####  gap -1
+# So where does the money go? | Important and bad first. Not where people shout loudest.
+$ [n for n, (i, g) in cap.items() if i - g >= 2]
+~ ['deliver', 'advise']
+# Where's the time lost? | A value stream: work and waiting for each step, in hours.
+$ vs = [("order", .1, 2), ("pack", .3, 20), ("ship", 1, 24)]; w = sum(a for _, a, _ in vs); t = w + sum(b for *_, b in vs); f"{w / t:.0%} work, longest wait before: {max(vs, key=lambda s: s[2])[0]}"
+~ '3% work, longest wait before: ship'
+? How do you tell a capability from a process? | Capability = what we can do (noun, stays the same). Process = how we do it (steps, changes)
+@ transition | Plan the steps | py
+# What must come first? | Out of the dependencies comes the order.
+$ from graphlib import TopologicalSorter
+$ need = {"new shop": {"clean data", "login"}, "app": {"new shop"}, "switch off old shop": {"new shop", "archive"}, "archive": set()}
+$ ts = TopologicalSorter(need); ts.prepare(); n = 1
+$ while ts.is_active(): r = sorted(ts.get_ready()); print(f"step {n}: {', '.join(r)}"); ts.done(*r); n += 1
+~ step 1: archive, clean data, login
+~ step 2: new shop
+~ step 3: app, switch off old shop
+# Use, risk, effort | The quick win at the front creates trust.
+$ sorted({"login": (6, 2, 3), "app": (8, 4, 6), "archive": (4, 1, 1)}.items(), key=lambda x: -(x[1][0] - x[1][1]) / x[1][2])
+~ [('archive', (4, 1, 1)), ('login', (6, 2, 3)), ('app', (8, 4, 6))]
+# Can the company live with it after each step? | A step after which you can't stop is too big.
+$ states = {"after step 1": ["old shop runs", "login new"], "after step 2": ["new shop runs", "old shop reads only"]}; all(any("shop" in s for s in v) for v in states.values())
+~ True
+? What's the name for such an intermediate state? | Transition architecture
+@ governance | Check rules automatically | py
+# The rules | Each with a number and a level: must or should.
+$ RULES = [("P1", "must", "has an owner", lambda a: a["owner"]), ("P2", "must", "login through SSO", lambda a: a["sso"]), ("P3", "should", "runs in the cloud", lambda a: a["cloud"])]
+$ apps = [{"n": "shop", "owner": "anna", "sso": True, "cloud": True}, {"n": "oldbill", "owner": "ben", "sso": False, "cloud": False}]
+# The report for the architecture board | Only what's broken.
+$ for a in apps:
+.     bad = [(r, lv, t) for r, lv, t, ok in RULES if not ok(a)]; print(a["n"], "OK" if not bad else bad)
+~ shop OK
+~ oldbill [('P2', 'must', 'login through SSO'), ('P3', 'should', 'runs in the cloud')]
+# An exception, with an end | A dispensation without a date is a new rule by accident.
+$ from datetime import date
+$ disp = {("oldbill", "P2"): date(2027, 6, 30)}
+$ check = lambda today: [k for k, end in disp.items() if today > end]; check(date(2027, 1, 5)), check(date(2027, 7, 1))
+~ ([], [('oldbill', 'P2')])
+? What does "compliant" mean in TOGAF, and what "conformant"? | Compliant: some of the specification isn't there, but everything there fits. Conformant: everything's there and fits, plus some extras
+@ content | Look after the repository | linux
+# One file per building block | With a small header a machine can read.
+$ mkdir -p repo && for b in "login:ABB:approved" "keycloak:SBB:approved" "payment:ABB:draft"; do IFS=: read n k s <<< "$b"; printf 'name: %s\nkind: %s\nstatus: %s\n' $n $k $s > repo/$n.yml; done; ls repo
+~ keycloak.yml
+~ login.yml
+~ payment.yml
+# Make a catalogue out of it | Never keep the list by hand. It will be wrong after a week.
+$ for f in repo/*.yml; do awk -F': ' '{printf "%-10s", $2} END {print ""}' $f; done
+~ keycloak  SBB       approved
+~ login     ABB       approved
+~ payment   ABB       draft
+# What isn't approved yet? | A question for the next meeting.
+$ grep -l 'status: draft' repo/*
+~ repo/payment.yml
+- rm -r repo
+? What's the difference between ABB and SBB? | ABB: what is needed (a login). SBB: with what we do it (Keycloak 26)
+@ practice | A small, useful start | py
+# Too much paper? | How many of your documents were opened in the last 90 days?
+$ opened = {"capability map": 40, "principles": 12, "data model 2019": 0, "network plan": 25, "vision v3": 1}
+$ [d for d, n in opened.items() if n < 2]
+~ ['data model 2019', 'vision v3']
+# How long do teams wait for you? | From question to decision, in days. Look at the middle and the longest.
+$ import statistics as s; wait = [1, 2, 2, 3, 21]; s.median(wait), max(wait)
+~ (2, 21)
+# What did it bring? | One line per decision, in money or time. That's how architecture keeps its place.
+$ sum(x for _, x in [("one CRM instead of two", 60_000), ("login once for everybody", 25_000)])
+~ 85000
+? Which three things do you deliver in the first 90 days? | A map of capabilities, a list of programs with costs and end dates, and one decision that helps somebody
+@ metamodel | Ask your architecture questions | pg
+# Things and connections | A repository is a small database: what is there, and what is connected with what.
+$ create table thing(id text primary key, kind text); create table rel(a text references thing, how text, b text references thing);
+$ insert into thing values ('sell','capability'),('ordering','process'),('shop','application'),('customer','data'),('srv7','technology'),('fax','application');
+$ insert into rel values ('ordering','realizes','sell'),('shop','supports','ordering'),('shop','uses','customer'),('shop','runs on','srv7');
+# What hangs on server 7? | All the way up to the capability. A program depends on the server it runs on, a process depends on the program that supports it.
+$ create view dep as select a as child, b as parent from rel where how in ('runs on','uses') union all select b, a from rel where how in ('supports','realizes');
+$ with recursive up as (select 'srv7'::text as id, 0 as lvl union select d.child, lvl + 1 from dep d join up on d.parent = up.id) select lvl, up.id, t.kind from up join thing t using (id) order by lvl;
+~ CREATE VIEW
+~  lvl |    id    |    kind
+~ -----+----------+-------------
+~    0 | srv7     | technology
+~    1 | shop     | application
+~    2 | ordering | process
+~    3 | sell     | capability
+~ (4 rows)
+# What hangs in the air? | An application that supports nothing: forgotten, or a mistake in the map.
+$ select id from thing t where kind = 'application' and not exists (select 1 from rel where a = t.id);
+~  id
+~ -----
+~  fax
+~ (1 row)
+# A matrix at the push of a button | Not drawn, but asked.
+$ select a as application, how, b from rel join thing t on t.id = rel.a where t.kind = 'application' order by how;
+~  application |   how    |    b
+~ -------------+----------+----------
+~  shop        | runs on  | srv7
+~  shop        | supports | ordering
+~  shop        | uses     | customer
+~ (3 rows)
+- drop view dep; drop table rel, thing;
+? How many things of each kind are there? | select kind, count(*) from thing group by kind order by 2 desc;

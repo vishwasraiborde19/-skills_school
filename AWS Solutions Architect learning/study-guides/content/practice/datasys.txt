@@ -1,0 +1,532 @@
+@ zero | Store something in two databases | redis
+# Put it in, take it out | Redis is like a big dictionary in memory.
+$ SET greeting "hello"
+$ GET greeting
+~ OK
+~ hello
+# With an expiry date | After 60 seconds, it's gone by itself. TTL counts down.
+$ SET code 4711 EX 60
+$ TTL code
+~ OK
+~ 60
+# Count | Nobody can get in between, even with a thousand visitors at once.
+$ INCR visits
+$ INCRBY visits 10
+~ 1
+~ 11
+# What kind is it? | Every key has a type, and each type has its own commands.
+$ TYPE visits
+$ DEL greeting code visits
+~ string
+~ 3
+? Store a value only if there isn't one yet | SET lock me NX EX 10
+@ choose | Compare speed yourself | redis
+# Redis measures itself | 20,000 commands. Your numbers will differ.
+$ PING
+$ INFO server
+# In a normal terminal | `-q` short, `-n` how many, `-c` how many visitors at once.
+$ # docker exec redis-lab redis-benchmark -q -n 20000 -c 20 -t set,get
+# The same with PostgreSQL | It writes safely to the disk every time, so it's slower. That's the price of safety.
+$ # docker exec pg pgbench -U postgres -i -q && docker exec pg pgbench -U postgres -c 10 -T 5
+# What counts isn't only speed | Ask this first: may anything get lost?
+$ CONFIG GET appendonly
+~ appendonly
+~ no
+? Which questions decide on a database? | How do I search? How much? How consistent? May it get lost? Who looks after it?
+@ kafka | Send and read messages | kafka
+# Make a topic | Three partitions, that's three queues next to each other.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders --partitions 3
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders
+~ Created topic orders.
+~ Topic: orders        TopicId: 08G3lIN-TiGnkhDUtQ-jpQ        PartitionCount: 3        ReplicationFactor: 1        Configs: min.insy
+~         Topic: orders        Partition: 0        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+~         Topic: orders        Partition: 1        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+~         Topic: orders        Partition: 2        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+# Send with a key | Everything before the colon is the key. Same key, same partition, so the order is kept.
+$ printf 'anna:tea\nben:milk\nanna:bread\n' | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders --reader-property parse.key=true --reader-property key.separator=:
+# Read from the beginning | Look at anna: one partition, right order.
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --from-beginning --max-messages 3 --timeout-ms 10000 --formatter-property print.key=true --formatter-property print.partition=true 2>/dev/null
+~ Partition:1        anna        tea
+~ Partition:1        ben        milk
+~ Partition:1        anna        bread
+# Reading doesn't delete | A second reader gets everything again.
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --from-beginning --max-messages 3 --timeout-ms 10000 2>/dev/null | wc -l
+~ 3
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic orders
+? List all topics | ./kafka-topics.sh --bootstrap-server localhost:9092 --list
+@ mongo | Store and find documents | mongo
+# Put three in | No table needed. The documents may look different.
+$ db.item.insertMany([{name:"tea",price:3,tags:["hot","green"]},{name:"milk",price:1},{name:"mug",price:9,size:{ml:300}}]).insertedIds
+~ {
+~   '0': ObjectId('6b305bbde3c76f47fddb7a92'),
+~   '1': ObjectId('6b305bbde3c76f47fddb7a93'),
+~   '2': ObjectId('6b305bbde3c76f47fddb7a94')
+~ }
+# Find | Conditions are documents, too. `$gte` = at least.
+$ db.item.find({price:{$gte:3}},{_id:0,name:1,price:1})
+~ [ { name: 'tea', price: 3 }, { name: 'mug', price: 9 } ]
+# Search in lists and inside | Lists are searched by themselves, a dot leads inside.
+$ db.item.find({$or:[{tags:"green"},{"size.ml":{$gt:200}}]},{_id:0,name:1})
+~ [ { name: 'tea' }, { name: 'mug' } ]
+# Change only one field | Without `$set`, you'd replace the whole document.
+$ db.item.updateOne({name:"tea"},{$inc:{price:1},$push:{tags:"new"}}).modifiedCount
+$ db.item.findOne({name:"tea"},{_id:0})
+~ 1
+~ { name: 'tea', price: 4, tags: [ 'hot', 'green', 'new' ] }
+- db.item.drop()
+? Change it, or create it if it's missing | db.item.updateOne({name:"rice"},{$set:{price:2}},{upsert:true})
+@ redis | The types and what they're good for | redis
+# A hash: one thing with fields | A shopping cart.
+$ HSET cart:7 tea 2 milk 1
+$ HINCRBY cart:7 tea 1
+$ HGETALL cart:7
+~ 2
+~ 3
+~ tea
+~ 3
+~ milk
+~ 1
+# A sorted set: a leaderboard | Sorted by points, always.
+$ ZADD top 50 anna 70 ben 65 cy
+$ ZREVRANGE top 0 1 WITHSCORES
+~ 3
+~ ben
+~ 70
+~ cy
+~ 65
+# A set: who was here? | Everybody counts only once.
+$ SADD today anna ben anna
+$ SCARD today
+~ 2
+~ 2
+# Look through all keys | `SCAN` goes in small steps. `KEYS *` would stop everybody else.
+$ SCAN 0 MATCH c* COUNT 100
+~ 0
+~ cart:7
+- DEL cart:7 top today
+? Which place is anna in? | ZREVRANK top anna   # counts from 0
+@ elastic | Search text | elastic
+# Put documents in | `refresh` makes them findable at once. Only for practising.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ i=1; for t in "Green tea from Japan" "Black tea" "A mug for tea lovers" "Fresh milk"; do curl -s -o /dev/null -XPUT "$E/shop/_doc/$i?refresh=true" -H "$J" -d "{\"title\":\"$t\"}"; i=$((i+1)); done; curl -s "$E/shop/_count"
+~ {"count":4,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+# Search | The best hit first. The score says how well it fits.
+$ curl -s "$E/shop/_search?filter_path=hits.hits._score,hits.hits._source" -H "$J" -d '{"query":{"match":{"title":"green tea"}}}'
+~ {"hits":{"hits":[{"_score":1.4260232,"_source":{"title":"Green tea from Japan"}},{"_score":0.423274,"_source":{"title":"Black tea"
+# How does it cut up text? | This is how your words really end up in the index.
+$ curl -s "$E/_analyze?filter_path=tokens.token" -H "$J" -d '{"analyzer":"english","text":"The lovers drinking Teas"}'
+~ {"tokens":[{"token":"lover"},{"token":"drink"},{"token":"tea"}]}
+# With a spelling mistake | `fuzziness` allows one or two wrong letters.
+$ curl -s "$E/shop/_search?filter_path=hits.hits._source" -H "$J" -d '{"query":{"match":{"title":{"query":"gren","fuzziness":"AUTO"}}}}'
+~ {"hits":{"hits":[{"_source":{"title":"Green tea from Japan"}}]}}
+- curl -s -XDELETE $E/shop
+? Is the server well? | curl -s "localhost:9200/_cat/health?v"
+@ copies | Count the majority | py
+# How many may fail? | An even number brings nothing: 4 can stand no more than 3.
+$ [(n, n // 2 + 1, n - (n // 2 + 1)) for n in (1, 2, 3, 4, 5, 7)]   # copies, majority, may fail
+~ [(1, 1, 0), (2, 2, 0), (3, 2, 1), (4, 3, 1), (5, 3, 2), (7, 4, 3)]
+# Do reader and writer meet? | If W + R is more than N, at least one of them has the newest value.
+$ [(w, r, w + r > 3) for w, r in ((1, 1), (2, 2), (3, 1), (1, 3))]
+~ [(1, 1, False), (2, 2, True), (3, 1, True), (1, 3, True)]
+# Prove it by trying everything | Every possible group of two out of three.
+$ from itertools import combinations
+$ all(set(a) & set(b) for a in combinations("ABC", 2) for b in combinations("ABC", 2))
+~ True
+? How many servers do I need if 2 may fail? | print(2 * 2 + 1)
+@ kafkasafe | Lose nothing | kafka
+# Look at the promises | `min.insync.replicas` = how many must have it before the answer is "yes".
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic pay --partitions 1 --config min.insync.replicas=1
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name pay --describe
+~ Created topic pay.
+~ Dynamic configs for topic pay are:
+~   min.insync.replicas=1 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:min.insync.replicas=1, DYNAMIC_DEFAULT_BROKER_CONFIG:min.in
+# Send with the strongest promise | `acks=all`, and no doubles when it's sent again.
+$ echo "pay-1" | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic pay --command-property acks=all --command-property enable.idempotence=true && echo sent
+~ sent
+# Ask for more than there is | Three copies on one server can't work, and Kafka says so at once. In real life: 3 servers, 3 copies, and at least 2 must have it.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic pay3 --partitions 1 --replication-factor 3 --config min.insync.replicas=2 2>&1 | head -1 | cut -c1-125
+~ Error while executing topic command : Unable to replicate the partition 3 time(s): The target replication factor of 3 cannot
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic pay
+? Which partitions don't have all their copies? | ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --under-replicated-partitions
+@ kafkacode | Groups and their bookmarks | kafka
+# Read as a group | Kafka remembers how far the group `shop` has got.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic jobs --partitions 2 >/dev/null; seq 1 10 | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic jobs
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic jobs --group shop --from-beginning --max-messages 10 --timeout-ms 10000 2>/dev/null | wc -l
+~ 10
+# Five new ones arrive | LAG = how many are still waiting. This is the most important number in daily work.
+$ seq 11 15 | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic jobs; ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group shop 2>/dev/null | awk '{print $2,$3,$4,$5,$6}'
+~ TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+~ jobs 0 10 10 0
+~ jobs 1 0 5 5
+# Go back to the start | First look (`--dry-run`), then `--execute`. The group must be stopped.
+$ ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group shop --topic jobs --reset-offsets --to-earliest --dry-run
+~ GROUP           TOPIC           PARTITION  NEW-OFFSET
+~ shop            jobs            0          0
+~ shop            jobs            1          0
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic jobs; ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --delete --group shop
+? Go back to yesterday at 08:00 | ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group shop --topic jobs --reset-offsets --to-datetime 2027-01-04T08:00:00.000 --execute
+@ mongomodel | Inside or next to it? | mongo
+# Put it inside | What's always read together belongs together. One question, everything's there.
+$ db.ord.insertOne({_id:1,cust:7,lines:[{item:"tea",n:2,price:3},{item:"mug",n:1,price:9}]}).acknowledged
+$ db.ord.aggregate([{$unwind:"$lines"},{$group:{_id:"$_id",total:{$sum:{$multiply:["$lines.n","$lines.price"]}}}}])
+~ true
+~ [ { _id: 1, total: 15 } ]
+# Point to it | Customers belong to many orders, so they get their own place. `$lookup` is the join.
+$ db.cust.insertOne({_id:7,name:"Anna"}).acknowledged
+$ db.ord.aggregate([{$lookup:{from:"cust",localField:"cust",foreignField:"_id",as:"c"}},{$project:{name:{$first:"$c.name"}}}])
+~ true
+~ [ { _id: 1, name: 'Anna' } ]
+# Set rules | "No table" doesn't mean "no order".
+$ db.createCollection("strict",{validator:{$jsonSchema:{required:["price"],properties:{price:{bsonType:"number",minimum:0}}}}}).ok
+$ try { db.strict.insertOne({price:-1}) } catch(e) { print(e.message) }
+~ 1
+~ Document failed validation
+# How big is it? | 16 MB per document is the limit. Lists that grow for ever don't belong inside.
+$ db.ord.aggregate([{$project:{bytes:{$bsonSize:"$$ROOT"}}}])
+~ [ { _id: 1, bytes: 116 } ]
+- db.ord.drop(); db.cust.drop(); db.strict.drop()
+? Change one line inside the list | db.ord.updateOne({_id:1,"lines.item":"tea"},{$set:{"lines.$.n":5}})
+@ mongoscale | Copies, indexes, plans | mongo
+# Who is the boss? | PRIMARY takes the writes.
+$ rs.status().members.map(m => m.stateStr)
+~ [ 'PRIMARY' ]
+# 50,000 documents and no index | It looks at every single one.
+$ db.big.insertMany(Array.from({length:50000},(_,i)=>({cust:i%1000,day:i%30,n:i}))).acknowledged
+$ const s1=db.big.find({cust:42,day:{$gt:10}}).sort({day:1}).explain("executionStats").executionStats; [s1.totalDocsExamined, s1.nReturned]
+~ true
+~ [ 50000, 34 ]
+# With the right index | Equal first, then sort, then range.
+$ db.big.createIndex({cust:1,day:1})
+$ const s2=db.big.find({cust:42,day:{$gt:10}}).sort({day:1}).explain("executionStats").executionStats; [s2.totalDocsExamined, s2.nReturned]
+~ cust_1_day_1
+~ [ 34, 34 ]
+# Write safely | Only finished when the majority has it.
+$ db.big.updateOne({n:1},{$set:{ok:true}},{writeConcern:{w:"majority",wtimeout:2000}}).acknowledged
+~ true
+- db.big.drop()
+? Which indexes does nobody use? | db.big.aggregate([{$indexStats:{}}]).map(i => [i.name, i.accesses.ops])
+@ cachepat | Cache correctly | py
+# Look there first | If it's missing, ask the database and remember the answer.
+$ import time, random
+$ cache, asked = {}, 0
+$ def db(k):
+.     global asked; asked += 1; return f"value of {k}"
+$ def get(k, ttl=60):
+.     v = cache.get(k)
+.     if v and v[1] > time.time(): return v[0]
+.     r = db(k); cache[k] = (r, time.time() + ttl); return r
+$ [get("tea") for _ in range(5)]; asked
+~ ['value of tea', 'value of tea', 'value of tea', 'value of tea', 'value of tea']
+~ 1
+# After a change: throw it away | Don't write it into the cache. The next one fetches it fresh.
+$ def update(k): cache.pop(k, None)
+$ update("tea"); get("tea"); asked
+~ 'value of tea'
+~ 2
+# Thousand at once | All see "missing" at the same moment. With a lock, only one goes.
+$ import threading
+$ lock = threading.Lock(); cache.clear(); asked = 0
+$ def safe(k):
+.     if k in cache: return
+.     with lock:
+.         if k not in cache: time.sleep(0.05); get(k)
+$ ts = [threading.Thread(target=safe, args=("milk",)) for _ in range(200)]; [t.start() for t in ts] and None; [t.join() for t in ts] and None; asked
+~ 1
+# Don't let everything expire at once | Add a little chance.
+$ random.seed(1); [60 + random.randint(0, 12) for _ in range(5)]
+~ [62, 69, 72, 72, 61]
+? How many go to the database with a hit rate of 95% and 2,000 per second? | print(round(2000 * (1 - 0.95)))
+@ redisprod | Memory, saving, eviction | redis
+# How much memory? | Set a limit, otherwise Redis takes everything.
+$ CONFIG SET maxmemory 100mb
+$ CONFIG SET maxmemory-policy allkeys-lru
+$ CONFIG GET maxmemory*
+~ OK
+~ OK
+~ maxmemory-clients
+~ 0
+~ maxmemory
+~ 104857600
+~ maxmemory-samples
+~ 5
+~ maxmemory-eviction-tenacity
+~ 10
+~ maxmemory-policy
+~ allkeys-lru
+# Does it survive a restart? | RDB = a photo now and then. AOF = a diary, at most 1 second lost.
+$ CONFIG SET appendonly yes
+$ CONFIG GET appendfsync
+$ LASTSAVE
+~ OK
+~ appendfsync
+~ everysec
+~ 1798330660
+# Which commands were slow? | Everything over 10 ms is noted here.
+$ CONFIG GET slowlog-log-slower-than
+$ SLOWLOG LEN
+~ slowlog-log-slower-than
+~ 10000
+~ 1
+# How big is one key? | In bytes, everything included.
+$ RPUSH l a b c
+$ MEMORY USAGE l
+~ 3
+~ 36
+- DEL l
+? Look for very large keys, without stopping anybody | docker exec redis-lab redis-cli --bigkeys
+@ elasticops | Shards and their health | elastic
+# Ask for copies that nobody can hold | There's only one server, so the copy has no place: yellow.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -s -XPUT "$E/logs" -H "$J" -d '{"settings":{"number_of_shards":2,"number_of_replicas":1}}'; echo; sleep 2; curl -s "$E/_cat/shards/logs?v&h=index,shard,prirep,state"
+~ {"acknowledged":true,"shards_acknowledged":true,"index":"logs"}
+~ index shard prirep state
+~ logs  0     p      STARTED
+~ logs  0     r      UNASSIGNED
+~ logs  1     p      STARTED
+~ logs  1     r      UNASSIGNED
+# Ask why | The best question when something is red or yellow.
+$ curl -s "$E/_cluster/allocation/explain?filter_path=index,shard,unassigned_info.reason,can_allocate" -H "$J" -d '{"index":"logs","shard":0,"primary":false}'
+~ {"index":"logs","shard":0,"unassigned_info":{"reason":"INDEX_CREATED"},"can_allocate":"no"}
+# Without copies: green | On a single practice server that's fine. In real life it's dangerous.
+$ curl -s -XPUT "$E/logs/_settings" -H "$J" -d '{"index":{"number_of_replicas":0}}'; sleep 1; echo; curl -s "$E/_cat/indices/logs?h=health,index,pri,rep"
+~ {"acknowledged":true}
+~ green logs 2 0
+# Change an index without anybody noticing | Programs use a second name (alias). You turn it to the new one.
+$ curl -s -XPOST "$E/_aliases" -H "$J" -d '{"actions":[{"add":{"index":"logs","alias":"logs-now"}}]}'; echo; curl -s "$E/_cat/aliases/logs-now?h=alias,index"
+~ {"acknowledged":true,"errors":false}
+~ logs-now logs
+- curl -s -XDELETE $E/logs
+? Copy everything into a new index with other settings | curl -XPOST localhost:9200/_reindex -H 'Content-Type: application/json' -d '{"source":{"index":"old"},"dest":{"index":"new"}}'
+@ kafkatopo | Who's in the cluster? | kafka
+# The controllers | KRaft: they vote for a leader among themselves, without ZooKeeper.
+$ ./kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status | head -6
+~ ClusterId:              5L6g3nShT-eMCtK--X86sw
+~ LeaderId:               1
+~ LeaderEpoch:            1
+~ HighWatermark:          251
+~ MaxFollowerLag:         0
+~ MaxFollowerLagTimeMs:   0
+# Where does each partition live? | Leader = takes the writes, Isr = who is up to date.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic topo --partitions 2 >/dev/null; ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic topo | tail -2
+~         Topic: topo        Partition: 0        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+~         Topic: topo        Partition: 1        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+# More partitions | Only ever more, never fewer. And keys move to other partitions!
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --alter --topic topo --partitions 4; ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic topo | grep -c 'Leader:'
+~ 4
+# How much space? | Per partition, in bytes.
+$ ./kafka-log-dirs.sh --bootstrap-server localhost:9092 --describe --topic-list topo | tail -1 | grep -o '"partition":"[^"]*","size":[0-9]*' | sort
+~ "partition":"topo-0","size":0
+~ "partition":"topo-1","size":0
+~ "partition":"topo-2","size":0
+~ "partition":"topo-3","size":0
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic topo
+? Three copies need how many servers? | ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic x --replication-factor 3   # error with fewer than 3
+@ kafkastrat | Keep, or only the newest? | kafka
+# A topic that only keeps the newest value | `compact` tidies up per key. Good for "the current state".
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic price --config cleanup.policy=compact --config segment.ms=100 --config min.cleanable.dirty.ratio=0.01 --config max.compaction.lag.ms=500
+~ Created topic price.
+# The price changes three times | Then we wait until the cleaner comes.
+$ for m in tea:3 tea:4 milk:1 tea:5; do echo $m | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic price --reader-property parse.key=true --reader-property key.separator=:; done; sleep 25
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic price --from-beginning --timeout-ms 5000 --formatter-property print.key=true --formatter-property print.offset=true 2>/dev/null
+~ Offset:1        tea        4
+~ Offset:2        milk        1
+~ Offset:3        tea        5
+# Keep only 7 days | The normal case for events.
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type topics --entity-name price --add-config cleanup.policy=delete,retention.ms=604800000; ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name price --describe | grep -oE '(cleanup.policy|retention.ms)=[a-z0-9]+' | sort -u
+~ Completed updating config for topic price.
+~ cleanup.policy=delete
+~ retention.ms=604800000
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic price
+? How do you delete a key from a compacted topic? | echo "tea:" | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic price --reader-property parse.key=true --reader-property key.separator=: --reader-property null.marker=   # an empty value = tombstone
+@ kafkaeco | Connect without writing code | kafka
+# Which connectors are there? | File connectors come with Kafka, just to practise.
+$ ls ../libs | grep connect-file; ls ../config | grep -i connect | head -5
+~ connect-file-4.2.1.jar
+~ connect-console-sink.properties
+~ connect-console-source.properties
+~ connect-distributed.properties
+~ connect-file-sink.properties
+~ connect-file-source.properties
+# From a file into Kafka | One settings file for the worker, one for the connector.
+$ printf 'one\ntwo\n' > /tmp/in.txt; printf 'name=f\nconnector.class=FileStreamSource\nfile=/tmp/in.txt\ntopic=lines\n' > /tmp/f.properties
+$ printf 'bootstrap.servers=localhost:9092\nkey.converter=org.apache.kafka.connect.storage.StringConverter\nvalue.converter=org.apache.kafka.connect.storage.StringConverter\noffset.storage.file.filename=/tmp/off\nplugin.path=%s\n' $(ls /opt/kafka/libs/connect-file-*.jar) > /tmp/w.properties
+$ (timeout 90 ./connect-standalone.sh /tmp/w.properties /tmp/f.properties >/tmp/connect.log 2>&1 &); sleep 18; ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic lines --from-beginning --max-messages 2 --timeout-ms 5000 2>/dev/null
+~ one
+~ two
+# Ask the worker | Connect has a small web service.
+$ wget -qO- http://localhost:8083/connectors/f/status | cut -c1-125
+~ {"name":"f","connector":{"state":"RUNNING","worker_id":"172.17.0.2:8083","version":"4.2.1"},"tasks":[{"id":0,"state":"RUNNING
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lines; rm -f /tmp/in.txt /tmp/f.properties /tmp/w.properties /tmp/off
+? Start a connector on a running cluster | curl -XPOST localhost:8083/connectors -H 'Content-Type: application/json' -d @connector.json
+@ mongodeep | Transactions and change streams | mongo
+# Both or neither | Money moves from A to B. The error in the middle takes everything back.
+$ db.acc.insertMany([{_id:"A",m:100},{_id:"B",m:0}]).acknowledged
+$ const s=db.getMongo().startSession(); const a=s.getDatabase("test").acc; s.startTransaction(); a.updateOne({_id:"A"},{$inc:{m:-30}}); s.abortTransaction(); db.acc.findOne({_id:"A"}).m
+~ true
+~ 100
+# Now for real | `withTransaction` also repeats it when two get in each other's way.
+$ const s3=db.getMongo().startSession(); s3.withTransaction(()=>{const c=s3.getDatabase("test").acc; c.updateOne({_id:"A"},{$inc:{m:-30}}); c.updateOne({_id:"B"},{$inc:{m:30}});}); db.acc.find().toArray()
+~ [ { _id: 'A', m: 70 }, { _id: 'B', m: 30 } ]
+# Hear about every change | A change stream reports it, and you can go on after a break.
+$ const w=db.acc.watch(); db.acc.updateOne({_id:"B"},{$inc:{m:1}}); const e=w.next(); [e.operationType, e.documentKey._id, e.updateDescription.updatedFields]
+~ Warning: If there are no documents in the batch, next will block. Use tryNext if you want to check if there are any documents with
+~ [ 'update', 'B', { m: 31 } ]
+# How far back does the diary go? | A copy that's been away longer must fetch everything from the start.
+$ const o=db.getReplicationInfo(); [o.logSizeMB > 0, typeof o.timeDiffHours]
+~ [ true, 'number' ]
+- db.acc.drop()
+? Which commands are slow right now? | db.currentOp({secs_running:{$gt:3}}).inprog.map(o => [o.opid, o.secs_running, o.ns])
+@ redisdeep | Queues, scripts, tricks | redis
+# A safe queue | A stream keeps the message until somebody says "done".
+$ XGROUP CREATE jobs g $ MKSTREAM
+$ XADD jobs * item tea
+$ XREADGROUP GROUP g worker1 COUNT 1 STREAMS jobs >
+$ XPENDING jobs g
+~ OK
+~ 1798330679497-0
+~ jobs
+~ 1798330679497-0
+~ item
+~ tea
+~ 1
+~ 1798330679497-0
+~ 1798330679497-0
+~ worker1
+~ 1
+# Several steps in one go | The script runs without anybody getting in between. Here: sell only if there's stock.
+$ SET stock 1
+$ EVAL "if tonumber(redis.call('GET',KEYS[1])) > 0 then return redis.call('DECR',KEYS[1]) else return -1 end" 1 stock
+$ EVAL "if tonumber(redis.call('GET',KEYS[1])) > 0 then return redis.call('DECR',KEYS[1]) else return -1 end" 1 stock
+~ OK
+~ 0
+~ -1
+# Count millions in 12 KB | Nearly right (about 0.8% off), and tiny.
+$ PFADD visitors a b c a
+$ PFCOUNT visitors
+~ 1
+~ 3
+# How is it stored inside? | Small things are packed tightly.
+$ HSET h a 1
+$ OBJECT ENCODING h
+~ 1
+~ listpack
+- DEL jobs stock visitors h
+? Which slot would the key get in a cluster? | CLUSTER KEYSLOT {user7}:cart   # same braces = same slot
+@ elasticdeep | Mapping and numbers | elastic
+# Say what the fields are | `text` for searching, `keyword` for exact and for counting.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -s -XPUT "$E/items" -H "$J" -d '{"mappings":{"dynamic":"strict","properties":{"title":{"type":"text"},"brand":{"type":"keyword"},"price":{"type":"double"}}}}'
+~ {"acknowledged":true,"shards_acknowledged":true,"index":"items"}
+# Many at once | One line says what to do, the next is the document.
+$ printf '{"index":{}}\n{"title":"Green tea","brand":"Leaf","price":3}\n{"index":{}}\n{"title":"Black tea","brand":"Leaf","price":4}\n{"index":{}}\n{"title":"Tea mug","brand":"Clay","price":9}\n' > /tmp/b; curl -s "$E/items/_bulk?refresh=true&filter_path=errors" -H "$J" --data-binary @/tmp/b
+~ {"errors":false}
+# Filter and count | `filter` doesn't score and can be remembered. `aggs` is GROUP BY.
+$ curl -s "$E/items/_search?size=0&filter_path=aggregations.b.buckets" -H "$J" -d '{"query":{"bool":{"must":{"match":{"title":"tea"}},"filter":{"range":{"price":{"lte":5}}}}},"aggs":{"b":{"terms":{"field":"brand"},"aggs":{"avg":{"avg":{"field":"price"}}}}}}'
+~ {"aggregations":{"b":{"buckets":[{"key":"Leaf","doc_count":2,"avg":{"value":3.5}}]}}}
+# An unknown field | `strict` prevents a field explosion.
+$ curl -s "$E/items/_doc?filter_path=error.type,error.reason" -H "$J" -d '{"colour":"red"}'
+~ {"error":{"root_cause":[{"type":"strict_dynamic_mapping_exception","reason":"[1:11] mapping set to strict, dynamic introduction of
+- curl -s -XDELETE $E/items
+? Go through many results, page by page | "sort":[{"price":"asc"},{"_id":"asc"}], "search_after":[4,"abc"]   # instead of a big "from"
+@ relevance | Why is this the first hit? | elastic
+# Three titles | Short ones with a rare word do best.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ i=1; for t in "tea" "tea and tea and more tea with milk and sugar" "milk"; do curl -s -o /dev/null -XPUT "$E/rel/_doc/$i?refresh=true" -H "$J" -d "{\"t\":\"$t\"}"; i=$((i+1)); done
+$ curl -s "$E/rel/_search?filter_path=hits.hits._id,hits.hits._score" -H "$J" -d '{"query":{"match":{"t":"tea"}}}'
+~ {"hits":{"hits":[{"_id":"1","_score":0.678038},{"_id":"2","_score":0.55892324}]}}
+# Have the score explained | `idf` = how rare, `tf` = how often, with length as a brake.
+$ curl -s "$E/rel/_explain/1?filter_path=explanation.value,explanation.details.details.value,explanation.details.details.description" -H "$J" -d '{"query":{"match":{"t":"tea"}}}' | tr '{' '\n' | cut -c1-110 | tail -4
+~ "details":[
+~ "value":2.2,"description":"boost"},
+~ "value":0.47000363,"description":"idf, computed as log(1 + (N - n + 0.5) / (n + 0.5)) from:"},
+~ "value":0.6557377,"description":"tf, computed as freq / (freq + k1 * (1 - b + b * dl / avgdl)) from:"}]}]}}
+# Push something up | `boost` makes one field or word count more.
+$ curl -s "$E/rel/_search?filter_path=hits.hits._id,hits.hits._score" -H "$J" -d '{"query":{"bool":{"should":[{"match":{"t":"tea"}},{"match":{"t":{"query":"milk","boost":3}}}]}}}'
+~ {"hits":{"hits":[{"_id":"3","_score":2.0341141},{"_id":"2","_score":1.4327328},{"_id":"1","_score":0.678038}]}}
+- curl -s -XDELETE $E/rel
+? Measure whether a change makes the search better | # collect 50 questions with the right answers, then use the API _rank_eval with ndcg or recall
+@ sync | Keep two systems in step | pg
+# Order and message in one go | The message goes into a table next to it (outbox). Both or neither.
+$ create table ord(id int primary key, item text); create table outbox(id bigint generated always as identity primary key, body jsonb, sent timestamptz);
+$ begin; insert into ord values (1,'tea'); insert into outbox(body) values ('{"type":"ordered","id":1}'); commit;
+$ select o.item, b.body from ord o, outbox b;
+~ CREATE TABLE
+~ CREATE TABLE
+~ BEGIN
+~ INSERT 0 1
+~ INSERT 0 1
+~ COMMIT
+~  item |             body
+~ ------+------------------------------
+~  tea  | {"id": 1, "type": "ordered"}
+~ (1 row)
+# A helper fetches and sends | `skip locked` lets several helpers work side by side.
+$ begin; with x as (select id from outbox where sent is null order by id limit 10 for update skip locked) update outbox set sent = now() from x where outbox.id = x.id returning outbox.id, body; commit;
+~ BEGIN
+~  id |             body
+~ ----+------------------------------
+~   1 | {"id": 1, "type": "ordered"}
+~ (1 row)
+~ 
+~ UPDATE 1
+~ COMMIT
+# It can come twice | So the receiver remembers the numbers.
+$ create table seen(id bigint primary key); insert into seen values (1) on conflict do nothing; insert into seen values (1) on conflict do nothing;
+~ CREATE TABLE
+~ INSERT 0 1
+~ INSERT 0 0
+- drop table ord, outbox, seen;
+? Read the database's own diary instead (CDC) | alter system set wal_level = logical;   -- then restart, and let Debezium read along
+@ internals | Look at the files | kafka
+# A partition is a folder | The log, and two indexes next to it.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic raw --partitions 1 >/dev/null; seq 1 100 | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic raw; D=$(find / -type d -name raw-0 2>/dev/null | head -1); ls $D
+~ 00000000000000000000.index
+~ 00000000000000000000.log
+~ 00000000000000000000.timeindex
+~ leader-epoch-checkpoint
+~ partition.metadata
+# Read the log yourself | Many messages are packed into one batch.
+$ ./kafka-dump-log.sh --files $D/00000000000000000000.log | grep baseOffset | head -2 | cut -c1-125
+~ baseOffset: 0 lastOffset: 99 count: 100 baseSequence: 0 lastSequence: 99 producerId: 9 producerEpoch: 0 partitionLeaderEpoch:
+# Compress | The producer packs, the server just stores it.
+$ yes "the same line again" | head -2000 | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic raw --compression-codec zstd; ./kafka-dump-log.sh --files $D/00000000000000000000.log | grep -o 'compresscodec: [a-z]*' | sort | uniq -c
+~       1 compresscodec: none
+~       4 compresscodec: zstd
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic raw
+? In which file is message 5,000? | echo "the .log file with the largest name that isn't above 5000"
+@ trouble | Break Redis, then find the cause | redis
+# Too full | 1 MB more than now, and nothing may be thrown out: writing stops, reading goes on.
+$ CONFIG SET maxmemory-policy noeviction
+$ CONFIG SET maxmemory 1mb
+$ SET x 1
+~ OK
+~ OK
+~ OOM command not allowed when used memory > 'maxmemory'.
+# Find the reason | `used_memory_human` against `maxmemory`, and the policy. That tells you nearly everything.
+$ CONFIG SET maxmemory 0
+$ INFO memory
+~ OK
+~ # Memory
+~ used_memory:1551520
+~ used_memory_human:1.48M
+~ used_memory_rss:24674304
+~ used_memory_rss_human:23.53M
+~ used_memory_peak:1551840
+~ used_memory_peak_human:1.48M
+~ used_memory_peak_time:1798331016
+~ used_memory_peak_perc:100.01%
+~ used_memory_overhead:1555552
+~ used_memory_startup:1487696
+~ used_memory_dataset:0
+~ used_memory_dataset_perc:0.00%
+~ allocator_allocated:4999904
+~ …
+# A slow command | It stops all the others. The diary knows it.
+$ CONFIG SET slowlog-log-slower-than 1000
+$ EVAL "local t=0 for i=1,3000000 do t=t+i end return t" 0
+$ SLOWLOG LEN
+~ OK
+~ 4500001500000
+~ 1
+- CONFIG SET slowlog-log-slower-than 10000
+? Who is connected? | CLIENT LIST

@@ -3,11 +3,12 @@ const fs=require("fs"),path=require("path");
 const dir=__dirname,eng=fs.readFileSync(path.join(dir,"engine.html"),"utf8");
 const sv=eng.match(/\/\*SV-START\*\/([\s\S]*?)\/\*SV-END\*\//)[1];
 const SV=new Function(sv+";return SV;")();
+const PZ=require("./practice.js");
 const only=process.argv.slice(2);
 const files=fs.readdirSync(path.join(dir,"content")).filter(f=>f.endsWith(".js")&&(!only.length||only.includes(f.replace(/\.js$/,""))));
 const attr=t=>String(t).replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
 const FIXFACTS=";(G=>{const o=G.modules[0];(o.blocks||[]).forEach(b=>{if(b.facts)b.facts.forEach(f=>{if(/^modules/.test(f[1]))f[0]=String(G.modules.length-1);if(/practice questions/.test(f[1]))f[0]=String(G.bank.length);});});})(window.GUIDE);";
-const loadSrc=f=>{let s=fs.readFileSync(path.join(dir,"content",f),"utf8");const d=path.join(dir,"content","deep",f);if(fs.existsSync(d))s+="\n;"+fs.readFileSync(d,"utf8");const z=path.join(dir,"content","basics",f);if(fs.existsSync(z))s+="\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8")+"\n;(B=>{"+fs.readFileSync(z,"utf8")+"\n})(window.__B);";const x=path.join(dir,"content","expert",f);if(fs.existsSync(x))s+=(fs.existsSync(z)?"":"\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8"))+"\n;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;\n"+fs.readFileSync(x,"utf8")+"\n})(window.__B);";const y=path.join(dir,"content","anim",f.replace(/\.js$/,""));if(fs.existsSync(y))s+="\n;"+["_objects.js","_lib.js"].map(q=>fs.readFileSync(path.join(dir,"content","anim",q),"utf8")).join("\n")+"\n;(A=>{const{anim,into,levels,index}=A,{fig,sq,words,table,code,cards,add,ask,mod,terms}=window.__B;\n"+fs.readdirSync(y).sort().map(n=>fs.readFileSync(path.join(y,n),"utf8")).join("\n")+"\n})(window.__A);";return s+"\n"+FIXFACTS;};
+const loadSrc=f=>{let s=fs.readFileSync(path.join(dir,"content",f),"utf8");const d=path.join(dir,"content","deep",f);if(fs.existsSync(d))s+="\n;"+fs.readFileSync(d,"utf8");const z=path.join(dir,"content","basics",f);if(fs.existsSync(z))s+="\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8")+"\n;(B=>{"+fs.readFileSync(z,"utf8")+"\n})(window.__B);";const x=path.join(dir,"content","expert",f);if(fs.existsSync(x))s+=(fs.existsSync(z)?"":"\n;"+fs.readFileSync(path.join(dir,"content","basics","_lib.js"),"utf8"))+"\n;(B=>{const{fig,sq,words,table,code,cards,add,ask,mod,terms,lab}=B;\n"+fs.readFileSync(x,"utf8")+"\n})(window.__B);";const y=path.join(dir,"content","anim",f.replace(/\.js$/,""));if(fs.existsSync(y))s+="\n;"+["_objects.js","_lib.js"].map(q=>fs.readFileSync(path.join(dir,"content","anim",q),"utf8")).join("\n")+"\n;(A=>{const{anim,into,levels,index}=A,{fig,sq,words,table,code,cards,add,ask,mod,terms}=window.__B;\n"+fs.readdirSync(y).sort().map(n=>fs.readFileSync(path.join(y,n),"utf8")).join("\n")+"\n})(window.__A);";const pz=PZ.render(f.replace(/\.js$/,""));if(pz.n||pz.bad.length)s+="\n;(G=>{const P="+JSON.stringify(pz.m).replace(/</g,"\\u003c")+",W=window.__W=window.__W||[];"+pz.bad.map(b=>"W.push("+JSON.stringify(b)+");").join("")+"for(const k in P){const m=G.modules.find(x=>x.id===k);if(m)m.blocks.push({html:P[k]});else W.push('practice: no module '+k);}})(window.GUIDE);";return s+"\n"+FIXFACTS;};
 let total=0;
 for(const f of files){
   const src=loadSrc(f);
@@ -36,7 +37,7 @@ for(const f of files){
   js.forEach(j=>{try{new Function(j);}catch(e){warn("syntax: "+e.message);}});
   if(/<\/script/i.test(src))warn("content contains </script");
   fs.writeFileSync(path.join(dir,G.id+".html"),html);
-  console.log(`${G.id}.html  modules:${G.modules.length} concepts:${(G.concepts||[]).length} questions:${G.bank.length} size:${(html.length/1024).toFixed(0)}KB issues:${issues}`);
+  console.log(`${G.id}.html  modules:${G.modules.length} concepts:${(G.concepts||[]).length} questions:${G.bank.length} size:${(html.length/1024).toFixed(0)}KB practice:${G.modules.filter(m=>(m.blocks||[]).some(b=>b.html&&/class="pz"/.test(b.html))).length} issues:${issues}`);
   total+=issues;
 }
 // ---- library hub (index.html) + AWS kit copy ----

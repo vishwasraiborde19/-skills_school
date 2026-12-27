@@ -26,7 +26,7 @@ const ALL=[{widget:IDX.widget}];G.modules.forEach(m=>m.blocks.forEach(b=>{if(b.a
 const put=(el,b)=>{if(el.dataset.ready)return;el.dataset.ready=1;const w=b.widget;el.innerHTML='<div class="fig-head"><div><h3>'+w.t+'</h3><div class="fig-sub">'+w.sub+'</div></div></div><div class="fig-body">'+w.html+'</div>';w.init(el,{$,$$});};
 const show=()=>{const m=mods.find(x=>!x.hidden);if(!m)return;$$("[data-anim]",m).forEach(el=>{const k=+el.dataset.anim;if(k<0)delete el.dataset.ready;put(el,ALL[k+1]);});};
 G.modules.reduce((l,m)=>{const a=$('a[data-id="m-'+m.id+'"]',rail);if(a&&m.level&&m.level!==l){const s=document.createElement("span");s.className="rail-l";s.textContent=m.level;a.before(s);}return m.level||l;},"");
-addEventListener("hashchange",show);setTimeout(show,0);})();`;
+addEventListener("hashchange",show);setTimeout(show,0);document.addEventListener("click",ev=>{const b=ev.target.closest("[data-copy]");if(!b)return;const t=b.closest(".codebox").querySelector("pre").textContent;(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent="Copy",1400);}).catch(()=>{b.textContent="Select + copy";});});})();`;
 const WIDGET=`<div class="figure" id="capCalc"><div class="fig-head"><h3>Try it: capacity calculator</h3><span class="fig-sub">Change the numbers and see which limit you hit first.</span></div><div class="fig-body"><div class="capgrid">
 <fieldset><legend>DynamoDB</legend><label>Item size (KB) <input type="number" id="cpK" value="6" min="0.1" max="400" step="0.1"></label><label>Reads per second <input type="number" id="cpR" value="2000" min="0"></label><label>Writes per second <input type="number" id="cpW" value="500" min="0"></label><label class="ck"><input type="checkbox" id="cpS"> Strongly consistent</label><div class="capout" id="cpO1" aria-live="polite"></div></fieldset>
 <fieldset><legend>Lambda</legend><label>Requests per second <input type="number" id="cpL" value="400" min="0"></label><label>Duration (ms) <input type="number" id="cpD" value="500" min="1"></label><div class="capout" id="cpO2" aria-live="polite"></div></fieldset>
@@ -57,8 +57,9 @@ const CSS=`[data-anim]{scroll-margin-top:84px}@media(max-width:640px){[data-anim
 .dcode{border-radius:var(--r);overflow:hidden;background:#111b2c;color:#e3eaf5;min-width:0}.dcode h3{font-size:.95rem;padding:12px 16px 0}.dcode pre{margin:0;padding:12px 16px 16px;overflow-x:auto;font-family:var(--font-mono);font-size:.8rem;line-height:1.6}
 .capgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.capgrid fieldset{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;min-width:0;display:flex;flex-direction:column;gap:8px}.capgrid legend{font-weight:800;padding:0 6px}.capgrid label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.9rem}.capgrid input[type=number]{font:inherit;width:92px;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}.capgrid .ck{justify-content:flex-start}.capout{margin-top:auto;background:var(--teal-soft);border-radius:10px;padding:10px 12px;font-size:.88rem}.capout b{font-size:1.05rem}`;
 
-const ANCSS=eng.split("\n").filter(l=>/^(\.an[-{]|\.rail-l|@media\(max-width:880px\)\{\.rail-l)/.test(l)).join("\n").replace(/var\(--code-bg\)/g,"#101a2b").replace(/var\(--code-ink\)/g,"#dfe7f3").replace(/var\(--code-k\)/g,"#ffb27a").replace(/var\(--code-c\)/g,"#8b9bb4");
+const ANCSS=eng.split("\n").filter(l=>/^(\.pz|\.copy\{|@media\(max-width:640px\)\{\.pz|\.an[-{]|\.rail-l|@media\(max-width:880px\)\{\.rail-l)/.test(l)).join("\n").replace(/var\(--code-bg\)/g,"#101a2b").replace(/var\(--code-ink\)/g,"#dfe7f3").replace(/var\(--code-k\)/g,"#ffb27a").replace(/var\(--code-c\)/g,"#8b9bb4");
 let s=fs.readFileSync(kit,"utf8");
+s=s.replace(/<!--PZ-->[\s\S]*?<!--\/PZ-->/g,"");
 s=s.replace(/\n?\/\*DEEP-(\w+)\*\/[\s\S]*?\/\*\/DEEP-\1\*\/\n?/g,"").replace(/\n?<!--DEEP-->[\s\S]*?<!--\/DEEP-->/g,"");
 const kitCss=s.match(/<style>([\s\S]*?)<\/style>/)[1];
 const esc=t=>t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
@@ -95,6 +96,8 @@ ins("const BANK=[","\n/*DEEP-BANK*/\n"+BANK.map(q=>`{d:"${q.d}",`+J({q:q.q,o:q.o
 ins("/* ---------- Practice engine ---------- */","/*DEEP-JS*/\n"+FJS+"\n"+WJS+"\n"+AJS+"\n/*/DEEP-JS*/\n");
 {const i=s.indexOf("What the exam weighs"),j=s.lastIndexOf('<div class="figure"',i);if(i<0||j<0)warn("no place for the animation list");else s=s.slice(0,j)+'<!--DEEP--><div class="figure" data-anim="-1"></div><!--/DEEP-->'+s.slice(j);}
 [...s.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>{try{new Function(x[1]);}catch(e){warn("syntax: "+e.message);}});
+{const pz=require("./practice.js").render("aws");pz.bad.forEach(warn);for(const k in pz.m){const i=s.indexOf('id="m-'+k+'"'),e=s.indexOf("</section>",i),r=s.indexOf('<div class="remember">',i);if(i<0||r<0){warn("practice: no module "+k);continue;}const p=r<s.indexOf('<section class="module"',i+9)||s.indexOf('<section class="module"',i+9)<0?r:e;s=s.slice(0,p)+"<!--PZ-->"+pz.m[k]+"<!--/PZ-->"+s.slice(p);}console.log("aws practice blocks: "+pz.n+" steps: "+pz.steps);}
+{const ids=[...s.matchAll(/<section class="module" id="([^"]+)"/g)].map(m=>m[1]);ids.filter((x,i)=>ids.indexOf(x)!==i).forEach(x=>warn("module twice: "+x));}
 if(!issues)fs.writeFileSync(kit,s);
 console.log("aws animations: "+AALL.length+" steps: "+ASTEPS+" modules: "+MODS.length+" questions:"+BANK.length+" issues:"+issues+(issues?" (kit not written)":""));
 module.exports=issues;

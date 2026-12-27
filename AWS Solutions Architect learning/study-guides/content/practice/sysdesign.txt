@@ -1,0 +1,547 @@
+@ zero | Feel the size of things | py
+# How long does it take? | Nanoseconds, made human: if one step in memory took one second …
+$ t = {"memory": 100, "SSD": 100_000, "same data centre": 500_000, "Europe-USA and back": 100_000_000}
+$ for k, ns in t.items(): print(f"{k:20} {ns/1e6:>8} ms   feels like {ns/100/3600:.2f} hours")
+~ memory                 0.0001 ms   feels like 0.00 hours
+~ SSD                       0.1 ms   feels like 0.28 hours
+~ same data centre          0.5 ms   feels like 1.39 hours
+~ Europe-USA and back     100.0 ms   feels like 277.78 hours
+# Average or typical? | A few slow ones spoil the average. p99 shows what the unlucky ones feel.
+$ import statistics as s
+$ ms = [20] * 95 + [900] * 5
+$ s.mean(ms), s.median(ms), s.quantiles(ms, n=100)[98]
+~ (64, 20.0, 900.0)
+# Many parts, more bad luck | One page asks 50 services, each is slow 1% of the time.
+$ round((1 - 0.99 ** 50) * 100), "% of pages are slow"
+~ (39, '% of pages are slow')
+? How long may you be down per year with 99.9%? | print(round(365 * 24 * 0.001, 2), "hours")
+@ growth | When is one server no longer enough? | py
+# People to requests | 1 million users a day, 20 clicks each. Peak = about 3 times the average.
+$ users, clicks = 1_000_000, 20
+$ avg = users * clicks / 86_400; print(round(avg), "per second, at the peak", round(avg * 3))
+~ 231 per second, at the peak 694
+# Requests to servers | Little's law: how many are in the house at the same time?
+$ rps, sec = 700, 0.2
+$ inside = rps * sec; print(inside, "at once ->", -(-inside // 50), "servers with 50 places each")
+~ 140.0 at once -> 3.0 servers with 50 places each
+# Fuller is slower | Near 100%, the queue explodes. That's why you plan for 60 to 70%.
+$ [(f"{u:.0%}", round(10 / (1 - u))) for u in (0.5, 0.7, 0.9, 0.99)]   # ms, if one takes 10 ms
+~ [('50%', 20), ('70%', 33), ('90%', 100), ('99%', 1000)]
+? How much data per year: 1 million orders a day with 2 KB, three copies? | print(round(1e6 * 2e3 * 365 * 3 / 1e12, 1), "TB")
+@ framework | The sums for the first five minutes | py
+# A calculator for every interview | Change the numbers and see what follows.
+$ def plan(dau, reads, writes, size_b, years=5, peak=3):
+.     r, w = dau * reads / 86400, dau * writes / 86400
+.     return {"reads/s peak": round(r * peak), "writes/s peak": round(w * peak), "TB": round(dau * writes * size_b * 365 * years / 1e12, 1), "Mbit/s out": round(r * peak * size_b * 8 / 1e6)}
+$ plan(dau=10_000_000, reads=50, writes=1, size_b=1_000)
+~ {'reads/s peak': 17361, 'writes/s peak': 347, 'TB': 18.2, 'Mbit/s out': 139}
+# What do the numbers tell you? | 50 reads per write: a cache and copies for reading help a lot.
+$ p = plan(10_000_000, 50, 1, 1_000); print("reads per write:", round(p["reads/s peak"] / p["writes/s peak"]), "| one database can write this:", p["writes/s peak"] < 5000)
+~ reads per write: 50 | one database can write this: True
+? The same for a photo service: 2 MB per photo | plan(10_000_000, 20, 1, 2_000_000)
+@ scaling | Spread keys over servers | py
+# The simple way | Number modulo servers. One more server, and nearly everything moves.
+$ import hashlib, bisect
+$ h = lambda s: int(hashlib.md5(str(s).encode()).hexdigest(), 16)
+$ keys = range(10_000)
+$ sum(h(k) % 4 != h(k) % 5 for k in keys) / 100, "% move"
+~ (80.3, '% move')
+# The ring | Every server stands at many places. The key goes to the next one.
+$ def ring(servers, v=200): return sorted((h(f"{s}#{i}"), s) for s in servers for i in range(v))
+$ def find(r, k): return r[bisect.bisect(r, (h(k),)) % len(r)][1]
+$ a, b = ring("ABCD"), ring("ABCDE")
+$ sum(find(a, k) != find(b, k) for k in keys) / 100, "% move"
+~ (18.63, '% move')
+# Is it fair? | With many places per server, everyone gets about the same.
+$ from collections import Counter
+$ sorted(Counter(find(b, k) for k in keys).items())
+~ [('A', 2030), ('B', 2306), ('C', 2097), ('D', 1704), ('E', 1863)]
+? What happens with only one place per server? | sorted(Counter(find(ring("ABCDE", 1), k) for k in keys).items())
+@ caching | Build an LRU cache | py
+# Throw out what hasn't been used for longest | An OrderedDict remembers the order.
+$ from collections import OrderedDict
+$ class LRU:
+.     def __init__(s, n): s.n, s.d, s.hit, s.miss = n, OrderedDict(), 0, 0
+.     def get(s, k):
+.         if k in s.d: s.d.move_to_end(k); s.hit += 1; return s.d[k]
+.         s.miss += 1; s.d[k] = f"value {k}"
+.         if len(s.d) > s.n: s.d.popitem(last=False)
+.         return s.d[k]
+$ c = LRU(2); [c.get(k) for k in "ABAC"]; list(c.d)
+~ ['value A', 'value B', 'value A', 'value C']
+~ ['A', 'C']
+# How big must it be? | Few things are wanted very often. 1% of the space catches a lot.
+$ import random; random.seed(1)
+$ asks = [int(random.paretovariate(1)) for _ in range(50_000)]
+$ for n in (10, 100, 1000):
+.     c = LRU(n); [c.get(a) for a in asks] and None; print(n, f"{c.hit / 500:.0f}% hits")
+~ 10 85% hits
+~ 100 98% hits
+~ 1000 99% hits
+# What's it worth? | Average time with and without.
+$ hit = 0.9; print(hit * 1 + (1 - hit) * 50, "ms instead of 50")
+~ 5.8999999999999995 ms instead of 50
+? The hit rate falls from 99% to 98%. How much more does the database get? | print((1 - 0.98) / (1 - 0.99), "times as much")
+@ databases | One table, spread over three | py
+# Pick the shard by the customer | Everything about one customer is in one place.
+$ import sqlite3, zlib
+$ shards = [sqlite3.connect(":memory:") for _ in range(3)]
+$ for s in shards: s.execute("create table o(cust text, amount int)") and None
+$ pick = lambda c: shards[zlib.crc32(c.encode()) % 3]
+$ for i in range(900): pick(f"c{i % 90}").execute("insert into o values (?,?)", (f"c{i % 90}", 1)) and None
+$ [s.execute("select count(*) from o").fetchone()[0] for s in shards]
+~ [290, 310, 300]
+# One customer: ask one | Fast.
+$ pick("c7").execute("select sum(amount) from o where cust = 'c7'").fetchone()
+~ (10,)
+# A question about everybody: ask all | And you have to add it up yourself. The slowest one decides.
+$ sum(s.execute("select sum(amount) from o").fetchone()[0] for s in shards)
+~ 900
+? Why is the date a bad shard key? | All new rows would go to the same shard: today's
+@ apis | Pages, limits, safe repeats | py
+# Page 1000 with OFFSET | The database reads everything before it and throws it away.
+$ import sqlite3, timeit
+$ db = sqlite3.connect(":memory:"); _ = db.execute("create table p(id integer primary key, t text)"); _ = db.executemany("insert into p(t) values (?)", (("x",) for _ in range(300_000)))
+$ off = timeit.timeit(lambda: db.execute("select id from p order by id limit 20 offset 290000").fetchall(), number=20)
+$ cur = timeit.timeit(lambda: db.execute("select id from p where id > 290000 order by id limit 20").fetchall(), number=20)
+$ print("cursor is more than 20 times faster:", off > 20 * cur)
+~ cursor is more than 20 times faster: True
+# Safe to repeat | The same key gives the same answer, and the money goes only once.
+$ done, paid = {}, []
+$ def pay(key, amount):
+.     if key not in done: paid.append(amount); done[key] = {"id": len(paid), "amount": amount}
+.     return done[key]
+$ pay("k1", 50), pay("k1", 50), sum(paid)
+~ ({'id': 1, 'amount': 50}, {'id': 1, 'amount': 50}, 50)
+# Hide the bookmark | The client passes it back without looking inside.
+$ import base64, json
+$ t = base64.urlsafe_b64encode(json.dumps({"after": 290000}).encode()).decode(); t, json.loads(base64.urlsafe_b64decode(t))
+~ ('eyJhZnRlciI6IDI5MDAwMH0=', {'after': 290000})
+? See the limits of a real API | curl -sI https://api.github.com/users/octocat | grep -i ratelimit
+@ consistency | Watch an old copy answer | py
+# A leader and a slow copy | The copy gets everything a little later.
+$ class Copy:
+.     def __init__(s): s.data, s.queue = {}, []
+$ lead, copy = Copy(), Copy()
+$ def write(k, v): lead.data[k] = v; copy.queue.append((k, v))
+$ def catch_up():
+.     while copy.queue: k, v = copy.queue.pop(0); copy.data[k] = v
+$ write("name", "Anna"); catch_up(); write("name", "Anne"); lead.data["name"], copy.data["name"]
+~ ('Anne', 'Anna')
+# "I've just changed that!" | Solution: whoever has just written reads from the leader for a moment.
+$ just_wrote = {"user7"}
+$ read = lambda who, k: (lead if who in just_wrote else copy).data[k]
+$ read("user7", "name"), read("user8", "name")
+~ ('Anne', 'Anna')
+# Two write at the same time | Vector clocks notice it. Neither knew about the other.
+$ newer = lambda a, b: all(a[i] >= b[i] for i in range(2)) and a != b
+$ a, b = (2, 0), (1, 1); newer(a, b), newer(b, a), "conflict" if not newer(a, b) and not newer(b, a) else "ok"
+~ (False, False, 'conflict')
+? N=5: which W and R always give the newest value and still allow 2 failures? | W=3, R=3   # 3 + 3 > 5, and 5 - 3 = 2 may fail
+@ messaging | A queue with retries | py
+# Three attempts, then to the side | One broken message mustn't stop all the others.
+$ from collections import deque
+$ q, dead, ok = deque([("a", 0), ("broken", 0), ("b", 0)]), [], []
+$ while q:
+.     m, n = q.popleft()
+.     if m != "broken": ok.append(m)
+.     elif n + 1 >= 3: dead.append(m)
+.     else: q.append((m, n + 1))
+$ ok, dead
+~ (['a', 'b'], ['broken'])
+# Does it keep up? | 500 come in, 400 go out. After one hour?
+$ backlog = (500 - 400) * 3600; print(backlog, "waiting; with 700/s it takes", backlog // (700 - 500), "s to catch up")
+~ 360000 waiting; with 700/s it takes 1800 s to catch up
+# Say stop | A full queue refuses. Better than running out of memory.
+$ import queue
+$ small = queue.Queue(maxsize=2)
+$ for i in range(3):
+.     try: small.put_nowait(i); print("took", i)
+.     except queue.Full: print("full: send 429")
+~ took 0
+~ took 1
+~ full: send 429
+? What must the receiver do if "at least once" is promised? | Remember the numbers and ignore what's already done
+@ services | Cut it, and count the cost | py
+# Calls instead of functions | Inside one program: nearly free. Over the network: every step costs time and can fail.
+$ hops, ms, ok = 6, 5, 0.999
+$ print(hops * ms, "ms more, and", round(ok ** hops * 100, 2), "% success")
+~ 30 ms more, and 99.4 % success
+# Side by side instead of one after the other | Then only the slowest counts.
+$ t = [5, 40, 12]; sum(t), max(t)
+~ (57, 40)
+# Where would you cut? | Things that often change together belong together. Count in git which files do.
+$ from collections import Counter; from itertools import combinations
+$ commits = [{"cart", "price"}, {"cart", "price"}, {"mail"}, {"price", "cart", "mail"}, {"stock"}]
+$ Counter(p for c in commits for p in combinations(sorted(c), 2)).most_common(2)
+~ [(('cart', 'price'), 3), (('cart', 'mail'), 1)]
+? The same for your own repository | git log --name-only --format='--' | grep -v '^$' | sort | uniq -c | sort -rn | head
+@ patterns | Events as the truth | py
+# Only write down what happened | Never overwrite.
+$ log = [("opened", 0), ("paid_in", 100), ("paid_out", 30), ("paid_in", 5)]
+$ def balance(events):
+.     b = 0
+.     for kind, n in events: b += {"paid_in": n, "paid_out": -n}.get(kind, 0)
+.     return b
+$ balance(log), balance(log[:3])
+~ (75, 70)
+# A second view of the same events | For reading (CQRS). You can build it again at any time.
+$ from collections import Counter
+$ Counter(k for k, _ in log)
+~ Counter({'paid_in': 2, 'opened': 1, 'paid_out': 1})
+# Undo across several services | A saga goes back in reverse order.
+$ def saga(steps):
+.     done = []
+.     for name, works in steps:
+.         if not works: return [f"undo {d}" for d in reversed(done)]
+.         done.append(name)
+.     return done
+$ saga([("reserve stock", True), ("take money", True), ("book courier", False)])
+~ ['undo take money', 'undo reserve stock']
+? What do you do when there are a million events? | Save a snapshot now and then, and only read what came after it
+@ reliability | Build a circuit breaker | py
+# After 3 errors, it stops asking | Then after a break, it lets one through to test.
+$ class Breaker:
+.     def __init__(s, limit=3, rest=10): s.limit, s.rest, s.bad, s.until = limit, rest, 0, 0
+.     def call(s, f, now):
+.         if now < s.until: return "open: not even asked"
+.         try: r = f(); s.bad = 0; return r
+.         except Exception:
+.             s.bad += 1
+.             if s.bad >= s.limit: s.until = now + s.rest
+.             return "error"
+$ def broken(): raise IOError
+$ b = Breaker(); [b.call(broken, t) for t in range(5)], b.call(lambda: "fine", 13)
+~ (['error', 'error', 'error', 'open: not even asked', 'open: not even asked'], 'fine')
+# Wait longer each time, plus chance | Otherwise everybody comes back at the same moment.
+$ import random; random.seed(3)
+$ [round(random.uniform(0, min(30, 0.5 * 2 ** i)), 2) for i in range(6)]
+~ [0.12, 0.54, 0.74, 2.42, 5.01, 1.05]
+# How many copies for how many nines? | If they fail independently of each other. They rarely do.
+$ [(n, f"{(1 - 0.01 ** n):.6%}") for n in (1, 2, 3)]
+~ [(1, '99.000000%'), (2, '99.990000%'), (3, '99.999900%')]
+? Three parts in a row, each 99.9%. Together? | print(round(0.999 ** 3 * 100, 3), "%")
+@ limiter | Four ways to limit | redis
+# Fixed window | One counter per minute. Simple, but at the edge twice as many get through.
+$ INCR rl:anna:1201
+$ EXPIRE rl:anna:1201 60 NX
+$ TTL rl:anna:1201
+~ 1
+~ 1
+~ 59
+# Sliding window | Each visit with its time. Old ones out, count the rest.
+$ ZADD win 100 a 130 b 155 c
+$ ZREMRANGEBYSCORE win 0 110
+$ ZCARD win
+~ 3
+~ 1
+~ 2
+# Token bucket in one script | 2 tokens, one new one every 10 seconds. The answer: allowed (1) or not (0).
+$ EVAL "local t=tonumber(redis.call('HGET',KEYS[1],'t') or 2) local at=tonumber(redis.call('HGET',KEYS[1],'at') or ARGV[1]) t=math.min(2,t+(ARGV[1]-at)/10) local ok=0 if t>=1 then t=t-1 ok=1 end redis.call('HSET',KEYS[1],'t',t,'at',ARGV[1]) return ok" 1 b 0
+$ EVAL "local t=tonumber(redis.call('HGET',KEYS[1],'t') or 2) local at=tonumber(redis.call('HGET',KEYS[1],'at') or ARGV[1]) t=math.min(2,t+(ARGV[1]-at)/10) local ok=0 if t>=1 then t=t-1 ok=1 end redis.call('HSET',KEYS[1],'t',t,'at',ARGV[1]) return ok" 1 b 1
+$ EVAL "local t=tonumber(redis.call('HGET',KEYS[1],'t') or 2) local at=tonumber(redis.call('HGET',KEYS[1],'at') or ARGV[1]) t=math.min(2,t+(ARGV[1]-at)/10) local ok=0 if t>=1 then t=t-1 ok=1 end redis.call('HSET',KEYS[1],'t',t,'at',ARGV[1]) return ok" 1 b 2
+$ EVAL "local t=tonumber(redis.call('HGET',KEYS[1],'t') or 2) local at=tonumber(redis.call('HGET',KEYS[1],'at') or ARGV[1]) t=math.min(2,t+(ARGV[1]-at)/10) local ok=0 if t>=1 then t=t-1 ok=1 end redis.call('HSET',KEYS[1],'t',t,'at',ARGV[1]) return ok" 1 b 12
+~ 1
+~ 1
+~ 0
+~ 1
+- DEL rl:anna:1201 win b
+? What does the web service answer when it's too much? | HTTP 429 with the header Retry-After: 10
+@ url | A URL shortener in 20 lines | py
+# Numbers to short names | 62 characters: 7 places are enough for 3.5 trillion links.
+$ A = "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
+$ def enc(n):
+.     s = ""
+.     while True:
+.         n, r = divmod(n, 62); s = A[r] + s
+.         if not n: return s
+$ def dec(s):
+.     n = 0
+.     for c in s: n = n * 62 + A.index(c)
+.     return n
+$ enc(125), enc(10**9), dec(enc(10**9)) == 10**9, 62**7
+~ ('21', '15FTGg', True, 3521614606208)
+# Store and look up | 302 = "look over there for now", so you can count the clicks.
+$ import sqlite3
+$ db = sqlite3.connect(":memory:"); _ = db.execute("create table l(id integer primary key, url text)")
+$ def short(u): return enc(db.execute("insert into l(url) values (?)", (u,)).lastrowid + 10**9)
+$ def go(c):
+.     r = db.execute("select url from l where id = ?", (dec(c) - 10**9,)).fetchone(); return (302, r[0]) if r else (404, None)
+$ c = short("https://shop.test/tea"); c, go(c), go("zzz")
+~ ('15FTGh', (302, 'https://shop.test/tea'), (404, None))
+# Counting up can be guessed | The neighbour of your link is somebody else's. Better take random ones.
+$ import secrets; len(secrets.token_urlsafe(6)), enc(dec(c) + 1)
+~ (8, '15FTGi')
+? How likely are two equal codes with 7 random places and 1 million links? | print(round(1e6**2 / (2 * 62**7) * 100, 1), "%")
+@ feed | Who gets the new post? | py
+# Deliver at once | Writing is expensive, reading is easy.
+$ from collections import defaultdict
+$ fans = {"anna": ["ben", "cy"], "star": [f"u{i}" for i in range(1_000_000)]}
+$ inbox = defaultdict(list); writes = 0
+$ def post(who, text):
+.     global writes
+.     for f in fans[who]: inbox[f].append(text); writes += 1
+$ post("anna", "hi"); inbox["ben"], writes
+~ (['hi'], 2)
+# One star breaks it | One million writes for a single post.
+$ len(fans["star"]) // 10_000, "seconds with 10,000 writes per second"
+~ (100, 'seconds with 10,000 writes per second')
+# Mix both | Normal people: deliver. Stars: fetch when reading, then merge.
+$ import heapq
+$ mine, star = [(9, "ben: hi"), (4, "cy: tea")], [(7, "star: news")]
+$ [t for _, t in heapq.merge(mine, star, reverse=True)]
+~ ['ben: hi', 'star: news', 'cy: tea']
+? 200 million people, 300 friends each, 2 posts a day. How many deliveries per second? | print(round(200e6 * 2 * 300 / 86400 / 1e6, 1), "million")
+@ morecases | Suggestions while you type | py
+# A tree of letters | Each node knows the best words below it.
+$ class T:
+.     def __init__(s): s.kids, s.top = {}, []
+$ root = T()
+$ def add(word, n):
+.     x = root
+.     for c in word: x = x.kids.setdefault(c, T()); x.top = sorted(x.top + [(n, word)], reverse=True)[:3]
+$ for w, n in {"tea": 90, "teapot": 40, "team": 70, "test": 95, "milk": 10}.items(): add(w, n)
+$ def ask(p):
+.     x = root
+.     for c in p: x = x.kids.get(c) or T()
+.     return [w for _, w in x.top]
+$ ask("te"), ask("tea"), ask("x")
+~ (['test', 'tea', 'team'], ['tea', 'team', 'teapot'], [])
+# Crawl without going in circles | Remember what you've seen, and be polite: one page per second and site.
+$ web = {"a": ["b", "c"], "b": ["a"], "c": ["d"], "d": []}
+$ from collections import deque
+$ seen, q = {"a"}, deque("a")
+$ while q:
+.     for n in web[q.popleft()]:
+.         if n not in seen: seen.add(n); q.append(n)
+$ sorted(seen)
+~ ['a', 'b', 'c', 'd']
+? Is a crawler allowed to visit a page? | from urllib.robotparser import RobotFileParser; r = RobotFileParser("https://www.python.org/robots.txt"); r.read(); print(r.can_fetch("*", "https://www.python.org/"))
+@ contention | Sell the last seat only once | pg
+# One seat | Two people click at the same time.
+$ create table seat(id int primary key, owner text, v int default 0); insert into seat(id) values (1);
+# The condition is part of the update | The first gets `UPDATE 1`, the second `UPDATE 0`. No lock needed in your program.
+$ update seat set owner = 'anna' where id = 1 and owner is null;
+$ update seat set owner = 'ben' where id = 1 and owner is null;
+~ UPDATE 1
+~ UPDATE 0
+# With a version number | "Only if nobody has changed it since I looked." For everything that takes longer.
+$ update seat set owner = 'cy', v = v + 1 where id = 1 and v = 0;
+$ update seat set owner = 'dan', v = v + 1 where id = 1 and v = 0;
+$ select * from seat;
+~ UPDATE 1
+~ UPDATE 0
+~  id | owner | v
+~ ----+-------+---
+~   1 | cy    | 1
+~ (1 row)
+# Reserve for 10 minutes | A reservation that ends by itself, without a cleaning job.
+$ alter table seat add until timestamptz; update seat set owner = null, until = null;
+$ update seat set owner = 'eva', until = now() + interval '10 min' where id = 1 and (until is null or until < now()) returning id, owner, until > now() as valid;
+~ ALTER TABLE
+~ UPDATE 1
+~  id | owner | valid
+~ ----+-------+-------
+~   1 | eva   | t
+~ (1 row)
+~ 
+~ UPDATE 1
+- drop table seat;
+? Make it impossible in the database itself | create unique index on booking(seat_id, day) where status <> 'cancelled';
+@ geo | Find the nearest driver | redis
+# Three drivers in Berlin | First longitude, then latitude!
+$ GEOADD cars 13.4050 52.5200 anna 13.3777 52.5163 ben 13.2846 52.5074 cy
+~ 3
+# Who is within 3 km? | Nearest first.
+$ GEOSEARCH cars FROMLONLAT 13.40 52.52 BYRADIUS 3 km ASC WITHDIST
+~ anna
+~ 0.3385
+~ ben
+~ 1.5642
+# How it works inside | Neighbours have similar beginnings. A place becomes a sortable text.
+$ GEOHASH cars anna ben cy
+~ u33dc0cppj0
+~ u33db2m3eh0
+~ u336wq9tc80
+# Drivers move | A new position simply replaces the old one.
+$ GEOADD cars 13.4000 52.5210 cy
+$ GEODIST cars anna cy m
+~ 0
+~ 356.2232
+- DEL cars
+? 100,000 drivers report every 4 seconds. How many writes per second? | echo $((100000 / 4))
+@ video | Upload in pieces | py
+# Cut a file | Every piece gets a checksum. If one fails, only this one is sent again.
+$ import hashlib
+$ data = bytes(range(256)) * 100; size = 8_000
+$ parts = [data[i:i + size] for i in range(0, len(data), size)]
+$ sums = [hashlib.sha256(p).hexdigest()[:8] for p in parts]; len(parts), sums
+~ (4, ['4c979621', '4ba124fc', 'f34e1578', 'd286bae4'])
+# Mixed up and sent twice? | The number puts it in order again.
+$ got = {3: parts[3], 0: parts[0], 1: parts[1], 0: parts[0]}
+$ [i for i in range(len(parts)) if i not in got]
+~ [2]
+# Put it together and check | The checksum of the whole is what counts.
+$ got[2] = parts[2]; b"".join(got[i] for i in sorted(got)) == data
+~ True
+# Which quality? | The player takes the best one that fits the line, with some reserve.
+$ steps = {240: 0.4, 480: 1.2, 720: 2.8, 1080: 5}   # Mbit/s
+$ [max((q for q, m in steps.items() if m <= line * 0.8), default=240) for line in (1, 4, 20)]
+~ [240, 720, 1080]
+? Cut a video into pieces of 6 seconds for streaming | ffmpeg -i in.mp4 -c:v libx264 -c:a aac -hls_time 6 -hls_playlist_type vod out.m3u8
+@ pay | A ledger that always adds up | pg
+# Every movement has two sides | The database itself checks at the end that the sum is 0.
+$ create table entry(tx int, account text, cents bigint);
+$ create function check_tx() returns trigger language plpgsql as $$ begin if (select sum(cents) from entry where tx = new.tx) <> 0 then raise exception 'transaction % does not add up', new.tx; end if; return null; end $$;
+$ create constraint trigger t after insert on entry deferrable initially deferred for each row execute function check_tx();
+# Right and wrong | The wrong one is refused at the `commit`.
+$ begin; insert into entry values (1,'customer',-5000),(1,'shop',4850),(1,'fee',150); commit;
+$ begin; insert into entry values (2,'customer',-5000),(2,'shop',4000); commit;
+~ BEGIN
+~ INSERT 0 3
+~ COMMIT
+~ BEGIN
+~ INSERT 0 2
+~ ERROR:  transaction 2 does not add up
+~ CONTEXT:  PL/pgSQL function check_tx() line 1 at RAISE
+# Balances are only a view | Nothing is ever overwritten.
+$ select account, round(sum(cents) / 100.0, 2) as euro from entry group by account order by account;
+~  account  |  euro
+~ ----------+--------
+~  customer | -50.00
+~  fee      |   1.50
+~  shop     |  48.50
+~ (3 rows)
+# Compare with the bank every night | What's only on one side?
+$ with bank(tx, cents) as (values (1, 5000), (3, 700)), us as (select tx, -cents as cents from entry where account = 'customer') select coalesce(b.tx, u.tx) as tx, b.cents as bank, u.cents as us from bank b full join us u using (tx) where b.cents is distinct from u.cents;
+~  tx | bank | us
+~ ----+------+----
+~   3 |  700 |
+~ (1 row)
+- drop table entry; drop function check_tx;
+? Why cents and not 50.00 as a float? | select 0.1::float8 + 0.2::float8 = 0.3::float8;   -- f
+@ search | Build a small search engine | py
+# Turn the book round | From "document → words" to "word → documents".
+$ from collections import defaultdict, Counter; import math
+$ docs = {1: "green tea from japan", 2: "black tea black tea", 3: "fresh milk"}
+$ idx = defaultdict(dict)
+$ for d, t in docs.items():
+.     for w, n in Counter(t.split()).items(): idx[w][d] = n
+$ dict(idx["tea"]), dict(idx["milk"])
+~ ({1: 1, 2: 2}, {3: 1})
+# Sort by importance (BM25) | Rare words count more, repeating brings less and less.
+$ avg = sum(len(t.split()) for t in docs.values()) / len(docs)
+$ def score(q, k=1.2, b=0.75):
+.     s = Counter()
+.     for w in q.split():
+.         idf = math.log(1 + (len(docs) - len(idx[w]) + 0.5) / (len(idx[w]) + 0.5))
+.         for d, n in idx[w].items(): s[d] += idf * n * (k + 1) / (n + k * (1 - b + b * len(docs[d].split()) / avg))
+.     return [(d, round(x, 2)) for d, x in s.most_common()]
+$ score("green tea"), score("tea")
+~ ([(1, 1.34), (2, 0.61)], [(2, 0.61), (1, 0.43)])
+# Two words, both must be there | Cut the lists.
+$ set(idx["green"]) & set(idx["tea"])
+~ {1}
+? How good is the search? Of 5 results shown, 3 are right, and there are 6 in all. | print("precision", 3/5, "recall", 3/6)
+@ storage | Build a database (LSM) | py
+# Memory first, then files | Sorted files, never changed again. The newest one counts.
+$ class LSM:
+.     def __init__(s, n=2): s.n, s.mem, s.files, s.reads = n, {}, [], 0
+.     def put(s, k, v):
+.         s.mem[k] = v
+.         if len(s.mem) >= s.n: s.files.insert(0, dict(sorted(s.mem.items()))); s.mem = {}
+.     def get(s, k):
+.         for t in [s.mem, *s.files]:
+.             s.reads += 1
+.             if k in t: return t[k]
+.     def compact(s):
+.         m = {}
+.         for t in reversed(s.files): m.update(t)
+.         s.files = [{k: v for k, v in sorted(m.items()) if v is not None}]
+$ d = LSM(); [d.put(k, v) for k, v in [("a", 1), ("b", 1), ("a", 2), ("c", 1), ("b", None), ("d", 1)]] and None; d.files
+~ [{'b': None, 'd': 1}, {'a': 2, 'c': 1}, {'a': 1, 'b': 1}]
+# Tidy up | Deleting is only a note (None) until then.
+$ d.compact(); d.files, d.get("b")
+~ ([{'a': 2, 'c': 1, 'd': 1}], None)
+# Don't lose anything | First the diary, then the answer. After a crash, read it again.
+$ import json, os, tempfile
+$ f = open(os.path.join(tempfile.mkdtemp(), "wal"), "a+")
+$ for op in (["put", "x", 1], ["put", "y", 2]): f.write(json.dumps(op) + "\n") and None
+$ f.flush(); os.fsync(f.fileno()); f.seek(0); {k: v for _, k, v in map(json.loads, f)}
+~ 0
+~ {'x': 1, 'y': 2}
+? How many levels does a B-tree need for 100 million keys with 500 per page? | import math; print(math.ceil(math.log(100e6, 500)))
+@ distributed | Vote for a leader | py
+# One vote each per round | Without a majority, nobody wins and a new round begins.
+$ from collections import Counter
+$ def elect(votes, n):
+.     who, got = Counter(votes).most_common(1)[0]; return who if got > n // 2 else None
+$ elect(["A", "A", "A", "B", "B"], 5), elect(["A", "A", "B", "B"], 5)
+~ ('A', None)
+# The network breaks into 2 and 3 | Only one side has a majority. So there are never two leaders.
+$ [(side, side > 5 // 2) for side in (2, 3)]
+~ [(2, False), (3, True)]
+# An old leader wakes up | Every round has a higher number. The storage refuses old ones (fencing).
+$ class Store:
+.     seen = 0
+.     def write(s, token, v):
+.         if token < s.seen: return "refused: old leader"
+.         s.seen = token; return f"wrote {v}"
+$ st = Store(); st.write(33, "x"), st.write(34, "y"), st.write(33, "z")
+~ ('wrote x', 'wrote y', 'refused: old leader')
+# When is it safe? | When a majority has it. The middle of the sorted numbers.
+$ have = {"L": 9, "F1": 9, "F2": 7, "F3": 5, "F4": 9}; sorted(have.values(), reverse=True)[len(have) // 2]
+~ 9
+? How much may two clocks differ? | chronyc tracking   # Linux; "System time" shows the difference
+@ sketch | Know a lot with little memory | py
+# A Bloom filter | "Certainly not" or "probably yes". 10 bits per entry.
+$ import hashlib
+$ class Bloom:
+.     def __init__(s, m, k): s.m, s.k, s.b = m, k, bytearray(m)
+.     def _p(s, x): h = hashlib.sha256(x.encode()).digest(); return [int.from_bytes(h[i*4:i*4+4], "big") % s.m for i in range(s.k)]
+.     def add(s, x):
+.         for p in s._p(x): s.b[p] = 1
+.     def __contains__(s, x): return all(s.b[p] for p in s._p(x))
+$ f = Bloom(10_000, 7); [f.add(f"u{i}") for i in range(1000)] and None
+$ all(f"u{i}" in f for i in range(1000)), sum(f"x{i}" in f for i in range(10_000)) / 100, "% wrongly yes"
+~ (True, 0.96, '% wrongly yes')
+# Theory agrees | About 0.8%.
+$ round((1 - 2.718281828 ** (-7 * 1000 / 10_000)) ** 7 * 100, 2)
+~ 0.82
+# Count different visitors (HyperLogLog) | How many zeros at the front did you see at most? 1,024 small counters.
+$ def hll(items, p=10):
+.     m = 1 << p; r = [0] * m
+.     for x in items:
+.         h = int.from_bytes(hashlib.sha256(x.encode()).digest()[:8], "big"); i = h >> (64 - p); w = h & ((1 << (64 - p)) - 1); r[i] = max(r[i], 64 - p - w.bit_length() + 1)
+.     return round(0.7213 / (1 + 1.079 / m) * m * m / sum(2.0 ** -v for v in r))
+$ n = hll(f"u{i}" for i in range(100_000)); n, f"{abs(n - 100_000) / 1000:.1f}% off"
+~ (100275, '0.3% off')
+? How much memory would an exact set of 100,000 names take? | import sys; s = {f"u{i}" for i in range(100_000)}; print(round((sys.getsizeof(s) + sum(map(sys.getsizeof, s))) / 1e6, 1), "MB")
+@ evolve | Change a table while people use it | pg
+# The task: one name field becomes two | Never in one step. Old and new programs run side by side for a while.
+$ create table u(id int primary key, name text); insert into u select i, 'First' || i || ' Last' || i from generate_series(1,1000) i;
+# 1. Add (expand) | An empty column is added in a moment, however big the table is.
+$ alter table u add first text, add last text;
+# 2. Fill in small portions | Not everything at once, otherwise you lock the table for a long time.
+$ with x as (select id from u where first is null order by id limit 400) update u set first = split_part(name,' ',1), last = split_part(name,' ',2) from x where u.id = x.id;
+$ with x as (select id from u where first is null order by id limit 1000) update u set first = split_part(name,' ',1), last = split_part(name,' ',2) from x where u.id = x.id;
+$ select count(*) filter (where first is null) as left_over from u;
+~ UPDATE 400
+~ UPDATE 600
+~  left_over
+~ -----------
+~          0
+~ (1 row)
+# 3. Make sure | Check the rule without a long lock.
+$ alter table u add constraint f check (first is not null) not valid; alter table u validate constraint f;
+~ ALTER TABLE
+~ ALTER TABLE
+# 4. Take the old one away (contract) | Only when nobody reads it any more. Days later.
+$ alter table u drop column name; select * from u where id = 7;
+~ ALTER TABLE
+~  id | first  | last
+~ ----+--------+-------
+~   7 | First7 | Last7
+~ (1 row)
+- drop table u;
+? A new index on a big table without stopping the writers | create index concurrently on u(last);

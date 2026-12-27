@@ -1,0 +1,301 @@
+@ start | Meet AWS from the terminal | aws
+# Open CloudShell | In the AWS console, click the terminal symbol `>_` at the top. You're signed in already, and there's nothing to install.
+$ aws --version
+# Who am I? | Always ask this first. It has saved many people from working in the wrong account.
+$ aws sts get-caller-identity
+# Where am I? | Nearly everything belongs to one Region.
+$ echo $AWS_REGION
+$ aws ec2 describe-availability-zones --query 'AvailabilityZones[].[ZoneName,ZoneId]' --output table
+# Only what you want to see | `--query` picks, `--output` says how it looks: `json`, `table` or `text`.
+$ aws ec2 describe-regions --query 'length(Regions)'
+! Set up a budget with an e-mail alarm before you practise (see the module about costs). And don't use the root user for daily work.
+? Show help for one command | aws s3api create-bucket help
+@ global | Look at the map | aws
+# All Regions that you can use | Sorted by name.
+$ aws ec2 describe-regions --query 'sort(Regions[].RegionName)' --output text | tr '\t' '\n'
+# Your zone "a" isn't everybody's "a" | The names can be mixed up per account. The ID (such as `use1-az4`) means the same place for all.
+$ aws ec2 describe-availability-zones --query 'AvailabilityZones[].[ZoneName,ZoneId]' --output text
+# Is a machine type available everywhere? | Not every zone has every type.
+$ aws ec2 describe-instance-type-offerings --location-type availability-zone --filters Name=instance-type,Values=t3.micro --query 'InstanceTypeOfferings[].Location' --output text
+# Ask another Region | `--region` works for nearly every command.
+$ aws ec2 describe-availability-zones --region eu-central-1 --query 'length(AvailabilityZones)'
+? Is a service available in a Region? | aws ssm get-parameters-by-path --path /aws/service/global-infrastructure/services/lambda/regions --query 'Parameters[].Value' --output text | tr '\t' '\n' | grep eu-
+@ iam | A role that may do very little | aws
+# Who may take on the role? | The trust policy. Here: only your own account.
+$ ACC=$(aws sts get-caller-identity --query Account --output text)
+$ aws iam create-role --role-name practice-reader --assume-role-policy-document "{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::$ACC:root\"},\"Action\":\"sts:AssumeRole\"}]}" --query Role.Arn --output text
+# What may it do? | The permissions. Only list buckets.
+$ aws iam put-role-policy --role-name practice-reader --policy-name list-only --policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Action":"s3:ListAllMyBuckets","Resource":"*"}]}'
+# Ask without trying it out | `allowed` for the first, `implicitDeny` for the second.
+$ aws iam simulate-principal-policy --policy-source-arn arn:aws:iam::$ACC:role/practice-reader --action-names s3:ListAllMyBuckets ec2:RunInstances --query 'EvaluationResults[].[EvalActionName,EvalDecision]' --output table
+# Really take it on | You get keys that stop working after a while. Wait a few seconds if it says AccessDenied: IAM needs a moment.
+$ aws sts assume-role --role-arn arn:aws:iam::$ACC:role/practice-reader --role-session-name me --query Credentials.Expiration
+- aws iam delete-role-policy --role-name practice-reader --policy-name list-only
+- aws iam delete-role --role-name practice-reader
+? Which policies does a role have? | aws iam list-attached-role-policies --role-name NAME ;; aws iam list-role-policies --role-name NAME
+@ vpc | Build a network by hand | aws
+# A network and a part of it | A VPC and subnets cost nothing.
+$ VPC=$(aws ec2 create-vpc --cidr-block 10.20.0.0/16 --query Vpc.VpcId --output text); echo $VPC
+$ SUB=$(aws ec2 create-subnet --vpc-id $VPC --cidr-block 10.20.1.0/24 --query Subnet.SubnetId --output text)
+# How many addresses are free? | 251, not 256. AWS keeps 5 in every subnet.
+$ aws ec2 describe-subnets --subnet-ids $SUB --query 'Subnets[0].AvailableIpAddressCount'
+# A door to the internet | The door alone isn't enough. Only the route makes the subnet public.
+$ IGW=$(aws ec2 create-internet-gateway --query InternetGateway.InternetGatewayId --output text); aws ec2 attach-internet-gateway --vpc-id $VPC --internet-gateway-id $IGW
+$ RT=$(aws ec2 create-route-table --vpc-id $VPC --query RouteTable.RouteTableId --output text); aws ec2 create-route --route-table-id $RT --destination-cidr-block 0.0.0.0/0 --gateway-id $IGW
+$ ASSOC=$(aws ec2 associate-route-table --route-table-id $RT --subnet-id $SUB --query AssociationId --output text)
+# Look at the routes | `local` is always there and stays inside the network.
+$ aws ec2 describe-route-tables --route-table-ids $RT --query 'RouteTables[0].Routes[].[DestinationCidrBlock,GatewayId]' --output table
+# A firewall for servers | Port 443 from everywhere, nothing else. The answers go out by themselves (stateful).
+$ SG=$(aws ec2 create-security-group --group-name practice-web --description practice --vpc-id $VPC --query GroupId --output text); aws ec2 authorize-security-group-ingress --group-id $SG --protocol tcp --port 443 --cidr 0.0.0.0/0 --query Return
+! Don't create a NAT gateway just to practise: it costs money every hour, even when nobody uses it.
+- aws ec2 delete-security-group --group-id $SG; aws ec2 disassociate-route-table --association-id $ASSOC; aws ec2 delete-route-table --route-table-id $RT
+- aws ec2 detach-internet-gateway --internet-gateway-id $IGW --vpc-id $VPC; aws ec2 delete-internet-gateway --internet-gateway-id $IGW
+- aws ec2 delete-subnet --subnet-id $SUB; aws ec2 delete-vpc --vpc-id $VPC
+? A free private way to S3 | aws ec2 create-vpc-endpoint --vpc-id $VPC --service-name com.amazonaws.$AWS_REGION.s3 --route-table-ids $RT
+@ compute | Start a server, look at it, delete it | aws
+# The newest system image | AWS keeps the current number in a public place. Never copy one from an old blog.
+$ AMI=$(aws ssm get-parameter --name /aws/service/ami-amazon-linux-latest/al2023-ami-kernel-default-x86_64 --query Parameter.Value --output text); echo $AMI
+# Compare sizes | Processors and memory.
+$ aws ec2 describe-instance-types --instance-types t3.micro m7i.large c7i.large r7i.large --query 'sort_by(InstanceTypes,&MemoryInfo.SizeInMiB)[].[InstanceType,VCpuInfo.DefaultVCpus,MemoryInfo.SizeInMiB]' --output table
+# Only pretend | `--dry-run` checks your rights and starts nothing. "DryRunOperation" means: it would have worked.
+$ aws ec2 run-instances --image-id $AMI --instance-type t3.micro --dry-run
+# Now for real | From here on it costs a little per hour. Needs a default VPC. IMDSv2 is required.
+$ ID=$(aws ec2 run-instances --image-id $AMI --instance-type t3.micro --metadata-options HttpTokens=required --tag-specifications 'ResourceType=instance,Tags=[{Key=Name,Value=practice}]' --query 'Instances[0].InstanceId' --output text); aws ec2 wait instance-running --instance-ids $ID; echo $ID runs
+# Two checks | System = AWS's side, instance = your side.
+$ aws ec2 describe-instance-status --instance-ids $ID --query 'InstanceStatuses[0].[SystemStatus.Status,InstanceStatus.Status]' --output text
+- aws ec2 terminate-instances --instance-ids $ID --query 'TerminatingInstances[0].CurrentState.Name' --output text
+- aws ec2 wait instance-terminated --instance-ids $ID && echo gone
+? Which servers of mine are running right now? | aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'Reservations[].Instances[].[InstanceId,InstanceType,LaunchTime]' --output table
+@ storage | A bucket with a safety net | aws
+# Create one | The name must be unique in the whole world. That's why we add your account number and a random part.
+$ ACC=$(aws sts get-caller-identity --query Account --output text); B=practice-$ACC-$RANDOM; aws s3 mb s3://$B
+$ aws s3api put-bucket-versioning --bucket $B --versioning-configuration Status=Enabled
+# Overwrite a file | Both versions are kept.
+$ echo one > a.txt; aws s3 cp a.txt s3://$B/; echo two > a.txt; aws s3 cp a.txt s3://$B/
+$ aws s3api list-object-versions --bucket $B --query 'Versions[].[VersionId,IsLatest,Size]' --output table
+# Delete and bring back | Deleting only puts a sign on top (delete marker). Take the sign away, and the file is back.
+$ aws s3 rm s3://$B/a.txt; M=$(aws s3api list-object-versions --bucket $B --query 'DeleteMarkers[0].VersionId' --output text)
+$ aws s3api delete-object --bucket $B --key a.txt --version-id $M; aws s3 cp s3://$B/a.txt -
+# Lend it for five minutes | A link with an end. Anyone who has it can read this one file.
+$ aws s3 presign s3://$B/a.txt --expires-in 300
+# Old things get cheaper by themselves | After 30 days to a cheaper class, old versions deleted after 90.
+$ aws s3api put-bucket-lifecycle-configuration --bucket $B --lifecycle-configuration '{"Rules":[{"ID":"tidy","Status":"Enabled","Filter":{"Prefix":""},"Transitions":[{"Days":30,"StorageClass":"STANDARD_IA"}],"NoncurrentVersionExpiration":{"NoncurrentDays":90}}]}'
+! The clean-up deletes the practice bucket with everything in it. Check first: `echo $B` must show your practice name.
+- aws s3api list-object-versions --bucket $B --query 'Versions[].[Key,VersionId]' --output text | while read k v; do aws s3api delete-object --bucket $B --key "$k" --version-id "$v"; done
+- aws s3 rb s3://$B; rm a.txt
+? Is public access blocked? | aws s3api get-public-access-block --bucket $B
+@ db | A table in DynamoDB | aws
+# Create it | You pay per request, so a few tries cost next to nothing. `pk` says which partition, `sk` sorts inside it.
+$ aws dynamodb create-table --table-name practice --billing-mode PAY_PER_REQUEST --attribute-definitions AttributeName=pk,AttributeType=S AttributeName=sk,AttributeType=S --key-schema AttributeName=pk,KeyType=HASH AttributeName=sk,KeyType=RANGE --query TableDescription.TableStatus; aws dynamodb wait table-exists --table-name practice
+# Put things in | A customer and two orders under the same key.
+$ for x in PROFILE ORDER#1 ORDER#2; do aws dynamodb put-item --table-name practice --item "{\"pk\":{\"S\":\"C#7\"},\"sk\":{\"S\":\"$x\"}}"; done
+# Ask only for the orders | A query reads one partition. Look at the capacity it used: 0.5.
+$ aws dynamodb query --table-name practice --key-condition-expression 'pk = :c and begins_with(sk, :o)' --expression-attribute-values '{":c":{"S":"C#7"},":o":{"S":"ORDER"}}' --return-consumed-capacity TOTAL --query '[Items[].sk.S,ConsumedCapacity.CapacityUnits]'
+# Only if it isn't there yet | The second attempt is refused. That's how you prevent doubles.
+$ aws dynamodb put-item --table-name practice --item '{"pk":{"S":"C#7"},"sk":{"S":"ORDER#1"}}' --condition-expression 'attribute_not_exists(pk)'
+- aws dynamodb delete-table --table-name practice --query TableDescription.TableStatus
+? Which database versions does RDS offer? | aws rds describe-db-engine-versions --engine postgres --query 'DBEngineVersions[].EngineVersion' --output text
+@ decouple | A queue with a place for broken letters | aws
+# Two queues | After 2 failed attempts, a message goes to the second one (DLQ).
+$ DLQ=$(aws sqs create-queue --queue-name practice-dlq --query QueueUrl --output text); ARN=$(aws sqs get-queue-attributes --queue-url $DLQ --attribute-names QueueArn --query Attributes.QueueArn --output text)
+$ printf '{"VisibilityTimeout":"2","RedrivePolicy":"{\\"deadLetterTargetArn\\":\\"%s\\",\\"maxReceiveCount\\":\\"2\\"}"}' $ARN > q.json; cat q.json
+$ Q=$(aws sqs create-queue --queue-name practice --attributes file://q.json --query QueueUrl --output text)
+# Send and receive | Receiving doesn't delete. The message is only hidden for 2 seconds.
+$ aws sqs send-message --queue-url $Q --message-body "order 7" --query MessageId
+$ for i in 1 2 3; do aws sqs receive-message --queue-url $Q --wait-time-seconds 5 --query 'Messages[0].Body'; sleep 3; done
+# Where is it now? | The third attempt found nothing. The message is in the second queue.
+$ aws sqs receive-message --queue-url $DLQ --wait-time-seconds 5 --query 'Messages[0].Body'
+# How it should be | Receive, work, and only then delete.
+$ aws sqs send-message --queue-url $Q --message-body "order 8" --query MessageId; R=$(aws sqs receive-message --queue-url $Q --wait-time-seconds 5 --query 'Messages[0].ReceiptHandle' --output text); aws sqs delete-message --queue-url $Q --receipt-handle "$R" && echo done
+- aws sqs delete-queue --queue-url $Q; aws sqs delete-queue --queue-url $DLQ; rm q.json
+? How many are waiting? | aws sqs get-queue-attributes --queue-url $Q --attribute-names ApproximateNumberOfMessages ApproximateNumberOfMessagesNotVisible
+@ dr | Are my backups any good? | aws
+# Is there a plan? | An empty list means: nobody is backing up with AWS Backup.
+$ aws backup list-backup-plans --query 'BackupPlansList[].BackupPlanName'
+$ aws backup list-protected-resources --query 'Results[].[ResourceType,LastBackupTime]' --output table
+# How old is the newest snapshot? | That's your real RPO, whatever the plan says.
+$ aws ec2 describe-snapshots --owner-ids self --query 'sort_by(Snapshots,&StartTime)[-1].[SnapshotId,StartTime]' --output text
+# How far back can the database go? | Up to 35 days, up to about 5 minutes ago.
+$ aws rds describe-db-instances --query 'DBInstances[].[DBInstanceIdentifier,BackupRetentionPeriod,MultiAZ,LatestRestorableTime]' --output table
+# Bring it back | The restore creates a new database next to the old one, with a new address. Try this once a quarter, with a stopwatch. (It costs money: only run it if you have a practice database.)
+$ # aws rds restore-db-instance-to-point-in-time --source-db-instance-identifier shop --target-db-instance-identifier shop-test --use-latest-restorable-time
+? Copy a snapshot to another Region | aws ec2 copy-snapshot --source-region us-east-1 --source-snapshot-id snap-123 --region eu-central-1
+@ edge | Watch CloudFront and DNS at work | aws
+# Which edge location answers? | `x-amz-cf-pop` begins with the airport code of a city near you (in CloudShell: near the data centre).
+$ curl -sI https://aws.amazon.com | grep -iE '^(x-cache|x-amz-cf-pop|age|via)'
+# How fast? | Name, connection, first byte, in seconds.
+$ curl -so /dev/null -w 'dns %{time_namelookup}  connect %{time_connect}  first byte %{time_starttransfer}\n' https://aws.amazon.com
+# Your own zones and distributions | Reading costs nothing.
+$ aws route53 list-hosted-zones --query 'HostedZones[].[Name,Config.PrivateZone]' --output table
+$ aws cloudfront list-distributions --query 'DistributionList.Items[].[Id,DomainName,Aliases.Items[0]]' --output table
+# A ready-made cache rule | The managed policy for static files: 24 hours by default.
+$ aws cloudfront list-cache-policies --type managed --query "CachePolicyList.Items[?CachePolicy.CachePolicyConfig.Name=='Managed-CachingOptimized'].CachePolicy.CachePolicyConfig.[MinTTL,DefaultTTL,MaxTTL]"
+? Throw a file out of the cache | aws cloudfront create-invalidation --distribution-id ID --paths "/index.html"
+@ security | Encrypt with KMS, and check your account | aws
+# A secret in the parameter store | A SecureString is encrypted with the key `aws/ssm`. Without extra costs.
+$ aws ssm put-parameter --name /practice/db --type SecureString --value "only-a-practice-value"
+# Without and with decrypting | The first answer is useless for a thief. The second needs an extra right.
+$ aws ssm get-parameter --name /practice/db --query Parameter.Value --output text | cut -c1-40
+$ aws ssm get-parameter --name /practice/db --with-decryption --query Parameter.Value --output text
+# How safe is the account? | MFA for the root user should be 1, access keys for the root user 0.
+$ aws iam get-account-summary --query 'SummaryMap.[AccountMFAEnabled,AccountAccessKeysPresent]'
+# Is somebody watching? | Trails, and whether GuardDuty is switched on (an empty list = no).
+$ aws cloudtrail describe-trails --query 'trailList[].[Name,IsMultiRegionTrail]' --output text; aws guardduty list-detectors --query DetectorIds
+- aws ssm delete-parameter --name /practice/db
+? Which security groups let the whole world reach port 22? | aws ec2 describe-security-groups --filters Name=ip-permission.from-port,Values=22 Name=ip-permission.cidr,Values=0.0.0.0/0 --query 'SecurityGroups[].GroupId'
+@ cost | Where does the money go? | aws
+# The last month, by service | The five biggest. Careful: every Cost Explorer request itself costs 1 cent.
+$ S=$(date -d "$(date +%Y-%m-01) -1 month" +%F); E=$(date +%Y-%m-01); aws ce get-cost-and-usage --time-period Start=$S,End=$E --granularity MONTHLY --metrics UnblendedCost --group-by Type=DIMENSION,Key=SERVICE --query 'ResultsByTime[0].Groups[].[Metrics.UnblendedCost.Amount,Keys[0]]' --output text | sort -rn | head -5
+# An alarm at 80% of 10 dollars | Replace `you@example.com` with your own address first. Do this before everything else!
+$ ACC=$(aws sts get-caller-identity --query Account --output text); MAIL=you@example.com
+$ aws budgets create-budget --account-id $ACC --budget '{"BudgetName":"practice-10","BudgetLimit":{"Amount":"10","Unit":"USD"},"TimeUnit":"MONTHLY","BudgetType":"COST"}' --notifications-with-subscribers "[{\"Notification\":{\"NotificationType\":\"ACTUAL\",\"ComparisonOperator\":\"GREATER_THAN\",\"Threshold\":80},\"Subscribers\":[{\"SubscriptionType\":\"EMAIL\",\"Address\":\"$MAIL\"}]}]" && echo created
+# Things that cost money and do nothing | Disks without a server, and addresses that nobody uses.
+$ aws ec2 describe-volumes --filters Name=status,Values=available --query 'Volumes[].[VolumeId,Size]' --output text
+$ aws ec2 describe-addresses --query 'Addresses[?AssociationId==null].PublicIp' --output text
+! Keep this budget. It only warns, it doesn't stop anything.
+? Which disks still use the older gp2? (gp3 costs about 20% less) | aws ec2 describe-volumes --filters Name=volume-type,Values=gp2 --query 'Volumes[].[VolumeId,Size]' --output table
+@ serverless | Your first function | aws
+# Write it | One function, one answer.
+$ printf 'def handler(event, context):\n    print("got", event)\n    return {"hello": event.get("name", "world"), "left_ms": context.get_remaining_time_in_millis()}\n' > f.py; zip -q f.zip f.py
+# A role that may only write logs | Lambda takes it on.
+$ ROLE=$(aws iam create-role --role-name practice-fn --assume-role-policy-document '{"Version":"2012-10-17","Statement":[{"Effect":"Allow","Principal":{"Service":"lambda.amazonaws.com"},"Action":"sts:AssumeRole"}]}' --query Role.Arn --output text); aws iam attach-role-policy --role-name practice-fn --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole; sleep 10
+$ aws lambda create-function --function-name practice --runtime python3.13 --handler f.handler --role $ROLE --zip-file fileb://f.zip --timeout 5 --query State; aws lambda wait function-active-v2 --function-name practice
+# Call it twice | Look for `Init Duration`: only the first time (cold start).
+$ for i in 1 2; do aws lambda invoke --function-name practice --cli-binary-format raw-in-base64-out --payload '{"name":"Anna"}' --log-type Tail --query LogResult --output text out.json | base64 -d | grep REPORT; done; cat out.json
+# More memory, more processor | At 1,769 MB, the function gets one whole vCPU.
+$ aws lambda update-function-configuration --function-name practice --memory-size 512 --query MemorySize
+- aws lambda delete-function --function-name practice; aws logs delete-log-group --log-group-name /aws/lambda/practice
+- aws iam detach-role-policy --role-name practice-fn --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole; aws iam delete-role --role-name practice-fn; rm f.py f.zip out.json
+? Read the logs live | aws logs tail /aws/lambda/practice --follow
+@ containers | A shelf for images | aws
+# Create a repository | With a check for known holes on every upload.
+$ aws ecr create-repository --repository-name practice --image-scanning-configuration scanOnPush=true --image-tag-mutability IMMUTABLE --query repository.repositoryUri --output text
+# Upload an image | Sign in (valid for 12 hours), give it a name, push. Works where Docker is running.
+$ REG=$(aws sts get-caller-identity --query Account --output text).dkr.ecr.$AWS_REGION.amazonaws.com; aws ecr get-login-password | docker login --username AWS --password-stdin $REG
+$ docker pull public.ecr.aws/nginx/nginx:1.27-alpine && docker tag public.ecr.aws/nginx/nginx:1.27-alpine $REG/practice:v1 && docker push -q $REG/practice:v1
+# What did the check find? | Counted by how bad it is. Wait a minute after uploading.
+$ aws ecr describe-image-scan-findings --repository-name practice --image-id imageTag=v1 --query imageScanFindings.findingSeverityCounts
+# A cluster costs nothing on its own | ECS is only a name until tasks run in it. (EKS costs money per hour from the start!)
+$ aws ecs create-cluster --cluster-name practice --query cluster.status
+- aws ecs delete-cluster --cluster practice --query cluster.status; aws ecr delete-repository --repository-name practice --force --query repository.repositoryName
+? Why did my ECS task stop? | aws ecs describe-tasks --cluster C --tasks ID --query 'tasks[0].[stoppedReason,containers[].reason]'
+@ ops | Who did what, and how is it going? | aws
+# The last actions in your account | CloudTrail keeps them for 90 days, free of charge.
+$ aws cloudtrail lookup-events --max-results 5 --query 'Events[].[EventTime,Username,EventName]' --output table
+# Write a number of your own | And an alarm above 5. `notBreaching` = no data is no alarm.
+$ aws cloudwatch put-metric-data --namespace Practice --metric-name errors --value 7
+$ aws cloudwatch put-metric-alarm --alarm-name practice --namespace Practice --metric-name errors --statistic Sum --period 60 --evaluation-periods 1 --threshold 5 --comparison-operator GreaterThanThreshold --treat-missing-data notBreaching
+# How is the alarm? | It needs a minute or two: INSUFFICIENT_DATA, then ALARM or OK.
+$ sleep 90; aws cloudwatch describe-alarms --alarm-names practice --query 'MetricAlarms[0].[StateValue,StateReason]' --output text
+# Infrastructure from a file | CloudFormation creates it, and deletes it as a whole.
+$ printf 'Resources:\n  T:\n    Type: AWS::SNS::Topic\nOutputs:\n  Arn:\n    Value: !Ref T\n' > t.yml; aws cloudformation deploy --stack-name practice --template-file t.yml; aws cloudformation describe-stacks --stack-name practice --query 'Stacks[0].Outputs[0].OutputValue' --output text
+- aws cloudwatch delete-alarms --alarm-names practice; aws cloudformation delete-stack --stack-name practice; rm t.yml
+? Has somebody changed something by hand? | aws cloudformation detect-stack-drift --stack-name NAME ;; aws cloudformation describe-stack-resource-drifts --stack-name NAME --query 'StackResourceDrifts[?StackResourceDriftStatus!=`IN_SYNC`]'
+@ accounts | Look at the organisation | aws
+# Is there one? | "AWSOrganizationsNotInUseException" means: a single account. That's quite normal for practising.
+$ aws organizations describe-organization --query 'Organization.[Id,MasterAccountId,FeatureSet]' --output text
+# Accounts and rules | Works in the management account only.
+$ aws organizations list-accounts --query 'Accounts[].[Id,Name]' --output table
+$ aws organizations list-policies --filter SERVICE_CONTROL_POLICY --query 'Policies[].Name'
+# Write an SCP | It allows nothing. It only draws a border round everybody, even administrators. Here: only two Regions.
+$ printf '{"Version":"2012-10-17","Statement":[{"Effect":"Deny","NotAction":["iam:*","organizations:*","route53:*","cloudfront:*","support:*","sts:*"],"Resource":"*","Condition":{"StringNotEquals":{"aws:RequestedRegion":["eu-central-1","eu-west-1"]}}}]}' > scp.json; jq -r '.Statement[0].Condition.StringNotEquals[]' scp.json
+# Is it written correctly? | The Access Analyzer checks it without using it. An empty list = nothing found.
+$ aws accessanalyzer validate-policy --policy-type SERVICE_CONTROL_POLICY --policy-document file://scp.json --query 'findings[].[findingType,issueCode]'
+- rm scp.json
+? What's shared with me from other accounts? | aws ram get-resource-shares --resource-owner OTHER-ACCOUNTS --query 'resourceShares[].name'
+@ hybrid | The way to your own data centre | aws
+# What's there already? | Empty lists cost nothing. Reading either.
+$ aws ec2 describe-vpn-connections --query 'VpnConnections[].[VpnConnectionId,State]' --output table
+$ aws ec2 describe-transit-gateways --query 'TransitGateways[].[TransitGatewayId,State]' --output table
+$ aws directconnect describe-connections --query 'connections[].[connectionName,bandwidth,connectionState]' --output table
+# Do the networks overlap? | The most common reason why a connection doesn't work. Put in your own ranges.
+$ python3 -c "import ipaddress as i; print('overlap:', i.ip_network('10.0.0.0/16').overlaps(i.ip_network('10.0.128.0/20')))"
+~ overlap: True
+# Line or lorry? | 100 TB over 1 Gbit/s that you may use to 80%.
+$ awk 'BEGIN {printf "%.1f days\n", 100e12*8/(1e9*0.8)/86400}'
+~ 11.6 days
+# Copy a folder, only what's new | `--dryrun` shows what would happen.
+$ mkdir -p up && echo x > up/a.txt; aws s3 sync up s3://MY-BUCKET/up --dryrun
+- rm -r up
+? Are both tunnels of a VPN up? | aws ec2 describe-vpn-connections --query 'VpnConnections[].VgwTelemetry[].[OutsideIpAddress,Status]' --output table
+@ analytics | Ask files with SQL | aws
+# A few lines in a bucket | In a folder per day, so that Athena reads only what's needed.
+$ ACC=$(aws sts get-caller-identity --query Account --output text); B=practice-ath-$ACC-$RANDOM; aws s3 mb s3://$B; printf 'tea,3\nmug,9\ntea,4\n' | aws s3 cp - s3://$B/sales/day=2027-01-05/a.csv
+# A little helper | Start the question, wait, show the answer.
+$ ask() { local q=$(aws athena start-query-execution --query-string "$1" --result-configuration OutputLocation=s3://$B/out/ --query QueryExecutionId --output text); local s; while s=$(aws athena get-query-execution --query-execution-id $q --query QueryExecution.Status.State --output text); [ "$s" = QUEUED ] || [ "$s" = RUNNING ]; do sleep 1; done; echo $s; [ "$s" = SUCCEEDED ] && aws athena get-query-results --query-execution-id $q --query 'ResultSet.Rows[].Data[].VarCharValue' --output text | tr '\t' '\n' | paste - - ; }
+# Say what the files look like | The table is only a description. The data stays where it is.
+$ ask "CREATE DATABASE IF NOT EXISTS practice"
+$ ask "CREATE EXTERNAL TABLE practice.sales (item string, price int) PARTITIONED BY (day string) ROW FORMAT DELIMITED FIELDS TERMINATED BY ',' LOCATION 's3://$B/sales/'"
+$ ask "ALTER TABLE practice.sales ADD PARTITION (day='2027-01-05')"
+# Ask | You pay for the data that's read, at least 10 MB per question. That's a tiny fraction of a cent.
+$ ask "SELECT item, sum(price) AS total FROM practice.sales WHERE day='2027-01-05' GROUP BY item ORDER BY item"
+- ask "DROP TABLE practice.sales"; ask "DROP DATABASE practice"; aws s3 rm s3://$B --recursive; aws s3 rb s3://$B
+? How much did a question read? | aws athena get-query-execution --query-execution-id ID --query QueryExecution.Statistics.DataScannedInBytes
+@ deepnet | Understand the network in detail | aws
+# How many network cards and addresses? | That's the limit for Pods in EKS, for example: 3 × (6 − 1) + 2 = 17 for a t3.medium.
+$ aws ec2 describe-instance-types --instance-types t3.medium m5.large --query 'InstanceTypes[].[InstanceType,NetworkInfo.MaximumNetworkInterfaces,NetworkInfo.Ipv4AddressesPerInterface]' --output text | awk '{print $1, "Pods at most:", $2*($3-1)+2}'
+# Which rules apply here? | Security groups and network ACLs of the default network.
+$ V=$(aws ec2 describe-vpcs --filters Name=is-default,Values=true --query 'Vpcs[0].VpcId' --output text); aws ec2 describe-network-acls --filters Name=vpc-id,Values=$V --query 'NetworkAcls[0].Entries[].[Egress,RuleNumber,RuleAction,CidrBlock]' --output table
+# Which addresses does S3 have? | A prefix list. That's what stands in the route table when you use a gateway endpoint.
+$ aws ec2 describe-prefix-lists --query 'PrefixLists[].[PrefixListName,Cidrs[0]]' --output table
+# Read a line of a flow log | Who, where to, ports, protocol 6 = TCP, and ACCEPT or REJECT.
+$ echo "2 123456789012 eni-0a1 203.0.113.9 10.0.1.5 51234 22 6 3 180 1 2 REJECT OK" | awk '{print $4 " -> " $5 ":" $7, $13}'
+~ 203.0.113.9 -> 10.0.1.5:22 REJECT
+? Check the whole way between two machines (costs a few cents) | aws ec2 create-network-insights-path --source i-A --destination i-B --protocol tcp --destination-port 443
+@ deepdata | Capacity and keys, calculated | aws
+# How many units? | Reading: 4 KB per unit, half if a slightly old value is fine. Writing: 1 KB per unit.
+$ python3 -c "
+. from math import ceil
+. size, reads, writes = 6, 100, 20
+. print('RCU strong', reads*ceil(size/4), '| eventual', reads*ceil(size/4)/2, '| WCU', writes*ceil(size/1))"
+~ RCU strong 200 | eventual 100.0 | WCU 120
+# A hot key | One partition can do 3,000 reads and 1,000 writes per second. Spread a very popular one.
+$ python3 -c "import math; print(math.ceil(3500/1000), 'parts: post#7#0 to post#7#3')"
+~ 4 parts: post#7#0 to post#7#3
+# Watch a table work | With `INDEXES`, you see what each index costs.
+$ aws dynamodb list-tables --query TableNames
+$ # aws dynamodb query --table-name T --key-condition-expression 'pk = :p' --expression-attribute-values '{":p":{"S":"C#7"}}' --return-consumed-capacity INDEXES --query ConsumedCapacity
+# Put a big file together from parts | S3 parts: 5 MB to 5 GB, at most 10,000. How big must they be for 200 GB?
+$ python3 -c "import math; print(max(5, math.ceil(200*1024/10000)), 'MiB at least')"
+~ 21 MiB at least
+? Unfinished uploads that cost money | aws s3api list-multipart-uploads --bucket MY-BUCKET --query 'Uploads[].[Key,Initiated]'
+@ deepevents | Test event rules without sending anything | aws
+# Does the pattern fit? | EventBridge checks it for you. `true` or `false`.
+$ printf '{"id":"1","detail-type":"order","source":"shop","account":"123456789012","time":"2027-01-05T08:00:00Z","region":"us-east-1","resources":[],"detail":{"total":120,"country":"DE"}}' > e.json
+$ aws events test-event-pattern --event file://e.json --event-pattern '{"source":["shop"],"detail":{"total":[{"numeric":[">",100]}]}}' --query Result
+$ aws events test-event-pattern --event file://e.json --event-pattern '{"detail":{"country":[{"anything-but":["DE"]}]}}' --query Result
+# How many functions run at once? | Requests per second × duration. The usual limit per Region is 1,000.
+$ awk 'BEGIN {print 400*0.8, "at once"}'; aws lambda get-account-settings --query AccountLimit.ConcurrentExecutions
+# How many shards? | Kinesis: 1 MB or 1,000 records per second and shard, the larger number counts.
+$ python3 -c "import math; mb, n = 3.2, 1500; print(max(math.ceil(mb), math.ceil(n/1000)), 'shards')"
+~ 4 shards
+# Check a workflow | Step Functions says whether the definition is all right, without creating it.
+$ aws stepfunctions validate-state-machine-definition --definition '{"StartAt":"A","States":{"A":{"Type":"Wait","Seconds":1,"End":true}}}' --query result
+- rm e.json
+? Send an event of your own | aws events put-events --entries '[{"Source":"shop","DetailType":"order","Detail":"{\"total\":120}"}]'
+@ finetune | Find waste and weak points | aws
+# What does AWS suggest? | Compute Optimizer must have been switched on (it's free).
+$ aws compute-optimizer get-enrollment-status --query status
+# How busy are the servers? | Average processor load over 14 days. Below 10% = too big.
+$ for i in $(aws ec2 describe-instances --filters Name=instance-state-name,Values=running --query 'Reservations[].Instances[].InstanceId' --output text); do echo "$i $(aws cloudwatch get-metric-statistics --namespace AWS/EC2 --metric-name CPUUtilization --dimensions Name=InstanceId,Value=$i --start-time $(date -ud '14 days ago' +%FT%TZ) --end-time $(date -u +%FT%TZ) --period 1209600 --statistics Average --query 'Datapoints[0].Average' --output text)"; done
+# Which limits will you hit first? | For example, vCPUs for ordinary servers.
+$ aws service-quotas get-service-quota --service-code ec2 --quota-code L-1216C47A --query 'Quota.[QuotaName,Value]' --output text
+# When does a Savings Plan pay off? | With 30% off, from 70% use.
+$ awk 'BEGIN {for (u=50; u<=100; u+=10) printf "%d%% used: %s\n", u, (0.70 < u/100 ? "plan is cheaper" : "pay as you go")}'
+? Which log groups are kept for ever? | aws logs describe-log-groups --query 'logGroups[?!retentionInDays].[logGroupName,storedBytes]' --output table
+@ design | Check a design with numbers | aws
+# Availability | In a row: multiply. Two side by side: both must fail.
+$ python3 -c "
+. row = lambda *a: __import__('math').prod(a); two = lambda a: 1-(1-a)**2
+. t = row(0.9999, two(0.995), 0.9995); print(f'{t:.4%}', round((1-t)*8760, 1), 'hours a year')"
+~ 99.9375% 5.5 hours a year
+# How many servers? | 1,200 requests per second, each server can do 300. One zone out of three may fail.
+$ python3 -c "import math; need = math.ceil(1200/300); print(need, 'needed,', math.ceil(need/2), 'per zone,', 3*math.ceil(need/2), 'in all')"
+~ 4 needed, 2 per zone, 6 in all
+# Where am I in only one zone? | Load balancers and databases of your own account.
+$ aws elbv2 describe-load-balancers --query 'LoadBalancers[].[LoadBalancerName,length(AvailabilityZones)]' --output table
+$ aws rds describe-db-instances --query 'DBInstances[?!MultiAZ].DBInstanceIdentifier'
+# Two ways to the same goal | Work out both before you decide. The prices are examples: look up today's.
+$ awk 'BEGIN {n=20e6; printf "Lambda %.0f $  |  2 small containers %.0f $\n", n*0.2/1e6 + n*0.1*0.5*0.0000166667, 2*730*(0.5*0.04048+1*0.004445)}'
+~ Lambda 21 $  |  2 small containers 36 $
+? The six pillars, one question each | Operations: how do we notice a problem? Security: who may do what? Reliability: what if a zone fails? Performance: does the type fit? Cost: what's idle? Sustainability: can we do it with less?

@@ -154,7 +154,7 @@ function split(root){
   [...root.children].forEach(el=>{
     if(el.matches(".mod-foot")){if(!now)fresh();now.push(el);return;}
     if(el.matches(".sec-h,h3")){const x=el.nextElementSibling;if(now&&n===-1&&!shut&&x&&x.matches(".decoder,.pwords")){now.push(el);n=1;return;}fresh();now.push(el);return;}
-    if(el.matches(".figure,[data-anim]")){if(!now||n||shut)fresh();now.push(el);shut=true;return;}
+    if(el.matches(".figure,[data-anim],.pz")){if(!now||n||shut)fresh();now.push(el);shut=true;return;}
     if(el.matches(".remember")){fresh();now.push(el);n=-9;return;}
     if(el.matches(".mod-head")){fresh();now.push(el);n=-1;return;}
     if(el.matches(".analogy")&&n===-1){now.push(el);return;}
