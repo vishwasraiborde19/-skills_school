@@ -17,7 +17,7 @@ def run(src, ns):
         except BaseException as e:
             out.write("".join(traceback.TracebackException.from_exception(e).format_exception_only()).strip().splitlines()[-1] + "\n")
     return [l.rstrip() for l in out.getvalue().splitlines()]
-for f in sorted(glob.glob("python/*.js") + glob.glob("dataeng/*.js") + glob.glob("sre/*.js") + glob.glob("cloudsec/*.js") + glob.glob("identity/*.js") + glob.glob("mlops/*.js") + glob.glob("fde/*.js") + glob.glob("solarch/*.js") + glob.glob("togaf/*.js") + glob.glob("*/7-lowlevel.js") + [f for g in ("kubernetes","datasys","linux","containers","network") for f in glob.glob(g + "/3-lowlevel.js")]):
+for f in sorted(glob.glob("python/*.js") + glob.glob("dataeng/*.js") + glob.glob("sre/*.js") + glob.glob("cloudsec/*.js") + glob.glob("identity/*.js") + glob.glob("mlops/*.js") + glob.glob("fde/*.js") + glob.glob("solarch/*.js") + glob.glob("togaf/*.js") + glob.glob("*/7-lowlevel.js") + [f for g in ("kubernetes","datasys","linux","containers","network","sysdesign","aws") for f in glob.glob(g + "/3-lowlevel.js")]):
     text = open(f, encoding="utf8").read()
     for m in re.finditer(r'anim\("((?:[^"\\]|\\.)*)","(?:[^"\\]|\\.)*",`\n(.*?)\n`\)', text, re.S):
         ns, code, want, was = {"__name__": "__main__"}, [], [], ""
