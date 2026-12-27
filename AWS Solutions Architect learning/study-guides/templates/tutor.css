@@ -1,0 +1,44 @@
+/* The tutor (tutor.js). Everything starts with tu-. */
+body.tu-on .bk-sheet,body.tu-on .bk-foot{display:none}
+#bkTeach{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.tu{max-width:1480px;margin:14px auto 40px;padding:20px clamp(14px,3vw,44px) 32px;background:var(--paper);border-radius:12px;color:var(--ink)}
+.tu[hidden]{display:none}
+.tu-top{display:flex;gap:10px;align-items:center}.tu-top>div{margin-right:auto;min-width:0}
+.tu-top h2{font-size:clamp(1.2rem,2.6vw,1.7rem);font-weight:800;outline:none}.tu-top small{color:var(--muted);font-weight:700}
+.tu-top .bk-b[hidden]{display:none}
+.tu-bar{height:8px;border-radius:4px;background:var(--line);margin:14px 0 20px;overflow:hidden}.tu-bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .3s}
+.tu-main{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,31vw,460px);gap:28px;align-items:start;scroll-margin-top:60px}
+.tu-board{min-height:clamp(260px,52vh,560px);display:grid;align-items:center;min-width:0}
+.tu-board>*{min-width:0}
+.tu-board .figure{border:0;background:none;margin:0;overflow:visible}.tu-board .fig-head,.tu-board .an-ctl,.tu-board .an-cap,.tu-board .an-all,.tu-board .an-seg{display:none!important}
+.tu-board .wg,.tu-board .fig-body{padding:0}
+.tu-board .an-stage svg{max-height:62vh}
+.tu-who{display:flex;gap:12px;align-items:center;margin-bottom:10px}.tu-owl{width:64px;height:67px;flex:none}
+.tu-say{position:relative;background:var(--surface);border:1.5px solid var(--line);border-radius:4px 16px 16px 16px;padding:16px 18px;font-size:1.08rem;line-height:1.6;overflow-wrap:anywhere}
+.tu-act{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.tu-act .btn{min-height:44px}
+.tu-more{margin-top:16px;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.tu-link{border:0;background:none;color:var(--blue);font:700 .95rem var(--font-body);cursor:pointer;padding:8px 0;min-height:36px;text-decoration:underline}
+.tu-ans{border-left:4px solid var(--blue);background:var(--blue-soft);color:var(--ink);padding:12px 16px;border-radius:0 10px 10px 0;line-height:1.55;white-space:pre-line;width:100%}
+.tu-form{width:100%}.tu-form label,.tu-back label{font-weight:800;display:block;margin-bottom:6px}.tu-form div{display:flex;gap:8px}
+.tu-form input,.tu-back textarea{font:inherit;font-size:16px;width:100%;min-width:0;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.tu-hello h3,.tu-list h3,.tu-mine h3{font-size:1.4rem;margin-bottom:12px}
+.tu-hello ul,.tu-list ul,.tu-mine ul{margin:0;padding-left:1.3em;display:grid;gap:10px;font-size:1.1rem;line-height:1.5}
+.tu-hello ul{list-style:none;padding:0}
+.tu-list,.tu-hello{background:var(--surface);border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:14px;padding:24px 26px}.tu-list.red{border-top-color:var(--red)}.tu-list.good{border-top-color:var(--teal)}.tu-hello{border-top-color:var(--accent)}
+.tu-like{display:grid;justify-items:center;gap:20px;text-align:center}.tu-like span{font:800 clamp(4rem,11vw,8rem)/1 var(--font-display);color:var(--accent)}.tu-like h3{font-size:clamp(1.5rem,3.4vw,2.4rem)}
+.tu-words{display:grid;gap:14px}.tu-words div{background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--teal);border-radius:12px;padding:16px 20px}.tu-words b{display:block;font:800 1.35rem var(--font-display)}.tu-words span{font-size:1.05rem;line-height:1.5}
+.tu-qt{font-size:1.25rem;line-height:1.5;margin-bottom:16px}.tu-q .opt{width:100%;font-size:1.05rem;color:var(--ink)}.tu-q .opts{display:grid;gap:10px}
+.tu-mine{margin-top:18px}
+.tu-hi{display:flex;gap:20px;align-items:center;margin-bottom:20px}.tu-hi .tu-owl{width:96px;height:101px}
+.tu-home>h3{margin:30px 0 12px;font-size:1.35rem}
+.tu-subj{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:12px;align-items:start}
+.tu-subj details{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px 14px}
+.tu-subj summary{cursor:pointer;list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 0;align-items:baseline}.tu-subj summary::-webkit-details-marker{display:none}.tu-subj small{color:var(--muted)}
+.tu-mini{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line);overflow:hidden}.tu-mini i{display:block;height:100%;background:var(--teal)}
+.tu-subj ol{list-style:none;margin:0 0 10px;padding:0}.tu-subj a{display:grid;grid-template-columns:1.8em minmax(0,1fr) auto;gap:6px;padding:8px 0;color:var(--ink);text-decoration:none;min-height:40px;border-top:1px solid var(--line)}.tu-subj a:hover{color:var(--accent)}.tu-subj a i{font-style:normal;font-weight:800;color:var(--accent)}
+@media(max-width:959px){.tu{margin:0;border-radius:0;padding:14px 14px 40px}.tu-main{grid-template-columns:minmax(0,1fr);gap:16px}.tu-board{min-height:0}.tu-top{flex-wrap:wrap}.tu-top>div{width:100%}.tu-owl{width:44px;height:46px}.tu-hi .tu-owl{width:64px;height:67px}}
+@media(max-width:560px){#bkTeach{padding:6px 10px}.bk-bar .bk-b{font-size:.8rem;padding:6px 8px}}
+@media(prefers-reduced-motion:no-preference){.tu-eye{animation:tuBlink 5s infinite;transform-origin:40px 31px}.tu.talk .tu-beak{animation:tuTalk .28s infinite alternate;transform-origin:40px 38px}}
+@keyframes tuBlink{0%,95%,100%{transform:scaleY(1)}97.5%{transform:scaleY(.1)}}
+@keyframes tuTalk{to{transform:scaleY(.45)}}
+@media print{.tu{display:none!important}}

@@ -94,6 +94,7 @@ body{background:var(--desk);min-height:100vh;overflow-x:clip}
 .bk-host .bk-two>*{margin-bottom:22px}
 .bk-host .bk-two>*{break-inside:avoid}.bk-host .bk-two>.sec-h{break-after:avoid;margin-top:0}
 }
+/*[TUTOR_CSS]*/
 @media print{@page{margin:16mm}.bk-jump,.bk-next,.bk-bar,.bk-foot,.an-ctl,.an-seg,.fig-head .controls,.copy{display:none!important}body{background:#fff}.bk-sheet{margin:0;padding:0;box-shadow:none;max-width:none}.figure,.card,.qc,.codebox,.analogy,.box-rem,.box-trap,tr{break-inside:avoid}.an-stage svg,.fig-body svg{min-width:0!important}.an-cap{min-height:0!important}.an-term,pre.code{white-space:pre-wrap!important}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
@@ -103,6 +104,7 @@ body{background:var(--desk);min-height:100vh;overflow-x:clip}
   <a class="bk-name" href="#/cover"><span class="bk-long">The Visual </span>Book</a>
   <a class="bk-b" href="#/contents">Contents</a>
   <a class="bk-b" href="#/index">Index</a>
+  <button class="bk-b" type="button" id="bkTeach">Teach me</button>
   <button class="bk-b" type="button" id="bkFlow">Scroll</button>
   <button class="bk-b bk-hide" type="button" id="bkSize">Text size</button>
   <button class="bk-b" type="button" id="bkTheme">Dark</button>
@@ -126,7 +128,7 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d;}catch(e){re
 const page=$("#bkPage"),sheet=$("#bkSheet"),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 P.forEach((p,i)=>{p.i=i;p.no=i+1;});
 // reading order: every chapter, then the part's key terms and test
-const SEQ=[{k:"cover"},{k:"contents"}];P.forEach(p=>{p.ch.forEach((c,ci)=>SEQ.push({k:"ch",p,c,ci}));SEQ.push({k:"terms",p});SEQ.push({k:"test",p});});SEQ.push({k:"index"});
+const SEQ=[{k:"cover"},{k:"contents"},{k:"tutor"}];P.forEach(p=>{p.ch.forEach((c,ci)=>SEQ.push({k:"ch",p,c,ci}));SEQ.push({k:"terms",p});SEQ.push({k:"test",p});});SEQ.push({k:"index"});
 const key=s=>s.k==="ch"?`${s.p.id}/${s.c.id}`:s.p?`${s.p.id}/${s.k}`:s.k;
 const AT={};SEQ.forEach((s,i)=>AT[key(s)]=i);
 let cur=0,pg=0,pages=[],live=null,flow=get("book-flow",false);
@@ -141,7 +143,7 @@ function open(p){
   const loc={get hash(){return h;},set hash(v){follow(p,v);}},listen=(t,f)=>{if(t==="hashchange")hs.push(f);};
   const doc=fake(document,{querySelector:s=>host.querySelector(s),querySelectorAll:s=>host.querySelectorAll(s),getElementById:s=>host.querySelector("#"+CSS.escape(s)),addEventListener:(...a)=>host.addEventListener(...a)});
   Object.assign(mine,{document:doc,location:loc,addEventListener:listen,scrollTo(){}});const win=fake(window,mine);mine.window=win;
-  const o=parts[p.id]={host,p,show(x){if(h!==x||!o.up){h=x;o.up=1;hs.forEach(f=>f());}}};
+  const o=parts[p.id]={host,p,win,show(x){if(h!==x||!o.up){h=x;o.up=1;hs.forEach(f=>f());}}};
   // links and the list of animations turn the book's pages instead of jumping inside the guide
   host.addEventListener("click",ev=>{const b=ev.target.closest("[data-m][data-k][data-t]");if(b){ev.stopPropagation();ev.preventDefault();location.hash=`#/${p.id}/${b.dataset.m}/a${b.dataset.k}`;return;}
     const a=ev.target.closest("a[href]");if(!a)return;const r=a.getAttribute("href");if(r[0]==="#"){ev.preventDefault();follow(p,r);}else if(/^[\w-]+\.html/.test(r)){ev.preventDefault();const id=r.replace(/\.html.*/,"");location.hash=AT[id+"/"+(P.find(x=>x.id===id)||P[0]).ch[0].id]!==undefined&&P.some(x=>x.id===id)?`#/${id}/${P.find(x=>x.id===id).ch[0].id}`:"#/contents";}},true);
@@ -178,7 +180,7 @@ function dress(){if(!live)return;$$("[data-an]",live.host).forEach(d=>{const all
 wide.addEventListener("change",dress);
 
 function show(i,want,dir){
-  quiet();const s=SEQ[i];cur=i;pages=[];pg=0;
+  tuStop();quiet();const s=SEQ[i];cur=i;pages=[];pg=0;
   if(s.p){const o=open(s.p);attach(o);
     if(s.k==="ch"){o.show("#m-"+s.c.id);const root=s.p.aws?$("#m-"+s.c.id,o.host):$("#mod",o.host);
       if(s.ci===0&&!$(".bk-part",root)){const t=document.createElement("div");t.className="bk-part";const sec=D.sections.find(x=>x.ids.includes(s.p.id));t.innerHTML=`<b>Part ${s.p.no} · ${esc(sec.t)}</b><h2>${esc(s.p.title)}</h2>${s.p.blurb?`<p class="lede">${esc(s.p.blurb)}</p>`:""}`;root.prepend(t);}
@@ -188,11 +190,11 @@ function show(i,want,dir){
       let n=0;if(want==="last")n=pages.length-1;else if(/^a\d+$/.test(want||"")){n=Math.max(0,pages.findIndex(g=>g.some(e=>e.getAttribute("data-an")===want.slice(1)||e.getAttribute("data-anim")===want.slice(1))));}else if(want)n=(+want||1)-1;
       turnTo(n);}
     else{o.show(s.k==="test"?"#practice":s.p.aws?"#services":"#concepts");if(s.k==="terms"){const q=$(s.p.aws?"#svcQ":"#glQ",o.host);const v=want&&want!=="last"&&!/^\d+$/.test(want)?want:"";if(q&&q.value!==v){q.value=v;q.dispatchEvent(new Event("input",{bubbles:true}));}}}
-  }else{plain();({cover,contents,index})[s.k]();}
+  }else{plain();({cover,contents,index,tutor})[s.k]();}
   if(!s.p||s.k!=="ch")pages=[[]];
-  after(dir);if(flow&&pg)toPage();setTimeout(dress);}
+  after(dir);if(flow&&pg)toPage();setTimeout(dress);if(want==="teach"&&s.k==="ch")teach(i);}
 function toPage(){const e=(pages[pg]||[])[0];if(e)scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-$(".bk-bar").offsetHeight-14));}
-function where(s){return s.k==="cover"?"Cover":s.k==="contents"?"Contents":s.k==="index"?"Index":s.k==="terms"?(s.p.aws?"Services A–Z":"Key terms A–Z"):s.k==="test"?"Practice test":s.ci?`${s.p.no}.${s.ci} ${s.c.s}`:"Introduction";}
+function where(s){return s.k==="cover"?"Cover":s.k==="contents"?"Contents":s.k==="index"?"Index":s.k==="tutor"?"Your tutor":s.k==="terms"?(s.p.aws?"Services A–Z":"Key terms A–Z"):s.k==="test"?"Practice test":s.ci?`${s.p.no}.${s.ci} ${s.c.s}`:"Introduction";}
 function after(dir){
   const s=SEQ[cur],r=$$("#bkRun span");r[0].textContent=s.p?`Part ${s.p.no}: ${s.p.title}`:"The Visual Book";r[1].textContent=where(s);
   $("#bkPos").innerHTML=(s.k==="ch"?`<b>Page ${pg+1}</b> of ${pages.length}`:`<b>${esc(where(s))}</b>`)+(pages.length>1&&pages.length<26?`<div class="bk-dots">${pages.map((_,i)=>`<i class="${i<=pg?"on":""}"></i>`).join("")}</div>`:"");
@@ -215,7 +217,7 @@ function route(){const m=location.hash.replace(/^#\/?/,"").split("/");let i=0,w=
 const watched=()=>P.reduce((s,p)=>s+Math.min(p.n,(get((p.key||p.id)+"-watched",[])||[]).length),0),TOTAL=P.reduce((s,p)=>s+p.n,0),CH=P.reduce((s,p)=>s+p.ch.length-1,0);
 function cover(){const pl=get("book-place",null),w=watched();
   const row=["Linux","Containers","AWS","Data","MLOps"].map((t,i)=>{const x=i*180,c=["blue","teal","gold","vio","red"][i];return`<g><rect x="${x+4}" y="${i%2?62:14}" width="132" height="50" rx="10" class="node-${c}"/><text x="${x+70}" y="${i%2?92:44}" text-anchor="middle" class="t-m">${t}</text></g>`+(i<4?`<path id="cv${i}" d="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}" class="flow"/><circle r="5" class="pkt"><animateMotion dur="1.8s" begin="${i*.35}s" repeatCount="indefinite" path="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}"/></circle>`:"");}).join("");
-  page.innerHTML=`<div class="bk-cover"><h1>The Visual Book of Cloud, Systems and AI</h1><p class="lede">From the first Linux command to AI in production. ${P.length} parts, ${CH} chapters and ${TOTAL.toLocaleString("en")} animations that you can play, pause and step through.</p><svg viewBox="0 0 860 126" aria-hidden="true">${row}</svg><div class="bk-act">${pl?`<a class="btn" href="${esc(pl.u)}">Continue: ${esc(pl.t)}</a>`:`<a class="btn" href="#/${P[0].id}/${P[0].ch[0].id}">Start reading</a>`}<a class="btn ghost" href="#/contents">Contents</a></div><p class="muted small">Turn pages with the buttons below or the ← and → keys, or choose Scroll at the top to read a whole chapter in one go. ${w?`You've watched ${w} of ${TOTAL.toLocaleString("en")} animations so far.`:"The book remembers your page on this device."}</p></div>`;}
+  page.innerHTML=`<div class="bk-cover"><h1>The Visual Book of Cloud, Systems and AI</h1><p class="lede">From the first Linux command to AI in production. ${P.length} parts, ${CH} chapters and ${TOTAL.toLocaleString("en")} animations that you can play, pause and step through.</p><svg viewBox="0 0 860 126" aria-hidden="true">${row}</svg><div class="bk-act">${pl?`<a class="btn" href="${esc(pl.u)}">Continue: ${esc(pl.t)}</a>`:`<a class="btn" href="#/${P[0].id}/${P[0].ch[0].id}">Start reading</a>`}<a class="btn ghost" href="#/tutor">Learn with the tutor</a><a class="btn ghost" href="#/contents">Contents</a></div><p class="muted small">Turn pages with the buttons below or the ← and → keys, or choose Scroll at the top to read a whole chapter in one go. ${w?`You've watched ${w} of ${TOTAL.toLocaleString("en")} animations so far.`:"The book remembers your page on this device."}</p></div>`;}
 function contents(){
   page.innerHTML=`<h2 class="bk-h">Contents</h2><input class="bk-q" id="bkQ" type="search" placeholder="Find a chapter, an animation or a word" aria-label="Search the book"><div id="bkHits"></div><div id="bkToc">${D.sections.map(s=>`<section class="bk-sec"><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p>${s.ids.map(id=>{const p=P.find(x=>x.id===id);return`<details class="bk-toc"><summary><i>${p.no}</i><span>${esc(p.title)}</span><small>${p.ch.length-1} chapters${p.n?` · ${p.n} animations`:""}</small></summary><ol>${p.ch.map((c,i)=>`<li><a href="#/${p.id}/${c.id}"><i>${i?p.no+"."+i:""}</i><span>${esc(i?c.t:"Introduction")}</span><small>${c.a.length?"▶ "+c.a.length:""}</small></a></li>`).join("")}<li><a href="#/${p.id}/terms"><i></i><span>${p.aws?"Services A–Z":"Key terms A–Z"}</span><small></small></a></li><li><a href="#/${p.id}/test"><i></i><span>Practice test</span><small></small></a></li></ol></details>`;}).join("")}</section>`).join("")}</div>`;
   const ALL=[];P.forEach(p=>p.ch.forEach((c,i)=>{ALL.push([i?c.t:p.title,`${p.no}.${i} · ${p.title}`,`#/${p.id}/${c.id}`,0]);c.a.forEach(a=>ALL.push(["▶ "+a[1],`${p.no}.${i} · ${p.title}`,`#/${p.id}/${c.id}/a${a[0]}`,1]));}));D.terms.forEach(([t,ps])=>ps.forEach(k=>ALL.push([t,`Key terms · ${P[k].title}`,`#/${P[k].id}/terms/${encodeURIComponent(t)}`,2])));
@@ -242,9 +244,10 @@ let opened=[];
 addEventListener("beforeprint",()=>{if(!live)return;pages.forEach(g=>g.forEach(e=>e.classList.remove("bk-off")));$$("[data-an]",live.host).forEach(d=>{if(d.offsetParent&&d.__an)d.__an.end(d.__an.N-1);});opened=$$("details:not([open])",live.host).filter(d=>d.offsetParent);opened.forEach(d=>d.open=true);});
 addEventListener("afterprint",()=>{opened.forEach(d=>d.open=false);opened=[];if(pages.length>1)turnTo(pg);});
 $("#bkPrev").addEventListener("click",()=>turn(-1));$("#bkNext").addEventListener("click",()=>turn(1));
-addEventListener("keydown",e=>{if(e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest("input,textarea,select,.an-stage,dialog,[contenteditable]"))return;if(e.key==="ArrowRight")turn(1);else if(e.key==="ArrowLeft")turn(-1);});
+addEventListener("keydown",e=>{if(LS||e.defaultPrevented||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.closest("input,textarea,select,.an-stage,dialog,[contenteditable]"))return;if(e.key==="ArrowRight")turn(1);else if(e.key==="ArrowLeft")turn(-1);});
+/*[TUTOR_JS]*/
 addEventListener("hashchange",route);addEventListener("popstate",()=>{});
-window.__book={SEQ,show,turn,jump,key,state:()=>({cur,pg,pages:pages.length,at:key(SEQ[cur])}),pagesOf:()=>pages};
+window.__book={lesson:()=>LS,plan:i=>tuPlan(tuRead(open(SEQ[i].p),SEQ[i]),SEQ[i]),SEQ,show,turn,jump,key,state:()=>({cur,pg,pages:pages.length,at:key(SEQ[cur])}),pagesOf:()=>pages};
 route();
 })();
 </script>

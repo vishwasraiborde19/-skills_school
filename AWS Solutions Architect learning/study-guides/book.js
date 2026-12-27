@@ -25,9 +25,10 @@ module.exports=()=>{
     if(aws){
       p.title="AWS Solutions Architect Associate";p.mark="AWS";p.aws=1;cssAws=css;bodyAws=body;codes.push(`"${id}":function(window,document,location,addEventListener){${scripts.join("\n;")}\n}`);
       const T={};let cur="";for(const m of h.matchAll(/\binto\("([^"]+)"|\banim\("((?:[^"\\]|\\.)*)"/g)){if(m[1])T[cur=m[1]]=T[cur]||[];else if(cur&&m[2])T[cur].push(JSON.parse('"'+m[2]+'"'));}
+      const QC=new Function("return {"+((h.match(/const QC=\{([\s\S]*?)\n\};/)||[])[1]||"")+"}")();if(!Object.keys(QC).length)warn("aws: quick checks not found");
       const secs=body.split('<section class="module" id="').slice(1);
       p.ch=secs.map(s=>{const mid=s.slice(0,s.indexOf('"')),ks=[...s.matchAll(/data-anim="(\d+)"/g)].map(x=>+x[1]),t=T[mid.slice(2)]||[];if(ks.length!==t.length)warn(`aws ${mid}: ${ks.length} places, ${t.length} titles`);
-        return{id:mid.slice(2),t:strip((s.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)||[,s.match(/data-title="([^"]*)/)[1]])[1]),s:strip(s.match(/data-title="([^"]*)/)[1]),a:t.map((x,i)=>[ks[i],x])};});
+        return{id:mid.slice(2),q:QC[mid]?[QC[mid]]:[],t:strip((s.match(/<h2[^>]*>([\s\S]*?)<\/h2>/)||[,s.match(/data-title="([^"]*)/)[1]])[1]),s:strip(s.match(/data-title="([^"]*)/)[1]),a:t.map((x,i)=>[ks[i],x])};});
       const S=h.match(/const SVC=(\[[\s\S]*?\n\]);/);if(!S)warn("aws: service list not found");else new Function("return "+S[1])().forEach(s=>term(s[0],pi));
       p.key=(h.match(/const window=\{GUIDE:\{id:"([^"]+)"/)||[])[1]||"";
     }else{
@@ -43,7 +44,7 @@ module.exports=()=>{
   // the hub's blurbs are shorter and better on a part's title page
   const hub=read("templates/hub.html");parts.forEach(p=>{const m=hub.match(new RegExp('"'+p.id.replace("aws-saa-guide","aws-saa")+'":\\{[^\\n]*?blurb:"((?:[^"\\\\]|\\\\.)*)"'));if(m)p.blurb=JSON.parse('"'+m[1]+'"');if(!p.key)warn(p.id+" has no key");});
   const js=o=>JSON.stringify(o).replace(/</g,"\\u003c"),data={sections:SECTIONS.map(s=>({t:s[0],p:s[1],ids:s[2]})),parts,terms:Object.entries(terms).sort((a,b)=>a[0].localeCompare(b[0],"en",{sensitivity:"base"}))};
-  const fill={CSS_GUIDE:cssGuide,CSS_AWS:cssAws,DEFS:defs,DATA:js(data),BODY_GUIDE:js(bodyGuide),BODY_AWS:js(bodyAws),ENGINE:engine,CODES:codes.join(",\n")};
+  const fill={CSS_GUIDE:cssGuide,CSS_AWS:cssAws,DEFS:defs,DATA:js(data),BODY_GUIDE:js(bodyGuide),BODY_AWS:js(bodyAws),ENGINE:engine,TUTOR_CSS:read("templates/tutor.css"),TUTOR_JS:read("templates/tutor.js"),CODES:codes.join(",\n")};
   const out=read("templates/book-shell.html").replace(/\/\*\[(\w+)\]\*\//g,(m,k)=>{if(!(k in fill)){warn("no "+k);return"";}return fill[k];});
   [...out.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>{try{new Function(x[1]);}catch(e){warn("syntax: "+e.message);}});
   fs.writeFileSync(path.join(dir,"book.html"),out);
