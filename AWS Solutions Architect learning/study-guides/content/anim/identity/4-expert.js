@@ -399,7 +399,7 @@ p: tested, every day | t
 n: | t | | For real apps, take a library, and keep these five tests. They then check whether you've set the library up properly
 `));
 
-levels([["Beginner",["zero","web","basics","authz"]],["Intermediate",["ldap","ad","kerberos","saml","oauth","oidc","mfa"]],["Advanced",["adfs","governance","appauth","design","journey","internals"]],["Expert",["idbreaches","idinterview"]],["Practice",["lab","handson"]]]);
+levels([["Beginner",["zero","web","basics","authz"]],["Intermediate",["ldap","ad","kerberos","krbconf","krbcache","saml","oauth","oidc","mfa"]],["Advanced",["adfs","governance","appauth","design","journey","internals"]],["Expert",["idbreaches","idinterview"]],["Practice",["lab","handson"]]]);
 {const o=window.GUIDE.modules[0],ix=index(),f=o.blocks.findIndex(b=>b.facts),n=window.GUIDE.modules.reduce((s,m)=>s+(m.blocks||[]).filter(b=>b.anim).length,0);
 o.blocks.splice(f+1,0,ix);const F=o.blocks[f].facts;F[0]=[String(n),"step-by-step animations, one or more per topic"];
 o.lede+=" This course takes you from <b>beginner to expert</b>: in every module, you first watch the topic happen, then read the details, then try it.";}

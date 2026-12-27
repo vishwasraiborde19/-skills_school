@@ -111,6 +111,25 @@ $ setspn -X
 # On Linux | Get, show, throw away.
 $ # kinit anna@SHOP.TEST ; klist -e ; kdestroy
 ? Throw all tickets away and start afresh | klist purge
+@ krbconf | Watch the library at work | linux
+# Install the client tools | Only the programs, no server. When asked for a realm, leave it empty.
+$ sudo apt-get install -y krb5-user
+# A configuration of your own | `KRB5_CONFIG` leaves the system's file alone.
+$ mkdir -p ~/krb && cd ~/krb
+$ printf '[libdefaults]\n  default_realm = LAB.TEST\n  rdns = false\n[realms]\n  LAB.TEST = {\n    kdc = 127.0.0.1:8888\n  }\n' > krb5.conf
+$ export KRB5_CONFIG=$PWD/krb5.conf KRB5CCNAME=FILE:$PWD/cc
+# Follow kinit to the closed door | Nobody listens on 8888. The trace shows name, realm, address, first UDP or TCP, and then it gives up.
+$ KRB5_TRACE=/dev/stderr kinit ana
+? Take out the kdc line and try again. What does the library ask now? | It looks for DNS records of LAB.TEST, and ends with "Cannot find KDC for realm"
+@ krbcache | Build a keytab and look into it | linux
+# Write one entry by hand | The password is only for practice. ktutil calculates the key from it, no KDC needed.
+$ cd ~/krb && printf 'add_entry -password -p HTTP/web.lab.test@LAB.TEST -k 3 -e aes256-cts-hmac-sha1-96\npractice\nwrite_kt web.keytab\nquit\n' | ktutil
+# What the tool sees | Version, time, principal, type.
+$ klist -kte web.keytab
+# What's really in the file | 05 02, then the length, then the names in plain text. The 32 bytes near the end are the key.
+$ xxd web.keytab
+? Which three values must match before a service can open a ticket? | Principal, key version (kvno) and encryption type
+- rm -rf ~/krb
 @ saml | Open a SAML message | py
 # A tiny answer from the login server | Real ones are bigger, but have the same parts.
 $ import base64, xml.etree.ElementTree as E
