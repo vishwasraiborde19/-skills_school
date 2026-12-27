@@ -1,0 +1,361 @@
+@ redis | The types and what they're good for | redis
+# A hash: one thing with fields | A shopping cart.
+$ HSET cart:7 tea 2 milk 1
+$ HINCRBY cart:7 tea 1
+$ HGETALL cart:7
+~ 2
+~ 3
+~ tea
+~ 3
+~ milk
+~ 1
+# A sorted set: a leaderboard | Sorted by points, always.
+$ ZADD top 50 anna 70 ben 65 cy
+$ ZREVRANGE top 0 1 WITHSCORES
+~ 3
+~ ben
+~ 70
+~ cy
+~ 65
+# A set: who was here? | Everybody counts only once.
+$ SADD today anna ben anna
+$ SCARD today
+~ 2
+~ 2
+# Look through all keys | `SCAN` goes in small steps. `KEYS *` would stop everybody else.
+$ SCAN 0 MATCH c* COUNT 100
+~ 0
+~ cart:7
+- DEL cart:7 top today
+? Which place is anna in? | ZREVRANK top anna   # counts from 0
+@ cachepat | Cache correctly | py
+# Look there first | If it's missing, ask the database and remember the answer.
+$ import time, random
+$ cache, asked = {}, 0
+$ def db(k):
+.     global asked; asked += 1; return f"value of {k}"
+$ def get(k, ttl=60):
+.     v = cache.get(k)
+.     if v and v[1] > time.time(): return v[0]
+.     r = db(k); cache[k] = (r, time.time() + ttl); return r
+$ [get("tea") for _ in range(5)]; asked
+~ ['value of tea', 'value of tea', 'value of tea', 'value of tea', 'value of tea']
+~ 1
+# After a change: throw it away | Don't write it into the cache. The next one fetches it fresh.
+$ def update(k): cache.pop(k, None)
+$ update("tea"); get("tea"); asked
+~ 'value of tea'
+~ 2
+# Thousand at once | All see "missing" at the same moment. With a lock, only one goes.
+$ import threading
+$ lock = threading.Lock(); cache.clear(); asked = 0
+$ def safe(k):
+.     if k in cache: return
+.     with lock:
+.         if k not in cache: time.sleep(0.05); get(k)
+$ ts = [threading.Thread(target=safe, args=("milk",)) for _ in range(200)]; [t.start() for t in ts] and None; [t.join() for t in ts] and None; asked
+~ 1
+# Don't let everything expire at once | Add a little chance.
+$ random.seed(1); [60 + random.randint(0, 12) for _ in range(5)]
+~ [62, 69, 72, 72, 61]
+? How many go to the database with a hit rate of 95% and 2,000 per second? | print(round(2000 * (1 - 0.95)))
+@ redisprod | Memory, saving, eviction | redis
+# How much memory? | Set a limit, otherwise Redis takes everything.
+$ CONFIG SET maxmemory 100mb
+$ CONFIG SET maxmemory-policy allkeys-lru
+$ CONFIG GET maxmemory*
+~ OK
+~ OK
+~ maxmemory-clients
+~ 0
+~ maxmemory
+~ 104857600
+~ maxmemory-samples
+~ 5
+~ maxmemory-eviction-tenacity
+~ 10
+~ maxmemory-policy
+~ allkeys-lru
+# Does it survive a restart? | RDB = a photo now and then. AOF = a diary, at most 1 second lost.
+$ CONFIG SET appendonly yes
+$ CONFIG GET appendfsync
+$ LASTSAVE
+~ OK
+~ appendfsync
+~ everysec
+~ 1798330660
+# Which commands were slow? | Everything over 10 ms is noted here.
+$ CONFIG GET slowlog-log-slower-than
+$ SLOWLOG LEN
+~ slowlog-log-slower-than
+~ 10000
+~ 1
+# How big is one key? | In bytes, everything included.
+$ RPUSH l a b c
+$ MEMORY USAGE l
+~ 3
+~ 36
+- DEL l
+? Look for very large keys, without stopping anybody | docker exec redis-lab redis-cli --bigkeys
+@ redisdeep | Queues, scripts, tricks | redis
+# A safe queue | A stream keeps the message until somebody says "done".
+$ XGROUP CREATE jobs g $ MKSTREAM
+$ XADD jobs * item tea
+$ XREADGROUP GROUP g worker1 COUNT 1 STREAMS jobs >
+$ XPENDING jobs g
+~ OK
+~ 1798330679497-0
+~ jobs
+~ 1798330679497-0
+~ item
+~ tea
+~ 1
+~ 1798330679497-0
+~ 1798330679497-0
+~ worker1
+~ 1
+# Several steps in one go | The script runs without anybody getting in between. Here: sell only if there's stock.
+$ SET stock 1
+$ EVAL "if tonumber(redis.call('GET',KEYS[1])) > 0 then return redis.call('DECR',KEYS[1]) else return -1 end" 1 stock
+$ EVAL "if tonumber(redis.call('GET',KEYS[1])) > 0 then return redis.call('DECR',KEYS[1]) else return -1 end" 1 stock
+~ OK
+~ 0
+~ -1
+# Count millions in 12 KB | Nearly right (about 0.8% off), and tiny.
+$ PFADD visitors a b c a
+$ PFCOUNT visitors
+~ 1
+~ 3
+# How is it stored inside? | Small things are packed tightly.
+$ HSET h a 1
+$ OBJECT ENCODING h
+~ 1
+~ listpack
+- DEL jobs stock visitors h
+? Which slot would the key get in a cluster? | CLUSTER KEYSLOT {user7}:cart   # same braces = same slot
+@ redisarch | Speak the protocol by hand | docker
+# A Redis to try things with
+$ docker run -d --rm --name redis-proto redis:8 > /dev/null; sleep 1
+$ docker exec redis-proto redis-cli COMMAND COUNT
+~ 461
+# Raw bytes, without a client | You send *1, $4, PING. It answers with a plus: a simple yes.
+$ docker exec redis-proto bash -c 'exec 3<>/dev/tcp/127.0.0.1/6379; printf "*1\r\n\$4\r\nPING\r\n" >&3; head -1 <&3'
+~ +PONG
+# Three at once | INCR, INCR, and a mistake. Colon = number, minus = error.
+$ docker exec redis-proto bash -c 'exec 3<>/dev/tcp/127.0.0.1/6379; printf "INCR a\r\nINCR a\r\nLLEN a\r\n" >&3; head -3 <&3'
+~ :1
+~ :2
+~ -WRONGTYPE Operation against a key holding the wrong kind of value
+# Measure one at a time, and 16 at a time | Compare the two numbers. In our test: 93,000 and 1,110,000 a second.
+$ docker exec redis-proto redis-benchmark -q -n 100000 -c 50 -t set | tr '\r' '\n' | tail -2
+$ docker exec redis-proto redis-benchmark -q -n 100000 -c 50 -P 16 -t set | tr '\r' '\n' | tail -2
+- docker rm -f redis-proto
+? Which commands were called how often? | docker exec redis-proto redis-cli INFO commandstats
+@ redismem | Suitcase or wardrobe? | redis
+# A small set of numbers | Packed: `intset`.
+$ SADD nums 1 2 3
+$ OBJECT ENCODING nums
+$ MEMORY USAGE nums
+~ 3
+~ intset
+~ 37
+# One word among the numbers | It has to be a different suitcase.
+$ SADD nums four
+$ OBJECT ENCODING nums
+~ 1
+~ listpack
+# One long value is enough | 65 characters: the whole hash becomes a table.
+$ HSET h a 1 b 2
+$ OBJECT ENCODING h
+$ HSET h c xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+$ OBJECT ENCODING h
+~ 2
+~ listpack
+~ 1
+~ hashtable
+# And back? | Delete the long value. The wardrobe stays.
+$ HDEL h c
+$ OBJECT ENCODING h
+$ DEL h nums
+~ 1
+~ hashtable
+~ 2
+? Up to how many fields does a hash stay packed? | CONFIG GET hash-max-listpack-entries
+@ redisexp | Fill the memory on purpose | redis
+# Two seconds to live
+$ SET code 4711 EX 100
+$ TTL code
+$ PERSIST code
+$ TTL code
+~ OK
+~ 100
+~ 1
+~ -1
+# A very small Redis | 3 MB of limit, and nobody may be thrown out.
+$ CONFIG SET maxmemory 3mb maxmemory-policy noeviction
+$ EVAL "for i=1,50000 do redis.call('SET','f'..i,string.rep('x',100)) end return 'full'" 0
+$ SET new 1
+~ OK
+~ full
+~ OOM command not allowed when used memory > 'maxmemory'.
+# The same as a cache | Now the old ones make room.
+$ CONFIG SET maxmemory-policy allkeys-lru
+$ SET new 1
+$ GET new
+~ OK
+~ OK
+~ 1
+# Clear up
+$ FLUSHALL
+$ CONFIG SET maxmemory 0 maxmemory-policy noeviction
+~ OK
+~ OK
+? How many keys have been evicted since the start? | INFO stats
+@ redispersist | Photo and diary | docker
+# Two values, and a photo
+$ docker run -d --rm --name redis-disk redis:8 > /dev/null; sleep 1
+$ docker exec redis-disk redis-cli SET a 1
+$ docker exec redis-disk redis-cli SAVE
+$ docker exec redis-disk ls /data
+~ OK
+~ OK
+~ dump.rdb
+# Switch on the diary, while running | That's the safe way. All the data is written into it first.
+$ docker exec redis-disk redis-cli CONFIG SET appendonly yes; sleep 1
+$ docker exec redis-disk redis-cli INCR a; sleep 1
+$ docker exec redis-disk ls /data/appendonlydir
+~ OK
+~ 2
+~ appendonly.aof.1.base.rdb
+~ appendonly.aof.1.incr.aof
+~ appendonly.aof.manifest
+# Read the diary | You recognise the protocol: *2, $4, INCR, $1, a.
+$ docker exec redis-disk sh -c 'cat /data/appendonlydir/*.manifest; tail -5 /data/appendonlydir/*.incr.aof'
+~ file appendonly.aof.1.base.rdb seq 1 type b
+~ file appendonly.aof.1.incr.aof seq 1 type i startoffset 0
+~ *2
+~ $4
+~ INCR
+~ $1
+~ a
+# Tidy up | Everything gets a new number: 2.
+$ docker exec redis-disk redis-cli BGREWRITEAOF; sleep 1
+$ docker exec redis-disk ls /data/appendonlydir
+~ Background append only file rewriting started
+~ appendonly.aof.2.base.rdb
+~ appendonly.aof.2.incr.aof
+~ appendonly.aof.manifest
+- docker rm -f redis-disk
+? What may be lost in the worst case with the current setting? | docker exec redis-disk redis-cli CONFIG GET appendfsync
+@ redisrepl | A master and its replica | docker
+# Two Redis in one container | On the ports 6379 and 6380. The second one follows the first.
+$ docker run -d --rm --name redis-pair redis:8 > /dev/null
+$ sleep 1; docker exec redis-pair redis-server --port 6380 --replicaof 127.0.0.1 6379 --daemonize yes --dir /tmp > /dev/null; sleep 7
+$ docker exec redis-pair redis-cli SET greeting hello
+$ docker exec redis-pair redis-cli -p 6380 GET greeting
+~ OK
+~ hello
+# A replica only reads
+$ docker exec redis-pair redis-cli -p 6380 SET x 1
+~ READONLY You can't write against a read only replica.
+# How far behind is it? | Compare `offset` with `master_repl_offset`.
+$ docker exec redis-pair redis-cli INFO replication | grep -E '^(role|connected_slaves|slave0|repl_backlog_size)'
+~ role:master
+~ connected_slaves:1
+~ slave0:ip=127.0.0.1,port=6380,state=online,offset=75,lag=0,io-thread=0
+~ repl_backlog_size:1048576
+# Wait for the copy | The answer is how many replicas have it.
+$ docker exec -i redis-pair redis-cli <<< $'SET pay 100\nWAIT 1 500'
+~ OK
+~ 1
+# The master falls over | The replica is promoted by hand. Sentinel would do this by itself.
+$ docker exec redis-pair redis-cli -p 6380 REPLICAOF NO ONE
+$ docker exec redis-pair redis-cli -p 6380 SET x 1
+~ OK
+~ OK
+- docker rm -f redis-pair
+? Give the replica a chance after longer interruptions: a backlog of 64 MB | docker exec redis-pair redis-cli CONFIG SET repl-backlog-size 64mb
+@ rediscluster | Build a cluster and break it | docker
+# Six Redis in one container | The 7 seconds at the end matter: a replica that has never been filled can't take over.
+$ docker run -d --rm --name redis-cl redis:8 sleep infinity > /dev/null
+$ docker exec redis-cl bash -c 'for p in 7001 7002 7003 7004 7005 7006; do redis-server --port $p --cluster-enabled yes --cluster-config-file n$p.conf --cluster-node-timeout 3000 --cluster-bus-port-protected-mode no --save "" --dir /tmp --daemonize yes --logfile /tmp/$p.log; done'
+$ sleep 1; docker exec redis-cl bash -c 'redis-cli --cluster create 127.0.0.1:700{1,2,3,4,5,6} --cluster-replicas 1 --cluster-yes | tail -1'; sleep 7
+~ [OK] All 16384 slots covered.
+# Ask the wrong one | `MOVED` tells you the drawer and the right address. With `-c`, redis-cli follows it.
+$ sleep 1; docker exec redis-cl redis-cli -p 7001 SET user:1 ana
+$ docker exec redis-cl redis-cli -c -p 7001 SET user:1 ana
+~ MOVED 10778 127.0.0.1:7002
+~ 
+~ OK
+# Together or not at all | Different drawers, then the same drawer thanks to `{77}`.
+$ docker exec redis-cl redis-cli -c -p 7001 MSET a 1 b 2
+$ docker exec redis-cl redis-cli -c -p 7001 MSET 'cart:{77}:n' 1 'cart:{77}:sum' 2
+~ CROSSSLOT Keys in request don't hash to the same slot
+~ 
+~ OK
+# Switch off a master | A few seconds later, its replica is in charge.
+$ docker exec redis-cl redis-cli -p 7001 SHUTDOWN NOSAVE; sleep 13
+$ docker exec redis-cl redis-cli -p 7002 CLUSTER NODES | awk '{print $2,$3}' | sort
+~ 127.0.0.1:7001@17001 master,fail
+~ 127.0.0.1:7002@17002 myself,master
+~ 127.0.0.1:7003@17003 master
+~ 127.0.0.1:7004@17004 slave
+~ 127.0.0.1:7005@17005 slave
+~ 127.0.0.1:7006@17006 master
+# Read it in the log
+$ docker exec redis-cl sh -c "grep -hE 'election|Failover' /tmp/*.log | grep -v granted | cut -d' ' -f5-"
+- docker rm -f redis-cl
+? In which drawer is user:1? | docker exec redis-cl redis-cli -p 7002 CLUSTER KEYSLOT user:1
+@ redisconf | Set it up as a cache | redis
+# What's set?
+$ CONFIG GET maxmemory*
+~ maxmemory-clients
+~ 0
+~ maxmemory-samples
+~ 5
+~ maxmemory-policy
+~ noeviction
+~ maxmemory
+~ 0
+~ maxmemory-eviction-tenacity
+~ 10
+# Several at once, all or nothing
+$ CONFIG SET maxmemory 100mb maxmemory-policy allkeys-lfu
+$ CONFIG SET maxmemory 200mb maxmemory-policy nonsense
+$ CONFIG GET maxmemory
+~ OK
+~ ERR CONFIG SET failed (possibly related to argument 'maxmemory-policy') - argument(s) must be one of the following: volatile-lru, 
+~ maxmemory
+~ 104857600
+# A user with few rights | Test it without logging in: `DRYRUN`.
+$ ACL SETUSER shop on >only-for-practice ~cart:* +@read +@write -@dangerous
+$ ACL DRYRUN shop SET cart:1 x
+$ ACL DRYRUN shop SET stats:1 x
+~ OK
+~ OK
+~ User shop has no permissions to access the 'stats:1' key
+# Clear up
+$ ACL DELUSER shop
+$ CONFIG SET maxmemory 0 maxmemory-policy noeviction
+~ 1
+~ OK
+? Which commands count as dangerous? | ACL CAT dangerous
+@ redisops | The slow log in action | redis
+# Log everything | 0 microseconds. For practice only.
+$ CONFIG SET slowlog-log-slower-than 0
+$ SLOWLOG RESET
+$ EVAL "for i=1,50000 do redis.call('SADD','tags',i) end return redis.call('SCARD','tags')" 0
+~ OK
+~ OK
+~ 50000
+# Small portions instead of everything | The first number is where to go on. Zero means: finished.
+$ SSCAN tags 0 COUNT 3
+# How large is it? | Then get rid of it, without a standstill.
+$ OBJECT ENCODING tags
+$ UNLINK tags
+~ hashtable
+~ 1
+# What was slowest? | Look at the third number: microseconds.
+$ SLOWLOG LEN
+$ CONFIG SET slowlog-log-slower-than 10000
+? Ask Redis for a diagnosis | LATENCY DOCTOR

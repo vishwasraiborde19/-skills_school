@@ -31,7 +31,7 @@ if(w==="elastic")return split(await sh(["exec","-i",c,"bash"],script("exec 2>&1"
 if(w==="docker"||w==="k8s"||w==="sh"){const d=path.join(process.env.TEMP,"pzlab",name+"-"+p.id);fs.rmSync(d,{recursive:true,force:true});fs.mkdirSync(d,{recursive:true});const e={...env};if(w==="k8s"){e.KUBECONFIG=process.env.PZ_KUBE;if(!e.KUBECONFIG)return S.map(()=>"[runner] set PZ_KUBE");}const f=path.join(d,".pz.sh");fs.writeFileSync(f,script("exec 2>&1 </dev/null",p).replace(/"\$PWD"/g,'"$(cygpath -m "$PWD")"'));return split(await proc("C:/Program Files/Git/bin/bash.exe",[f.replace(/\\/g,"/")],{cwd:d,env:e,ms:280000}),p);}
 if(w==="pg")return each(["psql","-U","postgres"],s=>s.cmd.join("\n")+"\n");
 if(w==="redis"){const o=[];for(const s of S){let b=[];for(const x of s.cmd)b.push((await sh(["exec","-i",c,"redis-cli"],x+"\n")).trimEnd());o.push(b.join("\n"));}return o;}
-if(w==="mongo")return(await each(["mongosh","--quiet"],s=>s.cmd.join("\n")+"\n")).map(o=>o.replace(/^((rs0 )?\[?(direct: \w+)?\]? ?\w+> ?|\.\.\. ?|\| ?)+/gm,"").split("\n").filter(l=>l.trim()).join("\n"));
+if(w==="mongo")return split(await sh(["exec","-i",c,"mongosh","--quiet"],S.map(s=>s.cmd.join("\n")+"\nprint('"+MK+"')").concat(p.clean).join("\n")+"\n"),p).map(o=>o.replace(/^((rs0 )?\[?(direct: \w+)?\]? ?\w+> ?|\.\.\. ?|\| ?)+/gm,"").split("\n").filter(l=>l.trim()).join("\n"));
 if(w==="py")return(await sh(["exec",c,"python","-c",PY,JSON.stringify(S.map(s=>s.cmd.join("\n")))])).split(MK);
 return S.map(()=>null);}
 const{P,bad}=parse(name);bad.filter(b=>!/not filled/.test(b)).forEach(b=>console.log("FORMAT",b));

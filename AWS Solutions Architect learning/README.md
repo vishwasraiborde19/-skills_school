@@ -1,6 +1,6 @@
 # The Visual Book of Cloud, Systems and AI
 
-17 study guides in one book, with 1,340 step-by-step animations: AWS, Kubernetes, containers,
+21 study guides in one book, with 1,440 step-by-step animations: AWS, Kubernetes, containers,
 Terraform, Linux, networking, Python, system design, data, SRE, cloud security, identity, MLOps,
 AI engineering, solution architecture and TOGAF.
 

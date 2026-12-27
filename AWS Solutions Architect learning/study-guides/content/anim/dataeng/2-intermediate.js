@@ -869,7 +869,7 @@ sql> SELECT id, name FROM (SELECT DISTINCT ON (id) * FROM log ORDER BY id, pos D
 n: | t | | From the log, you can build the state: for each key, the last entry counts
 # So that's CDC | Change data capture. Debezium reads it, without a query on the shop's tables.
 c: CDC | t
-n: | t | | The guide "Data systems" shows that in more detail. Watch: if the reader stands still, the source keeps its log, and its disk fills up
+n: | t | | The guide "Choosing & Combining Data Systems" shows that in more detail. Watch: if the reader stands still, the source keeps its log, and its disk fills up
 `),
 anim("Not so fast","Rate limits and errors",`
 box p 0,1.2,2.6 Program | | b

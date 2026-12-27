@@ -5,7 +5,7 @@ const fs=require("fs"),path=require("path"),dir=__dirname;
 const SECTIONS=[
   ["Foundations","What every computer, network and program has in common",["linux-guide","network-guide","python-guide"]],
   ["Platforms","Packing programs, running many of them, and renting the machines",["containers-guide","k8s-guide","terraform-guide","aws-saa-guide"]],
-  ["Design and data","Drawing systems that grow, and looking after what they store",["sysdesign-guide","datasys-guide","dataeng-guide"]],
+  ["Design and data","Drawing systems that grow, then Kafka, MongoDB, Redis and Elasticsearch from the inside",["sysdesign-guide","kafka-guide","mongodb-guide","redis-guide","elastic-guide","datasys-guide","dataeng-guide"]],
   ["Trust and operations","Who may do what, how to protect it, and how to keep it running",["identity-guide","cloudsec-guide","sre-guide"]],
   ["Machine learning and AI","From the first model to AI in a customer's company",["mlops-guide","ai-fde-guide"]],
   ["Architecture","Designing for whole companies",["solarch-guide","togaf-guide"]]];

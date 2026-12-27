@@ -860,7 +860,7 @@ c>v | t
 v: 240 entries | t
 v>a | t
 a: with source | t
-n: | t | | Details are in the guides "Data systems" and "AI engineer"
+n: | t | | Details are in the guides "Elasticsearch" and "AI Forward Deployed Engineer"
 # The handbook changes | Page 12 is new. Calculate only those pieces whose text has changed.
 d: page 12 is new | g
 c: 3 of 240 are new | t

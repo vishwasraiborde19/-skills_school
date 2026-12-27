@@ -1,17 +1,17 @@
-// Runs every redis> mongo> es> kafka$ line of content/anim/datasys/*.js in real databases and compares the ~ lines below it.
+// Runs every redis> mongo> es> kafka$ line of content/anim/{datasys,kafka,mongodb,redis,elastic}/*.js in real databases and compares the ~ lines below it.
 // Needs throw-away containers sg-redis, sg-mongo (replica set rs0), sg-es, sg-kafka. EVERYTHING in them is deleted. Never point this at other containers.
 //   docker run -d --rm --name sg-redis redis:8
 //   docker run -d --rm --name sg-mongo mongo:8 --replSet rs0     then once: docker exec sg-mongo mongosh --eval "rs.initiate()"
 //   docker run -d --rm --name sg-kafka apache/kafka:4.2.1
 //   docker run -d --rm --name sg-es -e discovery.type=single-node -e xpack.security.enabled=false -e ES_JAVA_OPTS="-Xms700m -Xmx700m" docker.elastic.co/elasticsearch/elasticsearch:9.2.0
-// node content/anim/dbtest.js [--fill] [part of an animation title]     "…" matches anything, "~ ?" is filled in by --fill
+// DB=kafka,redis node content/anim/dbtest.js [--fill] [part of an animation title]     "…" matches anything, "~ ?" is filled in by --fill
 const fs=require("fs"),path=require("path"),{execFile}=require("child_process");
-const dir=path.join(__dirname,"datasys"),fill=process.argv.includes("--fill"),only=process.argv.slice(2).find(a=>!a.startsWith("--"));
+const dir=__dirname,SUB=["datasys","kafka","mongodb","redis","elastic"].filter(d=>!process.env.DB||process.env.DB.split(",").includes(d)),fill=process.argv.includes("--fill"),only=process.argv.slice(2).find(a=>!a.startsWith("--"));
 const sh=(c,args,input)=>new Promise(r=>{const p=execFile("docker",["exec",...(input!==undefined?["-i"]:[]),"sg-"+c,...args],{maxBuffer:1e7,timeout:60000,env:{...process.env,MSYS_NO_PATHCONV:"1"}},(e,o,x)=>r((o+x).replace(/\r/g,"").replace(/\s+$/,"").split("\n").map(l=>l.trimEnd()).filter((l,i,a)=>a.length>1||l)));if(input!==undefined){p.stdin.end(input);}});
 const js=s=>s.replace(/\\(.)/g,(m,c)=>c==="n"?"\n":c);
 let ok=0,bad=0;const files={},lanes={redis:[],mongo:[],es:[],kafka:[]};
-for(const f of fs.readdirSync(dir)){const L=files[f]=fs.readFileSync(path.join(dir,f),"utf8").split("\n");let t="",k=0,cur=null;
-  L.forEach((l,i)=>{const a=l.match(/^anim\("((?:[^"\\]|\\.)*)"/);if(a){t=a[1];k++;cur=null;return;}
+for(const f of SUB.flatMap(d=>fs.readdirSync(path.join(dir,d)).map(x=>d+"/"+x))){const L=files[f]=fs.readFileSync(path.join(dir,f),"utf8").split("\n");let t="",k=0,cur=null;
+  L.forEach((l,i)=>{const a=l.match(/(?:^|=)anim\("((?:[^"\\]|\\.)*)"/);if(a){t=a[1];k++;cur=null;return;}
     const m=l.match(/^(redis|mongo|es|kafka)[>$] (.*)$/);if(m){cur={sys:m[1],cmd:js(m[2]),f,i,out:[]};const q=lanes[m[1]],id=f+k;if(!q.length||q[q.length-1].id!==id)q.push({id,t,n:q.length,c:[]});q[q.length-1].c.push(cur);return;}
     if(cur&&l.startsWith("~"))cur.out.push(js(l.slice(2)));else cur=null;});}
 const run={redis:async(c)=>c.cmd.startsWith("EVAL")||/["']/.test(c.cmd)||1?sh("redis",["redis-cli","--no-raw"],c.cmd+"\n"):0,

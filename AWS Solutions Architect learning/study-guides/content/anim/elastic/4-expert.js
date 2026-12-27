@@ -1,0 +1,1 @@
+ask("es","A node is at 95% full. What happens by default?",["Nothing","Elasticsearch deletes old data","Indices with a shard on this node become read only","The node switches off"],2,"The flood stage. As soon as there's room again below the high watermark, the lock is taken off.");

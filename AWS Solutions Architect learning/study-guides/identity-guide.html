@@ -2262,7 +2262,7 @@ n: | t | | The fine check belongs where the thing is known
 # As the last net in the database | Even if somebody has forgotten a condition.
 d: only her own rows | t
 $ CREATE POLICY own ON orders USING (customer = current_setting('app.customer')::int);
-n: | t | | Row-level security. With PostgreSQL, you've seen that in the guide "Data systems"
+n: | t | | Row-level security. With PostgreSQL, you've seen that in the guide "Data Engineering"
 # Write it down | Who asked, for what, answer, reason.
 r: no: belongs to Ben. Logged | v
 n: | v | | "Why can't I …?" Now you can answer that in ten seconds

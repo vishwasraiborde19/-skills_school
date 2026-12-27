@@ -1,0 +1,1 @@
+ask("mongo","50 pods each have maxPoolSize 100. How many connections must the database be prepared for?",["100","500","5,000","50"],2,"50 × 100. And with autoscaling, count the maximum number of pods.");

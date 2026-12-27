@@ -1,0 +1,314 @@
+@ kafka | Send and read messages | kafka
+# Make a topic | Three partitions, that's three queues next to each other.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders --partitions 3
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders
+~ Created topic orders.
+~ Topic: orders        TopicId: 08G3lIN-TiGnkhDUtQ-jpQ        PartitionCount: 3        ReplicationFactor: 1        Configs: min.insy
+~         Topic: orders        Partition: 0        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+~         Topic: orders        Partition: 1        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+~         Topic: orders        Partition: 2        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+# Send with a key | Everything before the colon is the key. Same key, same partition, so the order is kept.
+$ printf 'anna:tea\nben:milk\nanna:bread\n' | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic orders --reader-property parse.key=true --reader-property key.separator=:
+# Read from the beginning | Look at anna: one partition, right order.
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --from-beginning --max-messages 3 --timeout-ms 10000 --formatter-property print.key=true --formatter-property print.partition=true 2>/dev/null
+~ Partition:1        anna        tea
+~ Partition:1        ben        milk
+~ Partition:1        anna        bread
+# Reading doesn't delete | A second reader gets everything again.
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic orders --from-beginning --max-messages 3 --timeout-ms 10000 2>/dev/null | wc -l
+~ 3
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic orders
+? List all topics | ./kafka-topics.sh --bootstrap-server localhost:9092 --list
+@ kafkasafe | Lose nothing | kafka
+# Look at the promises | `min.insync.replicas` = how many must have it before the answer is "yes".
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic pay --partitions 1 --config min.insync.replicas=1
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name pay --describe
+~ Created topic pay.
+~ Dynamic configs for topic pay are:
+~   min.insync.replicas=1 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:min.insync.replicas=1, DYNAMIC_DEFAULT_BROKER_CONFIG:min.in
+# Send with the strongest promise | `acks=all`, and no doubles when it's sent again.
+$ echo "pay-1" | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic pay --command-property acks=all --command-property enable.idempotence=true && echo sent
+~ sent
+# Ask for more than there is | Three copies on one server can't work, and Kafka says so at once. In real life: 3 servers, 3 copies, and at least 2 must have it.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic pay3 --partitions 1 --replication-factor 3 --config min.insync.replicas=2 2>&1 | head -1 | cut -c1-125
+~ Error while executing topic command : Unable to replicate the partition 3 time(s): The target replication factor of 3 cannot
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic pay
+? Which partitions don't have all their copies? | ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --under-replicated-partitions
+@ kafkacode | Groups and their bookmarks | kafka
+# Read as a group | Kafka remembers how far the group `shop` has got.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic jobs --partitions 2 >/dev/null; seq 1 10 | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic jobs
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic jobs --group shop --from-beginning --max-messages 10 --timeout-ms 10000 2>/dev/null | wc -l
+~ 10
+# Five new ones arrive | LAG = how many are still waiting. This is the most important number in daily work.
+$ seq 11 15 | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic jobs; ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group shop 2>/dev/null | awk '{print $2,$3,$4,$5,$6}'
+~ TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+~ jobs 0 10 10 0
+~ jobs 1 0 5 5
+# Go back to the start | First look (`--dry-run`), then `--execute`. The group must be stopped.
+$ ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group shop --topic jobs --reset-offsets --to-earliest --dry-run
+~ GROUP           TOPIC           PARTITION  NEW-OFFSET
+~ shop            jobs            0          0
+~ shop            jobs            1          0
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic jobs; ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --delete --group shop
+? Go back to yesterday at 08:00 | ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group shop --topic jobs --reset-offsets --to-datetime 2027-01-04T08:00:00.000 --execute
+@ kafkatopo | Who's in the cluster? | kafka
+# The controllers | KRaft: they vote for a leader among themselves, without ZooKeeper.
+$ ./kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status | head -6
+~ ClusterId:              5L6g3nShT-eMCtK--X86sw
+~ LeaderId:               1
+~ LeaderEpoch:            1
+~ HighWatermark:          251
+~ MaxFollowerLag:         0
+~ MaxFollowerLagTimeMs:   0
+# Where does each partition live? | Leader = takes the writes, Isr = who is up to date.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic topo --partitions 2 >/dev/null; ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic topo | tail -2
+~         Topic: topo        Partition: 0        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+~         Topic: topo        Partition: 1        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+# More partitions | Only ever more, never fewer. And keys move to other partitions!
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --alter --topic topo --partitions 4; ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic topo | grep -c 'Leader:'
+~ 4
+# How much space? | Per partition, in bytes.
+$ ./kafka-log-dirs.sh --bootstrap-server localhost:9092 --describe --topic-list topo | tail -1 | grep -o '"partition":"[^"]*","size":[0-9]*' | sort
+~ "partition":"topo-0","size":0
+~ "partition":"topo-1","size":0
+~ "partition":"topo-2","size":0
+~ "partition":"topo-3","size":0
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic topo
+? Three copies need how many servers? | ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic x --replication-factor 3   # error with fewer than 3
+@ kafkastrat | Keep, or only the newest? | kafka
+# A topic that only keeps the newest value | `compact` tidies up per key. Good for "the current state".
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic price --config cleanup.policy=compact --config segment.ms=100 --config min.cleanable.dirty.ratio=0.01 --config max.compaction.lag.ms=500
+~ Created topic price.
+# The price changes three times | Then we wait until the cleaner comes.
+$ for m in tea:3 tea:4 milk:1 tea:5; do echo $m | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic price --reader-property parse.key=true --reader-property key.separator=:; done; sleep 25
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic price --from-beginning --timeout-ms 5000 --formatter-property print.key=true --formatter-property print.offset=true 2>/dev/null
+~ Offset:1        tea        4
+~ Offset:2        milk        1
+~ Offset:3        tea        5
+# Keep only 7 days | The normal case for events.
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type topics --entity-name price --add-config cleanup.policy=delete,retention.ms=604800000; ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name price --describe | grep -oE '(cleanup.policy|retention.ms)=[a-z0-9]+' | sort -u
+~ Completed updating config for topic price.
+~ cleanup.policy=delete
+~ retention.ms=604800000
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic price
+? How do you delete a key from a compacted topic? | echo "tea:" | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic price --reader-property parse.key=true --reader-property key.separator=: --reader-property null.marker=   # an empty value = tombstone
+@ kafkaeco | Connect without writing code | kafka
+# Which connectors are there? | File connectors come with Kafka, just to practise.
+$ ls ../libs | grep connect-file; ls ../config | grep -i connect | head -5
+~ connect-file-4.2.1.jar
+~ connect-console-sink.properties
+~ connect-console-source.properties
+~ connect-distributed.properties
+~ connect-file-sink.properties
+~ connect-file-source.properties
+# From a file into Kafka | One settings file for the worker, one for the connector.
+$ printf 'one\ntwo\n' > /tmp/in.txt; printf 'name=f\nconnector.class=FileStreamSource\nfile=/tmp/in.txt\ntopic=lines\n' > /tmp/f.properties
+$ printf 'bootstrap.servers=localhost:9092\nkey.converter=org.apache.kafka.connect.storage.StringConverter\nvalue.converter=org.apache.kafka.connect.storage.StringConverter\noffset.storage.file.filename=/tmp/off\nplugin.path=%s\n' $(ls /opt/kafka/libs/connect-file-*.jar) > /tmp/w.properties
+$ (timeout 90 ./connect-standalone.sh /tmp/w.properties /tmp/f.properties >/tmp/connect.log 2>&1 &); sleep 18; ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic lines --from-beginning --max-messages 2 --timeout-ms 5000 2>/dev/null
+~ one
+~ two
+# Ask the worker | Connect has a small web service.
+$ wget -qO- http://localhost:8083/connectors/f/status | cut -c1-125
+~ {"name":"f","connector":{"state":"RUNNING","worker_id":"172.17.0.2:8083","version":"4.2.1"},"tasks":[{"id":0,"state":"RUNNING
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lines; rm -f /tmp/in.txt /tmp/f.properties /tmp/w.properties /tmp/off
+? Start a connector on a running cluster | curl -XPOST localhost:8083/connectors -H 'Content-Type: application/json' -d @connector.json
+@ kafkaarch | Look into the head office | kafka
+# Who's in charge? | One node, so it's the controller and its own only voter.
+$ ./kafka-metadata-quorum.sh --bootstrap-server localhost:9092 describe --status
+~ ClusterId:              5L6g3nShT-eMCtK--X86sw
+~ LeaderId:               1
+~ LeaderEpoch:            1
+~ HighWatermark:          393
+~ MaxFollowerLag:         0
+~ MaxFollowerLagTimeMs:   0
+~ CurrentVoters:          [{"id": 1, "endpoints": ["CONTROLLER://localhost:9093"]}]
+~ CurrentObservers:       []
+# Make a topic and find the decision | Every change is a record in the metadata log.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-arch --partitions 2
+$ ./kafka-dump-log.sh --cluster-metadata-decoder --files /tmp/kraft-combined-logs/__cluster_metadata-0/00000000000000000000.log | grep -A2 '"lab-arch"' | grep -oE '"type":"[A-Z_]+"'
+~ Created topic lab-arch.
+~ "type":"TOPIC_RECORD"
+~ "type":"PARTITION_RECORD"
+~ "type":"PARTITION_RECORD"
+# Which formats does the cluster speak? | `metadata.version` is the level the whole cluster has agreed on.
+$ ./kafka-features.sh --bootstrap-server localhost:9092 describe | cut -f1,4
+~ Feature: eligible.leader.replicas.version        FinalizedVersionLevel: 1
+~ Feature: group.version        FinalizedVersionLevel: 1
+~ Feature: kraft.version        FinalizedVersionLevel: 0
+~ Feature: metadata.version        FinalizedVersionLevel: 4.2-IV1
+~ Feature: share.version        FinalizedVersionLevel: 1
+~ Feature: streams.version        FinalizedVersionLevel: 1
+~ Feature: transaction.version        FinalizedVersionLevel: 2
+# Count the settings of a broker | Don't worry: you need about twenty.
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type brokers --entity-name 1 --describe --all | grep -c sensitive
+~ 320
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lab-arch
+? How many requests are waiting at most before the network threads stop reading? | ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type brokers --entity-name 1 --describe --all | grep queued.max.requests
+@ kafkalog | Take a segment apart | kafka
+# Small segments, so that you see rolling | 1 MB instead of 1 GB. Only for practice.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-seg --partitions 1 --config segment.bytes=1048576 --config index.interval.bytes=1024
+$ ./kafka-producer-perf-test.sh --topic lab-seg --num-records 25000 --record-size 100 --throughput -1 --command-property bootstrap.servers=localhost:9092 | tail -1 | cut -c1-60
+$ ls -l /tmp/kraft-combined-logs/lab-seg-0 | tail -n +2 | awk '{print $5,$9}'
+~ Created topic lab-seg.
+~ 25000 records sent, 21663.778163 records/sec (2.07 MB/sec),
+~ 504 00000000000000000000.index
+~ 1041728 00000000000000000000.log
+~ 696 00000000000000000000.timeindex
+~ 504 00000000000000009472.index
+~ 1041728 00000000000000009472.log
+~ 56 00000000000000009472.snapshot
+~ 696 00000000000000009472.timeindex
+~ 10485760 00000000000000018944.index
+~ 666037 00000000000000018944.log
+~ 56 00000000000000018944.snapshot
+~ 10485756 00000000000000018944.timeindex
+~ 8 leader-epoch-checkpoint
+~ 43 partition.metadata
+# The first batches | `baseOffset` to `lastOffset`, and where in the file it begins.
+$ ./kafka-dump-log.sh --files /tmp/kraft-combined-logs/lab-seg-0/00000000000000000000.log | grep baseOffset | head -3 | grep -oE '(baseOffset|lastOffset|count|position|size): [0-9]+' | paste - - - - -
+~ baseOffset: 0        lastOffset: 147        count: 148        position: 0        size: 16277
+~ baseOffset: 148        lastOffset: 295        count: 148        position: 16277        size: 16277
+~ baseOffset: 296        lastOffset: 443        count: 148        position: 32554        size: 16277
+# And the index | Number to position. Compare with the batches above.
+$ ./kafka-dump-log.sh --files /tmp/kraft-combined-logs/lab-seg-0/00000000000000000000.index | head -4
+~ Dumping /tmp/kraft-combined-logs/lab-seg-0/00000000000000000000.index
+~ offset: 295 position: 16277
+~ offset: 443 position: 32554
+~ offset: 591 position: 48831
+# Delete the old part | Everything before 20,000 is gone at once. The numbers go on.
+$ echo '{"partitions":[{"topic":"lab-seg","partition":0,"offset":20000}],"version":1}' > /tmp/del.json
+$ ./kafka-delete-records.sh --bootstrap-server localhost:9092 --offset-json-file /tmp/del.json | tail -1
+$ ./kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic lab-seg --time earliest
+~ partition: lab-seg-0        low_watermark: 20000
+~ lab-seg:0:20000
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lab-seg
+? Make a topic that keeps only the newest value per key | ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-c --partitions 1 --config cleanup.policy=compact
+@ kafkaprod | Does waiting pay off? | kafka
+# A topic to measure with
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-perf --partitions 3
+~ Created topic lab-perf.
+# Without waiting | Your numbers will differ. Note records/sec.
+$ ./kafka-producer-perf-test.sh --topic lab-perf --num-records 200000 --record-size 200 --throughput -1 --command-property bootstrap.servers=localhost:9092 linger.ms=0 batch.size=1 | tail -1
+~ 200000 records sent, 13489.815190 records/sec (2.57 MB/sec), 6424.45 ms avg latency, 9564.00 ms max latency, 7311 ms 50th, 9182 ms
+# With large, compressed batches | The same 200,000 messages.
+$ ./kafka-producer-perf-test.sh --topic lab-perf --num-records 200000 --record-size 200 --throughput -1 --command-property bootstrap.servers=localhost:9092 linger.ms=20 batch.size=131072 compression.type=lz4 | tail -1
+~ 200000 records sent, 193798.449612 records/sec (36.96 MB/sec), 6.71 ms avg latency, 390.00 ms max latency, 3 ms 50th, 40 ms 95th, 
+# The same key, the same place | Three times ana, twice cleo: each always in the same partition. Two keys may share one.
+$ printf 'ana:1\nben:2\ncleo:3\nana:4\ncleo:5\nana:6\n' | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic lab-perf --reader-property parse.key=true --reader-property key.separator=:
+$ for p in 0 1 2; do ./kafka-dump-log.sh --print-data-log --files $(ls /tmp/kraft-combined-logs/lab-perf-$p/*.log | tail -1) | grep -E 'key: (ana|ben|cleo)' | grep -oE 'key: .*' | sed "s/^/P$p  /"; done
+~ P1  key: ana payload: 1
+~ P1  key: ben payload: 2
+~ P1  key: ana payload: 4
+~ P1  key: ana payload: 6
+~ P2  key: cleo payload: 3
+~ P2  key: cleo payload: 5
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lab-perf
+? Which sequence number does the broker expect next from a producer? Find the command that shows producers | ./kafka-transactions.sh --bootstrap-server localhost:9092 describe-producers --topic lab-perf --partition 0
+@ kafkarepl | Read the state of the copies | kafka
+# Look at ISR and ELR | One broker, so there's one copy. In a real cluster, you'd see three numbers.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-repl --partitions 1
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic lab-repl | tail -1
+~ Created topic lab-repl.
+~         Topic: lab-repl        Partition: 0        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+# Demand two copies where only one can exist | Surprise: the message is accepted! Kafka never demands more copies than the topic has. So `min.insync.replicas` only protects you together with replication factor 3.
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type topics --entity-name lab-repl --add-config min.insync.replicas=2
+$ echo test | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic lab-repl
+$ ./kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic lab-repl
+~ Completed updating config for topic lab-repl.
+~ lab-repl:0:1
+# Which ones have a problem? | The tool still lists it. This line is worth gold in an emergency.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --under-min-isr-partitions
+~         Topic: lab-repl        Partition: 0        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
+# Two checkpoints on the disk | High watermark and terms of office.
+$ grep lab-repl /tmp/kraft-combined-logs/replication-offset-checkpoint
+$ cat /tmp/kraft-combined-logs/lab-repl-0/leader-epoch-checkpoint
+~ lab-repl 0 1
+~ 0
+~ 1
+~ 0 0
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lab-repl
+? Give the leadership back to the preferred leaders everywhere | ./kafka-leader-election.sh --bootstrap-server localhost:9092 --election-type preferred --all-topic-partitions
+@ kafkagroup | Find the bookmark | kafka
+# Fill a topic and read a part | The group reads 30 of 100 messages.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-grp --partitions 2
+$ seq 1 100 | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic lab-grp
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic lab-grp --group lab-readers --from-beginning --max-messages 30 | tail -1
+~ Created topic lab-grp.
+~ Processed a total of 30 messages
+~ 30
+# How far is it? | CURRENT-OFFSET is the next number to read.
+$ ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --describe --group lab-readers 2>/dev/null | awk 'NF>5{print $1,$2,$3,$4,$5,$6}'
+~ GROUP TOPIC PARTITION CURRENT-OFFSET LOG-END-OFFSET LAG
+~ lab-readers lab-grp 0 0 0 0
+~ lab-readers lab-grp 1 30 100 70
+# The bookmark itself | It's a message in `__consumer_offsets`.
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic __consumer_offsets --from-beginning --timeout-ms 5000 --formatter org.apache.kafka.tools.consumer.OffsetsMessageFormatter 2>/dev/null | grep lab-readers | tail -1 | cut -c1-200
+~ {"key":{"type":1,"data":{"group":"lab-readers","topic":"lab-grp","partition":0}},"value":{"version":4,"data":{"offset":0,"leaderEp
+# Back to the beginning | First only show what would happen.
+$ ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group lab-readers --topic lab-grp --reset-offsets --to-earliest --dry-run
+$ ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --group lab-readers --topic lab-grp --reset-offsets --to-earliest --execute | tail -1
+~ GROUP           TOPIC           PARTITION  NEW-OFFSET
+~ lab-readers     lab-grp         0          0
+~ lab-readers     lab-grp         1          0
+~ lab-readers     lab-grp         1          0
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lab-grp
+? Read with the new group protocol | ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic lab-grp --group lab-new --from-beginning --command-property group.protocol=consumer
+@ kafkatxn | Watch a transaction | kafka
+# Write in transactions | The tool puts 100 ms worth of messages into each one.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-tx --partitions 1
+$ ./kafka-producer-perf-test.sh --topic lab-tx --num-records 2000 --record-size 50 --throughput 4000 --transactional-id lab-pay --transaction-duration-ms 100 --command-property bootstrap.servers=localhost:9092 | tail -1 | cut -c1-40
+~ Created topic lab-tx.
+~ 2000 records sent, 3898.635478 records/s
+# Look for the stamps | Each marker takes up one offset.
+$ ./kafka-dump-log.sh --print-data-log --files /tmp/kraft-combined-logs/lab-tx-0/00000000000000000000.log | grep -oE 'endTxnMarker: [A-Z]+' | sort | uniq -c
+$ ./kafka-get-offsets.sh --bootstrap-server localhost:9092 --topic lab-tx
+~       5 endTxnMarker: COMMIT
+~ lab-tx:0:2005
+# What does the coordinator know? | The state should be `CompleteCommit`.
+$ ./kafka-transactions.sh --bootstrap-server localhost:9092 list
+~ TransactionalId        Coordinator        ProducerId        TransactionState
+~ lab-pay                1                  14                CompleteCommit
+# Read only what counts | 2,000 messages, although the last offset is higher.
+$ ./kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic lab-tx --from-beginning --isolation-level read_committed --timeout-ms 5000 2>/dev/null | wc -l
+~ 2000
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lab-tx
+? Show the details of the transaction lab-pay | ./kafka-transactions.sh --bootstrap-server localhost:9092 describe --transactional-id lab-pay
+@ kafkaconf | Turn the right dial | kafka
+# What's set at the moment? | `synonyms` shows where the value comes from.
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type brokers --entity-name 1 --describe --all | grep -E ' (num.io.threads|log.retention.hours)=' | cut -c1-160
+~   log.retention.hours=168 sensitive=false synonyms={STATIC_BROKER_CONFIG:log.retention.hours=168, DEFAULT_CONFIG:log.retention.hou
+~   num.io.threads=8 sensitive=false synonyms={STATIC_BROKER_CONFIG:num.io.threads=8, DEFAULT_CONFIG:num.io.threads=8}
+# Change it for all brokers, without a restart
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type brokers --entity-default --add-config num.io.threads=12
+$ sleep 1; ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type brokers --entity-name 1 --describe --all | grep -E ' num.io.threads=' | cut -c1-160
+~ Completed updating default config for brokers in the cluster.
+~   num.io.threads=12 sensitive=false synonyms={DYNAMIC_DEFAULT_BROKER_CONFIG:num.io.threads=12, STATIC_BROKER_CONFIG:num.io.threads
+# Not everything can be changed while running | The broker says so clearly.
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type brokers --entity-default --add-config process.roles=broker 2>&1 | grep -oE 'Cannot update.*' | head -1 | cut -c1-120
+~ Cannot update these configs dynamically: Set(process.roles)
+# Back again
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type brokers --entity-default --delete-config num.io.threads
+~ Completed updating default config for brokers in the cluster.
+? Limit the client report-job to 1 MB/s when reading | ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type clients --entity-name report-job --add-config consumer_byte_rate=1048576
+@ kafkaops | The doctor's round | kafka
+# Something to look at
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-ops --partitions 2
+$ ./kafka-producer-perf-test.sh --topic lab-ops --num-records 50000 --record-size 200 --throughput -1 --command-property bootstrap.servers=localhost:9092 | tail -1 | cut -c1-50
+~ Created topic lab-ops.
+~ 50000 records sent, 82918.739635 records/sec (15.8
+# Under-replicated? Offline? | No output is the best output.
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --under-replicated-partitions
+$ ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --unavailable-partitions
+$ echo "nothing wrong"
+~ nothing wrong
+# Who needs the disk space? | Bytes per partition.
+$ ./kafka-log-dirs.sh --bootstrap-server localhost:9092 --describe --topic-list lab-ops | tail -1 | grep -oE '"partition":"[^"]*","size":[0-9]+'
+~ "partition":"lab-ops-1","size":5224742
+~ "partition":"lab-ops-0","size":5273394
+# Clear out quickly | The way to free a full disk: retention down, wait, and back up again.
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type topics --entity-name lab-ops --add-config retention.ms=3600000
+$ ./kafka-configs.sh --bootstrap-server localhost:9092 --alter --entity-type topics --entity-name lab-ops --delete-config retention.ms
+~ Completed updating config for topic lab-ops.
+~ Completed updating config for topic lab-ops.
+- ./kafka-topics.sh --bootstrap-server localhost:9092 --delete --topic lab-ops
+? Which groups are there, and in which state? | ./kafka-consumer-groups.sh --bootstrap-server localhost:9092 --list --state

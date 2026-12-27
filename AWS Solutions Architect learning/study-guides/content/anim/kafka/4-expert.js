@@ -1,0 +1,1 @@
+ask("kafka","Lag is growing on only one of 12 partitions. What's most likely?",["The whole cluster is overloaded","A hot key or a message that keeps failing","Too many consumers","The retention period is too short"],1,"If everything were slow, all the partitions would be behind.");

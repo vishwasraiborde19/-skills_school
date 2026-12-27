@@ -1,152 +1,58 @@
 // ===== EXPERT =====   Lines with redis> mongo> es> kafka$ are run by content/anim/dbtest.js
 into("internals",
-anim("Where's message 4,711,000?","Kafka on the disk",`
-box q 0,1.3,2.6 Reader | from 4,711,000 | b
-box a 4,0.1,3.6 000…0.log | 0 – 1,999,999 | x
-box b 4,1.3,3.6 000…2000000.log | 2,000,000 – 4,699,999 | x
-box c 4,2.5,3.6 000…4700000.log | from 4,700,000 | x
-box i 8.6,2.5,3.2 .index | | x
-note n 0,4,11.8 A partition is a folder with files. 1 GB each, by default | | x
-# Which file? | The name says where it begins. So: the third one.
-q>c | b
-c: here! | t
-n: | t | | These files are called segments. Kafka only ever appends to the newest one
-# Where in the file? | The index has an entry for about every 4 KB: "4,710,950 is at byte 38,114,207".
-c>i | v
-i: 4,710,950: byte 38,114,207 | v
-n: | v | | It's tiny and lies completely in memory
-# Jump and read on | Jump to there, and read the last few forwards.
-i>c jump | t
-c>q | t
-q: found | t
-n: | t | | It takes the same time whether there's 1 GB or 1 TB
-# See for yourself | There's a tool that takes a segment apart.
-n: | t | | The file name is the first offset: 0 here, because the topic is new
-kafka$ kafka-topics.sh $BS --create --topic seg-a --partitions 1 | tail -1
-~ Created topic seg-a.
-kafka$ echo "lamp" | kafka-console-producer.sh $BS --topic seg-a; kafka-dump-log.sh --files $(ls -d /tmp/*/seg-a-0 | head -1)/00000000000000000000.log --print-data-log | grep -o 'payload: .*'
-~ payload: lamp
-q: . | b
-# Deleting | Whole files, never single messages. That's why it's so cheap.
-a: older than 7 days: gone | r
-n: | g | | And why old messages sometimes live longer than 7 days: the newest segment is never deleted
-# Why is it so fast? | Read one after the other, in batches, and send straight from the operating system's memory to the network.
-c>q straight through | t
-n: | t | | It's called zero copy (sendfile). With TLS, that shortcut doesn't work: more CPU
-`),
-anim("Saved, and yet not in the file","WiredTiger in MongoDB",`
-box w 0,1.3,2.4 Write | total: 40 | b
-box c 3.8,0.1,3.6 Cache in memory | | x
-disk j 3.8,2.5,3.6 Journal | | x
-disk f 9,1.3,2.8 Data file | total: 20 | t
-note n 0,4,11.8 The change should be quick and still survive a power cut | | x
-# Two places at once | The page in memory is changed, and a short note goes into the journal.
-w>c | b
-&w>j | b
-c: total: 40 | t
-j: total = 40 | t
-n: | t | | Appending a note is quick. Rebuilding the data file would be slow
-# The data file knows nothing yet | It still says 20. That's all right.
-n: | g | | Whoever reads gets the 40 from memory
-f: total: 20 | g
-# Every 60 seconds | A checkpoint: everything changed goes neatly into the data file.
-c>f | t
-f: total: 40 | t
-j: can be tidied up | x
-n: | t | | Nothing is overwritten: the new version is written next to it, and then the pointer is moved
-# Power cut in between | The memory is gone. The file has the state of the last checkpoint.
-n: | r | | The 40 is only in the notes now
-c: empty | r
-f: last checkpoint | g
-j: 35 seconds of notes | t
-# Rebuild | Checkpoint plus notes. After that, everything's there.
+anim("One trick, four names","First a note, then tidy up",`
+box w 0,1.7,2.4 A change | | b
+box m 3.6,0.1,3.4 In memory | | x
+disk j 3.6,2.9,3.4 Note | | x
+disk f 8.4,1.7,3.4 Data file | old | x
+note n 0,4.7,11.8 It should be quick, and still survive a power cut. Everybody solves it the same way | | x
+# Note it at the end of a file | Appending is the quickest thing a disk can do. And in memory, the value is changed.
+w>j append | b
+&w>m | b
+j: + 1 line | t
+m: new | t
+n: | t | | From now on it's safe, although the data file still has the old value
+# Tidy up later | Now and then, everything that has changed goes into the data file in one go.
+m>f | t
+f: new | t
+j: may be deleted | x
+# Power cut in between | The memory is empty, the file is old. But the note is there.
+f: old | g
+m: empty | r
+j: what's missing | t
+n: | r | | On starting, the notes are read and carried out again
 j>f replay | t
-f: total: 40 | t
-n: | t | | PostgreSQL does it the same way (WAL). Redis has the AOF, Elasticsearch the translog. One idea, four names
-# How large is the cache? | Half of the memory minus 1 GB, at least 256 MB. In a container, check that it knows the limit.
-c: 50% of (RAM - 1 GB) | v
-n: | g | | If your working set no longer fits, everything is read from the disk. You notice it at once
+f: new | t
+# The four names | MongoDB: journal. Redis: append-only file. Elasticsearch: translog. PostgreSQL: write-ahead log.
+j: journal, AOF, translog, WAL | v
+n: | v | | And Kafka? There, the note IS the data file. It's a log, and nothing else
+# How often onto the disk? | That's the real difference, and the most important setting.
+n: | g | | MongoDB: at once for w:majority, otherwise every 100 ms. Redis: every second. Elasticsearch: every request. Kafka: leaves it to Linux and the copies
 `),
-anim("One cook, 100,000 orders","The event loop in Redis",`
-box a 0,0.2,2.4 Client 1 | GET a | b
-box b 0,1.4,2.4 Client 2 | INCR n | b
-box c 0,2.6,2.4 Client 3 | KEYS * | b
-box q 3.8,1.4,2.6 Queue | | x
-box r 7.6,1.4,2 One thread | | t
-box t 10.2,1.4,1.6 Waiting | 0 | t
-note n 0,4,11.8 Redis executes commands with one single thread. How can that be fast? | | x
-# One after the other | Every command only takes about a microsecond, as everything's in memory.
-a>q | b
-&b>q | b
-q: GET a, INCR n | b
-q>r | t
-r: 1 µs each | t
-n: | t | | No waiting for each other, no locks. That's why INCR is always exact
-# And then KEYS * | It looks at all 10 million keys. In one go.
-c>q | r
-q: GET, INCR, GET … | r
-r: KEYS *: 4 s | r
-t: everybody, 4 s | r
-n: | r | | Sentinel may even think that Redis is dead, and switch over
-# In small portions | SCAN gets a few at a time. In between, the others have their turn.
-c: SCAN 0 | t
-r: 1 µs each | t
-t: 0 | t
-q: . | x
-redis> CONFIG GET io-threads
-~ 1) "io-threads"
-~ 2) "1"
-n: | t | | Reading and writing on the network can have more threads. Executing remains one
-# What's slow? | The slow log remembers it. The time counts without the network and without waiting.
-redis> CONFIG GET slowlog-log-slower-than
-~ 1) "slowlog-log-slower-than"
-~ 2) "10000"
-n: | t | | In microseconds: so everything over 10 ms. Then: SLOWLOG GET 10
-# Small things are packed | A small hash is a compact list. If it gets large, it becomes a real table.
-redis> HSET u name ana
-~ (integer) 1
-redis> OBJECT ENCODING u
-~ "listpack"
-redis> SET n 42
-~ OK
-redis> OBJECT ENCODING n
-~ "int"
-n: | t | | Up to 512 fields of at most 64 bytes, it stays compact. Many small hashes save a lot of memory
-`),
-anim("Written, but not to be found yet","Segments in Lucene",`
-box w 0,1.3,2.2 New product | | b
-box b 3.2,0.1,2.8 In memory | | x
-disk t 3.2,2.5,2.8 Translog | | x
-box s1 7,0.1,2.2 Segment 1 | 1000 | t
-box s2 9.6,0.1,2.2 Segment 2 | 800 | t
-box? s3 7,1.3,2.2 Segment 3 | 1 | t
-box? s4 9.6,1.3,2.2 Segment 4 | 1801 | t
-note n 0,4,11.8 Elasticsearch: saved with 201, and the search finds nothing? | | x
-# Arrives | Into memory, and as a safeguard into the translog on the disk.
-w>b | b
-&w>t | b
-b: 1 product | b
-t: + 1 | t
-n: | g | | Safe, but not searchable yet
-# Once a second: refresh | From memory, a small, finished segment is made. Now it can be found.
-+s3
-b>s3 | t
-b: . | x
-n: | t | | "Near real time". For tests: ?refresh=wait_for. Not on every write, that's expensive
-# Never changed | Update? The old one is marked as deleted, and the new one is written.
-s1: 1000, 1 crossed out | g
-s3: 2 | t
-n: | g | | That's why deleting doesn't make anything smaller at first
-# Merge | Many small ones become one large one, in the background. What's crossed out drops out.
-+s4
-s1>s4 | v
-s1: gone | x
-s2: gone | x
-s3: gone | x
-n: | v | | It's here that memory is really freed. It costs a lot of disk work
-# Flush | Now and then, everything goes properly onto the disk, and the translog is emptied.
-t: empty | x
-n: | t | | For a large import: refresh_interval = -1, and back to 1s afterwards. Much quicker
+anim("Never change, only merge","Sorted files",`
+box w 0,1.3,2.2 Writes | | b
+box m 3,1.3,2.6 Memory, sorted | | x
+box a 6.6,0.1,2.4 File 1 | a c f | x
+box b 6.6,1.3,2.4 File 2 | | x
+box g 9.6,1.3,2.2 Merged | | x
+note n 0,2.9,11.8 Elasticsearch segments, Cassandra, RocksDB, Kafka's compaction: the same idea | | x
+# Collect and sort | In memory, sorting is cheap.
+w>m d, b, c2 | b
+m: b c2 d | t
+# Write it out in one go | A new file. The old one isn't touched. So nobody needs a lock for reading.
+m>b | t
+b: b c2 d | t
+m: . | x
+n: | t | | c is there twice now. The newer file wins
+# Reading | Look in the memory, then in the files, from new to old.
+n: | g | | The more files, the slower. That's why there has to be tidying up
+# Merge | Two sorted files become one, like merging two piles of sorted exams.
+a>g | v
+&b>g | v
+g: a b c2 d f | t
+a: can go | x
+b: can go | x
+n: | t | | The old c is gone. This costs disk work, but in the background, and not while writing
 `));
 
 mod("internals","gen",{id:"trouble",title:"When it's burning: five incidents and how to put them out",short:"Incidents",blurb:"The lag grows, Redis is full, MongoDB has no connections, Elasticsearch only reads, and everyone retries at once.",
@@ -339,9 +245,6 @@ n: | t | | And a circuit breaker: after many errors, don't ask at all for 30 sec
 table(["You see","Look at","First aid"],["Kafka: lag grows","<code>kafka-consumer-groups --describe</code>: one partition or all?","put the cause right; more workers only if they're at 100% CPU"],["Kafka: under-replicated partitions","broker logs, disk, network","get the broker back, don't restart a second one"],["Redis: OOM","<code>INFO memory</code>, <code>--bigkeys</code>","more maxmemory, UNLINK the giant"],["Redis: slow","<code>SLOWLOG GET</code>, <code>INFO commandstats</code>","stop KEYS, large HGETALL, long Lua"],["MongoDB: slow","<code>currentOp</code>, profiler","killOp, index, roll back"],["MongoDB: secondary behind","<code>rs.printSecondaryReplicationInfo()</code>","reduce the write load, before the oplog runs out"],["Elasticsearch: red","<code>_cluster/allocation/explain</code>","node back, otherwise snapshot"],["Elasticsearch: 429","<code>_nodes/stats/thread_pool</code>","smaller bulks, pauses, fewer shards"]),
 cards(["The first five minutes","red","1. Who's affected, since when?","2. What has changed? Roll it back","3. Say that you're on it","4. Only then look for the cause"],["Alarms that are worth it","gold","Kafka: age of the oldest unread message","Redis: memory over 75%, evictions, hit rate","MongoDB: replication lag, oplog window","Elasticsearch: disk over 75%, status, 429"],["Afterwards","teal","Timeline, cause, what helped","Not \"who?\", but \"how was that possible?\"","At most three tasks, with a name and a date"])
 );
-ask("kafka","Lag is growing on only one of 12 partitions. What's most likely?",["The whole cluster is overloaded","A hot key or a message that keeps failing","Too many consumers","The retention period is too short"],1,"If everything were slow, all the partitions would be behind.");
-ask("es","A node is at 95% full. What happens by default?",["Nothing","Elasticsearch deletes old data","Indices with a shard on this node become read only","The node switches off"],2,"The flood stage. As soon as there's room again below the high watermark, the lock is taken off.");
-ask("mongo","50 pods each have maxPoolSize 100. How many connections must the database be prepared for?",["100","500","5,000","50"],2,"50 × 100. And with autoscaling, count the maximum number of pods.");
 
 mod("trouble","gen",{id:"puzzles",title:"Think it through: five tasks as in an interview",short:"Design tasks",blurb:"Counters, leaderboards, orders, chat and search: step by step from the simplest solution to the one that holds.",
 lede:"In an interview, nobody asks \"What's a partition?\" They ask: \"<b>How would you build it?</b>\" The best way is always the same: start with the <b>simplest</b> solution, find out where it breaks, and only then add something. Whoever begins with four systems straight away hasn't understood the task.",
@@ -610,7 +513,7 @@ z: understood | t
 n: | t | | In companies, this is called a game day or chaos engineering
 `));
 
-levels([["Beginner",["zero","choose","kafka","mongo","redis","elastic"]],["Intermediate",["copies","kafkasafe","kafkacode","mongomodel","mongoscale","cachepat","redisprod","elasticops"]],["Advanced",["kafkatopo","kafkastrat","kafkaeco","mongodeep","redisdeep","elasticdeep","relevance","sync"]],["Expert",["internals","trouble","puzzles"]],["Practice",["handson"]]]);
+levels([["Beginner",["zero","choose"]],["Intermediate",["copies"]],["Advanced",["sync","internals"]],["Expert",["trouble","puzzles"]],["Practice",["handson"]]]);
 {const o=window.GUIDE.modules[0],ix=index(),f=o.blocks.findIndex(b=>b.facts),n=window.GUIDE.modules.reduce((s,m)=>s+(m.blocks||[]).filter(b=>b.anim).length,0);
 o.blocks.splice(f+1,0,ix);const F=o.blocks[f].facts;F[3]=[String(n),"step-by-step animations, one or more per topic"];
 o.lede+=" This course takes you from <b>beginner to expert</b>: in every module, you first watch the topic happen, then read the details, then try it.";}

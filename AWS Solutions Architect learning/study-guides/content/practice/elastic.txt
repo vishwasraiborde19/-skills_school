@@ -1,0 +1,243 @@
+@ elastic | Search text | elastic
+# Put documents in | `refresh` makes them findable at once. Only for practising.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ i=1; for t in "Green tea from Japan" "Black tea" "A mug for tea lovers" "Fresh milk"; do curl -s -o /dev/null -XPUT "$E/shop/_doc/$i?refresh=true" -H "$J" -d "{\"title\":\"$t\"}"; i=$((i+1)); done; curl -s "$E/shop/_count"
+~ {"count":4,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
+# Search | The best hit first. The score says how well it fits.
+$ curl -s "$E/shop/_search?filter_path=hits.hits._score,hits.hits._source" -H "$J" -d '{"query":{"match":{"title":"green tea"}}}'
+~ {"hits":{"hits":[{"_score":1.4260232,"_source":{"title":"Green tea from Japan"}},{"_score":0.423274,"_source":{"title":"Black tea"
+# How does it cut up text? | This is how your words really end up in the index.
+$ curl -s "$E/_analyze?filter_path=tokens.token" -H "$J" -d '{"analyzer":"english","text":"The lovers drinking Teas"}'
+~ {"tokens":[{"token":"lover"},{"token":"drink"},{"token":"tea"}]}
+# With a spelling mistake | `fuzziness` allows one or two wrong letters.
+$ curl -s "$E/shop/_search?filter_path=hits.hits._source" -H "$J" -d '{"query":{"match":{"title":{"query":"gren","fuzziness":"AUTO"}}}}'
+~ {"hits":{"hits":[{"_source":{"title":"Green tea from Japan"}}]}}
+- curl -s -XDELETE $E/shop
+? Is the server well? | curl -s "localhost:9200/_cat/health?v"
+@ elasticops | Shards and their health | elastic
+# Ask for copies that nobody can hold | There's only one server, so the copy has no place: yellow.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -s -XPUT "$E/logs" -H "$J" -d '{"settings":{"number_of_shards":2,"number_of_replicas":1}}'; echo; sleep 2; curl -s "$E/_cat/shards/logs?v&h=index,shard,prirep,state"
+~ {"acknowledged":true,"shards_acknowledged":true,"index":"logs"}
+~ index shard prirep state
+~ logs  0     p      STARTED
+~ logs  0     r      UNASSIGNED
+~ logs  1     p      STARTED
+~ logs  1     r      UNASSIGNED
+# Ask why | The best question when something is red or yellow.
+$ curl -s "$E/_cluster/allocation/explain?filter_path=index,shard,unassigned_info.reason,can_allocate" -H "$J" -d '{"index":"logs","shard":0,"primary":false}'
+~ {"index":"logs","shard":0,"unassigned_info":{"reason":"INDEX_CREATED"},"can_allocate":"no"}
+# Without copies: green | On a single practice server that's fine. In real life it's dangerous.
+$ curl -s -XPUT "$E/logs/_settings" -H "$J" -d '{"index":{"number_of_replicas":0}}'; sleep 1; echo; curl -s "$E/_cat/indices/logs?h=health,index,pri,rep"
+~ {"acknowledged":true}
+~ green logs 2 0
+# Change an index without anybody noticing | Programs use a second name (alias). You turn it to the new one.
+$ curl -s -XPOST "$E/_aliases" -H "$J" -d '{"actions":[{"add":{"index":"logs","alias":"logs-now"}}]}'; echo; curl -s "$E/_cat/aliases/logs-now?h=alias,index"
+~ {"acknowledged":true,"errors":false}
+~ logs-now logs
+- curl -s -XDELETE $E/logs
+? Copy everything into a new index with other settings | curl -XPOST localhost:9200/_reindex -H 'Content-Type: application/json' -d '{"source":{"index":"old"},"dest":{"index":"new"}}'
+@ elasticdeep | Mapping and numbers | elastic
+# Say what the fields are | `text` for searching, `keyword` for exact and for counting.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -s -XPUT "$E/items" -H "$J" -d '{"mappings":{"dynamic":"strict","properties":{"title":{"type":"text"},"brand":{"type":"keyword"},"price":{"type":"double"}}}}'
+~ {"acknowledged":true,"shards_acknowledged":true,"index":"items"}
+# Many at once | One line says what to do, the next is the document.
+$ printf '{"index":{}}\n{"title":"Green tea","brand":"Leaf","price":3}\n{"index":{}}\n{"title":"Black tea","brand":"Leaf","price":4}\n{"index":{}}\n{"title":"Tea mug","brand":"Clay","price":9}\n' > /tmp/b; curl -s "$E/items/_bulk?refresh=true&filter_path=errors" -H "$J" --data-binary @/tmp/b
+~ {"errors":false}
+# Filter and count | `filter` doesn't score and can be remembered. `aggs` is GROUP BY.
+$ curl -s "$E/items/_search?size=0&filter_path=aggregations.b.buckets" -H "$J" -d '{"query":{"bool":{"must":{"match":{"title":"tea"}},"filter":{"range":{"price":{"lte":5}}}}},"aggs":{"b":{"terms":{"field":"brand"},"aggs":{"avg":{"avg":{"field":"price"}}}}}}'
+~ {"aggregations":{"b":{"buckets":[{"key":"Leaf","doc_count":2,"avg":{"value":3.5}}]}}}
+# An unknown field | `strict` prevents a field explosion.
+$ curl -s "$E/items/_doc?filter_path=error.type,error.reason" -H "$J" -d '{"colour":"red"}'
+~ {"error":{"root_cause":[{"type":"strict_dynamic_mapping_exception","reason":"[1:11] mapping set to strict, dynamic introduction of
+- curl -s -XDELETE $E/items
+? Go through many results, page by page | "sort":[{"price":"asc"},{"_id":"asc"}], "search_after":[4,"abc"]   # instead of a big "from"
+@ relevance | Why is this the first hit? | elastic
+# Three titles | Short ones with a rare word do best.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ i=1; for t in "tea" "tea and tea and more tea with milk and sugar" "milk"; do curl -s -o /dev/null -XPUT "$E/rel/_doc/$i?refresh=true" -H "$J" -d "{\"t\":\"$t\"}"; i=$((i+1)); done
+$ curl -s "$E/rel/_search?filter_path=hits.hits._id,hits.hits._score" -H "$J" -d '{"query":{"match":{"t":"tea"}}}'
+~ {"hits":{"hits":[{"_id":"1","_score":0.678038},{"_id":"2","_score":0.55892324}]}}
+# Have the score explained | `idf` = how rare, `tf` = how often, with length as a brake.
+$ curl -s "$E/rel/_explain/1?filter_path=explanation.value,explanation.details.details.value,explanation.details.details.description" -H "$J" -d '{"query":{"match":{"t":"tea"}}}' | tr '{' '\n' | cut -c1-110 | tail -4
+~ "details":[
+~ "value":2.2,"description":"boost"},
+~ "value":0.47000363,"description":"idf, computed as log(1 + (N - n + 0.5) / (n + 0.5)) from:"},
+~ "value":0.6557377,"description":"tf, computed as freq / (freq + k1 * (1 - b + b * dl / avgdl)) from:"}]}]}}
+# Push something up | `boost` makes one field or word count more.
+$ curl -s "$E/rel/_search?filter_path=hits.hits._id,hits.hits._score" -H "$J" -d '{"query":{"bool":{"should":[{"match":{"t":"tea"}},{"match":{"t":{"query":"milk","boost":3}}}]}}}'
+~ {"hits":{"hits":[{"_id":"3","_score":2.0341141},{"_id":"2","_score":1.4327328},{"_id":"1","_score":0.678038}]}}
+- curl -s -XDELETE $E/rel
+? Measure whether a change makes the search better | # collect 50 questions with the right answers, then use the API _rank_eval with ndcg or recall
+@ esarch | Who's who, and where does it go? | elastic
+# One node, all roles | Each letter is a role: m = master, d = data, i = ingest. The asterisk is the current master.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -s "$E/_cat/nodes?h=node.role,master"
+~ cdfhilmrstw *
+# Five drawers | Which one does each ID belong to? It's only calculated.
+$ curl -sw '\n' -XPUT "$E/rt?filter_path=index" -H "$J" -d '{"settings":{"number_of_shards":5,"number_of_replicas":0}}'
+$ for id in p1 p2 p3 p4 p5; do echo "$id -> shard $(curl -s "$E/rt/_search_shards?routing=$id&filter_path=shards.shard" | tr -dc 0-9)"; done
+~ {"index":"rt"}
+~ p1 -> shard 2
+~ p2 -> shard 2
+~ p3 -> shard 0
+~ p4 -> shard 3
+~ p5 -> shard 4
+# Put them in, and count | The numbers fit what was calculated.
+$ for id in p1 p2 p3 p4 p5; do curl -s -o /dev/null -XPUT "$E/rt/_doc/$id" -H "$J" -d '{"a":1}'; done; curl -s -o /dev/null -XPOST "$E/rt/_refresh"
+$ curl -s "$E/_cat/shards/rt?h=shard,docs&s=shard"
+~ 0 1
+~ 1 0
+~ 2 2
+~ 3 1
+~ 4 1
+- curl -s -XDELETE $E/rt
+? What's in the map of the cluster about your index? | curl -s "$E/_cluster/state/metadata/rt?pretty"
+@ eslucene | Take a look inside a segment | elastic
+# A small index
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -sw '\n' -XPUT "$E/p?filter_path=index" -H "$J" -d '{"settings":{"number_of_replicas":0},"mappings":{"properties":{"name":{"type":"text"},"sku":{"type":"keyword"},"price":{"type":"integer"}}}}'
+$ printf '{"index":{}}\n{"name":"Red desk lamp","sku":"L1","price":30}\n{"index":{}}\n{"name":"Blue lamp","sku":"L2","price":20}\n' > /tmp/b; curl -s "$E/p/_bulk?refresh=true&filter_path=errors" -H "$J" --data-binary @/tmp/b
+~ {"index":"p"}
+~ {"errors":false}
+# Which structures does each field have? | In bytes. `text` has no column (doc values), a number no word list.
+$ for f in name sku price; do echo "$f: $(curl -s -XPOST "$E/p/_disk_usage?run_expensive_tasks=true&filter_path=p.fields.$f.inverted_index.total_in_bytes,p.fields.$f.doc_values_in_bytes,p.fields.$f.points_in_bytes" | sed 's/.*"'$f'"://')"; done
+~ name: {"inverted_index":{"total_in_bytes":53},"doc_values_in_bytes":0,"points_in_bytes":0}}}}
+~ sku: {"inverted_index":{"total_in_bytes":23},"doc_values_in_bytes":8,"points_in_bytes":0}}}}
+~ price: {"inverted_index":{"total_in_bytes":0},"doc_values_in_bytes":1,"points_in_bytes":17}}}}
+# Read from the column | Not from `_source`.
+$ curl -sw '\n' "$E/p/_search?filter_path=hits.hits.fields" -H "$J" -d '{"_source":false,"docvalue_fields":["price"],"sort":["price"]}'
+~ {"hits":{"hits":[{"fields":{"price":[20]}},{"fields":{"price":[30]}}]}}
+# Sort by text? | It isn't possible, and the message says why.
+$ curl -s "$E/p/_search" -H "$J" -d '{"sort":["name"]}' | grep -o 'Fielddata is disabled on \[name\]' | head -1
+~ Fielddata is disabled on [name]
+- curl -s -XDELETE $E/p
+? Which files are on the disk? | ls -l data/indices/*/0/index
+@ eswrite | Watch segments come and go | elastic
+# Without automatic refresh | So that you decide when.
+$ E=http://localhost:9200; J='Content-Type: application/json'; S="$E/_cat/segments/w?h=segment,docs.count,docs.deleted,committed"
+$ curl -sw '\n' -XPUT "$E/w?filter_path=index" -H "$J" -d '{"settings":{"number_of_replicas":0,"refresh_interval":"-1"}}'
+$ curl -sw '\n' -XPUT "$E/w/_doc/1?filter_path=result,_seq_no" -H "$J" -d '{"name":"Red lamp"}'
+~ {"index":"w"}
+~ {"result":"created","_seq_no":0}
+# Saved, but not found | GET by ID finds it, the search doesn't.
+$ curl -sw '\n' "$E/w/_doc/1?filter_path=found"
+$ curl -sw '\n' "$E/w/_count?filter_path=count"
+~ {"found":true}
+~ {"count":0}
+# Refresh, change, refresh | The columns: segment, alive, deleted, safely on the disk.
+$ curl -s -o /dev/null -XPOST "$E/w/_refresh"; curl -s "$S"
+$ curl -s -o /dev/null -XPUT "$E/w/_doc/1?refresh=true" -H "$J" -d '{"name":"Red lamp, large"}'; curl -s "$S"
+~ _0 1 0 false
+~ _0 0 1 false
+~ _1 1 0 false
+# Two people at once | The second one still has the old number.
+$ curl -s "$E/w/_doc/1?if_seq_no=0&if_primary_term=1" -XPUT -H "$J" -d '{"name":"x"}' | grep -o 'required seqNo \[0\], primary term \[1\]' | head -1
+~ required seqNo [0], primary term [1]
+- curl -s -XDELETE $E/w
+? Merge everything into one segment | curl -s -XPOST "$E/w/_forcemerge?max_num_segments=1"
+@ essearch | Check the score | elastic
+# Three products
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ printf '{"index":{"_id":1}}\n{"name":"Red desk lamp"}\n{"index":{"_id":2}}\n{"name":"Blue lamp"}\n{"index":{"_id":3}}\n{"name":"Oak desk"}\n' > /tmp/b; curl -s "$E/b/_bulk?refresh=true&filter_path=errors" -H "$J" --data-binary @/tmp/b
+~ {"errors":false}
+# Who wins? | The shorter text.
+$ curl -sw '\n' "$E/b/_search?filter_path=hits.hits._id,hits.hits._score" -H "$J" -d '{"query":{"match":{"name":"lamp"}}}'
+~ {"hits":{"hits":[{"_id":"2","_score":0.49917626},{"_id":"1","_score":0.42081726}]}}
+# Calculate it yourself | N = 3, n = 2, length 2, average 7/3. The same number, apart from rounding.
+$ awk 'BEGIN{idf=log(1+(3-2+0.5)/(2+0.5)); tf=1/(1+1.2*(1-0.75+0.75*2/(7/3))); printf "idf %.3f  tf %.3f  score %.4f\n", idf, tf, 2.2*idf*tf}'
+~ idf 0.470  tf 0.483  score 0.4992
+# As a filter | No score at all: 0.
+$ curl -sw '\n' "$E/b/_search?filter_path=hits.hits._id,hits.hits._score" -H "$J" -d '{"query":{"bool":{"filter":{"match":{"name":"lamp"}}}}}'
+~ {"hits":{"hits":[{"_id":"1","_score":0.0},{"_id":"2","_score":0.0}]}}
+- curl -s -XDELETE $E/b
+? Let Elasticsearch explain its calculation | curl -s "$E/b/_explain/2?pretty" -H "$J" -d '{"query":{"match":{"name":"lamp"}}}'
+@ escluster | Why is it yellow? | elastic
+# One node, but one replica wanted
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -sw '\n' -XPUT "$E/y?filter_path=index" -H "$J" -d '{"settings":{"number_of_replicas":1}}'
+$ curl -sw '\n' "$E/_cluster/health/y?filter_path=status,unassigned_shards"
+~ {"index":"y"}
+~ {"status":"yellow","unassigned_shards":1}
+# Ask for the reason | The rule is called `same_shard`.
+$ curl -sw '\n' "$E/_cluster/allocation/explain?filter_path=can_allocate,node_allocation_decisions.deciders.decider" -H "$J" -d '{"index":"y","shard":0,"primary":false}'
+~ {"can_allocate":"no","node_allocation_decisions":[{"deciders":[{"decider":"same_shard"}]}]}
+# Two ways out | A second node, or here: no replica.
+$ curl -sw '\n' -XPUT "$E/y/_settings?filter_path=acknowledged" -H "$J" -d '{"number_of_replicas":0}'
+$ curl -sw '\n' "$E/_cluster/health/y?filter_path=status&wait_for_status=green&timeout=5s"
+~ {"acknowledged":true}
+~ {"status":"green"}
+# Which term, and how many votes? | Each election raises the term.
+$ curl -s "$E/_cluster/state/metadata?filter_path=metadata.cluster_coordination" | grep -o '"term":[0-9]*'
+~ "term":1
+- curl -s -XDELETE $E/y
+? What does Elasticsearch itself say about its health? | curl -s "$E/_health_report?pretty"
+@ esmapping | Rebuild an index while it's in use | elastic
+# The wrong type | `price` is text. The program only knows the alias `products`.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -sw '\n' -XPUT "$E/products_v1?filter_path=index" -H "$J" -d '{"aliases":{"products":{}},"mappings":{"properties":{"price":{"type":"text"}}}}'
+$ curl -sw '\n' -XPUT "$E/products/_doc/1?refresh=true&filter_path=result,_index" -H "$J" -d '{"name":"Lamp","price":"30"}'
+~ {"index":"products_v1"}
+~ {"_index":"products_v1","result":"created"}
+# Change it? | No.
+$ curl -s -XPUT "$E/products_v1/_mapping" -H "$J" -d '{"properties":{"price":{"type":"integer"}}}' | grep -o 'cannot be changed from type \[text\] to \[integer\]' | head -1
+~ cannot be changed from type [text] to [integer]
+# A new one, copy, turn the sign | The last command does both in one step.
+$ curl -sw '\n' -XPUT "$E/products_v2?filter_path=index" -H "$J" -d '{"mappings":{"properties":{"price":{"type":"integer"}}}}'
+$ curl -sw '\n' -XPOST "$E/_reindex?refresh=true&filter_path=created" -H "$J" -d '{"source":{"index":"products_v1"},"dest":{"index":"products_v2"}}'
+$ curl -sw '\n' -XPOST "$E/_aliases?filter_path=acknowledged" -H "$J" -d '{"actions":[{"remove":{"index":"products_v1","alias":"products"}},{"add":{"index":"products_v2","alias":"products"}}]}'
+~ {"index":"products_v2"}
+~ {"created":1}
+~ {"acknowledged":true}
+# Same name, new index
+$ curl -sw '\n' "$E/products/_search?filter_path=hits.hits._index,hits.hits._source" -H "$J" -d '{"query":{"range":{"price":{"gte":20}}}}'
+~ {"hits":{"hits":[{"_index":"products_v2","_source":{"name":"Lamp","price":"30"}}]}}
+- curl -s -XDELETE $E/products_v1; curl -s -XDELETE $E/products_v2
+? How is a German sentence taken apart? | curl -s "$E/_analyze?filter_path=tokens.token" -H "$J" -d '{"analyzer":"german","text":"Die roten Lampen"}'
+@ esconf | Logs that tidy up after themselves | elastic
+# The rule | Hot at first, deleted after 30 days.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -sw '\n' -XPUT "$E/_ilm/policy/lab30" -H "$J" -d '{"policy":{"phases":{"hot":{"actions":{"rollover":{"max_primary_shard_size":"50gb","max_age":"1d"}}},"delete":{"min_age":"30d","actions":{"delete":{}}}}}}'
+$ curl -sw '\n' -XPUT "$E/_index_template/lab30" -H "$J" -d '{"index_patterns":["lablogs-*"],"data_stream":{},"priority":500,"template":{"settings":{"index.lifecycle.name":"lab30","number_of_replicas":0}}}'
+~ {"acknowledged":true}
+~ {"acknowledged":true}
+# Simply write | The data stream makes itself.
+$ curl -sw '\n' -XPOST "$E/lablogs-shop/_doc?refresh=true&filter_path=result" -H "$J" -d '{"@timestamp":"2027-01-15T08:00:00Z","message":"started"}'
+~ {"result":"created"}
+# Change over by hand | Normally, the rule does that.
+$ curl -sw '\n' -XPOST "$E/lablogs-shop/_rollover?filter_path=rolled_over"
+$ curl -sw '\n' "$E/_data_stream/lablogs-shop?filter_path=data_streams.generation,data_streams.ilm_policy"
+~ {"rolled_over":true}
+~ {"data_streams":[{"generation":2,"ilm_policy":"lab30"}]}
+# How large is the heap, how large the fuse? | 95% of the heap.
+$ curl -s "$E/_nodes/stats/breaker,jvm?filter_path=nodes.*.breakers.parent.limit_size,nodes.*.jvm.mem.heap_max_in_bytes" | grep -oE '"(limit_size|heap_max_in_bytes)":[^,}]*'
+~ "heap_max_in_bytes":1073741824
+~ "limit_size":"972.7mb"
+- curl -s -XDELETE $E/_data_stream/lablogs-shop; curl -s -XDELETE $E/_index_template/lab30; curl -s -XDELETE $E/_ilm/policy/lab30
+? In which phase is each index? | curl -s "$E/lablogs-shop/_ilm/explain?pretty"
+@ esops | High water | elastic
+# The three marks | The defaults.
+$ E=http://localhost:9200; J='Content-Type: application/json'
+$ curl -s "$E/_cluster/settings?include_defaults&flat_settings&filter_path=defaults" | grep -oE '"cluster.routing.allocation.disk.watermark.(low|high|flood_stage)":"[^"]*"'
+~ "cluster.routing.allocation.disk.watermark.flood_stage":"95%"
+~ "cluster.routing.allocation.disk.watermark.high":"90%"
+~ "cluster.routing.allocation.disk.watermark.low":"85%"
+# Play the flood | The lock that Elasticsearch sets by itself at 95%.
+$ curl -sw '\n' -XPUT "$E/f?filter_path=index" -H "$J" -d '{"settings":{"number_of_replicas":0}}'
+$ curl -sw '\n' -XPUT "$E/f/_settings?filter_path=acknowledged" -H "$J" -d '{"index.blocks.read_only_allow_delete":true}'
+$ curl -s -o /dev/null -w "writing: %{http_code}\n" -XPOST "$E/f/_doc" -H "$J" -d '{"a":1}'
+~ {"index":"f"}
+~ {"acknowledged":true}
+~ writing: 429
+# Open again | null takes a setting away. Then writing works again.
+$ curl -sw '\n' -XPUT "$E/f/_settings?filter_path=acknowledged" -H "$J" -d '{"index.blocks.read_only_allow_delete":null}'
+$ curl -s -o /dev/null -w "writing: %{http_code}\n" -XPOST "$E/f/_doc" -H "$J" -d '{"a":1}'
+~ {"acknowledged":true}
+~ writing: 201
+# Is anything stuck? | `rejected` should be 0.
+$ curl -s "$E/_cat/thread_pool/search,write?h=name,active,queue,rejected"
+~ search 0 0 0
+~ write  0 0 0
+- curl -s -XDELETE $E/f
+? What's the processor doing right now? | curl -s "$E/_nodes/hot_threads"
