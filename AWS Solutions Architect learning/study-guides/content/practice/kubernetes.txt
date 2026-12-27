@@ -463,11 +463,11 @@ $ $E snapshot save /var/lib/etcd/practice.db 2>&1 | tail -1
 ~ Snapshot saved at /var/lib/etcd/practice.db
 # Is etcd well? | Size, leader, version.
 $ $E endpoint status -w table
-~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+---
-~ |    ENDPOINT    |       ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ER
-~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+---
-~ | 127.0.0.1:2379 | e58c878e0e01014 |  3.5.15 |  2.8 MB |      true |      false |         2 |       1325 |               1325 |   
-~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+---
+~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+--- …
+~ |    ENDPOINT    |       ID        | VERSION | DB SIZE | IS LEADER | IS LEARNER | RAFT TERM | RAFT INDEX | RAFT APPLIED INDEX | ER …
+~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+--- …
+~ | 127.0.0.1:2379 | e58c878e0e01014 |  3.5.15 |  2.8 MB |      true |      false |         2 |       1325 |               1325 |    …
+~ +----------------+-----------------+---------+---------+-----------+------------+-----------+------------+--------------------+--- …
 # What would an upgrade do? | First look at the plan. Always one minor version at a time.
 $ # sudo kubeadm upgrade plan
 # Which old API versions are still in use? | Before an upgrade, this list should be empty.

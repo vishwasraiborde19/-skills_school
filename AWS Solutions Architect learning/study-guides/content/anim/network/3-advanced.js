@@ -329,7 +329,7 @@ n1>b*3 | g
 m: $450 for processing | r | 100
 n: | r | | S3 is in the same region, and you still pay
 # A door of its own | A gateway endpoint is only a <b>line in the route table</b>: "S3 goes this way."
-$ aws ec2 create-vpc-endpoint --vpc-id vpc-0ab --service-name com.amazonaws.eu-central-1.s3 --route-table-ids rtb-0cd
+$ aws ec2 create-vpc-endpoint --vpc-id vpc-0ab --service-name com.amazonaws.us-east-1.s3 --route-table-ids rtb-0cd
 e: only for S3 and DynamoDB | t
 s>e*3 | t
 e>b*3 | t

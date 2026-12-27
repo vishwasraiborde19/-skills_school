@@ -30,7 +30,7 @@ $ import math, random
 $ pts = {"tea": 2.0, "coffee": 1.5, "petrol": -1.0}
 $ def soft(t): e = {w: math.exp(p / t) for w, p in pts.items()}; s = sum(e.values()); return {w: round(x / s, 2) for w, x in e.items()}
 $ soft(1), soft(0.2), soft(3)
-~ ({'tea': 0.6, 'coffee': 0.37, 'petrol': 0.03}, {'tea': 0.92, 'coffee': 0.08, 'petrol': 0.0}, {'tea': 0.45, 'coffee': 0.38, 'petrol
+~ ({'tea': 0.6, 'coffee': 0.37, 'petrol': 0.03}, {'tea': 0.92, 'coffee': 0.08, 'petrol': 0.0}, {'tea': 0.45, 'coffee': 0.38, 'petrol': 0.17})
 # A tiny language model | Which word follows which? Counted from two sentences.
 $ from collections import defaultdict
 $ nxt = defaultdict(list); T = "the cat sleeps . the dog sleeps . the cat eats .".split()

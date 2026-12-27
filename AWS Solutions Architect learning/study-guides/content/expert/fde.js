@@ -54,7 +54,7 @@ client = anthropic.Anthropic()
 
 pdf = base64.standard_b64encode(open("invoice.pdf", "rb").read()).decode()
 r = client.messages.create(
-    model="claude-opus-5-5", max_tokens=8000,
+    model="claude-opus-5-6", max_tokens=8000,
     messages=[{"role": "user", "content": [
         {"type": "document",                                    # or "image" with image/png
          "source": {"type": "base64", "media_type": "application/pdf", "data": pdf}},

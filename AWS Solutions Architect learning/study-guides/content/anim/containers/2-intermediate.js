@@ -448,7 +448,7 @@ lede:"Without limits, one container may eat up the whole computer. With limits, 
 tags:["--memory","--cpus","OOM","throttling","prune"],
 analogy:{icon:"🏠",t:"A shared flat",p:"<b>Memory</b> is the fridge: when it's full, something has to go. <b>The processor</b> is the shower: if it's busy, you wait. <b>The disk</b> is the cellar: nobody looks, until one day nothing fits in any more."},
 remember:["Too much memory: the process is killed (137). Too much CPU: it's only slowed down.","Set a memory limit for every container in production.","Logs, old images and build cache fill the disk unnoticed."],
-traps:["<code>docker system prune -a --volumes</code> also deletes volumes that no container uses at the moment.","Inside a container, <code>free</code> shows the memory of the whole computer, not your limit."],
+traps:["<code>docker system prune -a --volumes</code> also deletes unused volumes that have no name, and every image no container uses.","Inside a container, <code>free</code> shows the memory of the whole computer, not your limit."],
 qc:[{q:"A container with <code>--cpus=0.5</code> has a lot to do. What happens?",o:["It's killed","It's slowed down, but continues","It gets more anyway","It's restarted"],a:1,e:"CPU can be rationed. Only memory leads to a kill."},{q:"You set <code>--memory=512m</code> and nothing for swap. How much swap may the container use?",o:["None","Another 512 MB, if the host has swap","Unlimited","1 MB"],a:1,e:"Without --memory-swap, it's the same amount again. With the same value for both, there's no swap."}]},`
 Memory limit: The highest amount of memory a container may use.
 OOM killer: A part of the Linux kernel that ends a process when memory is used up.

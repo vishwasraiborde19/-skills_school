@@ -407,7 +407,7 @@ k>q | b
 q>s | b
 q: about 1 s | t
 n: | t | | Sometimes two come at the same time. Then one waits
-# 80% | Just 30% more customers. But the waiting time is four times as long.
+# 80% | That's 60% more customers. But the waiting time is four times as long.
 q: about 4 s | g
 u: 80% | g | 80
 >>> wait = lambda busy: round(busy / (1 - busy), 1)

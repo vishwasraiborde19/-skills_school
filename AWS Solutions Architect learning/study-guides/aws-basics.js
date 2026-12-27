@@ -258,7 +258,7 @@ d 3,0:4 Lambda | only a function | t
 a1 0,1:1 You: system, updates, program | | x
 b1 1,1:2 You: servers, containers | | x
 c1 2,1:3 You: containers | | x
-d1 3,1:4 You: code | at most 15 minutes | x
+d1 3,1:4 You: code | at most 30 minutes | x
 a2 0,2:1 Full control | special software | g
 b2 1,2:2 Many containers | well used | v
 c2 2,2:3 "Least effort" with containers | | b

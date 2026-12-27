@@ -176,7 +176,7 @@ box l 3.7,0.4,2.2 ResourceSlices | device lists | g
 # Nodes describe their devices | A driver on each node writes a list into <b>ResourceSlices</b>: model, memory, version. The scheduler can read it.
 n1>l 2 × 24 GB | g
 n2>l 2 × 80 GB | g
-# The claim says what's needed | "One GPU with at least 40 GB." Similar to a PVC for disks: you describe your need, not the device. (Stable since version 1.35.)
+# The claim says what's needed | "One GPU with at least 40 GB." Similar to a PVC for disks: you describe your need, not the device. (Stable since version 1.34.)
 p>c uses | b
 c>k type | x
 # Node and device together | The scheduler looks for a node <b>and</b> a suitable free device in one step. Node 1 has too little memory, and GPU 1 on node 2 is taken.

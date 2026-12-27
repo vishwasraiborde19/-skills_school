@@ -41,7 +41,7 @@ lede:"IAM decides every API call. Master how policies combine (explicit deny win
 tags:["policy evaluation","SCP","permission boundary","roles","STS","OIDC"],
 analogy:{icon:"🎫",t:"A festival wristband system",p:"Your wristband (role) lists the areas you may enter (policies). The festival rules (SCPs) override any wristband: if alcohol is banned site-wide, no VIP band changes that. And a \"no entry\" sign (explicit deny) beats every pass."},
 blocks:[
-{fig:{t:"How AWS evaluates a request",sub:"Can role app-reader call s3:GetObject on reports/q3.pdf?",steps:["Start from an implicit DENY. Nothing is allowed unless something grants it.","Any explicit Deny in any applicable policy (SCP, resource policy, identity policy, boundary, session policy) ends evaluation: DENIED.","Organisation SCPs must allow the action (they set the maximum for the account; they never grant by themselves).","Permission boundaries and session policies, if present, must also allow it.","Then an identity-based policy (on the role) or a resource-based policy (on the bucket) must explicitly Allow it. Only then: ALLOWED."],
+{fig:{t:"How AWS evaluates a request",sub:"Can role app-reader call s3:GetObject on reports/q3.pdf?",steps:["Start from an implicit DENY. Nothing is allowed unless something grants it.","Any explicit Deny in any applicable policy (SCP, resource policy, identity policy, boundary, session policy) ends evaluation: DENIED.","Organisation SCPs must allow the action (they set the maximum for the account; they never grant by themselves).","Permission boundaries and session policies, if present, must also allow it.","Then an identity-based policy (on the role) or a resource-based policy (on the bucket) must explicitly Allow it. Only then: ALLOWED. If nothing allows it, it stays DENIED."],
 svg:S=>S.svg(820,310,
 S.box(20,125,130,60,"Request","s3:GetObject","node-ghost","1")+
 S.box(185,125,120,60,"Implicit deny","default","node","1")+
@@ -50,12 +50,12 @@ S.box(505,30,130,56,"SCP allows?","org guardrail","node-vio","3")+
 S.box(505,125,130,60,"Boundary /\nsession allow?","if present","node-vio","4")+
 S.box(505,220,130,60,"Identity or\nresource Allow?","","node-blue","5")+
 S.box(680,220,120,60,"ALLOWED","","node-teal","5")+
-S.box(680,40,120,56,"DENIED","","node-red","2 3")+
+S.box(680,40,120,56,"DENIED","","node-red","2 3 4 5")+
 S.line([[150,155],[183,155]],"flow","1")+S.line([[305,155],[338,155]],"flow","2")+
 S.line("M470,140 C600,100 640,70 678,68","flow flow-red","2")+S.lab(560,110,"yes",2,2)+
 S.line("M470,165 C485,165 485,60 503,58","flow","3")+S.lab(488,100,"no",3,3)+
 S.line("M570,86 L570,123","flow","4")+S.line("M570,185 L570,218","flow","5")+S.line([[635,250],[678,250]],"flow flow-teal","5")+
-S.line("M635,58 L678,64","flow flow-red","3")+S.lab(560,206,"",5,5)+S.lab(540,200,"",4,4),
+S.line("M635,58 L678,64","flow flow-red","3")+S.line("M635,150 C675,148 700,130 712,98","flow flow-red","4")+S.lab(672,130,"no",4)+S.line("M635,232 C700,205 755,170 762,98","flow flow-red","5")+S.lab(748,175,"no",5)+S.lab(560,206,"",5,5)+S.lab(540,200,"",4,4),
 "Policy evaluation: explicit deny wins, SCPs and boundaries cap permissions, then an allow is required")}},
 {widget:{t:"IAM policy evaluator",sub:"Toggle the policies that apply to a request and see the decision, with the rule that decided it.",
 html:`<div class="wg-row" id="ievOpts" style="flex-direction:column;align-items:flex-start;gap:8px"></div><div class="out" id="ievOut"></div>`,
@@ -135,7 +135,7 @@ o+=S.box(340,215,300,50,"✕ unsigned or root image rejected","","node-ghost","4
 o+=S.pk("M160,125 L178,125 L320,125 L338,125 L480,125 L498,125 L640,125 L658,125",2.6,"pkt","5");
 return S.svg(820,290,o,"Supply chain: code checks, isolated build with SBOM, scan and sign, admission control, runtime detection");}}},
 {code:{t:"Kyverno policy: only signed images from our registry",lang:"yaml",src:"apiVersion: kyverno.io/v1\nkind: ClusterPolicy\nmetadata: { name: verify-images }\nspec:\n  validationFailureAction: Enforce\n  rules:\n  - name: signed-from-our-registry\n    match: { any: [{ resources: { kinds: [Pod] } }] }\n    verifyImages:\n    - imageReferences: [\"123456789012.dkr.ecr.us-east-1.amazonaws.com/*\"]\n      attestors:\n      - entries:\n        - keyless:\n            issuer: https://token.actions.githubusercontent.com\n            subject: https://github.com/acme/*"}},
-{cards:[{h:"Kubernetes hardening",c:"blue",li:["Pod Security Admission: restricted","Non-root, read-only root filesystem, drop capabilities","NetworkPolicies default-deny","RBAC least privilege; no cluster-admin for CI","Keep nodes and control plane patched"]},{h:"Vulnerability management",c:"gold",li:["Minimal base images (distroless, Chainguard)","Rebuild regularly, not just on code changes","Prioritise CVEs by exploitability (EPSS, KEV list) and exposure","Track SLAs: critical in days, not months"]},{h:"Infrastructure as code",c:"teal",p:"Scan Terraform with Checkov/tfsec/Trivy and enforce policies (OPA, Sentinel) before apply. Misconfigurations are cheapest to fix in a pull request."}]}
+{cards:[{h:"Kubernetes hardening",c:"blue",li:["Pod Security Admission: restricted","Non-root, read-only root filesystem, drop capabilities","NetworkPolicies default-deny","RBAC least privilege; no cluster-admin for CI","Keep nodes and control plane patched"]},{h:"Vulnerability management",c:"gold",li:["Minimal base images (distroless, Chainguard)","Rebuild regularly, not just on code changes","Prioritise CVEs by exploitability (EPSS, KEV list) and exposure","Track SLAs: critical in days, not months"]},{h:"Infrastructure as code",c:"teal",p:"Scan Terraform with Checkov or Trivy (tfsec is now part of Trivy) and enforce policies (OPA, Sentinel) before apply. Misconfigurations are cheapest to fix in a pull request."}]}
 ],
 remember:["SBOM + scanning + signing + admission control = trust what you run.","CI uses ephemeral runners and OIDC, never long-lived keys.","Prioritise vulnerabilities by real exploitability and exposure."],
 traps:["Pulling :latest from public registries in production.","Scanning images but never blocking anything."],
@@ -196,14 +196,14 @@ tags:["landing zone","CSPM","CIS","SOC 2","ISO 27001","policy as code"],
 analogy:{icon:"🏗️",t:"Building codes",p:"Cities don't inspect every brick; they set building codes, require permits, and inspect at key stages. Cloud governance does the same: standard account templates, guardrails, and automated inspections."},
 blocks:[
 {fig:{t:"A secure multi-account landing zone",sub:"AWS Organizations with Control Tower",steps:["The management account only manages the organisation and billing; no workloads run there.","Security OU: a log-archive account (all logs, locked) and a security-tooling account (delegated admin for GuardDuty, Security Hub, Config).","Workload OUs separate prod and non-prod, each with SCP guardrails (deny disabling security services, restrict regions, block public sharing).","New accounts come from a vending process with baseline controls pre-applied (Config rules, IAM Identity Center access, network baseline).","Continuous posture management checks every account against CIS / AWS Foundational Security Best Practices and raises findings."],
-svg:S=>S.svg(820,310,
+svg:S=>S.svg(820,330,
 S.box(310,20,200,56,"Management account","org · billing only","node-acc","1")+
 S.zone(20,110,250,180,"Security OU","zn-red","2")+S.box(40,145,210,56,"Log archive","all logs, Object Lock","node-red","2")+S.box(40,215,210,56,"Security tooling","GuardDuty · Hub · Config","node-red","2 5")+
 S.zone(300,110,250,180,"Workloads OU (prod / non-prod)","zn-teal","3")+S.box(320,145,95,56,"prod-app","","node-teal","3")+S.box(435,145,95,56,"prod-data","","node-teal","3")+S.box(320,215,210,56,"SCPs: no CloudTrail off,\nregions allow-list","","node-vio","3")+
 S.box(590,130,210,70,"Account vending","baseline: Config,\nSSO, network, tags","node-gold","4")+
 S.box(590,220,210,60,"Posture checks","CIS · FSBP · findings","node-blue","5")+
 S.line("M410,76 C410,95 145,95 145,108","wire","2")+S.line("M410,76 L425,108","wire","3")+
-S.line("M590,165 C570,165 560,170 552,172","flow flow-gold","4")+S.line("M250,243 C420,300 560,270 588,255","flow flow-blue","5"),
+S.line("M590,165 C570,165 560,170 552,172","flow flow-gold","4")+S.line("M250,262 C300,330 540,330 588,268","flow flow-blue","5"),
 "Organisation with management account, security OU with log archive and tooling, workload OUs with SCPs, account vending and posture checks")}},
 {table:{head:["Framework","What it is","Typical evidence"],rows:[["SOC 2 Type II","Audit of controls over time (security, availability, confidentiality…)","Access reviews, change logs, incident records"],["ISO 27001","Certifiable information security management system","Risk register, policies, Statement of Applicability"],["PCI DSS","Card data protection","Network segmentation, encryption, quarterly scans"],["HIPAA","US health data","BAAs, access logs, encryption"],["GDPR","EU personal data","Data maps, DPIAs, retention, subject rights"],["CIS Benchmarks","Technical hardening baselines","Automated scan results"]]}},
 {cards:[{h:"Make security easy",c:"teal",li:["Paved roads: secure-by-default templates and modules","Guardrails over gates: prevent the worst, alert on the rest","Self-service with automated checks in CI"]},{h:"Metrics leaders ask for",c:"blue",li:["Critical findings open and their age","% accounts compliant with baseline","Mean time to detect / respond","Coverage: logging, MFA, encryption"]},{h:"Career tip",c:"accent",p:"Engineers who can both write Terraform guardrails and explain risk to executives are rare and well paid. Practise writing one-page risk summaries."}]}

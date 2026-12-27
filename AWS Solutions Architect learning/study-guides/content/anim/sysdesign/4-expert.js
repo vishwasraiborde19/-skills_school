@@ -275,7 +275,7 @@ a>r | t
 &d>r | t
 r: 50, sorted: 10 | t
 n: | t | | The overall ten best must be among these fifty
-# Page 1,000 | Now each shard has to send its 10,010 best.
+# Page 1,001 | Now each shard has to send its 10,010 best.
 q: results 10,001 to 10,010 | r
 a: 10,010 | r
 b: 10,010 | r
@@ -912,7 +912,7 @@ r: 1.44% errors | r
 b: 98%: 2% gone in 1 hour | g | 98
 p: wake up! | r
 n: | r | | 14.4 x for an hour = 2% of the month. Worth getting up for
-# It's burning slowly | 0.3% errors: three times too many. The budget lasts another ten days.
+# It's burning slowly | 0.3% errors: three times too many. At this speed, a full budget lasts ten days.
 b: 90%, falling slowly | g | 90
 r: 0.3% errors | g
 p: quiet | t

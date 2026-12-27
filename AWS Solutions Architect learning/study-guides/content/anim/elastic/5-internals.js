@@ -603,10 +603,11 @@ curl "$E/products/_search?human" -H 'Content-Type: application/json' -d '
 
 # Turning pages properly
 curl -XPOST "$E/products/_pit?keep_alive=2m"                      # gives an id
+# search_after = the sort values of the last hit. _shard_doc is added to the sort by itself
 curl "$E/_search" -H 'Content-Type: application/json' -d '
 {"size":100,"pit":{"id":"<id>","keep_alive":"2m"},
- "sort":[{"price":"asc"}],                                        # _shard_doc is added by itself
- "search_after":[19.9, 4711]}'                                    # sort values of the last hit`),
+ "sort":[{"price":"asc"}],
+ "search_after":[19.9, 4711]}'`),
 cards(["Quick searches","teal","Everything that's yes or no: <code>filter</code>","Dates rounded: <code>now/m</code> instead of <code>now</code>, so that the cache works","No <code>*word</code> with an asterisk in front","Only the <code>_source</code> fields you need","Fewer, larger shards: 10 to 50 GB"],["Scores differ slightly?","gold","Each shard calculates with its own word counts","With few documents, that's visible","Tests: one shard, or <code>search_type=dfs_query_then_fetch</code>"]));
 
 ask("ein","What's sent to the coordinating node in the query phase?",["Complete documents","Only IDs and sorting values of the best hits per shard","The word lists","Nothing"],1,"The documents only follow in the fetch phase, for the final winners.");

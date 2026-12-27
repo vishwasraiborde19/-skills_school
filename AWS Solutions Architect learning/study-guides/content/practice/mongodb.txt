@@ -70,7 +70,7 @@ $ const s3=db.getMongo().startSession(); s3.withTransaction(()=>{const c=s3.getD
 ~ [ { _id: 'A', m: 70 }, { _id: 'B', m: 30 } ]
 # Hear about every change | A change stream reports it, and you can go on after a break.
 $ const w=db.acc.watch(); db.acc.updateOne({_id:"B"},{$inc:{m:1}}); const e=w.next(); [e.operationType, e.documentKey._id, e.updateDescription.updatedFields]
-~ Warning: If there are no documents in the batch, next will block. Use tryNext if you want to check if there are any documents with
+~ Warning: If there are no documents in the batch, next will block. Use tryNext if you want to check if there are any documents with …
 ~ [ 'update', 'B', { m: 31 } ]
 # How far back does the diary go? | A copy that's been away longer must fetch everything from the start.
 $ const o=db.getReplicationInfo(); [o.logSizeMB > 0, typeof o.timeDiffHours]

@@ -76,7 +76,7 @@ n: | v | | Governance Log: with date and reason. Your best friend in the second 
 # "How do we work here?" | About ourselves.
 c: roles, skills, processes | g
 m: which words we use | g
-n: | g | | Capability: who can and does what. Metamodel: the adapted framework. The 10th Edition also adds requirements and solutions as extra shelves
+n: | g | | Capability: who can and does what. Metamodel: the adapted framework. The standard also lists requirements and solutions as extra shelves
 `),
 anim("First what, then which","ABB and SBB",`
 box w 0,1.2,2.8 Need | everybody logs in | b

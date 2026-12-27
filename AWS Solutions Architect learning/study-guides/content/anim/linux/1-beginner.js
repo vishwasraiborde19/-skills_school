@@ -1112,8 +1112,8 @@ s: new connection | a
 l>s | b
 s>k | t
 n: | t | | Ctrl+B, then d leaves without stopping
-# And what should run for ever? | Not in tmux, but as a <b>service</b>. It also starts after a reboot and is restarted after a crash.
-$ systemd-run --user --unit=import ./import.sh
+# And what should run for ever? | Not in tmux, but as a <b>service</b> with a file of its own. Then it can start after every reboot and be restarted after a crash.
+$ sudo systemctl enable --now shop
 k: as a service | v
 n: | t | | Once and long: tmux. Always: systemd
 `),

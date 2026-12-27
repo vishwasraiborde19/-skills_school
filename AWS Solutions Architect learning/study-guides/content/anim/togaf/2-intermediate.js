@@ -180,7 +180,7 @@ box p 9,1.2,2.9 New program | | x
 note n 0,3.8,11.8 Three groups are supposed to work together. They say the same word: "case" | | x
 # Draw partners as well | Not only your own people.
 w: checks 40% of the damage | r
-n: | r | | The organisation map shows who works with whom. The garage isn't in any organisation chart, but without it nothing works
+n: | r | | The organisation map shows who works with whom. The garage isn't in any chart, but without it nothing works
 # What's a "case"? | Ask everybody separately.
 s: a new customer | b
 k: a reported damage | g

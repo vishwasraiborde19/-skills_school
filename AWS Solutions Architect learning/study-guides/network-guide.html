@@ -574,11 +574,11 @@ tags:["routing table","longest prefix","TTL","ICMP","traceroute","MTU"],
 analogy:{icon:"🪧",t:"Signposts at each crossing",p:"No signpost shows the whole way. It says \"Paris: left\" and, more exactly, \"Paris, Rue de Rivoli: right\". You follow the <b>most exact</b> sign. If nothing fits, there's one that says \"everything else: straight on\". That's the <b>default route</b>."},
 blocks:[
 {h:"In plain words"},{decoder:[["Route","\"To reach this range, send it to that neighbour.\""],["Next hop","The neighbour that gets the packet next."],["Default route","0.0.0.0/0: used when nothing else fits."],["TTL","Time to live: how many more routers a packet may cross."],["ICMP","The messages of the network itself: ping, \"can't reach\", \"too big\"."],["MTU","The largest packet a link can carry, usually 1,500 bytes."]]},
-{fig:{t:"One packet, three routers",sub:"What changes at each hop, and what doesn't",steps:["The laptop sends to 203.0.113.10. TTL is 64, and the frame goes to router 1's MAC.","<b>Router 1</b> removes the frame, finds the route, lowers TTL to 63, recalculates the checksum and builds a new frame for router 2.","<b>Router 2</b> does the same: TTL 62, new MAC addresses. The IP addresses stay.","<b>Router 3</b> sees that 203.0.113.0/24 is directly connected. It uses ARP to find the server's MAC and delivers the packet.","The answer finds its own way back. It may take a <b>different path</b>. That's normal on the internet, but a problem for firewalls that remember connections."],
+{fig:{t:"One packet, three routers",sub:"What changes at each hop, and what doesn't",steps:["The laptop sends to 203.0.113.10. TTL is 64, and the frame goes to router 1's MAC.","<b>Router 1</b> removes the frame, finds the route, lowers TTL to 63, recalculates the checksum and builds a new frame for router 2.","<b>Router 2</b> does the same: TTL 62, new MAC addresses. The IP addresses stay. (To keep it simple, there's no NAT here. At home or in an office, the first router would also swap 10.0.5.21 for its public address.)","<b>Router 3</b> sees that 203.0.113.0/24 is directly connected. It uses ARP to find the server's MAC and delivers the packet.","The answer finds its own way back. It may take a <b>different path</b>. That's normal on the internet, but a problem for firewalls that remember connections."],
 svg:S=>S.svg(820,270,
 [["Laptop","10.0.5.21","node-blue",15,"1"],["Router 1","office","node-acc",180,"1 2 5"],["Router 2","provider","node-gold",345,"2 3"],["Router 3","data centre","node-acc",510,"3 4 5"],["Server","203.0.113.10","node-teal",675,"4 5"]].map(b=>S.box(b[3],40,130,62,b[0],b[1],b[2],b[4])).join("")+
 [[145,"1","TTL 64"],[310,"2","TTL 63"],[475,"3","TTL 62"],[640,"4","TTL 61"]].map(l=>S.line([[l[0],71],[l[0]+33,71]],"flow",l[1])+S.txt(l[0]+16,128,l[2],"t-xs","middle",l[1])).join("")+
-S.box(15,150,480,46,"Stays the same: from 10.0.5.21, to 203.0.113.10, ports, data","","node","2 3 4")+S.box(510,150,295,46,"New at each hop: MACs, TTL, checksum","","node-red","2 3 4")+
+S.box(15,150,480,46,"Same all the way (without NAT): 10.0.5.21 → 203.0.113.10, ports","","node","2 3 4")+S.box(510,150,295,46,"New at each hop: MACs, TTL, checksum","","node-red","2 3 4")+
 S.line("M740,38 C740,8 245,8 245,38",teal,"5")+S.lab(492,16,"answer, maybe by another path","5"),
 "A packet crossing three routers with decreasing TTL")}},
 {widget:{t:"Route lookup tester",sub:"The most exact route wins, whatever its order. Edit the table or the address.",
@@ -1187,7 +1187,7 @@ S.box(15,40,130,66,"Network card","CRC, queues","node-gold","1")+S.box(185,40,13
 S.box(695,180,110,66,"Routing","for me?","node-blue","3")+S.box(535,180,120,66,"TCP","sort, ACK","node-vio","4")+S.box(330,180,165,66,"Receive buffer","6 MB at most (default)","node-acc","4")+S.box(15,180,200,66,"Your program","epoll_wait → read()","node-teal","5")+
 S.line([[145,73],[183,73]],"flow","1")+S.line([[320,73],[358,73]],"flow","2")+S.line([[495,73],[533,73]],"flow","3")+S.line([[655,73],[693,73]],"flow","3")+S.line([[750,106],[750,178]],"flow","3")+S.line([[695,213],[657,213]],"flow","4")+S.line([[535,213],[497,213]],"flow","4")+S.line([[330,213],[217,213]],teal,"5")+S.box(360,118,135,34,"XDP","","node-ghost","5")+S.txt(410,285,"Ring full · no CPU time · rule · no route · buffer full = five ways to lose a packet","t-s","middle","1 2 3 4 5"),
 "Linux receive path from network card through NAPI and netfilter to the application")}},
-{fig:{t:"One server, 100,000 connections",sub:"Why epoll changed the web",steps:["<b>Earlier:</b> one thread for each connection. 100,000 threads need a lot of memory, and the CPU mostly switches between them.","<b>select and poll</b> ask about all connections every time: \"anything new with you? And you?\" The work grows with the number of connections.","<b>epoll:</b> the program registers each connection once. The kernel keeps a list of those that are <b>ready</b>.","<code>epoll_wait</code> returns only these, for example 12 of 100,000. The work grows with activity, not with the number.","nginx, Redis, Node.js and Envoy work like this: one loop per CPU core. <b>io_uring</b> goes further and saves most system calls."],
+{fig:{t:"One server, 100,000 connections",sub:"Why epoll changed the web",steps:["<b>Earlier:</b> one thread for each connection. 100,000 threads need a lot of memory, and the CPU mostly switches between them.","<b>select and poll</b> ask about all connections every time: \"anything new with you? And you?\" The work grows with the number of connections.","<b>epoll:</b> the program registers each connection once. The kernel keeps a list of those that are <b>ready</b>.","<code>epoll_wait</code> returns only these, here 3 of 100,000. The work grows with activity, not with the number.","nginx, Redis, Node.js and Envoy work like this: one loop per CPU core. <b>io_uring</b> goes further and saves most system calls."],
 svg:S=>S.svg(820,270,
 S.box(15,30,180,70,"select / poll","checks all 100,000","node-red","1 2")+S.box(15,160,180,70,"epoll","gets a ready list","node-teal","3 4 5")+
 Array.from({length:40},(_,i)=>{const x=290+(i%10)*26,y=30+Math.floor(i/10)*22;return S.raw(`<rect x="${x}" y="${y}" width="20" height="15" rx="3" class="${[7,18,31].includes(i)?"node-teal":"node-ghost"}"/>`,"1 2 3 4");}).join("")+S.txt(418,135,"connections: 3 have data","t-xs","middle","2 3 4")+S.line([[195,65],[285,65]],red,"2")+
@@ -2157,7 +2157,7 @@ anim("The switch learns by watching","From guessing to knowing in two frames",`
 pod a 0,0.3,2.4 Ana | MAC …15 | b
 pod b 0,1.9,2.4 Ben | MAC …22 | t
 pod c 0,3.5,2.4 Printer | MAC …33 | v
-box s 4.6,1.9,2.4 Switch | 3 ports | a
+box s 4.6,1.9,2.4 Switch | 8 ports | a
 zone z 8.2,0.4,3.7,4.1 The switch's table | | x
 box? t1 8.4,1,3.3 …15 | port 1 | b
 box? t2 8.4,2.1,3.3 …22 | port 2 | t
@@ -3524,8 +3524,8 @@ a2: 1 3 5 7 9 11 | g
 am: 8 of 12 | r | 67
 n: | r | | 8 of 12 find an empty cache. The database gets the whole load
 # On the right: only those affected | The others stay where they were, and their cache stays warm.
-b1: 0 to 3, 8, 9 | b
-b2: 4 to 7, 10, 11 | t
+b1: 0 to 3, 8 to 11 | b
+b2: 4 to 7 | t
 bm: 4 of 12 | t | 33
 n: | t | | Only the customers of the failed server move
 # Where is it used? | Caches, NLB, Maglev, Cassandra, Kafka clients. Each server gets <b>many</b> small sections, so that the load is spread evenly afterwards.
@@ -4136,7 +4136,7 @@ n1>b*3 | g
 m: $450 for processing | r | 100
 n: | r | | S3 is in the same region, and you still pay
 # A door of its own | A gateway endpoint is only a <b>line in the route table</b>: "S3 goes this way."
-$ aws ec2 create-vpc-endpoint --vpc-id vpc-0ab --service-name com.amazonaws.eu-central-1.s3 --route-table-ids rtb-0cd
+$ aws ec2 create-vpc-endpoint --vpc-id vpc-0ab --service-name com.amazonaws.us-east-1.s3 --route-table-ids rtb-0cd
 e: only for S3 and DynamoDB | t
 s>e*3 | t
 e>b*3 | t

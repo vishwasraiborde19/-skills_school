@@ -504,14 +504,14 @@ $ cat /data/appendonlydir/appendonly.aof.manifest
 $ head -c 9 /data/appendonlydir/appendonly.aof.1.base.rdb
 ~ REDIS0017
 n: | v | | The first file is an RDB: quicker to load. Only what came afterwards is there as commands
-# After a million INCRs | The diary has a million lines for a single number. Time to tidy up.
-i: 28 MB | r
+# After four million INCRs | The diary has four million entries for a single number. Time to tidy up.
+i: 84 MB | r
 `),
 anim("Rewriting the diary","AOF rewrite",`
-box m 0,1.3,2.8 Redis | x = 1,000,000 | t
+box m 0,1.3,2.8 Redis | x = 4,000,000 | t
 box? c 0,2.7,2.8 Child | | v
 box b1 4,0.1,3.6 1.base.rdb | old | x
-box i1 4,1.3,3.6 1.incr.aof | 28 MB | r
+box i1 4,1.3,3.6 1.incr.aof | 84 MB | r
 box? b2 8.2,0.1,3.6 2.base.rdb | | v
 box? i2 8.2,1.3,3.6 2.incr.aof | | t
 box l 4,2.7,7.8 manifest | base 1 + incr 1 | b
@@ -523,16 +523,16 @@ m>i2 | t
 i2: + new commands | t
 l: base 1 + incr 1 + incr 2 | g
 n: | g | | If there's a crash now: load these three, and everything's there
-# The summary | Not the million steps, but the result: x = 1,000,000.
+# The summary | Not the four million steps, but the result: x = 4,000,000.
 +b2
 c>l | v
-b2: x = 1,000,000 | v
+b2: x = 4,000,000 | v
 # Swap | One line in the manifest is all it takes.
 l: base 2 + incr 2 | t
 -c
 b1: deleted | x
 i1: deleted | x
-n: | t | | From 28 MB to 100 bytes
+n: | t | | From 84 MB to about 100 bytes
 # The two limits | Twice as large as after the last rewrite, and at least 64 MB.
 redis> CONFIG GET auto-aof-rewrite-percentage
 ~ 1) "auto-aof-rewrite-percentage"

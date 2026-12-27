@@ -594,12 +594,13 @@ f: hello Ana | t
 n: | t | | Still Kerberos. It's perfect inside the house
 # 9:05, HR program | It's on the internet and doesn't know our tickets.
 a>w | b
-w>i who's that? | b
+w>a go and ask the login server | b
 a>i Kerberos ticket | t
 i: ah, Ana | t
 n: | t | | The login server is the interpreter: it understands tickets and speaks SAML
 # Translated | A signed pass for the web.
-i>w assertion: Ana | t
+i>a assertion: Ana | t
+a>w assertion: Ana | t
 w: hello Ana | t
 n: | t | | Two worlds, one finger. That's the whole trick of the last twenty years
 # 9:10, chat | Another program on the web.

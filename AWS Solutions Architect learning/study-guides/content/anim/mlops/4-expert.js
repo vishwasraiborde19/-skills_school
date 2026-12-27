@@ -165,7 +165,7 @@ n: | r | | He'd kept a picture of the chat. Good idea
 g: remarkable! | r
 n: | r | | That's how the tribunal understood the airline's argument. It didn't accept it: the bot is part of the website
 # The ruling | February 2024: the airline has to pay.
-g: 812 dollars + costs | t
+g: 812 dollars in all | t
 k: gets money back | t
 n: | t | | A small sum, and a big sentence: you're liable for what's on your website, whoever wrote it
 # What helps? | Look it up instead of remembering. Quote the source. And for money: the real rule.

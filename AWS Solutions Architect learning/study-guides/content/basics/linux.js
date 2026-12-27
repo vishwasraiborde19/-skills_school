@@ -234,7 +234,7 @@ systemd: The first process. It starts all services and watches them.
 Unit file: A small text file that tells systemd how to run a service.
 Journal: The place where systemd collects log messages.`,
 fig("Start, enable, and what's the difference?","A web server over one day",`
-i 0,0 apt install nginx | files are on the disk | g
+i 0,0 dnf install nginx | files are on the disk | g
 s 1,0 systemctl start | runs now | b
 r 2,0 Machine restarts | at night | r
 n 3,0 nginx is off | not enabled | x
@@ -245,7 +245,7 @@ s>r 2
 r>n 2 | r
 i>e 3 | t
 e>y 3 | t
-1. Installing puts the files on the disk. On Ubuntu the service also starts by itself, on Red Hat it doesn't.
+1. Installing puts the files on the disk. On Red Hat, Fedora and Amazon Linux, that's all. On Ubuntu and Debian, <code>apt install</code> also starts and enables nginx for you, so there you'd skip the trouble below.
 2. <code>start</code> is only for <b>now</b>. After a restart, the service is off again. This is a classic cause of a broken Monday morning.
 3. <code>enable</code> is for <b>every start from now on</b>. Both at once: <code>systemctl enable --now nginx</code>.`));
 add("net","net",`

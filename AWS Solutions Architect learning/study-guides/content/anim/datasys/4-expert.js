@@ -280,7 +280,7 @@ u>r INCR | t
 r: 50,000 | t
 r>d +50,000 | t
 d: 1 change a second | t
-z: 1,254,204 | t
+z: 51,204 | t
 redis> INCRBY likes:v7 50000
 ~ (integer) 50000
 redis> GETDEL likes:v7

@@ -324,7 +324,7 @@ s2>c 3
 c>o 3 | t
 1. Your program calculates a number from the request and the secret: the signature.
 2. Only the request and the signature go through the network.
-3. AWS does the same calculation and compares. If someone changes a single letter on the way, the numbers no longer match. And after about 5 minutes the request is too old.`));
+3. AWS does the same calculation and compares. If someone changes a single letter on the way, the numbers no longer match. And after 5 to 15 minutes, depending on the service, the request is too old.`));
 ask("ops","A key has landed in a public repository. You delete the file at once. Is that enough?",["Yes","No. Switch the key off, because it may already have been copied, and it's still in the history","Yes, if you were fast","Only if it was a test key"],1,"Treat every leaked key as stolen.");
 ask("iam","A user has an Allow from their group and a Deny from another policy for the same action. What happens?",["It's allowed","It's refused","The newest rule counts","AWS asks the user"],1,"An explicit Deny always wins.");
 ask("data","An attacker copies a file encrypted with a KMS key. What else do they need?",["Nothing","The right to use the key for decryption","A faster computer","The file name"],1,"That's the second wall.");

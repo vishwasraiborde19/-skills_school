@@ -571,7 +571,7 @@ p2>a answer | t
 a: from 10.96.14.2 | t
 # The consequence | It's decided <b>per connection</b>, not per request. Whoever keeps one connection open for hours (gRPC, databases) stays with one pod, even if you scale to 10.
 !c
-# Many Services, many rules | iptables goes through lists, and with thousands of Services that becomes slow. <b>nftables</b> mode looks up directly and will become the default. IPVS is deprecated since 1.35. Cilium does it with eBPF, without kube-proxy.
+# Many Services, many rules | iptables goes through lists, and with thousands of Services that becomes slow. <b>nftables</b> mode looks up directly, but you have to switch it on: iptables is still the default. IPVS is deprecated since 1.35. Cilium does it with eBPF, without kube-proxy.
 !k
 `),
 anim("eBPF: small programs in the kernel","How Cilium does without kube-proxy",`

@@ -1,5 +1,5 @@
 into("mongo",
-anim("One folder instead of five tables","The document",`
+anim("One folder instead of four tables","The document",`
 box o 0,0.2,3 orders | id 4711 | x
 box k 0,1.2,3 customers | Ana | x
 box i 0,2.2,3 items | 2 lines | x
@@ -14,7 +14,7 @@ o>d | b
 d: put together from 4 parts | g
 n: | g | | Nothing is stored twice. That's also good: it's what relational databases were made for
 # As a document | It's stored the way it's shown.
-n: | t | | Five drawers become one folder
+n: | t | | Four drawers become one folder
 o: . | x
 k: . | x
 i: . | x
@@ -23,7 +23,7 @@ d: customer, items, address inside | t
 mongo> db.orders.insertOne({ _id: 4711, customer: { id: 7, name: "Ana" }, items: [ { sku: "lamp", qty: 2, price: 19 } ], city: "Lisbon" }).insertedId
 ~ 4711
 # One look | Everything there, in a single read.
-n: | t | | One read instead of five
+n: | t | | One read instead of four
 mongo> db.orders.findOne({ _id: 4711 }, { "items.sku": 1, city: 1 })
 ~ { _id: 4711, items: [ { sku: 'lamp' } ], city: 'Lisbon' }
 n: | t | | What's read together is stored together

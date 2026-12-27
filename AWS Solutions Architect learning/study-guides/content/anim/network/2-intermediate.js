@@ -736,8 +736,8 @@ a2: 1 3 5 7 9 11 | g
 am: 8 of 12 | r | 67
 n: | r | | 8 of 12 find an empty cache. The database gets the whole load
 # On the right: only those affected | The others stay where they were, and their cache stays warm.
-b1: 0 to 3, 8, 9 | b
-b2: 4 to 7, 10, 11 | t
+b1: 0 to 3, 8 to 11 | b
+b2: 4 to 7 | t
 bm: 4 of 12 | t | 33
 n: | t | | Only the customers of the failed server move
 # Where is it used? | Caches, NLB, Maglev, Cassandra, Kafka clients. Each server gets <b>many</b> small sections, so that the load is spread evenly afterwards.

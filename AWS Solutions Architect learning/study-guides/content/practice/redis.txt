@@ -324,7 +324,7 @@ $ CONFIG SET maxmemory 100mb maxmemory-policy allkeys-lfu
 $ CONFIG SET maxmemory 200mb maxmemory-policy nonsense
 $ CONFIG GET maxmemory
 ~ OK
-~ ERR CONFIG SET failed (possibly related to argument 'maxmemory-policy') - argument(s) must be one of the following: volatile-lru, 
+~ ERR CONFIG SET failed (possibly related to argument 'maxmemory-policy') - argument(s) must be one of the following: volatile-lru,  …
 ~ maxmemory
 ~ 104857600
 # A user with few rights | Test it without logging in: `DRYRUN`.

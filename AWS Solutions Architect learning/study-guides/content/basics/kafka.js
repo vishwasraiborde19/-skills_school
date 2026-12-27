@@ -11,7 +11,7 @@ fig("How an event finds its place","Topic orders with three partitions",`
 p 0,1 Producer | key: customer 7 | b
 h 1,1 hash(7) mod 3 | always gives the same | a
 a 2,0 Partition 0 | 0 1 2 3 | x
-b 2,1 Partition 1 | 0 1 2 3 4 5 ← new | v
+b 2,1 Partition 1 | 0 1 2 3 4 5 · new: 6 | v
 c 2,2 Partition 2 | 0 1 2 | x
 x 3,0 Reader A | partitions 0 and 1 | t
 y 3,2 Reader B | partition 2 | t
@@ -84,11 +84,11 @@ b6 2,2:2,4 Broker 6 | P3 copy · P4 copy · P5 leader | v
 ca>b1 1
 cb-b3 1 | w
 cc-b5 1 | w
-b1>b3 3 | b
+b3>b1 3 | t
 b3>b5 3 | t
 1. The <b>controllers</b> store no orders or payments. They keep the list of brokers, topics and leaders. One is active, and the others hold the same list.
 2. The <b>brokers</b> store the events and talk to producers and consumers. Two stand in each zone.
-3. Every partition has three copies, <b>one per zone</b>. Writing goes to the leader, and the copies fetch from it.
+3. Every partition has three copies, <b>one per zone</b>. Writing goes to the leader, and the copies fetch from it. The arrows show P1, whose leader is on broker 3.
 4. The leaders are spread out evenly. If one broker led everything, it would do all the work while five others watch.`),
 fig("Three copies: where do they stand?","Zone a loses power",`
 [0,0,3,0]:1,2 Kafka doesn't know the zones | r
@@ -360,12 +360,12 @@ fig("One cluster over three sites","Stretch cluster",`
 a 0,0 Controller | | a
 b 1,0 Controller | | a
 c 2,0 Controller | the third vote | a
-d 0,1 Brokers | leader | b
-e 1,1 Brokers | copy | t
+d 0,1 Brokers | copy | b
+e 1,1 Brokers | leader | t
 f 2,1 Brokers | copy | v
 a-b 1 | w
 b-c 1 | w
-d>e 2 < 10 ms | b
+e>d 2 < 10 ms | t
 e>f 2 < 10 ms | t
 1. One cluster, with its controllers spread over three sites. If one fails, two votes are left.
 2. <code>acks=all</code> waits for another site, so nothing confirmed is lost. But every write pays for the distance. That's fine between zones of one region (often about 1 ms), and bad between continents (about 80 to 200 ms). If the third site has only a controller and no brokers, people call it <b>2.5 data centres</b>.`),

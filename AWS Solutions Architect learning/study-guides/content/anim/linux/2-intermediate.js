@@ -484,7 +484,7 @@ f>a | t
 # One dies | Everything's still on the other one. The server runs on.
 a: dead | r
 n: | t | | No break. But from now on, there's no safety net
-# RAID 5: calculate instead of copying | Three or more disks, one of them for the <b>check sum</b>: P = A xor B. If A is missing, you can calculate it: B xor P.
+# RAID 5: calculate instead of copying | Three or more disks, one of them for the <b>check sum</b>: P = A xor B. If B is missing, you can calculate it: A xor P.
 a: A | b
 b: B | b
 c: A xor B | v

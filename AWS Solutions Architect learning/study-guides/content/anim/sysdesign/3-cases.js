@@ -752,7 +752,7 @@ b: 12 | t | 40
 p: playing | t
 # A good line | Piece 3 arrives in 2 seconds. There's room for more.
 p>h 3 | t
-b: 24 | t | 80
+b: 12 - 2 + 6 = 16 | t | 53
 n: | t | | The player measures it for each piece, and decides by itself
 # The bus goes into a tunnel | Only a little gets through. The supply is shrinking.
 b: 9 | r | 30
@@ -762,7 +762,7 @@ b: 14 | g | 47
 n: | g | | Rather blurred than stopped
 # Where do the pieces come from? | From a CDN nearby. They're ordinary files, nothing special.
 p>h 5 | t
-b: 26 | t | 87
+b: 14 - 2 + 6 = 18 | t | 60
 p: sharp again | t
 n: | t | | That's why the server stays simple: it only hands out files. The player is the clever one
 `),

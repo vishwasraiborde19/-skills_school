@@ -15,7 +15,7 @@ blocks:[
 {h:"Big ideas"},
 {decoder:[["Everything is a trade-off","Consistency vs availability, latency vs cost, simplicity vs flexibility. Say what you're giving up."],["Start simple, then scale","One server and a database first. Add caches, replicas, queues and shards only when numbers demand them."],["Numbers drive design","A back-of-envelope estimate (QPS, storage, bandwidth) tells you which problems are real."],["Stateless services scale","Keep session data out of servers, so any server can handle any request and you can add more."],["Reads and writes differ","Most systems read far more than they write; cache and replicate for reads, queue and partition for writes."],["Design for failure","Every component fails eventually. Redundancy, timeouts, retries with idempotency, and graceful degradation."]]},
 {h:"Your route"},{roadmap:true},
-{cards:[{h:"How to study",c:"accent",li:["Learn the building blocks (modules 3–10)","Practise the framework on the case studies","Then design 10+ systems out loud, timed"]},{h:"Classic questions",c:"teal",li:["URL shortener, paste bin","News feed, chat, notifications","Rate limiter, web crawler, ride-hailing, video streaming"]},{h:"Pairs well with",c:"blue",p:"The AWS guide maps each building block here to a managed service: load balancer → ALB, cache → ElastiCache, queue → SQS, and so on."}]}
+{cards:[{h:"How to study",c:"accent",li:["Learn the building blocks (modules 4–13)","Practise the framework (module 3) on the case studies","Then design 10+ systems out loud, timed"]},{h:"Classic questions",c:"teal",li:["URL shortener, paste bin","News feed, chat, notifications","Rate limiter, web crawler, ride-hailing, video streaming"]},{h:"Pairs well with",c:"blue",p:"The AWS guide maps each building block here to a managed service: load balancer → ALB, cache → ElastiCache, queue → SQS, and so on."}]}
 ]},
 
 {id:"framework",title:"A framework for any design question",short:"Framework",blurb:"Requirements → estimates → API → data → design → deep dive.",
@@ -101,13 +101,13 @@ tags:["SQL","NoSQL","index","replication","sharding","consistent hashing"],
 analogy:{icon:"📚",t:"A growing library",p:"First you add a catalogue (index). Then photocopies of popular books in several reading rooms (replicas). When one building can't hold everything, you split the collection across buildings by author A–M and N–Z (shards)."},
 blocks:[
 {fig:{t:"Replication and sharding together",sub:"A users database at 50K writes/s",steps:["A router (or the app with a shard map) hashes user_id to pick the shard. Each shard owns a slice of users.","Each shard has one primary that accepts writes.","Writes replicate to read replicas, asynchronously (fast, may lag) or synchronously (safer, slower).","Reads that can tolerate slight staleness go to replicas; read-your-own-writes go to the primary.","If a primary fails, a replica is promoted (failover). Cross-shard queries and joins become expensive, so choose the shard key carefully."],
-svg:S=>S.svg(820,310,
+svg:S=>S.svg(820,328,
 S.box(20,125,130,60,"App","user_id = 8812","node-ghost","1")+
 S.box(190,125,140,60,"Shard router","hash(user_id) % 3","node-acc","1")+
 [0,1,2].map(i=>{const y=20+i*100;return S.zone(380,y,420,84,"Shard "+(i+1)+(i===0?"  (users A)":i===1?"  (users B)":"  (users C)"),"zn-blue","2")+S.box(400,y+24,130,48,"primary","writes",i===1?"node-acc":"node-blue","2 5")+S.box(560,y+24,105,48,"replica","reads","node-teal","3 4")+S.box(680,y+24,105,48,"replica","reads","node-teal","3 4");}).join("")+
 S.line([[150,155],[188,155]],"flow","1")+S.line("M330,145 C350,145 360,68 398,68","flow","1")+S.line([[330,155],[398,168]],"flow flow-gold","2")+S.line("M330,165 C350,165 360,268 398,268","flow","1")+
-S.line([[530,168],[558,168]],"flow flow-teal","3")+S.line("M530,160 C600,140 650,140 678,160","flow flow-teal","3")+S.lab(610,120,"async replication",3,3)+
-S.lab(355,140,"",1,1)+S.raw(S.txt(590,304,"failover: promote a replica if a primary dies","t-xs t-red"),"5"),
+S.line([[530,168],[558,168]],"flow flow-teal","3")+S.line("M530,150 C570,126 650,126 690,143","flow flow-teal","3")+S.lab(610,120,"async replication",3,3)+
+S.lab(355,140,"",1,1)+S.raw(S.txt(590,320,"failover: promote a replica if a primary dies","t-xs t-red"),"5"),
 "A router hashes the key to one of three shards, each with a primary and read replicas")}},
 {widget:{t:"Consistent hashing ring",sub:"Add or remove a server and compare how many keys move versus simple hash % N.",
 html:`<div class="wg-row"><button class="btn" type="button" id="chAdd">+ Add server</button><button class="btn ghost" type="button" id="chRem">− Remove server</button><label><input type="checkbox" id="chV" style="width:18px;height:18px;accent-color:var(--accent)"> Virtual nodes (×20)</label></div><div style="display:flex;gap:18px;flex-wrap:wrap;align-items:center"><svg id="chSvg" viewBox="0 0 300 300" width="300" height="300" role="img" aria-label="Hash ring with servers and keys"></svg><div class="out" id="chOut" style="flex:1;min-width:240px"></div></div>`,
@@ -219,11 +219,11 @@ tags:["base62","key generation","301 vs 302","KV store","analytics"],
 analogy:{icon:"🎟️",t:"A coat check",p:"You hand over a long coat (URL) and get a small numbered ticket (short code). Anyone with the ticket gets the coat back instantly. The hard part is never handing out the same number twice."},
 blocks:[
 {decoder:[["Requirements","Create short link; redirect; optional custom alias and expiry; analytics. 100M new links/month, 10B redirects/month (100:1 read-heavy), redirect p99 < 50 ms, 99.99% available."],["Estimates","Writes ≈ 40/s; reads ≈ 4,000/s average, ~12K/s peak. 5 years ≈ 6B links × ~500 B ≈ 3 TB."],["API","POST /links {url, alias?, ttl?} → {code}. GET /{code} → 301/302 Location: url."],["Data","links(code PK, long_url, owner, created, expires). Key-value access by code: DynamoDB/Cassandra, or Postgres with sharding."]]},
-{fig:{t:"Create and redirect paths",sub:"Short codes: 7 base62 characters = 62⁷ ≈ 3.5 trillion",steps:["Create: the service gets a unique numeric ID from a key generator (pre-allocated ranges per server, or Snowflake-style IDs), so no collisions or DB round trips per ID.","It encodes the ID in base62 (a–z, A–Z, 0–9) → e.g. \"aZ3k9Qx\", and stores code → long URL in the key-value store.","Redirect: GET /aZ3k9Qx hits the CDN/edge and then a stateless redirect service, which checks the cache (~99% hit rate for popular links).","On a miss it reads the KV store and populates the cache, then responds 302 (each click reaches you, good for analytics) or 301 (browsers cache it, less load).","Click events are sent asynchronously to a stream for analytics, never slowing the redirect."],
+{fig:{t:"Create and redirect paths",sub:"Short codes: 7 base62 characters = 62⁷ ≈ 3.5 trillion",steps:["Create: the service gets a unique numeric ID from a key generator (pre-allocated ranges per server, or Snowflake-style IDs), so no collisions or DB round trips per ID.","It encodes the ID in base62 (0–9, A–Z, a–z): 2,076,928,458,507 → \"aZ3k9Qx\", and stores code → long URL in the key-value store.","Redirect: GET /aZ3k9Qx hits the CDN/edge and then a stateless redirect service, which checks the cache (~99% hit rate for popular links).","On a miss it reads the KV store and populates the cache, then responds 302 (each click reaches you, good for analytics) or 301 (browsers cache it, less load).","Click events are sent asynchronously to a stream for analytics, never slowing the redirect."],
 svg:S=>S.svg(820,320,
 S.box(20,40,120,56,"Creator","POST /links","node-ghost","1")+
 S.box(180,40,150,56,"Link service","base62(id)","node-acc","1 2")+
-S.box(380,20,170,50,"ID generator","range 1e9–1e9+1e5","node-gold","1")+
+S.box(380,20,170,50,"ID generator","this server: 100,000 IDs","node-gold","1")+
 S.box(380,90,170,56,"KV store","code → long_url\nsharded by code","node-blue","2 4")+
 S.box(20,200,120,56,"Clicker","GET /aZ3k9Qx","node-ghost","3")+
 S.box(180,200,150,56,"CDN / edge","","node-vio","3")+
@@ -258,8 +258,8 @@ S.box(20,220,120,56,"Reader","GET /feed","node-ghost","4")+
 S.box(180,220,150,56,"Feed service","merge + paginate","node-teal","4 5")+
 S.box(380,220,150,56,"Ranking","ML scoring","node-vio","5")+
 S.box(590,220,210,56,"Hydrate","post cache · CDN media","node-blue","5")+
-S.line([[140,68],[178,68]],"flow","1")+S.line([[330,68],[378,68]],"flow flow-vio","2")+S.line("M530,58 C560,50 570,45 588,45","flow flow-red","2")+S.line("M530,78 C560,95 570,110 588,115","wire","3")+S.lab(560,100,"skip",3,3)+
-S.line([[140,248],[178,248]],"flow","4")+S.line("M255,220 C255,150 560,60 588,50","flow flow-red","4")+S.line("M300,220 C330,170 560,130 588,120","flow flow-gold","4")+
+S.line([[140,68],[178,68]],"flow","1")+S.line([[330,68],[378,68]],"flow flow-vio","2")+S.line("M530,58 C560,50 570,45 588,45","flow flow-red","2")+S.line("M530,78 C560,95 570,110 588,115","wire","3")+S.lab(505,110,"skip",3,3)+
+S.line([[140,248],[178,248]],"flow","4")+S.line("M255,220 C255,120 545,170 588,62","flow flow-red","4")+S.line("M300,220 C330,170 560,130 588,120","flow flow-gold","4")+
 S.line([[330,248],[378,248]],"flow flow-vio","5")+S.line([[530,248],[588,248]],"flow flow-blue","5"),
 "Posts fan out to follower timelines in a cache, except celebrities which are merged at read time, then ranked and hydrated")}},
 {fig:{t:"Chat: real-time delivery",sub:"1:1 and group messaging",steps:["Each online client keeps a WebSocket to a chat gateway server. A session registry (Redis) records which gateway holds each user's connection.","Ana sends a message. The chat service assigns a per-conversation sequence number and persists it (wide-column store such as Cassandra, partitioned by conversation_id).","It looks up Ben's gateway in the registry and pushes the message through it. Ben's client acks; the server marks it delivered.","If Ben is offline, a push notification is sent instead; on reconnect his client syncs everything after its last seen sequence number."],

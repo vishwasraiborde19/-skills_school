@@ -437,7 +437,7 @@ m>i | b
 i: knows the program | t
 n: | t | | Most important: the address to which answers may be sent (ACS URL). To no other one!
 # The certificate | With it, the program can check that a pass really comes from us.
-z: valid until 3 May 2027 | t
+z: valid until 1 May 2027 | t
 i>z | t
 z>s | t
 n: | t | | The secret part stays with us. Nobody has to call anybody afterwards

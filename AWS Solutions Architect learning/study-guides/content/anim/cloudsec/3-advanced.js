@@ -135,7 +135,7 @@ n: | r | | A machine's key belongs on the machine. If it's used elsewhere, it's 
 # With which program? | The shop is written in Java. Here, someone's typing by hand.
 f: aws-cli instead of Java | r
 n: | r | | Every service has habits. Whatever breaks a habit is interesting
-# Look at many | One "no" is a typing error. Thirty different ones in a minute are somebody feeling their way.
+# Look at many | One "no" is a typing error. Thirty in a minute, of five different kinds, are somebody feeling their way.
 >>> calls = ["ListBuckets", "ListUsers", "ListRoles", "GetCallerIdentity", "ListSecrets"] * 6 + ["GetObject"]
 >>> len(calls), len(set(calls))
 ~ (31, 6)
@@ -516,8 +516,8 @@ n: | t | | Without the server's secret, nobody can make the matching signature
 h: alg: none | r
 r: only accepts HS256 | t
 n: | r | | Never let the pass decide how it's checked. The server lays down the procedure
-# What else to check? | Issuer, recipient, expiry. In that order, all of them.
-r: iss, aud, exp, signature | t
+# What else to check? | First the signature, then issuer, recipient and expiry. All of them.
+r: signature, iss, aud, exp | t
 n: | t | | A genuine pass for another service isn't a pass for you. "aud" is the one that's forgotten most often
 `),
 anim("Three messages until it's secret","The TLS 1.3 handshake",`

@@ -16,7 +16,7 @@ blocks:[
 {decoder:[["Everything is a file","Disks, terminals, processes (/proc) and devices (/dev) all look like files, so the same tools work on all of them."],["Small tools, joined by pipes","Each command does one job. You build bigger jobs by piping the output of one into the next."],["The kernel is the boss","Programs never touch hardware directly. They ask the kernel through system calls."],["Users and permissions decide everything","Every file and process has an owner. Most \"it doesn't work\" problems are permission problems."],["Text is the interface","Config files, logs and command output are plain text, so you can read, search and edit them anywhere."],["Exit code 0 means success","Every command returns a number. Scripts use it to decide what to do next."]]},
 {h:"Your route through the guide"},
 {roadmap:true},
-{cards:[{h:"Week 1",c:"accent",li:["Modules 1–5: start from zero, architecture, files, permissions","Practise navigation daily in a real shell"]},{h:"Week 2",c:"teal",li:["Modules 6–8: processes, pipes, services","Rebuild the pipeline playground examples yourself"]},{h:"Week 3",c:"blue",li:["Modules 9–12: networking, storage, scripting","Take the practice test until you score 80%+"]},{h:"Get a sandbox",c:"violet",li:["WSL on Windows, a free-tier cloud VM, or Docker: <code>docker run -it ubuntu bash</code>","Break things there, not in production"]}]}
+{cards:[{h:"Week 1",c:"accent",li:["Modules 1–5: start from zero, architecture, files, permissions, pipes","Practise navigation daily in a real shell"]},{h:"Week 2",c:"teal",li:["Modules 6–8: the shell, processes, services","Rebuild the pipeline playground examples yourself"]},{h:"Week 3",c:"blue",li:["Modules 9–12: networking, storage, scripting","Take the practice test until you score 80%+"]},{h:"Get a sandbox",c:"violet",li:["WSL on Windows, a free-tier cloud VM, or Docker: <code>docker run -it ubuntu bash</code>","Break things there, not in production"]}]}
 ]},
 
 {id:"arch",title:"How Linux is put together",short:"Architecture & boot",blurb:"Kernel, shell, system calls and the boot sequence.",
@@ -68,9 +68,9 @@ tags:["FHS","paths","inodes","links"],
 analogy:{icon:"🌳",t:"Think of a library catalogue",p:"The tree of directories is the catalogue. The inode is the catalogue card that says where the book's pages actually sit on the shelf. A filename is just a label pointing at a card, which is why one book can have two labels (hard links)."},
 blocks:[
 {fig:{t:"The standard directory tree",sub:"Where to look for what (Filesystem Hierarchy Standard)",svg:S=>{let o=S.box(360,16,100,40,"/","root","node-acc",null,{mono:true});
-const d=[["/etc","config files","node-gold"],["/var","logs, caches, spools","node-blue"],["/home","users' files","node-teal"],["/usr","installed programs","node-vio"],["/tmp","temporary, wiped","node"],["/proc","live process info","node-red"],["/dev","devices","node"],["/opt","3rd-party apps","node"]];
+const d=[["/etc","config files","node-gold"],["/var","logs, caches","node-blue"],["/home","users' files","node-teal"],["/usr","programs","node-vio"],["/tmp","temporary","node"],["/proc","live processes","node-red"],["/dev","devices","node"],["/opt","3rd-party apps","node"]];
 d.forEach((x,i)=>{const X=12+i*101;o+=S.line(`M410,56 C410,80 ${X+46},80 ${X+46},104`,"wire",null,true);o+=S.box(X,106,92,52,x[0],x[1],x[2],null,{mono:true});});
-const kids=[[0,["/etc/ssh/sshd_config","/etc/fstab","/etc/passwd"]],[1,["/var/log/syslog","/var/log/nginx/","/var/lib/docker/"]],[2,["/home/ana/.bashrc","/home/ana/.ssh/","/root (admin home)"]],[3,["/usr/bin","/usr/lib","/usr/local/bin"]]];
+const kids=[[0,["/etc/ssh/","/etc/fstab","/etc/passwd"]],[1,["/var/log/syslog","/var/log/nginx/","/var/lib/docker/"]],[2,["/home/ana/","/home/ana/.ssh/","/root (admin)"]],[3,["/usr/bin","/usr/lib","/usr/local/bin"]]];
 kids.forEach(([i,ks])=>{const X=12+i*101;ks.forEach((k,j)=>{o+=S.txt(X+4,184+j*20,k,"t-xs t-mono","start");});});
 o+=S.txt(620,190,"/proc/cpuinfo · /proc/meminfo","t-xs t-mono t-mut");o+=S.txt(620,210,"/dev/sda · /dev/null · /dev/tty","t-xs t-mono t-mut");
 o+=S.txt(410,256,"Absolute path starts at / → /var/log/syslog     Relative path starts where you are → ../log/syslog     ~ means your home directory","t-xs t-mut");
@@ -83,9 +83,9 @@ S.box(30,210,150,46,"latest →","symlink: \"report.txt\"","node-gold","3 4")+
 S.box(330,70,170,80,"inode 1042","owner, mode, size,\nlink count: 2","node-vio","1 2 4")+
 S.box(600,70,190,80,"Data blocks","the bytes of the file","node","1")+
 S.line("M180,63 C250,63 260,100 328,100","flow","1")+S.line("M180,143 C250,143 260,120 328,120","flow flow-blue","2")+
-S.line("M110,210 C110,196 110,180 110,168","flow flow-gold","3")+
+S.line("M30,233 C2,205 2,90 28,66","flow flow-gold","3")+
 S.line([[500,110],[598,110]],"flow","1")+
-S.lab(255,82,"points to",1)+S.lab(255,150,"same inode",2)+S.lab(165,190,"points to the NAME",3)+
+S.lab(255,82,"points to",1)+S.lab(255,150,"same inode",2)+S.lab(92,190,"points to the NAME",3)+
 S.raw(S.txt(420,236,"rm report.txt → copy.txt still works, latest becomes a broken link","t-s t-red"),"4")+
 S.raw(S.txt(420,262,"ls -li shows inode numbers and link counts","t-xs t-mut"),"4"),
 "Hard links point to the same inode, symbolic links point to a path name")}},
@@ -200,9 +200,9 @@ lede:"Installing software, keeping it running across reboots, and reading its lo
 tags:["apt","dnf","systemctl","journalctl","cron"],
 analogy:{icon:"🎛️",t:"Think of a stage manager",p:"systemd is the stage manager with a script (unit files): who goes on in which order, who must be ready first, and who to restart if they trip. The journal is the stage manager's notebook of everything that happened."},
 blocks:[
-{fig:{t:"How systemd runs a service",sub:"Example: a Python API that must start after the network and restart if it crashes",steps:["You write a unit file in /etc/systemd/system/api.service describing the command, user and dependencies.","<code>systemctl daemon-reload</code> makes systemd read it, and <code>systemctl enable --now api</code> starts it and links it into multi-user.target so it starts at boot.","systemd waits for network-online.target, then starts the process as the api user and tracks it in its own cgroup.","stdout and stderr go to the journal. Read them with <code>journalctl -u api -f</code>.","If the process crashes, Restart=on-failure brings it back after RestartSec. <code>systemctl status api</code> shows the restarts."],
+{fig:{t:"How systemd runs a service",sub:"Example: a Python API that must start after the network and restart if it crashes",steps:["You write a unit file in /etc/systemd/system/api.service describing the command, user and dependencies.","<code>systemctl daemon-reload</code> makes systemd read it, and <code>systemctl enable --now api</code> starts it and links it into multi-user.target so it starts at boot.","<code>Wants=</code> asks for network-online.target, and <code>After=</code> makes systemd wait for it. You need both lines. Then it starts the process as the api user and tracks it in its own cgroup.","stdout and stderr go to the journal. Read them with <code>journalctl -u api -f</code>.","If the process crashes, Restart=on-failure brings it back after RestartSec. <code>systemctl status api</code> shows the restarts."],
 svg:S=>S.svg(820,310,
-S.box(20,30,210,120,"api.service","[Unit] After=network-online\n[Service] ExecStart=…\nUser=api  Restart=on-failure\n[Install] WantedBy=multi-user","node-gold","1",{mono:true})+
+S.box(20,30,210,120,"api.service","Wants/After=network-online\n[Service] ExecStart=…\nUser=api  Restart=on-failure\n[Install] WantedBy=multi-user","node-gold","1",{mono:true})+
 S.box(300,60,160,60,"systemd","PID 1","node-acc","2 3 5")+
 S.box(300,190,160,50,"multi-user.target","boot goal","node-vio","2")+
 S.box(540,30,120,50,"network-online","target","node","3")+
@@ -249,14 +249,14 @@ S.line("M725,110 L700,168","flow flow-teal","5")+S.lab(745,140,"listening",5,5)+
 S.line("M240,80 C400,10 520,20 568,180","wire","4")+S.lab(420,30,"TLS handshake + GET",4,4)+
 S.pk("M240,150 L308,150",1.2,"pkt-blue","1"),
 "DNS lookup, routing through a gateway, TCP connection through a firewall to a listening port, then TLS and HTTP")}},
-{fig:{t:"SSH key authentication",sub:"Why you never need to send a password",steps:["You create a key pair once: <code>ssh-keygen -t ed25519</code>. The private key stays on your laptop (chmod 600). The public key is safe to share.","You put the public key on the server in ~/.ssh/authorized_keys (<code>ssh-copy-id user@host</code>).","When you connect, the server sends a challenge.","Your SSH client signs it with the private key. The server verifies the signature with the public key. The private key never leaves your machine."],
+{fig:{t:"SSH key authentication",sub:"Why you never need to send a password",steps:["You create a key pair once: <code>ssh-keygen -t ed25519</code>. The private key stays on your laptop (chmod 600). The public key is safe to share.","You put the public key on the server in ~/.ssh/authorized_keys (<code>ssh-copy-id user@host</code>).","When you connect, both sides first agree on fresh keys. That gives this connection a <b>session ID</b> that never existed before.","Your SSH client signs the session ID and your user name with the private key. The server verifies the signature with the public key. Because the session ID is new each time, an old signature is worthless. The private key never leaves your machine."],
 svg:S=>S.svg(820,250,
 S.zone(20,30,280,200,"Your laptop","zn-teal")+S.box(40,60,240,50,"~/.ssh/id_ed25519","PRIVATE key · chmod 600","node-red","1 4")+S.box(40,150,240,50,"~/.ssh/id_ed25519.pub","public key","node-teal","1 2")+
 S.zone(520,30,280,200,"Server","zn-blue")+S.box(540,60,240,50,"sshd :22","/etc/ssh/sshd_config","node-acc","3 4")+S.box(540,150,240,50,"~/.ssh/authorized_keys","list of allowed public keys","node-blue","2 4")+
 S.line("M280,175 L538,175","flow flow-teal","2")+S.lab(410,160,"ssh-copy-id",2,2)+
-S.line("M538,78 C450,60 380,60 282,78","flow flow-gold","3")+S.lab(410,52,"challenge",3,3)+
-S.line("M282,95 C380,115 450,115 538,95","flow","4")+S.lab(410,118,"signed response ✓",4,4),
-"SSH key pair: private key stays on the laptop, public key in authorized_keys, server verifies a signed challenge")}},
+S.line("M538,78 C450,60 380,60 282,78","flow flow-gold","3")+S.lab(410,52,"key exchange → session ID",3,3)+
+S.line("M282,95 C380,115 450,115 538,95","flow","4")+S.lab(410,118,"signature ✓",4,4),
+"SSH key pair: private key stays on the laptop, public key in authorized_keys, server verifies a signature over the session ID")}},
 {code:{t:"The network troubleshooting kit",lang:"bash",src:"$ ip -br addr                 # interfaces and IPs\n$ ip route                     # routes and default gateway\n$ ping -c 3 10.0.1.5           # reachable? (ICMP may be blocked)\n$ dig +short api.example.com   # DNS answer\n$ ss -tlnp                     # what's listening, on which port, which process\n$ nc -zv db.internal 5432      # can I open a TCP connection?\n$ curl -sv https://api.example.com/health   # full HTTP + TLS conversation\n$ traceroute 8.8.8.8           # where does the path stop?\n$ sudo ufw allow 443/tcp       # open a port (Ubuntu firewall)\n$ ssh -i key.pem -L 5433:db.internal:5432 ec2-user@bastion   # tunnel to a private DB"}},
 {cards:[{h:"Ports to know",c:"accent",li:["22 SSH · 80 HTTP · 443 HTTPS","53 DNS · 25 SMTP · 123 NTP","3306 MySQL · 5432 PostgreSQL · 6379 Redis","Ports below 1024 need root to bind"]},{h:"Addresses",c:"blue",li:["127.0.0.1: this machine only","0.0.0.0 when listening: every interface","10/8, 172.16/12, 192.168/16: private ranges","/24 = 256 addresses, /16 = 65,536"]},{h:"Harden SSH",c:"red",li:["PasswordAuthentication no","PermitRootLogin no","Keys only, ideally with a passphrase","Or skip SSH entirely: AWS SSM Session Manager"]}]}
 ],
@@ -277,7 +277,7 @@ o+=S.zone(370,90,210,190,"LVM","zn-vio","3");
 o+=S.box(385,110,85,44,"PV","pvcreate","node-vio","3")+S.box(385,170,85,44,"PV","(2nd disk)","node-ghost","3")+S.box(485,130,85,64,"VG","datavg\n200G pool","node-vio","3")+S.box(420,228,150,40,"LV  datalv 150G","lvcreate / lvextend","node-vio","3");
 o+=S.box(620,180,170,50,"ext4 / xfs","mkfs.xfs /dev/datavg/datalv","node-teal","4");
 o+=S.box(620,60,170,60,"/data","mount point","node-blue","5");
-o+=S.line([[170,145],[218,145]],"flow","2")+S.line("M330,145 L383,132","flow flow-vio","3")+S.line("M170,225 C300,240 330,200 383,192","wire","3")+S.line("M470,132 L483,150","flow flow-vio","3")+S.line("M527,194 L520,226","flow flow-vio","3")+S.line("M570,248 C600,248 600,205 618,205","flow flow-teal","4")+S.line("M705,180 L705,122","flow flow-blue","5");
+o+=S.line([[170,145],[218,145]],"flow","2")+S.line("M330,145 L383,132","flow flow-vio","3")+S.line("M170,225 C300,240 330,200 383,192","wire","3")+S.line("M470,132 L483,150","flow flow-vio","3")+S.line("M470,192 L483,178","flow flow-vio","3")+S.line("M527,194 L520,226","flow flow-vio","3")+S.line("M570,248 C600,248 600,205 618,205","flow flow-teal","4")+S.line("M705,180 L705,122","flow flow-blue","5");
 o+=S.lab(705,152,"mount",5,5)+S.raw(S.txt(410,40,"/etc/fstab:  UUID=…  /data  xfs  defaults,nofail  0 2","t-s t-mono"),"5");
 return S.svg(820,300,o,"Disks to partition, LVM physical volumes, volume group, logical volume, filesystem and mount point");}}},
 {code:{t:"Add a disk, grow it, find what's using space",lang:"bash",src:"$ lsblk -f                          # devices, filesystems, mount points\n$ sudo mkfs.ext4 /dev/nvme1n1       # create a filesystem (erases the disk!)\n$ sudo mkdir /data && sudo mount /dev/nvme1n1 /data\n$ sudo blkid /dev/nvme1n1           # get the UUID for /etc/fstab\n$ sudo mount -a                     # test fstab before you reboot\n$ df -h                             # free space per filesystem\n$ df -i                             # free inodes (millions of tiny files!)\n$ sudo du -xh / --max-depth=1 | sort -h   # biggest top-level dirs\n$ sudo lvextend -r -L +50G /dev/datavg/datalv   # grow LV and filesystem together\n$ sudo lsof +L1                     # deleted files still held open by a process"}},

@@ -28,9 +28,9 @@ $ time docker run --rm python:3.12-slim true
 ~ sys        0m0.450s
 # A container is a process | `docker top` shows it with the numbers of the host.
 $ docker run -d --name proof nginx:1.27 >/dev/null; docker top proof | head -3
-~ UID                 PID                 PPID                C                   STIME               TTY                 TIME      
-~ root                1739260             1739106             3                   00:03               ?                   00:00:00  
-~ statd               1740152             1739260             0                   00:03               ?                   00:00:00  
+~ UID                 PID                 PPID                C                   STIME               TTY                 TIME       …
+~ root                1739260             1739106             3                   00:03               ?                   00:00:00   …
+~ statd               1740152             1739260             0                   00:03               ?                   00:00:00   …
 - docker rm -f proof
 ? How much memory does it use? | docker stats --no-stream proof
 @ images | Take an image apart | docker

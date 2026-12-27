@@ -3,7 +3,7 @@
 $ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic orders --partitions 3
 $ ./kafka-topics.sh --bootstrap-server localhost:9092 --describe --topic orders
 ~ Created topic orders.
-~ Topic: orders        TopicId: 08G3lIN-TiGnkhDUtQ-jpQ        PartitionCount: 3        ReplicationFactor: 1        Configs: min.insy
+~ Topic: orders        TopicId: 08G3lIN-TiGnkhDUtQ-jpQ        PartitionCount: 3        ReplicationFactor: 1        Configs: min.insy …
 ~         Topic: orders        Partition: 0        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
 ~         Topic: orders        Partition: 1        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
 ~         Topic: orders        Partition: 2        Leader: 1        Replicas: 1        Isr: 1        Elr:         LastKnownElr:
@@ -25,7 +25,7 @@ $ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic pay --par
 $ ./kafka-configs.sh --bootstrap-server localhost:9092 --entity-type topics --entity-name pay --describe
 ~ Created topic pay.
 ~ Dynamic configs for topic pay are:
-~   min.insync.replicas=1 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:min.insync.replicas=1, DYNAMIC_DEFAULT_BROKER_CONFIG:min.in
+~   min.insync.replicas=1 sensitive=false synonyms={DYNAMIC_TOPIC_CONFIG:min.insync.replicas=1, DYNAMIC_DEFAULT_BROKER_CONFIG:min.in …
 # Send with the strongest promise | `acks=all`, and no doubles when it's sent again.
 $ echo "pay-1" | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic pay --command-property acks=all --command-property enable.idempotence=true && echo sent
 ~ sent
@@ -189,10 +189,10 @@ $ ./kafka-topics.sh --bootstrap-server localhost:9092 --create --topic lab-perf 
 ~ Created topic lab-perf.
 # Without waiting | Your numbers will differ. Note records/sec.
 $ ./kafka-producer-perf-test.sh --topic lab-perf --num-records 200000 --record-size 200 --throughput -1 --command-property bootstrap.servers=localhost:9092 linger.ms=0 batch.size=1 | tail -1
-~ 200000 records sent, 13489.815190 records/sec (2.57 MB/sec), 6424.45 ms avg latency, 9564.00 ms max latency, 7311 ms 50th, 9182 ms
+~ 200000 records sent, 13489.815190 records/sec (2.57 MB/sec), 6424.45 ms avg latency, 9564.00 ms max latency, 7311 ms 50th, 9182 ms …
 # With large, compressed batches | The same 200,000 messages.
 $ ./kafka-producer-perf-test.sh --topic lab-perf --num-records 200000 --record-size 200 --throughput -1 --command-property bootstrap.servers=localhost:9092 linger.ms=20 batch.size=131072 compression.type=lz4 | tail -1
-~ 200000 records sent, 193798.449612 records/sec (36.96 MB/sec), 6.71 ms avg latency, 390.00 ms max latency, 3 ms 50th, 40 ms 95th, 
+~ 200000 records sent, 193798.449612 records/sec (36.96 MB/sec), 6.71 ms avg latency, 390.00 ms max latency, 3 ms 50th, 40 ms 95th,  …
 # The same key, the same place | Three times ana, twice cleo: each always in the same partition. Two keys may share one.
 $ printf 'ana:1\nben:2\ncleo:3\nana:4\ncleo:5\nana:6\n' | ./kafka-console-producer.sh --bootstrap-server localhost:9092 --topic lab-perf --reader-property parse.key=true --reader-property key.separator=:
 $ for p in 0 1 2; do ./kafka-dump-log.sh --print-data-log --files $(ls /tmp/kraft-combined-logs/lab-perf-$p/*.log | tail -1) | grep -E 'key: (ana|ben|cleo)' | grep -oE 'key: .*' | sed "s/^/P$p  /"; done

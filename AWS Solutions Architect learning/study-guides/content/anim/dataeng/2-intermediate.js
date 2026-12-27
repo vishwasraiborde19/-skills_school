@@ -738,7 +738,7 @@ t: 1.8 s | t | 5
 n: | t | | And into the nightly job: ANALYZE after each big load
 `),
 table(["In the plan","Means","Look at"],["<code>Seq Scan</code> + many removed","read for nothing","Is an index missing?"],["<code>Bitmap Heap Scan</code>","many places, sorted by page","normal for medium amounts"],["<code>Index Only Scan</code>, Heap Fetches 0","perfect","Heap Fetches high? VACUUM"],["<code>rows=1</code> … <code>actual rows=90000</code>","guessed wrong","ANALYZE; dependent columns: CREATE STATISTICS"],["<code>Sort Method: external merge Disk</code>","didn't fit into memory","work_mem, or an index in the right order"],["<code>Nested Loop</code> with loops=100000","100,000 single looks","Index on the inside, or statistics"]),
-cards(["Order in the index","teal","1. Columns with =","2. Columns you sort by","3. Columns with &gt; and &lt;","(a, b) also helps for a alone, but not for b alone"],["When you'd better not","gold","Small tables: under a few thousand rows","Columns with only 2 or 3 values, unless as a partial index: <code>WHERE status = 'open'</code>","Tables that are nearly only written to"],["In a warehouse","blue","No B-tree indexes there","Instead: partitions and sorting (clustering)","The same rule applies: leave the column alone in WHERE"])
+cards(["Order in the index","teal","1. Columns with =","2. Columns you sort by","3. Columns with &gt; and &lt;","(a, b) also helps for a alone, but hardly for b alone"],["When you'd better not","gold","Small tables: under a few thousand rows","Columns with only 2 or 3 values, unless as a partial index: <code>WHERE status = 'open'</code>","Tables that are nearly only written to"],["In a warehouse","blue","No B-tree indexes there","Instead: partitions and sorting (clustering)","The same rule applies: leave the column alone in WHERE"])
 );
 ask("sql","WHERE date_trunc('month', created) = '2026-12-01' is slow in spite of an index on created. What helps most simply?",["More memory","created >= '2026-12-01' AND created < '2027-01-01'","DISTINCT","A second index on created"],1,"The column stands alone, so the index on it can be used.");
 ask("sql","In the plan it says: estimated 5 rows, actual 2,000,000, Nested Loop. What do you do first?",["Buy a larger server","Renew the statistics with ANALYZE","Delete all the indexes","Write a new query"],1,"With a realistic estimate, the database would pick a hash join.");
@@ -995,8 +995,8 @@ n: | r | | The 23rd is there twice, the 20th not at all
 c: day = 20 Dec | t
 c>r | t
 r: right | t
-$ WHERE day = '{{ ds }}'        -- Airflow fills in: 2026-12-20
-n: | t | | It's called the logical date. It stays the same, however often and whenever it's run
+$ WHERE day = '{{ ds }}'        -- with CronDataIntervalTimetable: 2026-12-20
+n: | t | | The logical date: the same however often it's run. In Airflow 3, a plain cron schedule gives the run's own day (the 21st)
 # Now a backfill is easy | The rule has changed. Calculate 90 days again: 90 runs, each with its own day.
 j: 90 runs, 5 at a time | v
 c: day = … | t

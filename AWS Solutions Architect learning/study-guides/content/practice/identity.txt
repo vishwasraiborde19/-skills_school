@@ -136,7 +136,7 @@ $ verifier = b64(b"0123456789abcdef0123456789abcdef"); challenge = b64(hashlib.s
 ~ 'lCCDKDlTq8bBjwZVR19NQCqacFrzJhOEozO0hzjPZxo'
 # 2. Send the browser off | `state` protects against foreign answers.
 $ print("https://login.test/authorize?" + urlencode({"response_type": "code", "client_id": "shop", "redirect_uri": "https://app.test/cb", "scope": "orders.read", "state": "xyz", "code_challenge": challenge, "code_challenge_method": "S256"}))
-~ https://login.test/authorize?response_type=code&client_id=shop&redirect_uri=https%3A%2F%2Fapp.test%2Fcb&scope=orders.read&state=xy
+~ https://login.test/authorize?response_type=code&client_id=shop&redirect_uri=https%3A%2F%2Fapp.test%2Fcb&scope=orders.read&state=xy …
 # 3. Swap the code | The server calculates the checksum again. A stolen code is worthless without the secret.
 $ codes = {"c1": challenge}
 $ def token(code, v): return "access token" if codes.pop(code, None) == b64(hashlib.sha256(v.encode()).digest()) else "invalid_grant"
@@ -170,7 +170,7 @@ $ check(f"{h}.{fake}.{s}", 1000), check(e(b'{"alg":"none"}') + f".{fake}.", 1000
 # A real provider | Everything a program needs to know is at this address.
 $ import urllib.request
 $ sorted(json.load(urllib.request.urlopen("https://accounts.google.com/.well-known/openid-configuration", timeout=10)))[:5]
-~ ['authorization_endpoint', 'authorization_response_iss_parameter_supported', 'claims_supported', 'code_challenge_methods_supported
+~ ['authorization_endpoint', 'authorization_response_iss_parameter_supported', 'claims_supported', 'code_challenge_methods_supported …
 ? Read the content of a token in the terminal (don't paste real tokens into websites) | cut -d. -f2 <<< "$TOKEN" | tr '_-' '/+' | base64 -d 2>/dev/null
 @ mfa | Build an authenticator app | py
 # Six digits from the time | The phone and the server share a secret and both look at the clock.

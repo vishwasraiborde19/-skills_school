@@ -239,7 +239,7 @@ anim("The switch learns by watching","From guessing to knowing in two frames",`
 pod a 0,0.3,2.4 Ana | MAC …15 | b
 pod b 0,1.9,2.4 Ben | MAC …22 | t
 pod c 0,3.5,2.4 Printer | MAC …33 | v
-box s 4.6,1.9,2.4 Switch | 3 ports | a
+box s 4.6,1.9,2.4 Switch | 8 ports | a
 zone z 8.2,0.4,3.7,4.1 The switch's table | | x
 box? t1 8.4,1,3.3 …15 | port 1 | b
 box? t2 8.4,2.1,3.3 …22 | port 2 | t

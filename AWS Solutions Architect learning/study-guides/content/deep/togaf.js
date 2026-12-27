@@ -8,9 +8,9 @@ blocks:[
 svg:S=>S.svg(820,330,
 S.zone(20,20,780,70,"Business","zn-gold","1")+S.box(40,40,120,40,"Actor → Role","","node-gold","1",{rx:6})+S.box(180,40,150,40,"Business Service","","node-gold","1",{rx:6})+S.box(350,40,170,40,"Process / Function","","node-gold","1",{rx:6})+S.box(540,40,240,40,"Driver · Goal · Objective","","node","1",{rx:6})+
 S.zone(20,100,780,60,"Data","zn-blue","2")+S.box(40,115,200,35,"Data Entity","","node-blue","2",{rx:6})+S.box(260,115,240,35,"Logical → Physical Data Comp.","","node-blue","2",{rx:6})+
-S.zone(20,170,780,60,"Application","zn-teal","3")+S.box(40,185,230,35,"Info System Service","","node-teal","3",{rx:6})+S.box(290,185,300,35,"Logical → Physical App Component","","node-teal","3",{rx:6})+
-S.zone(20,240,780,60,"Technology","zn-vio","4")+S.box(40,255,230,35,"Technology Service","","node-vio","4",{rx:6})+S.box(290,255,320,35,"Logical → Physical Tech Component","","node-vio","4",{rx:6})+
-S.box(630,175,170,120,"Principles\nRequirements\nGaps\nWork Packages","","node-red","5")+
+S.zone(20,170,600,60,"Application","zn-teal","3")+S.box(40,185,230,35,"Info System Service","","node-teal","3",{rx:6})+S.box(290,185,300,35,"Logical → Physical App Component","","node-teal","3",{rx:6})+
+S.zone(20,240,600,60,"Technology","zn-vio","4")+S.box(40,255,230,35,"Technology Service","","node-vio","4",{rx:6})+S.box(290,255,320,35,"Logical → Physical Tech Component","","node-vio","4",{rx:6})+
+S.box(635,170,165,130,"Principles\nRequirements\nGaps\nWork Packages","","node-red","5")+
 S.line("M440,220 L440,253","flow flow-vio","4")+S.line("M440,150 L440,183","flow flow-teal","3")+S.line("M255,80 L150,113","flow flow-blue","2"),
 "Content Metamodel layers: business entities, data entities and components, application services and components, technology services and components, with cross-cutting principles, requirements, gaps and work packages")}},
 {table:{head:["Phase","Key catalogs","Key matrices","Key diagrams"],rows:[["Preliminary","Principles catalog","—","—"],["A Vision","Stakeholder catalog","Stakeholder map matrix","Value chain, Solution concept, Business model"],["B Business","Organization/Actor, Role, Business Service/Function, Location, Process/Event/Control/Product, Contract/Measure","Business interaction, Actor/Role","Business footprint, Functional decomposition, Process flow, Goal/Objective/Service, Business capability map"],["C Data","Data entity/Data component","Data entity/Business function, Application/Data","Conceptual/Logical data, Data dissemination, Data lifecycle, Data security, Data migration"],["C Application","Application portfolio, Interface","Application/Organization, Role/Application, Application/Function, Application interaction","Application communication, Application & user location, Application use-case, Process/Application realization"],["D Technology","Technology standards, Technology portfolio","Application/Technology","Environments & locations, Platform decomposition, Networked computing/hardware"],["E Opportunities","—","—","Project context, Benefits"],["Requirements Mgmt","Requirements catalog","—","—"]]}},
@@ -33,7 +33,7 @@ G.concepts.push(
 ["Stakeholder power/interest grid","prac","Classifies stakeholders for engagement.",""],
 ["Business Transformation Readiness","adm","Assessment of the organisation's ability to change.",""],
 ["Capability-based planning","adm","Plan by business capability increments.",""],
-["Iteration cycles","adm","Context, definition, transition planning, governance.",""],
+["Iteration cycles","adm","Architecture Capability, Architecture Development, Transition Planning, Architecture Governance.",""],
 ["Series Guides","ea","Practical guidance documents in TOGAF 10.",""],
 ["Compliance levels","gov","Irrelevant → Fully Conformant, plus Non-conformant.",""]
 );

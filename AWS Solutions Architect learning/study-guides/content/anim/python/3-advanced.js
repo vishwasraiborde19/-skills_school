@@ -93,7 +93,7 @@ r: slower! | r
 m: 1 million mini tasks | r
 $ ex.map(f, data, chunksize=10_000)
 n: | t | | Give out large portions. And send only what's needed
-# Don't forget | On Windows and macOS, every process reads your file again.
+# Don't forget | On Windows, macOS and (since 3.14) Linux, every process reads your file again.
 $ if __name__ == "__main__": main()
 m: with a main guard | t
 r: . | x

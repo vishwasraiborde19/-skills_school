@@ -28,7 +28,7 @@ kafka$ echo "lamp" | kafka-console-producer.sh $BS --topic seg-a; kafka-dump-log
 q: . | b
 # Deleting | Whole files, never single messages. That's why it's so cheap.
 a: older than 7 days: gone | r
-n: | g | | And why old messages sometimes live longer than 7 days: the newest segment is never deleted
+n: | g | | And why old messages sometimes live longer than 7 days: a file only goes when even its newest message is that old
 # Why is it so fast? | Read one after the other, in batches, and send straight from the operating system's memory to the network.
 c>q straight through | t
 n: | t | | It's called zero copy (sendfile). With TLS, that shortcut doesn't work: more CPU

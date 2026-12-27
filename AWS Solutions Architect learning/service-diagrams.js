@@ -13,7 +13,7 @@ window.DIAG={
 
 "EC2 Auto Scaling":["Production: Black Friday traffic spike",
 "region^Region eu-west-1^1,0,5,2^0;vpc^VPC^2,0,4,2^1;grp^Auto Scaling group · min 2 / max 12^3,0,4,2^2;az^AZ a^3,0,4,0^3;az^AZ b^3,2,4,2^3",
-"u^user^Shoppers^traffic x5^0,1;alb^net^ALB^health check /health^2,1;i1^comp^EC2 #1^AZ a · healthy^3,0;i2^comp^EC2 #2^AZ a · healthy^4,0;i3^comp^EC2 #3^AZ b · healthy^3,2;i4^comp^EC2 #4 (new)^AZ b · launching^4,2;asg^f^Auto Scaling^target: 50% CPU · launch template^3,1;cw^mon^CloudWatch^CPU alarm 75%^5,0",
+"u^user^Shoppers^traffic x5^0,1;alb^net^ALB^health check /health^2,1;i1^comp^EC2 #1^AZ a · healthy^3,0;i2^comp^EC2 #2^AZ a · healthy^4,0;i3^comp^EC2 #3^AZ b · healthy^3,2;i4^comp^EC2 #4 (new)^AZ b · launching^4,2;asg^f^Auto Scaling^target: 50% CPU · launch template^3,1;cw^mon^CloudWatch^CPU now at 75%^5,0",
 "u>alb^HTTPS^1;alb>i1^^2;alb>i3^^2;i2>cw^CPU 75%^3;cw>asg^alarm^4;asg>i4^launch^5;alb>i4^register^6^a",
 "Traffic jumps during a sale and every request lands on the ALB.|The ALB spreads requests across instances in both AZs and drops any instance that fails its health check.|Average CPU across the group climbs above the 50% target. CloudWatch sees it in the CPUUtilization metric.|The target-tracking alarm fires and tells the Auto Scaling group to raise desired capacity.|Auto Scaling launches a new instance from the launch template, in the AZ with the fewest instances to keep the AZs balanced.|After warm-up the new instance is registered with the ALB target group and starts taking traffic. When the sale ends, the group scales back in."],
 
@@ -36,9 +36,9 @@ window.DIAG={
 "Every night at 02:00 EventBridge Scheduler submits an array job of 500 samples to the Batch job queue.|Batch places jobs on a compute environment that prefers Spot capacity (up to 90% cheaper) and falls back to On-Demand when Spot is short.|Each container pulls its sample from S3, processes it, and writes results back. Batch retries jobs interrupted by Spot reclaims.|Job state changes go to CloudWatch and EventBridge so failures page the team."],
 
 "AWS Elastic Beanstalk":["Production: internal HR web app on Beanstalk",
-"region^Region us-east-1^1,0,5,2^0;grp^Beanstalk env: hr-prod^2,1,4,2^1",
+"region^Region us-east-1^1,0,5,2^0;grp^hr-prod^2,1,4,2^1",
 "dev^user^Developer^eb deploy^0,0;eb^f^Elastic Beanstalk^Node.js platform^1,0;s3^stor^S3^app versions^2,0;users^user^Employees^HTTPS^0,2;alb^net^ALB^created by Beanstalk^2,2;e1^comp^EC2^ASG · AZ a^3,1;e2^comp^EC2^ASG · AZ b^4,2;cw^mon^CloudWatch^enhanced health^5,0",
-"dev>eb^upload v42^1;eb>s3^store version^2;eb>e1^rolling deploy^3;users>alb^HTTPS^4;alb>e1^^4;alb>e2^^4;e1>cw^health^5",
+"dev>eb^upload v42^1;eb>s3^store version^2;eb>e1^^3;users>alb^HTTPS^4;alb>e1^^4;alb>e2^^4;e1>cw^health^5",
 "A developer runs eb deploy. Beanstalk packages the code as application version v42.|The version is stored in S3 so you can roll back to any earlier one.|Beanstalk updates the instances in batches (rolling deployment), so the app stays online during the release.|Employees reach the app through the load balancer Beanstalk created, which spreads traffic across the Auto Scaling group in two AZs.|Enhanced health reporting sends instance and request metrics to CloudWatch. You still own the resources and can tune them."],
 
 "Amazon Lightsail":["Production: small business WordPress site",
@@ -102,7 +102,7 @@ window.DIAG={
 "Viewers download media through CloudFront. Origin Access Control means only CloudFront can read the private bucket.|Uploads go straight to S3 with short-lived presigned URLs from the API, so big files never pass through your servers.|Each new object triggers a Lambda virus scan through an S3 event notification.|Cross-Region Replication copies objects to us-west-2 for disaster recovery (it needs versioning on both buckets).|Lifecycle rules move old media to Glacier tiers to cut cost. Block Public Access and SSE-KMS stay on for every object."],
 
 "S3 storage classes & Glacier":["Production: 7-year log archive for compliance",
-"grp^One bucket · one lifecycle rule^1,1,5,1^1",
+"grp^Bucket^1,1,5,1^1",
 "src^comp^App servers^write logs daily^0,1;std^f^S3 Standard^day 0–30^1,1;ia^stor^Standard-IA^day 30–90^2,1;gfr^stor^Glacier Flexible^day 90–365^3,1;gda^stor^Deep Archive^year 1–7^4,1;del^ext^Expire^after 7 years^5,1;ath^comp^Athena^query recent logs^1,0;aud^user^Auditor^restore in 12 h^4,2",
 "src>std^PUT^1;std>ia^30 days^2;ia>gfr^90 days^3;gfr>gda^365 days^4;gda>del^delete^5;ath>std^SQL^;aud>gda^restore^",
 "Applications write logs to S3 Standard, where engineers query recent data with Athena.|After 30 days access drops, so the rule moves objects to Standard-IA (millisecond access, lower storage price, 30-day minimum).|After 90 days they move to Glacier Flexible Retrieval for rare investigations (minutes to hours to restore).|After a year they move to Glacier Deep Archive, the cheapest tier. Auditors can still restore files within 12 hours.|After 7 years the rule deletes them automatically. Object Lock can stop anyone deleting them early."],
@@ -115,7 +115,7 @@ window.DIAG={
 
 "EC2 instance store":["Production: Spark shuffle on NVMe instance store",
 "grp^Physical host^1,1,2,1^1",
-"ebs^stor^EBS root^OS · persists^0,1;app^comp^Spark executor^i4i.4xlarge^1,1;nv^f^Instance store^NVMe 3.75 TB · ~1M IOPS^2,1;s3^stor^S3^input + results^3,0;stop^ext^Stop / terminate^data is lost^2,2",
+"ebs^stor^EBS root^OS · persists^0,1;app^comp^Spark executor^i4i.4xlarge^1,1;nv^f^Instance store^NVMe 3.75 TB · 400K IOPS^2,1;s3^stor^S3^input + results^3,0;stop^ext^Stop / terminate^data is lost^2,2",
 "ebs>app^boot^;app>nv^scratch I/O^1;app>s3^final output^2;stop>nv^wipes disk^3^x",
 "Spark writes temporary shuffle and spill data to the local NVMe disks, which are much faster than network storage.|Only final results are written to S3, which is durable.|If the instance stops, terminates or the host fails, instance store data is gone. Never keep anything there you can't recreate."],
 
@@ -165,7 +165,7 @@ window.DIAG={
 "onprem^Data center^0,1,1,1^0;region^Region us-east-1^3,1,5,1^0",
 "dc^ext^NAS + SAN^500 TB^0,1;sb^f^Snowball Edge^~80 TB each, encrypted^1,1;kms^sec^KMS key^256-bit^1,2;ship^ext^Courier^tracked shipping^2,1;imp^comp^AWS import^at AWS facility^3,1;s3^stor^S3 bucket^data loaded^4,1;gl^stor^Glacier^lifecycle^5,1",
 "dc>sb^copy^1;kms>sb^encrypt^;sb>ship^^2;ship>imp^^2;imp>s3^^3;s3>gl^^4",
-"With a 1 Gbps link, 500 TB would take months, so you order several Snowball Edge devices and copy data locally.|Devices are encrypted with your KMS key and shipped back to AWS.|AWS loads the data into your S3 bucket and securely erases the devices.|Lifecycle rules move cold data to Glacier. AWS has limited new Snow orders, but it still shows up on the exam."],
+"With a 1 Gbps link, 500 TB would take at least 46 days with nothing else on the line, so you order several Snowball Edge devices and copy data locally.|Devices are encrypted with your KMS key and shipped back to AWS.|AWS loads the data into your S3 bucket and securely erases the devices.|Lifecycle rules move cold data to Glacier. AWS has limited new Snow orders, but it still shows up on the exam."],
 
 "Amazon RDS":["Production: RDS MySQL for an order system",
 "region^Region us-east-1^0,0,5,2^0;vpc^VPC · DB subnet group^0,0,4,2^1;az^AZ a^2,0,2,0^2;az^AZ b^2,2,2,2^2",
@@ -174,7 +174,7 @@ window.DIAG={
 "The app connects to the database endpoint with a password from Secrets Manager. Traffic is encrypted with TLS and storage with KMS.|Multi-AZ keeps a synchronous standby in AZ b. If AZ a fails, RDS flips the endpoint to the standby in about 1–2 minutes.|An asynchronous read replica takes the reporting load off the primary.|BI dashboards read only from the replica.|Automated backups and transaction logs allow point-in-time restore for up to 35 days."],
 
 "Amazon Aurora":["Production: global SaaS database on Aurora",
-"region^Region us-east-1 (primary)^1,0,3,2^0;region^Region eu-west-1 (secondary)^5,1,5,1^0",
+"region^Region us-east-1 (primary)^0,0,3,2^0;region^Region eu-west-1 (secondary)^5,1,5,1^0",
 "app^comp^App^EC2 / ECS^0,1;we^net^Writer endpoint^cluster endpoint^1,0;re^net^Reader endpoint^load-balanced reads^1,2;w^f^Aurora writer^AZ a^2,0;r1^db^Aurora replica^AZ b^2,1;r2^db^Aurora replica^AZ c^2,2;vol^stor^Shared storage^6 copies · 3 AZs^3,1;gdb^db^Secondary cluster^< 1 s lag · read-only^5,1",
 "app>we^writes^1;we>w^^1;app>re^reads^2;re>r2^^2;w>vol^redo log^3;r1>vol^^;vol>gdb^storage replication^4^a",
 "Writes go to the writer endpoint, which always points at the current writer instance.|Reads go to the reader endpoint, which balances across up to 15 replicas. A replica is promoted in about 30 seconds if the writer fails.|Data lives in a shared storage volume with 6 copies across 3 AZs, so replicas don't copy data themselves.|Aurora Global Database replicates storage to another Region with under 1 second lag. That Region can be promoted in under a minute in a Regional outage."],
@@ -349,7 +349,7 @@ window.DIAG={
 
 "AWS Organizations":["Production: multi-account structure",
 "org^AWS Organization^0,0,4,2^0",
-"mgmt^f^Management account^billing + policies only^0,1;bill^stor^Consolidated bill^shared volume discounts^0,0;ousec^ext^OU: Security^^2,0;ouprod^ext^OU: Prod^SCP: deny leaving Regions^2,1;oudev^ext^OU: Sandbox^SCP: budget limits^2,2;log^stor^Log archive account^org CloudTrail^4,0;p1^comp^Prod account^workloads^4,1;d1^comp^Sandbox account^experiments^4,2",
+"mgmt^f^Management account^billing + policies only^0,1;bill^stor^Consolidated bill^shared volume discounts^0,0;ousec^ext^OU: Security^^2,0;ouprod^ext^OU: Prod^SCP: deny leaving Regions^2,1;oudev^ext^OU: Sandbox^SCP: small servers only^2,2;log^stor^Log archive account^org CloudTrail^4,0;p1^comp^Prod account^workloads^4,1;d1^comp^Sandbox account^experiments^4,2",
 "mgmt>ousec^^1;mgmt>ouprod^^1;mgmt>oudev^^1;ousec>log^^2;ouprod>p1^SCP applies^2;oudev>d1^^2;mgmt>bill^one invoice^3",
 "The management account owns the organization. Nothing else runs there.|Accounts are grouped into organizational units. SCPs attached to an OU set the maximum permissions for every account inside, including their root users.|Consolidated billing gives one invoice and shares volume discounts, Reserved Instances and Savings Plans across accounts."],
 
@@ -649,7 +649,7 @@ window.DIAG={
 
 "AWS Compute Optimizer":["Production: rightsizing a fleet",
 "",
-"cw^mon^CloudWatch metrics^14+ days^0,1;co^f^Compute Optimizer^ML analysis^2,1;e1^comp^EC2 m5.2xlarge^→ m7g.large, ~60% cheaper^4,0;ebs^stor^EBS gp2 1 TB^→ gp3^4,1;lam^comp^Lambda 3 GB^→ 1 GB^4,2",
+"cw^mon^CloudWatch metrics^14+ days^0,1;co^f^Compute Optimizer^ML analysis^2,1;e1^comp^EC2 m5.2xlarge^→ m7g.xlarge, ~60% cheaper^4,0;ebs^stor^EBS gp2 1 TB^→ gp3^4,1;lam^comp^Lambda 3 GB^→ 1 GB^4,2",
 "cw>co^^1;co>e1^^2;co>ebs^^2;co>lam^^2",
 "Compute Optimizer analyzes utilization history.|It recommends better instance types and sizes (often Graviton), EBS volume types and Lambda memory, showing savings and performance risk."],
 

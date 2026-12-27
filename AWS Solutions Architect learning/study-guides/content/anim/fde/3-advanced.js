@@ -25,7 +25,7 @@ n: | g | | The model's notes about the beginning are kept. 1.25 times the price 
 ~ 0.0085
 c>a | t
 r: 0.9 cents | t
-n: | t | | Nearly 20 times cheaper, and it answers sooner, too. Prices for Claude Opus 5.5, end of 2026
+n: | t | | Nearly 20 times cheaper, and it answers sooner, too. Prices for Claude Opus 5.6, end of 2026
 # The most expensive line of code | Somebody puts the time at the very top.
 t @0,0
 a @0,1.2
@@ -96,7 +96,7 @@ n: | r | | After 3 seconds, people start clicking around. After 10, they've gone
 s: first word: 1 s | t | 12
 s: reads along | t | 100
 u: is reading already | t
-n: | t | | Exactly as slow, but nobody notices: she reads at about the same speed
+n: | t | | Exactly as slow, but nobody notices: it writes faster than she can read
 # Really quicker | Shorter answers.
 >>> seconds(0.4, 6000, 120)
 ~ 3.0

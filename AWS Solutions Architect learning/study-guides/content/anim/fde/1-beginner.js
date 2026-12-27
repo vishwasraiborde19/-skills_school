@@ -299,7 +299,7 @@ n: | r | | "How many e's are in this word?" is hard for it: it doesn't see any l
 >>> tokens(300), tokens(75_000)
 ~ (400, 100000)
 b: 1 page ≈ 400 tokens | t
-n: | t | | A page is 400, a thick novel 100,000. Good enough to estimate with, not to bill with
+n: | t | | A page is 400, a thick novel 100,000. Good enough to estimate with, not to bill with. The newest Claude models cut finer: closer to ½ a word per token
 # Other languages, more pieces | The vocabulary mostly comes from English texts.
 c: German, code, tables: more | g
 n: | g | | The same letter can need clearly more tokens in German. So count with real texts of the customer's
@@ -325,7 +325,7 @@ n: | b | | Measured on real examples. What goes in is almost always much more th
 i>e | b
 &o>e | v
 e: 1.4 cents | t
-n: | t | | Claude Sonnet 5.5 costs that at the end of 2026. Prices change: always look them up
+n: | t | | Claude Sonnet 5.6 costs that at the end of 2026. Prices change: always look them up
 # Times the people | 20,000 questions a day.
 >>> round(cost(5000, 400) * 20_000 * 30)
 ~ 8400
@@ -423,7 +423,7 @@ n: | t | | Here, only one is good enough. The same models, another task, another
 >>> pick({"small": 94, "medium": 96, "large": 97}, 93), pick({"small": 61, "medium": 84, "large": 95}, 93)
 ~ ('small', 'large')
 r: small for tickets | t
-n: | t | | Price per million tokens in, at the end of 2026: Haiku 5.5, Sonnet 5.5, Opus 5.5
+n: | t | | Price per million tokens in, at the end of 2026: Haiku 5.5, Sonnet 5.6, Opus 5.6
 # Two levers | Besides the size, there's the effort: how long it thinks.
 l: large, low effort | v
 r: measure both | v

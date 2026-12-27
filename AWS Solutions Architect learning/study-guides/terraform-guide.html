@@ -449,7 +449,7 @@ S.box(660,40,140,70,"Real AWS","VPC, subnets…","node-acc","4")+
 S.line("M170,70 C240,70 250,80 328,85","flow flow-teal","1")+
 S.line("M170,85 C240,120 260,190 328,195","flow flow-gold","2")+S.lab(250,140,"acquire lock ✓",2,2)+
 S.line("M170,210 C240,210 260,205 328,205","flow flow-red","3")+S.lab(250,226,"lock held ✕",3,3)+
-S.line([[590,80],[658,75]],"flow","4")+S.lab(624,62,"apply",4,4)+
+S.line("M130,40 C180,2 600,2 700,38","flow","4")+S.lab(230,16,"apply",4,4)+
 S.line("M330,110 C250,170 220,190 172,200","flow flow-blue","5")+S.lab(260,168,"",5,5),
 "Two users share an S3 state file; the lock lets one apply while the other is blocked")}},
 {code:{t:"An S3 backend with locking",lang:"hcl",src:"terraform {\n  backend \"s3\" {\n    bucket       = \"acme-tf-state\"\n    key          = \"prod/network.tfstate\"   # one key per stack/environment\n    region       = \"us-east-1\"\n    encrypt      = true\n    use_lockfile = true                     # S3-native locking (Terraform 1.10+)\n    # dynamodb_table = \"tf-locks\"           # older locking method, deprecated\n  }\n}",note:"Backend blocks can't use variables. Supply values with <code>terraform init -backend-config=prod.hcl</code>."}},
@@ -521,7 +521,7 @@ S.line("M560,88 C560,120 445,120 445,153","flow","4")+S.line("M600,88 C620,120 6
 ],
 remember:["Every configuration is a module; the one you run in is the root module.","Inputs = variables, outputs = return values; module.NAME.OUTPUT to reference.","Pin module versions, just like providers."],
 traps:["Over-abstracting: a module wrapping a single resource with every argument as a variable adds nothing.","Unpinned git sources (no ?ref=) silently change under you."],
-qc:[{q:"How does a root module read the vpc_id produced inside module \"network\"?",o:["var.vpc_id","module.network.vpc_id (the module must declare an output vpc_id)","network.vpc_id","data.network.vpc_id"],a:1,e:"Only declared outputs are visible: module.<name>.<output>."},{q:"Which module source supports the <code>version</code> argument?",o:["Local paths","Git URLs","Terraform Registry (public or private)","HTTP URLs"],a:2,e:"version constraints apply to registry modules. For git, pin with ?ref=."}]},
+qc:[{q:"How does a root module read the vpc_id produced inside module \"network\"?",o:["var.vpc_id","module.network.vpc_id (the module must declare an output vpc_id)","network.vpc_id","data.network.vpc_id"],a:1,e:"Only declared outputs are visible: module.&lt;name>.&lt;output>."},{q:"Which module source supports the <code>version</code> argument?",o:["Local paths","Git URLs","Terraform Registry (public or private)","HTTP URLs"],a:2,e:"version constraints apply to registry modules. For git, pin with ?ref=."}]},
 
 {id:"envs",title:"Environments: dev, staging, prod",short:"Environments",blurb:"Workspaces vs directories, tfvars, providers per account.",
 lede:"You'll run the same infrastructure in several environments. The safe patterns isolate their state and credentials so a dev mistake can never touch production.",
@@ -537,7 +537,7 @@ S.raw(S.txt(300,118,"→ s3 key dev/…  · dev account","t-xs t-mut"),"2")+S.ra
 S.line("M200,80 C210,80 210,82 218,82","wire","1")+S.line("M200,85 C210,120 210,150 218,152","wire","1")+S.line("M200,90 C210,180 210,220 218,222","wire","1")+
 S.zone(440,30,360,250,"CLI workspaces","zn-gold","3 4")+
 S.box(460,60,320,50,"one directory · one backend","terraform workspace new dev","node-gold","3")+
-S.box(460,140,150,50,"default","env:/default","node","3")+S.box(630,140,150,50,"dev","env:/dev/…","node","3")+
+S.box(460,140,150,50,"default","the key itself","node","3")+S.box(630,140,150,50,"dev","env:/dev/…","node","3")+
 S.box(460,210,320,50,"terraform.workspace","use in names: \"app-${terraform.workspace}\"","node-red","4"),
 "Directory-per-environment layout with separate state and accounts, versus workspaces sharing one directory and backend")}},
 {code:{t:"Multiple regions and accounts with provider aliases",lang:"hcl",src:"provider \"aws\" {\n  region = \"us-east-1\"\n  assume_role { role_arn = \"arn:aws:iam::111111111111:role/terraform-deploy\" }\n}\n\nprovider \"aws\" {\n  alias  = \"dr\"\n  region = \"us-west-2\"\n  assume_role { role_arn = \"arn:aws:iam::111111111111:role/terraform-deploy\" }\n}\n\nresource \"aws_s3_bucket\" \"replica\" {\n  provider = aws.dr                      # create this one in us-west-2\n  bucket   = \"acme-prod-replica\"\n}\n\nmodule \"dr_vpc\" {\n  source    = \"./modules/vpc\"\n  providers = { aws = aws.dr }           # hand the alias to a module\n}"}},
@@ -560,7 +560,7 @@ S.box(560,30,240,110,"Refactor","web → app, or into a module\n→ moved { from
 S.box(160,180,500,80,"Removed block","removed { from = aws_s3_bucket.old\n  lifecycle { destroy = false } }  → forget, keep the resource","node-gold","4")+
 S.line("M410,140 L410,178","wire","4"),
 "Drift handled by plan or refresh-only, import blocks for existing resources, moved blocks for renames, removed blocks to stop managing")}},
-{code:{t:"Config-driven import and refactoring (Terraform 1.5+)",lang:"hcl",src:"# Bring an existing bucket under management\nimport {\n  to = aws_s3_bucket.legacy\n  id = \"legacy-logs-2019\"\n}\n# terraform plan -generate-config-out=generated.tf   ← writes the resource block for you\n\n# Rename without destroy\nmoved {\n  from = aws_instance.web\n  to   = aws_instance.app\n}\n\n# Move into a module\nmoved {\n  from = aws_security_group.web\n  to   = module.web.aws_security_group.this\n}\n\n# Stop managing, keep the real resource\nremoved {\n  from = aws_s3_bucket.old_archive\n  lifecycle { destroy = false }\n}",note:"The older CLI form <code>terraform import aws_s3_bucket.legacy legacy-logs-2019</code> still works but isn't reviewable in a plan."}},
+{code:{t:"Config-driven import and refactoring (Terraform 1.5+)",lang:"hcl",src:"# Bring an existing bucket under management\nimport {\n  to = aws_s3_bucket.legacy\n  id = \"legacy-logs-2019\"\n}\n# terraform plan -generate-config-out=generated.tf   ← writes the resource block for you\n\n# Rename without destroy\nmoved {\n  from = aws_instance.web\n  to   = aws_instance.app\n}\n\n# Move into a module\nmoved {\n  from = aws_security_group.web\n  to   = module.web.aws_security_group.this\n}\n\n# Stop managing, keep the real resource (1.7+)\nremoved {\n  from = aws_s3_bucket.old_archive\n  lifecycle { destroy = false }\n}",note:"The older CLI form <code>terraform import aws_s3_bucket.legacy legacy-logs-2019</code> still works but isn't reviewable in a plan."}},
 ],
 remember:["plan detects drift and proposes reverting it; -refresh-only accepts reality into state.","import adds existing infrastructure to state; you still need matching configuration.","moved blocks prevent destroy/recreate when renaming or restructuring."],
 traps:["terraform refresh (deprecated) silently updates state; prefer plan/apply -refresh-only.","Importing without writing matching config: the next plan wants to change or destroy it."],

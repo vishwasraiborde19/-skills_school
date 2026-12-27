@@ -171,7 +171,7 @@ lede:"Real projects need isolated dependencies and a predictable layout. A virtu
 tags:["import","venv","pip","uv","pyproject.toml","__name__"],
 analogy:{icon:"🧰",t:"A toolbox per job",p:"A virtual environment is a separate toolbox for each project, so upgrading a tool for one job never breaks another."},
 blocks:[
-{fig:{t:"From pyproject.toml to a running app",sub:"Project-isolated dependencies",steps:["pyproject.toml declares the project, Python version and dependencies (e.g. requests>=2.32).","<code>uv sync</code> (or python -m venv + pip install) creates .venv, a private Python with its own site-packages.","Packages download from PyPI into .venv/site-packages; a lock file (uv.lock) pins exact versions for reproducible installs.","When your code does <code>import requests</code>, Python searches sys.path: your project, then .venv's site-packages, then the standard library."],
+{fig:{t:"From pyproject.toml to a running app",sub:"Project-isolated dependencies",steps:["pyproject.toml declares the project, Python version and dependencies (e.g. requests>=2.32).","<code>uv sync</code> (or python -m venv + pip install) creates .venv, a private Python with its own site-packages.","Packages download from PyPI into .venv/site-packages; a lock file (uv.lock) pins exact versions for reproducible installs.","When your code does <code>import requests</code>, Python searches sys.path: your project first, then the standard library, then .venv's site-packages. That's why a file of your own called json.py hides the real one."],
 svg:S=>S.svg(820,270,
 S.box(20,40,170,90,"pyproject.toml","name = \"shop\"\nrequires-python >= 3.12\ndeps: requests, fastapi","node-gold","1",{mono:false})+
 S.box(240,40,150,60,"uv sync","or pip install -e .","node-acc","2")+

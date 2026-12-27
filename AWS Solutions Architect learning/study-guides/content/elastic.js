@@ -91,8 +91,10 @@ PUT /products/_settings
 { "index": { "refresh_interval": null, "number_of_replicas": 1 } }
 
 # Change a mapping with no downtime: new index, copy, move the alias
-POST _reindex { "source": {"index":"products-v1"}, "dest": {"index":"products-v2"} }
-POST _aliases { "actions": [
+POST _reindex
+{ "source": {"index":"products-v1"}, "dest": {"index":"products-v2"} }
+POST _aliases
+{ "actions": [
   { "remove": { "index": "products-v1", "alias": "products" } },
   { "add":    { "index": "products-v2", "alias": "products" } } ] }`}},
 {cards:[{h:"Sizing rules of thumb",c:"accent",li:["10–50 GB per shard, under about 200 million documents","Java heap: half the memory at most, and below about 31 GB","The other half is file cache, which makes search fast","A node accepts 1,000 shards by default. Aim for far fewer"]},{h:"Logs: data streams + ILM",c:"teal",li:["<b>Hot</b>: fast disks, rolls over at 50 GB or 30 days","<b>Warm / cold</b>: cheaper nodes, fewer replicas","<b>Frozen</b>: searchable snapshots in S3","<b>Delete</b> after your retention period"]},{h:"Disk watermarks",c:"red",li:["85%: no new shards on the node","90%: shards are moved away","95%: indices become <b>read-only</b>, and writes fail","Alert at 75–80%"]}]}

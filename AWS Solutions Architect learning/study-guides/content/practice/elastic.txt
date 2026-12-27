@@ -5,7 +5,7 @@ $ i=1; for t in "Green tea from Japan" "Black tea" "A mug for tea lovers" "Fresh
 ~ {"count":4,"_shards":{"total":1,"successful":1,"skipped":0,"failed":0}}
 # Search | The best hit first. The score says how well it fits.
 $ curl -s "$E/shop/_search?filter_path=hits.hits._score,hits.hits._source" -H "$J" -d '{"query":{"match":{"title":"green tea"}}}'
-~ {"hits":{"hits":[{"_score":1.4260232,"_source":{"title":"Green tea from Japan"}},{"_score":0.423274,"_source":{"title":"Black tea"
+~ {"hits":{"hits":[{"_score":1.4260232,"_source":{"title":"Green tea from Japan"}},{"_score":0.423274,"_source":{"title":"Black tea" …
 # How does it cut up text? | This is how your words really end up in the index.
 $ curl -s "$E/_analyze?filter_path=tokens.token" -H "$J" -d '{"analyzer":"english","text":"The lovers drinking Teas"}'
 ~ {"tokens":[{"token":"lover"},{"token":"drink"},{"token":"tea"}]}
@@ -50,7 +50,7 @@ $ curl -s "$E/items/_search?size=0&filter_path=aggregations.b.buckets" -H "$J" -
 ~ {"aggregations":{"b":{"buckets":[{"key":"Leaf","doc_count":2,"avg":{"value":3.5}}]}}}
 # An unknown field | `strict` prevents a field explosion.
 $ curl -s "$E/items/_doc?filter_path=error.type,error.reason" -H "$J" -d '{"colour":"red"}'
-~ {"error":{"root_cause":[{"type":"strict_dynamic_mapping_exception","reason":"[1:11] mapping set to strict, dynamic introduction of
+~ {"error":{"root_cause":[{"type":"strict_dynamic_mapping_exception","reason":"[1:11] mapping set to strict, dynamic introduction of …
 - curl -s -XDELETE $E/items
 ? Go through many results, page by page | "sort":[{"price":"asc"},{"_id":"asc"}], "search_after":[4,"abc"]   # instead of a big "from"
 @ relevance | Why is this the first hit? | elastic
