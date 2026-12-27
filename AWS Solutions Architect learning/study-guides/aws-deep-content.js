@@ -1,4 +1,4 @@
-// Content of the AWS kit's "Under the hood" modules. aws-deep.js turns this into HTML inside saa-study-kit.html.
+// Content of the AWS kit's "Under the hood" modules. aws-deep.js turns this into HTML inside templates/aws-kit.html.
 module.exports=S=>{
 const D="https://docs.aws.amazon.com/";
 const MODS=[

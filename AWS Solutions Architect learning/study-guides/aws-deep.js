@@ -1,6 +1,6 @@
-// Injects aws-deep-content.js into ../saa-study-kit.html between DEEP markers. Safe to re-run; build.js runs it first.
+// Injects aws-deep-content.js into templates/aws-kit.html between DEEP markers. Safe to re-run; build.js runs it first.
 const fs=require("fs"),path=require("path");
-const kit=path.join(__dirname,"..","saa-study-kit.html"),eng=fs.readFileSync(path.join(__dirname,"engine.html"),"utf8");
+const kit=path.join(__dirname,"templates","aws-kit.html"),eng=fs.readFileSync(path.join(__dirname,"templates","engine.html"),"utf8");
 const S=new Function(eng.match(/\/\*SV-START\*\/([\s\S]*?)\/\*SV-END\*\//)[1]+";return SV;")();
 let issues=0;const warn=m=>{issues++;console.log("  [aws-deep] "+m);};
 const {MODS,BANK}=require("./aws-deep-content.js")(S);

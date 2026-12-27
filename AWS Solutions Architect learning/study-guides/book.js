@@ -1,5 +1,5 @@
 // Binds all finished guides into one offline file, book.html. build.js calls this at the end; `node book.js` works alone, too.
-// Every part runs the guide's own, unchanged code. It gets its own window/document/location (see "sandbox" in book-shell.html),
+// Every part runs the guide's own, unchanged code. It gets its own window/document/location (see "sandbox" in templates/book-shell.html),
 // so animations, calculators, key terms and tests behave exactly as they do in the guide.
 const fs=require("fs"),path=require("path"),dir=__dirname;
 const SECTIONS=[
@@ -21,7 +21,7 @@ module.exports=()=>{
     const body=h.slice(h.indexOf("<body>")+6,h.indexOf("<script>",h.indexOf("<body>"))).replace(/<svg width="0" height="0"[\s\S]*?<\/svg>/,m=>{if(aws||!bodyGuide)defs+=m;return"";}).trim();
     const css=h.match(/<style>([\s\S]*?)<\/style>/)[1];
     const p={id,title:strip(h.match(/<title>([^<]*)/)[1]).replace(/ Visual Study Guide$/,"")};
-    p.short=(read("hub.html").match(new RegExp(`"${aws?"aws-saa":id}":\\{[^}]*?short:"([^"]+)"`))||[])[1]||p.title;
+    p.short=(read("templates/hub.html").match(new RegExp(`"${aws?"aws-saa":id}":\\{[^}]*?short:"([^"]+)"`))||[])[1]||p.title;
     if(aws){
       p.title="AWS Solutions Architect Associate";p.mark="AWS";p.aws=1;cssAws=css;bodyAws=body;codes.push(`"${id}":function(window,document,location,addEventListener){${scripts.join("\n;")}\n}`);
       const T={};let cur="";for(const m of h.matchAll(/\binto\("([^"]+)"|\banim\("((?:[^"\\]|\\.)*)"/g)){if(m[1])T[cur=m[1]]=T[cur]||[];else if(cur&&m[2])T[cur].push(JSON.parse('"'+m[2]+'"'));}
@@ -41,10 +41,10 @@ module.exports=()=>{
     }
     p.n=p.ch.reduce((s,c)=>s+c.a.length,0);parts.push(p);});
   // the hub's blurbs are shorter and better on a part's title page
-  const hub=read("hub.html");parts.forEach(p=>{const m=hub.match(new RegExp('"'+p.id.replace("aws-saa-guide","aws-saa")+'":\\{[^\\n]*?blurb:"((?:[^"\\\\]|\\\\.)*)"'));if(m)p.blurb=JSON.parse('"'+m[1]+'"');if(!p.key)warn(p.id+" has no key");});
+  const hub=read("templates/hub.html");parts.forEach(p=>{const m=hub.match(new RegExp('"'+p.id.replace("aws-saa-guide","aws-saa")+'":\\{[^\\n]*?blurb:"((?:[^"\\\\]|\\\\.)*)"'));if(m)p.blurb=JSON.parse('"'+m[1]+'"');if(!p.key)warn(p.id+" has no key");});
   const js=o=>JSON.stringify(o).replace(/</g,"\\u003c"),data={sections:SECTIONS.map(s=>({t:s[0],p:s[1],ids:s[2]})),parts,terms:Object.entries(terms).sort((a,b)=>a[0].localeCompare(b[0],"en",{sensitivity:"base"}))};
   const fill={CSS_GUIDE:cssGuide,CSS_AWS:cssAws,DEFS:defs,DATA:js(data),BODY_GUIDE:js(bodyGuide),BODY_AWS:js(bodyAws),ENGINE:engine,CODES:codes.join(",\n")};
-  const out=read("book-shell.html").replace(/\/\*\[(\w+)\]\*\//g,(m,k)=>{if(!(k in fill)){warn("no "+k);return"";}return fill[k];});
+  const out=read("templates/book-shell.html").replace(/\/\*\[(\w+)\]\*\//g,(m,k)=>{if(!(k in fill)){warn("no "+k);return"";}return fill[k];});
   [...out.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>{try{new Function(x[1]);}catch(e){warn("syntax: "+e.message);}});
   fs.writeFileSync(path.join(dir,"book.html"),out);
   console.log(`book.html  parts:${parts.length} chapters:${parts.reduce((s,p)=>s+p.ch.length,0)} animations:${parts.reduce((s,p)=>s+p.n,0)} index:${data.terms.length} size:${(Buffer.byteLength(out)/1048576).toFixed(1)}MB issues:${issues}`);

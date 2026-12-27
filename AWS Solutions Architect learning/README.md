@@ -6,15 +6,17 @@ AI engineering, solution architecture and TOGAF.
 
 ## Read it
 
-Download `study-guides/book.html` and open it in a browser. It is one file and works offline.
-`study-guides/index.html` is the start page for the single guides.
+Open `study-guides/index.html` in a browser. It is the start page: it leads to the book and to every
+single guide, and works offline. To read on another device, `study-guides/book.html` alone is enough:
+the whole book is in that one file.
 
 ## Change it
 
-The text and animations are in `study-guides/content/`. Rebuild with Node.js, no packages needed:
+The text and animations are in `study-guides/content/`, the page templates in
+`study-guides/templates/`. Rebuild with Node.js, no packages needed:
 
     cd study-guides
     node build.js
 
-The build must end with `total issues: 0`. Don't edit `book.html` or the `*-guide.html` files by hand:
+The build must end with `total issues: 0`. Don't edit `index.html`, `book.html` or the `*-guide.html` files by hand:
 they are generated.

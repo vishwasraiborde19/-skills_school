@@ -1,6 +1,6 @@
 // Builds one HTML study guide per file in content/. Usage: node build.js [id ...]
 const fs=require("fs"),path=require("path");
-const dir=__dirname,eng=fs.readFileSync(path.join(dir,"engine.html"),"utf8");
+const dir=__dirname,eng=fs.readFileSync(path.join(dir,"templates","engine.html"),"utf8");
 const sv=eng.match(/\/\*SV-START\*\/([\s\S]*?)\/\*SV-END\*\//)[1];
 const SV=new Function(sv+";return SV;")();
 const PZ=require("./practice.js");
@@ -44,7 +44,7 @@ for(const f of files){
 {
   const stats=fs.readdirSync(path.join(dir,"content")).filter(f=>f.endsWith(".js")).map(f=>{const w={};new Function("window",loadSrc(f))(w);const G=w.GUIDE;
     return{id:G.id,file:G.id+".html",title:G.title.replace(/ Visual Study Guide$/,""),mark:G.mark,short:G.short||G.mark,blurb:G.blurb||"",learnable:G.modules.length-1,concepts:(G.concepts||[]).length,conceptsLabel:"concepts",questions:G.bank.length,conceptsHash:"#concepts",key:G.id+"-"};});
-  const awsSrc=path.join(dir,"..","saa-study-kit.html");
+  const awsSrc=path.join(dir,"templates","aws-kit.html");
   if(fs.existsSync(awsSrc)){
     total+=require("./aws-deep.js");
     let a=fs.readFileSync(awsSrc,"utf8");
@@ -57,7 +57,7 @@ for(const f of files){
     console.log("aws-saa-guide.html  copied with back link, questions:"+stats.at(-1).questions);
   }
   const base=(eng.match(/<style>([\s\S]*?)<\/style>/)||[])[1]||"";
-  const hub=fs.readFileSync(path.join(dir,"hub.html"),"utf8").replace("/*BASE-CSS*/",()=>base).replace("/*GUIDES*/[]",()=>JSON.stringify(stats).replace(/</g,"\\u003c"));
+  const hub=fs.readFileSync(path.join(dir,"templates","hub.html"),"utf8").replace("/*BASE-CSS*/",()=>base).replace("/*GUIDES*/[]",()=>JSON.stringify(stats).replace(/</g,"\\u003c"));
   [...hub.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>{try{new Function(x[1]);}catch(e){console.log("  [hub] syntax: "+e.message);total++;}});
   fs.writeFileSync(path.join(dir,"index.html"),hub);
   total+=require("./book.js")();
