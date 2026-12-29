@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Visual Book of Cloud, Systems and AI</title>
-<meta name="claude:search" content="All 17 study guides bound into one book with working animations: Linux, networking, Python, containers, Kubernetes, Terraform, AWS, system design, data, identity, security, SRE, MLOps, AI and architecture. Turn the pages, watch each topic happen, test yourself, look words up in the index.">
+<title>Knowledge Base</title>
+<meta name="claude:search" content="All study guides in one knowledge base with working animations: Linux, networking, Python, containers, Kubernetes, Terraform, AWS, Google Cloud, system design, data, identity, security, SRE, MLOps, AI and architecture. Turn the pages, watch each topic happen, test yourself, look words up in the index.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -101,7 +101,7 @@ body{background:var(--desk);min-height:100vh;overflow-x:clip}
 <body>
 /*[DEFS]*/
 <header class="bk-bar"><div class="bk-bar-in">
-  <a class="bk-name" href="#/cover"><span class="bk-long">The Visual </span>Book</a>
+  <a class="bk-name" href="#/cover"><span class="bk-long">Knowledge </span>Base</a>
   <a class="bk-b" href="#/contents">Contents</a>
   <a class="bk-b" href="#/index">Index</a>
   <button class="bk-b" type="button" id="bkTeach">Teach me</button>
@@ -196,11 +196,11 @@ function show(i,want,dir){
 function toPage(){const e=(pages[pg]||[])[0];if(e)scrollTo(0,Math.max(0,e.getBoundingClientRect().top+scrollY-$(".bk-bar").offsetHeight-14));}
 function where(s){return s.k==="cover"?"Cover":s.k==="contents"?"Contents":s.k==="index"?"Index":s.k==="tutor"?"Your tutor":s.k==="terms"?(s.p.aws?"Services A–Z":"Key terms A–Z"):s.k==="test"?"Practice test":s.ci?`${s.p.no}.${s.ci} ${s.c.s}`:"Introduction";}
 function after(dir){
-  const s=SEQ[cur],r=$$("#bkRun span");r[0].textContent=s.p?`Part ${s.p.no}: ${s.p.title}`:"The Visual Book";r[1].textContent=where(s);
+  const s=SEQ[cur],r=$$("#bkRun span");r[0].textContent=s.p?`Part ${s.p.no}: ${s.p.title}`:"Knowledge Base";r[1].textContent=where(s);
   $("#bkPos").innerHTML=(s.k==="ch"?`<b>Page ${pg+1}</b> of ${pages.length}`:`<b>${esc(where(s))}</b>`)+(pages.length>1&&pages.length<26?`<div class="bk-dots">${pages.map((_,i)=>`<i class="${i<=pg?"on":""}"></i>`).join("")}</div>`:"");
   $("#bkPrev").disabled=!cur&&!pg;$("#bkPrevCh").disabled=!cur;const end=flow||pg>=pages.length-1;$("#bkJump").hidden=!s.p;$("#bkNext").disabled=end&&cur===SEQ.length-1;
   $("#bkNext").textContent=!end?"Next page ›":cur===0?"Open the book ›":(SEQ[cur+1]||{}).k==="ch"&&SEQ[cur+1].ci===0?"Next part ›":(SEQ[cur+1]||{}).k==="ch"?"Next chapter ›":"Next ›";
-  document.title=(s.k==="cover"?"":where(s)+" · ")+"The Visual Book of Cloud, Systems and AI";
+  document.title=(s.k==="cover"?"":where(s)+" · ")+"Knowledge Base";
   const u=`#/${key(s)}`+(s.k==="ch"&&pg?`/${pg+1}`:"");if(s.k!=="terms"&&location.hash!==u)try{history.replaceState(null,"",u);}catch(e){}
   if(s.p)put("book-place",{u,t:`Part ${s.p.no}, ${where(s)}`+(s.k==="ch"?`, page ${pg+1}`:"")});
   window.scrollTo(0,0);if(dir){page.focus({preventScroll:true});if(!reduce&&sheet.animate){sheet.style.transformOrigin=dir>0?"left center":"right center";sheet.animate([{transform:`perspective(2200px) rotateY(${dir>0?-16:16}deg)`,opacity:.35},{transform:"none",opacity:1}],{duration:340,easing:"cubic-bezier(.2,.7,.3,1)"});}}}
@@ -216,8 +216,8 @@ function route(){const m=location.hash.replace(/^#\/?/,"").split("/");let i=0,w=
 /* front and back matter */
 const watched=()=>P.reduce((s,p)=>s+Math.min(p.n,(get((p.key||p.id)+"-watched",[])||[]).length),0),TOTAL=P.reduce((s,p)=>s+p.n,0),CH=P.reduce((s,p)=>s+p.ch.length-1,0);
 function cover(){const pl=get("book-place",null),w=watched();
-  const row=["Linux","Containers","AWS","Data","MLOps"].map((t,i)=>{const x=i*180,c=["blue","teal","gold","vio","red"][i];return`<g><rect x="${x+4}" y="${i%2?62:14}" width="132" height="50" rx="10" class="node-${c}"/><text x="${x+70}" y="${i%2?92:44}" text-anchor="middle" class="t-m">${t}</text></g>`+(i<4?`<path id="cv${i}" d="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}" class="flow"/><circle r="5" class="pkt"><animateMotion dur="1.8s" begin="${i*.35}s" repeatCount="indefinite" path="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}"/></circle>`:"");}).join("");
-  page.innerHTML=`<div class="bk-cover"><h1>The Visual Book of Cloud, Systems and AI</h1><p class="lede">From the first Linux command to AI in production. ${P.length} parts, ${CH} chapters and ${TOTAL.toLocaleString("en")} animations that you can play, pause and step through.</p><svg viewBox="0 0 860 126" aria-hidden="true">${row}</svg><div class="bk-act">${pl?`<a class="btn" href="${esc(pl.u)}">Continue: ${esc(pl.t)}</a>`:`<a class="btn" href="#/${P[0].id}/${P[0].ch[0].id}">Start reading</a>`}<a class="btn ghost" href="#/tutor">Learn with the tutor</a><a class="btn ghost" href="#/contents">Contents</a></div><p class="muted small">Turn pages with the buttons below or the ← and → keys, or choose Scroll at the top to read a whole chapter in one go. ${w?`You've watched ${w} of ${TOTAL.toLocaleString("en")} animations so far.`:"The book remembers your page on this device."}</p></div>`;}
+  const row=["Linux","Containers","AWS + GCP","Data","MLOps"].map((t,i)=>{const x=i*180,c=["blue","teal","gold","vio","red"][i];return`<g><rect x="${x+4}" y="${i%2?62:14}" width="132" height="50" rx="10" class="node-${c}"/><text x="${x+70}" y="${i%2?92:44}" text-anchor="middle" class="t-m">${t}</text></g>`+(i<4?`<path id="cv${i}" d="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}" class="flow"/><circle r="5" class="pkt"><animateMotion dur="1.8s" begin="${i*.35}s" repeatCount="indefinite" path="M${x+138},${i%2?87:39} C${x+160},${i%2?87:39} ${x+160},${i%2?39:87} ${x+182},${i%2?39:87}"/></circle>`:"");}).join("");
+  page.innerHTML=`<div class="bk-cover"><h1>Knowledge Base</h1><p class="lede">From the first Linux command to AI in production. ${P.length} parts, ${CH} chapters and ${TOTAL.toLocaleString("en")} animations that you can play, pause and step through.</p><svg viewBox="0 0 860 126" aria-hidden="true">${row}</svg><div class="bk-act">${pl?`<a class="btn" href="${esc(pl.u)}">Continue: ${esc(pl.t)}</a>`:`<a class="btn" href="#/${P[0].id}/${P[0].ch[0].id}">Start reading</a>`}<a class="btn ghost" href="#/tutor">Learn with the tutor</a><a class="btn ghost" href="#/contents">Contents</a></div><p class="muted small">Turn pages with the buttons below or the ← and → keys, or choose Scroll at the top to read a whole chapter in one go. ${w?`You've watched ${w} of ${TOTAL.toLocaleString("en")} animations so far.`:"The book remembers your page on this device."}</p></div>`;}
 function contents(){
   page.innerHTML=`<h2 class="bk-h">Contents</h2><input class="bk-q" id="bkQ" type="search" placeholder="Find a chapter, an animation or a word" aria-label="Search the book"><div id="bkHits"></div><div id="bkToc">${D.sections.map(s=>`<section class="bk-sec"><h3>${esc(s.t)}</h3><p>${esc(s.p)}</p>${s.ids.map(id=>{const p=P.find(x=>x.id===id);return`<details class="bk-toc"><summary><i>${p.no}</i><span>${esc(p.title)}</span><small>${p.ch.length-1} chapters${p.n?` · ${p.n} animations`:""}</small></summary><ol>${p.ch.map((c,i)=>`<li><a href="#/${p.id}/${c.id}"><i>${i?p.no+"."+i:""}</i><span>${esc(i?c.t:"Introduction")}</span><small>${c.a.length?"▶ "+c.a.length:""}</small></a></li>`).join("")}<li><a href="#/${p.id}/terms"><i></i><span>${p.aws?"Services A–Z":"Key terms A–Z"}</span><small></small></a></li><li><a href="#/${p.id}/test"><i></i><span>Practice test</span><small></small></a></li></ol></details>`;}).join("")}</section>`).join("")}</div>`;
   const ALL=[];P.forEach(p=>p.ch.forEach((c,i)=>{ALL.push([i?c.t:p.title,`${p.no}.${i} · ${p.title}`,`#/${p.id}/${c.id}`,0]);c.a.forEach(a=>ALL.push(["▶ "+a[1],`${p.no}.${i} · ${p.title}`,`#/${p.id}/${c.id}/a${a[0]}`,1]));}));D.terms.forEach(([t,ps])=>ps.forEach(k=>ALL.push([t,`Key terms · ${P[k].title}`,`#/${P[k].id}/terms/${encodeURIComponent(t)}`,2])));

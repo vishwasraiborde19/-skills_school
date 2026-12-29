@@ -1,10 +1,11 @@
-// Binds all finished guides into one offline file, book.html. build.js calls this at the end; `node book.js` works alone, too.
+// Binds all finished guides into one offline file, knowledge-base.html. build.js calls this at the end; `node book.js` works alone, too.
 // Every part runs the guide's own, unchanged code. It gets its own window/document/location (see "sandbox" in templates/book-shell.html),
 // so animations, calculators, key terms and tests behave exactly as they do in the guide.
 const fs=require("fs"),path=require("path"),dir=__dirname;
 const SECTIONS=[
   ["Foundations","What every computer, network and program has in common",["linux-guide","network-guide","python-guide"]],
-  ["Platforms","Packing programs, running many of them, and renting the machines",["containers-guide","k8s-guide","terraform-guide","aws-saa-guide"]],
+  ["Platforms","Packing programs, running many of them, and describing machines as code",["containers-guide","k8s-guide","terraform-guide"]],
+  ["Cloud providers","Two ways to rent a data centre: AWS and Google Cloud, side by side",["aws-saa-guide","gcp-guide"]],
   ["Design and data","Drawing systems that grow, then Kafka, MongoDB, Redis and Elasticsearch from the inside",["sysdesign-guide","kafka-guide","mongodb-guide","redis-guide","elastic-guide","datasys-guide","dataeng-guide"]],
   ["Trust and operations","Who may do what, how to protect it, and how to keep it running",["identity-guide","cloudsec-guide","sre-guide"]],
   ["Machine learning and AI","From the first model to AI in a customer's company",["mlops-guide","ai-fde-guide"]],
@@ -47,7 +48,7 @@ module.exports=()=>{
   const fill={CSS_GUIDE:cssGuide,CSS_AWS:cssAws,DEFS:defs,DATA:js(data),BODY_GUIDE:js(bodyGuide),BODY_AWS:js(bodyAws),ENGINE:engine,TUTOR_CSS:read("templates/tutor.css"),TUTOR_JS:read("templates/tutor.js"),CODES:codes.join(",\n")};
   const out=read("templates/book-shell.html").replace(/\/\*\[(\w+)\]\*\//g,(m,k)=>{if(!(k in fill)){warn("no "+k);return"";}return fill[k];});
   [...out.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>{try{new Function(x[1]);}catch(e){warn("syntax: "+e.message);}});
-  fs.writeFileSync(path.join(dir,"book.html"),out);
-  console.log(`book.html  parts:${parts.length} chapters:${parts.reduce((s,p)=>s+p.ch.length,0)} animations:${parts.reduce((s,p)=>s+p.n,0)} index:${data.terms.length} size:${(Buffer.byteLength(out)/1048576).toFixed(1)}MB issues:${issues}`);
+  fs.writeFileSync(path.join(dir,"knowledge-base.html"),out);
+  console.log(`knowledge-base.html  parts:${parts.length} chapters:${parts.reduce((s,p)=>s+p.ch.length,0)} animations:${parts.reduce((s,p)=>s+p.n,0)} index:${data.terms.length} size:${(Buffer.byteLength(out)/1048576).toFixed(1)}MB issues:${issues}`);
   return issues;};
 if(require.main===module)module.exports();

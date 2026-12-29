@@ -18,6 +18,7 @@ kafka:["Kafka in a container","Start: `docker run -d --name kafka-lab apache/kaf
 elastic:["Elasticsearch in a container","Start: `docker run -d --name es-lab -m 2g -e discovery.type=single-node -e xpack.security.enabled=false docker.elastic.co/elasticsearch/elasticsearch:9.2.0`, wait a minute, then open: `docker exec -it es-lab bash`. Security is off, so this is for practice only. Remove at the end: `docker rm -f es-lab`."],
 py:["Python","Type `python3` (Windows: `python`) and paste the lines. No packages needed."],
 tf:["Terminal with Terraform","Work in an empty folder. These examples only create local files, so they need no cloud account and cost nothing. `local_file.note` is the example from the chapter “Start from zero”."],
+gcloud:["Cloud Shell","Open console.cloud.google.com and click the `>_` icon at the top right. gcloud, bq and kubectl are ready there. Replace words in CAPITALS by your own values. Use a practice project, and always do the clean-up."],
 aws:["AWS CloudShell","Sign in to the console and click the `>_` icon at the top. Nothing to install. Use a practice account, and always do the clean-up."],
 ps:["PowerShell on Windows","Press the Windows key, type `powershell`, press Enter."],
 claude:["Terminal with Python and an API sign-in","`pip install anthropic`, then sign in with `ant auth login` or set `ANTHROPIC_API_KEY`. Each run costs a very small amount."]};

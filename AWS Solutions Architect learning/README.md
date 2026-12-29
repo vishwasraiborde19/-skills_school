@@ -1,14 +1,14 @@
-# The Visual Book of Cloud, Systems and AI
+# Knowledge Base
 
-21 study guides in one book, with 1,440 step-by-step animations: AWS, Kubernetes, containers,
+22 study guides in one knowledge base, with 1,548 step-by-step animations: AWS, Google Cloud, Kubernetes, containers,
 Terraform, Linux, networking, Python, system design, data, SRE, cloud security, identity, MLOps,
 AI engineering, solution architecture and TOGAF.
 
 ## Read it
 
-Open `study-guides/index.html` in a browser. It is the start page: it leads to the book and to every
-single guide, and works offline. To read on another device, `study-guides/book.html` alone is enough:
-the whole book is in that one file.
+Open `study-guides/index.html` in a browser. It is the start page: it leads to the knowledge base and to every
+single guide, and works offline. To read on another device, `study-guides/knowledge-base.html` alone is enough:
+everything is in that one file.
 
 ## Change it
 
@@ -18,5 +18,5 @@ The text and animations are in `study-guides/content/`, the page templates in
     cd study-guides
     node build.js
 
-The build must end with `total issues: 0`. Don't edit `index.html`, `book.html` or the `*-guide.html` files by hand:
+The build must end with `total issues: 0`. Don't edit `index.html`, `knowledge-base.html` or the `*-guide.html` files by hand:
 they are generated.

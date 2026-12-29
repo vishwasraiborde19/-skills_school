@@ -1,0 +1,258 @@
+@ zero | First steps in Cloud Shell | gcloud
+# Who am I? | Always ask this first. It has saved many people from working in the wrong account.
+$ gcloud auth list
+$ gcloud config list
+# Which projects can I see? | The ID counts, not the name.
+$ gcloud projects list
+# Set a project | From now on, all commands go there.
+$ gcloud config set project PROJECT_ID
+# Which regions and zones are there? | Each region has at least three zones.
+$ gcloud compute regions list --format="table(name,status)"
+$ gcloud compute zones list --filter="region:europe-west3"
+! Create a project of your own for practising, and set a budget before the first resource.
+? Show help for one command | gcloud compute instances create --help
+@ hierarchy | A project, a budget, a guardrail | gcloud
+# A new project | The ID must be unique in the whole world, so a random number helps.
+$ export LAB=lab-$RANDOM$RANDOM && gcloud projects create $LAB --set-as-default
+# Link the billing account | Without it, most services can't be used.
+$ gcloud billing accounts list
+$ gcloud billing projects link $LAB --billing-account=BILLING_ACCOUNT_ID
+# A budget with two alerts | It informs, it doesn't stop anything.
+$ gcloud billing budgets create --billing-account=BILLING_ACCOUNT_ID --display-name=lab --budget-amount=5USD --threshold-rule=percent=0.5 --threshold-rule=percent=1.0
+# Which services are on? | Switch on only what you need.
+$ gcloud services list --enabled
+$ gcloud services enable compute.googleapis.com
+? Which parents does the project have? | gcloud projects get-ancestors $LAB
+- gcloud projects delete $LAB
+@ iam | A service account that may only read | gcloud
+# Create it | Then it has no rights yet.
+$ gcloud iam service-accounts create reader --display-name="Reads the reports"
+# Give it one role on one bucket | Not on the project.
+$ export SA=reader@$(gcloud config get-value project).iam.gserviceaccount.com
+$ gcloud storage buckets create gs://$(gcloud config get-value project)-reports --location=europe-west3 --uniform-bucket-level-access
+$ gcloud storage buckets add-iam-policy-binding gs://$(gcloud config get-value project)-reports --member=serviceAccount:$SA --role=roles/storage.objectViewer
+# Allow yourself to act as this account | This is how you test without a key file.
+$ gcloud iam service-accounts add-iam-policy-binding $SA --member=user:$(gcloud config get-value account) --role=roles/iam.serviceAccountTokenCreator
+# Try it out | Listing works, writing must fail with 403. New rights can take a few minutes.
+$ gcloud storage ls gs://$(gcloud config get-value project)-reports --impersonate-service-account=$SA
+$ echo test | gcloud storage cp - gs://$(gcloud config get-value project)-reports/x.txt --impersonate-service-account=$SA
+? Who has which role in the project? | gcloud projects get-iam-policy $(gcloud config get-value project) --flatten="bindings[].members" --format="table(bindings.role,bindings.members)"
+- gcloud storage rm -r gs://$(gcloud config get-value project)-reports
+- gcloud iam service-accounts delete $SA
+@ vpc | A network with two subnets | gcloud
+# A custom network | No subnets by themselves.
+$ gcloud compute networks create lab-net --subnet-mode=custom
+# Two regions, one network | The ranges mustn't overlap.
+$ gcloud compute networks subnets create eu --network=lab-net --region=europe-west3 --range=10.10.0.0/24 --enable-private-ip-google-access
+$ gcloud compute networks subnets create us --network=lab-net --region=us-central1 --range=10.20.0.0/24
+# SSH only through IAP | The range belongs to Google's proxy.
+$ gcloud compute firewall-rules create lab-iap-ssh --network=lab-net --direction=INGRESS --action=ALLOW --rules=tcp:22 --source-ranges=35.235.240.0/20
+# Make a subnet larger | While it's in use. The way back doesn't exist.
+$ gcloud compute networks subnets expand-ip-range eu --region=europe-west3 --prefix-length=23
+? Show all routes of the network | gcloud compute routes list --filter="network:lab-net"
+- gcloud compute firewall-rules delete lab-iap-ssh
+- gcloud compute networks subnets delete eu --region=europe-west3
+- gcloud compute networks subnets delete us --region=us-central1
+- gcloud compute networks delete lab-net
+@ lb | Look at a load balancer from the inside | gcloud
+# The parts | Entrance, rules, backends.
+$ gcloud compute forwarding-rules list
+$ gcloud compute url-maps list
+$ gcloud compute backend-services list
+# Is everything healthy? | The first question with every 502.
+$ gcloud compute backend-services get-health BACKEND_SERVICE --global
+# Are the health checks allowed in? | Look for both ranges of Google.
+$ gcloud compute firewall-rules list --filter="sourceRanges:(130.211.0.0/22 35.191.0.0/16)" --format="table(name,network,allowed[].map().firewall_rule().list())"
+? Read the last 5 server errors of the load balancer | gcloud logging read 'resource.type="http_load_balancer" AND httpRequest.status>=500' --limit=5
+@ compute | A VM without a public address | gcloud
+# Start it | Small, private, with a modern image.
+$ gcloud compute instances create lab-vm --zone=europe-west3-a --machine-type=e2-micro --image-family=debian-12 --image-project=debian-cloud --no-address --shielded-secure-boot
+# Log in through IAP | It needs a firewall rule for 35.235.240.0/20.
+$ gcloud compute ssh lab-vm --zone=europe-west3-a --tunnel-through-iap
+# Ask the metadata server | From inside the VM.
+$ curl -s -H 'Metadata-Flavor: Google' http://metadata.google.internal/computeMetadata/v1/instance/machine-type
+# Save the disk | A snapshot only holds changes since the last one.
+$ gcloud compute snapshots create lab-snap --source-disk=lab-vm --source-disk-zone=europe-west3-a
+? Read the output of the start | gcloud compute instances get-serial-port-output lab-vm --zone=europe-west3-a
+- gcloud compute instances delete lab-vm --zone=europe-west3-a
+- gcloud compute snapshots delete lab-snap
+@ gke | An Autopilot cluster for an hour | gcloud
+# Create it | Takes several minutes. No node settings at all.
+$ gcloud container clusters create-auto lab --region=europe-west3
+$ gcloud container clusters get-credentials lab --region=europe-west3
+# Start something | The first pod waits until Google adds a node.
+$ kubectl create deployment web --image=nginx:1.29 --replicas=2
+$ kubectl get pods --watch
+# Which nodes appeared? | You didn't order them.
+$ kubectl get nodes -o wide
+! A cluster costs money as long as it exists. Delete it right after practising.
+? Scale to 5 and look at the events | kubectl scale deployment web --replicas=5 ;; kubectl get events --sort-by=.lastTimestamp
+- gcloud container clusters delete lab --region=europe-west3
+@ serverless | Deploy and split traffic | gcloud
+# A ready-made example image | Google's hello container.
+$ gcloud run deploy hello --image=us-docker.pkg.dev/cloudrun/container/hello --region=europe-west3 --allow-unauthenticated --max-instances=2
+# A second revision without customers | The tag gives it its own address.
+$ gcloud run deploy hello --image=us-docker.pkg.dev/cloudrun/container/hello --region=europe-west3 --no-traffic --tag=green --set-env-vars=COLOR=green
+# 10% of the requests | A careful start.
+$ gcloud run services update-traffic hello --region=europe-west3 --to-tags=green=10
+# Look at the split |
+$ gcloud run services describe hello --region=europe-west3 --format="yaml(status.traffic)"
+? Send everything to the newest revision | gcloud run services update-traffic hello --region=europe-west3 --to-latest
+- gcloud run services delete hello --region=europe-west3
+@ storage | Versions, lifecycle, conditions | gcloud
+# A bucket with versions | Its name must be unique in the whole world.
+$ export B=gs://$(gcloud config get-value project)-lab && gcloud storage buckets create $B --location=europe-west3 --uniform-bucket-level-access --public-access-prevention
+$ gcloud storage buckets update $B --versioning
+# Overwrite twice | All versions stay.
+$ for i in 1 2 3; do echo "version $i" | gcloud storage cp - $B/note.txt; done
+$ gcloud storage ls --all-versions $B
+# Only write if it doesn't exist | It does exist, so it must fail with 412.
+$ echo four | gcloud storage cp - $B/note.txt --if-generation-match=0
+# Tidy up automatically | A rule as JSON.
+$ echo '{"rule":[{"action":{"type":"Delete"},"condition":{"numNewerVersions":2}}]}' > rule.json
+$ gcloud storage buckets update $B --lifecycle-file=rule.json
+? Show the settings of the bucket | gcloud storage buckets describe $B
+- gcloud storage rm -r --all-versions $B
+@ db | Look at Cloud SQL without breaking anything | gcloud
+# Which instances are there, and are they safe? | REGIONAL means with a standby.
+$ gcloud sql instances list --format="table(name,databaseVersion,settings.availabilityType,settings.backupConfiguration.pointInTimeRecoveryEnabled)"
+# Which backups are there? | An empty list is a finding.
+$ gcloud sql backups list --instance=INSTANCE
+# What happened lately? | Failover, updates, backups.
+$ gcloud sql operations list --instance=INSTANCE --limit=10
+! A Cloud SQL instance costs money every hour, even without a query. For practising, stop it or delete it.
+? A copy as of yesterday, 10 o'clock | gcloud sql instances clone INSTANCE copy1 --point-in-time=2026-12-26T09:00:00Z
+@ events | Publish, pick up, look at the leftovers | gcloud
+# One topic, two receivers | Each gets every message.
+$ gcloud pubsub topics create lab-orders
+$ gcloud pubsub subscriptions create lab-billing --topic=lab-orders --ack-deadline=30
+$ gcloud pubsub subscriptions create lab-stock --topic=lab-orders
+# Send | With an attribute that you can filter by.
+$ gcloud pubsub topics publish lab-orders --message='{"id":4711}' --attribute=country=PT
+# Pick up without an ack | After 30 seconds, it comes again.
+$ gcloud pubsub subscriptions pull lab-billing --limit=5
+# Pick up with an ack | Now it's gone, but only for this subscription.
+$ gcloud pubsub subscriptions pull lab-billing --auto-ack --limit=5
+$ gcloud pubsub subscriptions pull lab-stock --auto-ack --limit=5
+? Only messages from Portugal | gcloud pubsub subscriptions create lab-pt --topic=lab-orders --message-filter='attributes.country="PT"'
+- gcloud pubsub subscriptions delete lab-billing lab-stock lab-pt
+- gcloud pubsub topics delete lab-orders
+@ analytics | Know the price before you ask | gcloud
+# Dry run | Shows the bytes, costs nothing. The table is public.
+$ bq query --use_legacy_sql=false --dry_run 'SELECT * FROM `bigquery-public-data.samples.shakespeare`'
+$ bq query --use_legacy_sql=false --dry_run 'SELECT word FROM `bigquery-public-data.samples.shakespeare`'
+# Now for real | With a safety limit of 100 MB.
+$ bq query --use_legacy_sql=false --maximum_bytes_billed=100000000 'SELECT corpus, SUM(word_count) AS n FROM `bigquery-public-data.samples.shakespeare` GROUP BY corpus ORDER BY n DESC LIMIT 5'
+# What did it do inside? | Stages, slots, shuffle.
+$ bq ls -j -n 3
+$ bq show --format=prettyjson -j JOB_ID
+? A table with partitions that must be used | bq mk --dataset lab ;; bq mk --table --time_partitioning_field=day --require_partition_filter lab.sales day:DATE,total:NUMERIC
+- bq rm -r -f lab
+@ ai | Which models can you use? | gcloud
+# Switch on the API | In your practice project.
+$ gcloud services enable aiplatform.googleapis.com
+# Ask a model | With your own login, without an API key. Replace MODEL_ID by a current one from the Model Garden.
+$ curl -s -X POST -H "Authorization: Bearer $(gcloud auth print-access-token)" -H "Content-Type: application/json" "https://aiplatform.googleapis.com/v1/projects/$(gcloud config get-value project)/locations/global/publishers/google/models/MODEL_ID:generateContent" -d '{"contents":[{"role":"user","parts":[{"text":"Explain Pub/Sub in one sentence"}]}]}'
+! Don't send any company data for practice. And look at the field usageMetadata: that's what you pay for.
+? Which models of your own exist? | gcloud ai models list --region=europe-west3
+@ hybrid | Is the line up, and which routes arrive? | gcloud
+# Tunnels | ESTABLISHED is what you want to read.
+$ gcloud compute vpn-tunnels list --format="table(name,region,status,detailedStatus)"
+# BGP | Which routes has the other side reported?
+$ gcloud compute routers get-status ROUTER --region=europe-west3
+# A test without sending a packet | Connectivity Tests calculates the way through routes and rules.
+$ gcloud network-management connectivity-tests create to-dc --source-instance=projects/PROJECT_ID/zones/europe-west3-a/instances/lab-vm --destination-ip-address=192.168.10.5 --destination-port=443 --protocol=TCP
+$ gcloud network-management connectivity-tests describe to-dc --format="value(reachabilityDetails.result)"
+? List the VLAN attachments of an Interconnect | gcloud compute interconnects attachments list
+- gcloud network-management connectivity-tests delete to-dc
+@ security | A secret and a key | gcloud
+# Create a secret | The value comes from standard input, not from the command line.
+$ gcloud secrets create lab-pw --replication-policy=automatic
+$ openssl rand -base64 24 | gcloud secrets versions add lab-pw --data-file=-
+# Read it | Every read is recorded, if Data Access logs are on.
+$ gcloud secrets versions access latest --secret=lab-pw
+# A key that changes by itself | A new version every 90 days.
+$ gcloud kms keyrings create lab --location=europe-west3
+$ gcloud kms keys create data --keyring=lab --location=europe-west3 --purpose=encryption --rotation-period=90d --next-rotation-time=2027-03-01T00:00:00Z
+! Key rings and keys can't be deleted, only key versions can be destroyed. So practise this in a project that you delete.
+? Who may read the secret? | gcloud secrets get-iam-policy lab-pw
+- gcloud secrets delete lab-pw
+@ ops | Search logs, make a metric | gcloud
+# The last errors | From all services of the project.
+$ gcloud logging read 'severity>=ERROR' --limit=5 --freshness=1d --format="table(timestamp,resource.type,textPayload)"
+# Who changed what? | The Admin Activity log.
+$ gcloud logging read 'logName:"cloudaudit.googleapis.com%2Factivity"' --limit=5 --format="table(timestamp,protoPayload.authenticationInfo.principalEmail,protoPayload.methodName)"
+# Write one yourself | Handy for scripts.
+$ gcloud logging write lab-log '{"order":4711,"status":"paid"}' --payload-type=json
+# Turn it into a metric | It only counts from now on.
+$ gcloud logging metrics create lab_paid --description="paid orders" --log-filter='logName:"lab-log" AND jsonPayload.status="paid"'
+? How long are logs kept? | gcloud logging buckets list
+- gcloud logging metrics delete lab_paid
+@ delivery | Build an image without Docker | gcloud
+# A repository for images |
+$ gcloud artifacts repositories create lab --repository-format=docker --location=europe-west3
+# A tiny program |
+$ mkdir -p ~/lab && cd ~/lab && printf 'FROM nginx:1.29\nRUN echo hello > /usr/share/nginx/html/index.html\n' > Dockerfile
+# Build in the cloud | Cloud Build runs the Dockerfile and pushes the image.
+$ gcloud builds submit --tag=europe-west3-docker.pkg.dev/$(gcloud config get-value project)/lab/web:v1
+# Look at the digest | It never changes, a tag does. So deploy with the digest.
+$ gcloud artifacts docker images list europe-west3-docker.pkg.dev/$(gcloud config get-value project)/lab
+? Show the last build's log | gcloud builds log $(gcloud builds list --limit=1 --format="value(id)")
+- gcloud artifacts repositories delete lab --location=europe-west3
+@ dr | How long is the chain up? | py
+# Three services in a row | Their availabilities are multiplied.
+$ chain = 0.9995 * 0.9995 * 0.999
+$ round(chain * 100, 3)
+~ 99.8
+# In minutes per month |
+$ round((1 - chain) * 30 * 24 * 60, 1)
+~ 86.3
+# The same chain in two regions | Only if both fail at the same time is it over.
+$ round((1 - (1 - chain) ** 2) * 100, 5)
+~ 99.9996
+! The calculation assumes that the regions fail independently, and that the switch works. That's why you practise it.
+? What does 99.9% allow per month, in minutes? | round(0.001 * 30 * 24 * 60, 1)
+@ cost | Find what nobody needs | gcloud
+# Disks without a VM | They cost money every day.
+$ gcloud compute disks list --filter="-users:*" --format="table(name,zone.basename(),sizeGb)"
+# Reserved addresses without a user | Unused ones cost more than used ones.
+$ gcloud compute addresses list --filter="status=RESERVED"
+# Stopped VMs | The CPU is free, their disks aren't.
+$ gcloud compute instances list --filter="status=TERMINATED"
+# Google's own advice | Machines that are too large.
+$ gcloud recommender recommendations list --recommender=google.compute.instance.MachineTypeRecommender --location=europe-west3-a --project=$(gcloud config get-value project) --format="table(content.overview,primaryImpact.costProjection.cost.units)"
+? Snapshots older than half a year | gcloud compute snapshots list --filter="creationTimestamp<-P180D"
+@ gcpinternals | Etag and generation with your own eyes | gcloud
+# The etag of a policy | It changes with every change.
+$ gcloud projects get-iam-policy $(gcloud config get-value project) --format="value(etag)"
+# Encrypted by whom? | An empty answer means: Google's own keys.
+$ gcloud storage buckets describe gs://BUCKET --format="value(default_kms_key)"
+# Which key spreads the load? | Bigtable keys: time first, or device first.
+$ for d in 7 42 99; do echo "20261227T1015#device$d"; done | sort | cut -c1-8 | uniq -c
+$ for d in 7 42 99; do echo "device$d#20261227T1015"; done | sort | cut -c1-8 | uniq -c
+? Watch maintenance events from inside a VM | curl -s -H 'Metadata-Flavor: Google' 'http://metadata.google.internal/computeMetadata/v1/instance/maintenance-event?wait_for_change=true'
+@ cases | Prove a requirement with a command | gcloud
+# "Customer systems 99.9%" | Is the database really regional?
+$ gcloud sql instances list --format="table(name,settings.availabilityType)"
+# "Data stays in the EU" | Which buckets are elsewhere?
+$ gcloud storage buckets list --format="table(name,location)"
+# "Access only for our people" | Is there anything public?
+$ gcloud asset search-all-iam-policies --scope=projects/$(gcloud config get-value project) --query='policy:(allUsers OR allAuthenticatedUsers)'
+? Which resources exist at all? | gcloud asset search-all-resources --scope=projects/$(gcloud config get-value project) --format="table(assetType,location,displayName)"
+@ design | Check a project against the pillars | gcloud
+# Security: old keys | Every line here is a risk.
+$ for s in $(gcloud iam service-accounts list --format="value(email)"); do gcloud iam service-accounts keys list --iam-account=$s --managed-by=user --format="value(name,validAfterTime)"; done
+# Security: the default network | It should no longer exist.
+$ gcloud compute networks list --filter="name=default"
+# Reliability: single zones | Which VMs don't belong to a group?
+$ gcloud compute instances list --filter="-metadata.items.key:created-by" --format="table(name,zone.basename())"
+# Operations: does anybody get an alert? | An empty list is a finding.
+$ gcloud monitoring policies list --format="table(displayName,enabled)"
+? Costs: what does Google recommend? | gcloud recommender recommendations list --recommender=google.compute.instance.IdleResourceRecommender --location=europe-west3-a --project=$(gcloud config get-value project)
+@ services | Find a service from the command line | gcloud
+# Which APIs exist? | By name.
+$ gcloud services list --available --filter="title:pub" --format="table(config.name,config.title)"
+# Which commands exist for it? | The help can be searched.
+$ gcloud help -- pubsub
+$ gcloud help -- "dead letter"
+? Which services does the project use already? | gcloud services list --enabled --format="value(config.name)"
