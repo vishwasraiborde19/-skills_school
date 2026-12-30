@@ -1,0 +1,217 @@
+@ charter | Calculate a business case yourself | py
+# The cash flows | Year 0 is the investment. In thousands of euros.
+$ cf = [-900, 300, 400, 450, 450]
+$ def npv(rate, cf): return sum(c / (1 + rate)**t for t, c in enumerate(cf))
+$ round(npv(0.08, cf), 1)
+~ 408.7
+# At which rate is it zero? | That's the IRR. Halve the interval 60 times.
+$ lo, hi = 0.0, 1.0
+$ for _ in range(60):
+.     mid = (lo + hi) / 2
+.     if npv(mid, cf) > 0: lo = mid
+.     else: hi = mid
+$ f"{lo:.1%}"
+~ '25.6%'
+# What does a year of delay cost? | The same benefits, each one year later.
+$ late = [-900, 0, 300, 400, 450, 450]
+$ round(npv(0.08, cf) - npv(0.08, late), 1)
+~ 96.9
+? What's the NPV if the project costs 200 more? | npv(0.08, [-1100, 300, 400, 450, 450]) gives about 208.7
+@ stakeholders | Channels and small teams | py
+# How many lines? | Every pair is one.
+$ def ch(n): return n * (n - 1) // 2
+$ [ch(n) for n in (5, 9, 14)]
+~ [10, 36, 91]
+# 14 people as two teams of 7 | Each team inside, plus one line between the two.
+$ 2 * ch(7) + 1
+~ 43
+? And as three teams of 5, 5 and 4, each linked with the others? | ch(5) + ch(5) + ch(4) + ch(3) gives 29
+@ estimate | Three points for a whole chain | py
+# The critical chain of the case | Best, likely, worst.
+$ chain = {"A": (8, 10, 18), "C": (20, 25, 42), "E": (8, 10, 18), "G": (4, 5, 9), "H": (2, 2, 4)}
+$ mean = sum((o + 4*m + p) / 6 for o, m, p in chain.values())
+$ sd = sum(((p - o) / 6)**2 for o, m, p in chain.values())**0.5
+$ round(mean, 1), round(sd, 1)
+~ (56.8, 4.5)
+# How likely are 52 days? | For this chain alone, with a normal distribution.
+$ from statistics import NormalDist
+$ f"{NormalDist(mean, sd).cdf(52):.0%}"
+~ '14%'
+# Which date is 80% sure? | Again only for this chain.
+$ round(NormalDist(mean, sd).inv_cdf(0.8), 1)
+~ 60.6
+? Why do you add up the variances and not the standard deviations? | Because delays and gains partly cancel each other out. This only holds if the tasks are independent
+@ schedule | Write your own critical path calculator | py
+# The network | Name, days, predecessors. In an order in which predecessors come first.
+$ tasks = {"A": (10, ""), "B": (18, ""), "C": (25, "A"), "D": (15, "AB"), "E": (10, "CD"), "F": (8, "C"), "G": (5, "EF"), "H": (2, "G")}
+# Forward and backward | Maximum on the way there, minimum on the way back.
+$ def cpm(tasks):
+.     ef, ls = {}, {}
+.     for t, (d, pre) in tasks.items(): ef[t] = max((ef[p] for p in pre), default=0) + d
+.     end = max(ef.values())
+.     for t in reversed(tasks):
+.         succ = [s for s in tasks if t in tasks[s][1]]
+.         ls[t] = min((ls[s] for s in succ), default=end) - tasks[t][0]
+.     return end, {t: ls[t] - ef[t] + tasks[t][0] for t in tasks}
+$ cpm(tasks)
+~ (52, {'A': 0, 'B': 2, 'C': 0, 'D': 2, 'E': 0, 'F': 2, 'G': 0, 'H': 0})
+# The link comes 6 days late | See how the zeros move.
+$ cpm({**tasks, "B": (24, "")})
+~ (56, {'A': 4, 'B': 0, 'C': 4, 'D': 0, 'E': 0, 'F': 6, 'G': 0, 'H': 0})
+# Two more people for C | 4 days shorter, but what does the end do?
+$ cpm({**tasks, "C": (21, "A")})
+~ (50, {'A': 2, 'B': 0, 'C': 2, 'D': 0, 'E': 0, 'F': 4, 'G': 0, 'H': 0})
+? By how much can C be shortened before more brings nothing? | By 2 days. Then the path through B and D also takes 50 days
+@ risk | 10,000 projects | py
+# The three points | The same eight tasks, now with ranges.
+$ import random; random.seed(1)
+$ R = {"A": (8, 10, 18, ""), "B": (14, 18, 40, ""), "C": (20, 25, 42, "A"), "D": (11, 15, 25, "AB"), "E": (8, 10, 18, "CD"), "F": (5, 8, 15, "C"), "G": (4, 5, 9, "EF"), "H": (2, 2, 4, "G")}
+# One run | Each task draws a duration.
+$ def run():
+.     ef = {}
+.     for t, (o, m, p, pre) in R.items(): ef[t] = max((ef[x] for x in pre), default=0) + random.triangular(o, p, m)
+.     return ef["H"]
+$ runs = sorted(run() for _ in range(10_000))
+# When will it be finished? | The value below which 50, 80 and 95% of the runs lie.
+$ [round(runs[int(10_000 * q)]) for q in (0.5, 0.8, 0.95)]
+~ [65, 70, 75]
+# And the plan? | Share of the runs with 52 days or less.
+$ f"{sum(r <= 52 for r in runs) / 10_000:.1%}"
+~ '0.5%'
+? Give B the range (14, 18, 20), as with the VPN. What changes? | Start again with random.seed(1) and the new range: the 80% value falls from 70 to 67 days, because the second chain holds up the load test less often
+@ quality | A control chart in six lines | py
+# Measure when it runs well | Twelve deployments, in minutes.
+$ from statistics import mean, stdev
+$ base = [14, 16, 13, 15, 17, 15, 12, 16, 14, 18, 15, 15]
+$ m, s = mean(base), stdev(base)
+$ round(m, 1), round(m - 3*s, 1), round(m + 3*s, 1)
+~ (15, 10.0, 20.0)
+# New values | What's outside?
+$ new = [16, 17, 16, 18, 17, 16, 17, 23]
+$ [x for x in new if not m - 3*s <= x <= m + 3*s]
+~ [23]
+# Seven in a row above the mean? | No single value is remarkable, but the series is.
+$ any(all(x > m for x in new[i:i+7]) for i in range(len(new) - 6))
+~ True
+? Why isn't the limit 18, if the customer allows 18 minutes at most? | That's a specification limit. Control limits come only from the process itself
+@ procurement | Where's the point of total assumption? | py
+# The contract | Target cost, target profit, ceiling, buyer's share. In thousands.
+$ TC, TP, CEIL, SHARE = 1000, 100, 1250, 0.7
+$ def price(cost): return min(CEIL, cost + TP + (1 - SHARE) * (TC - cost))
+$ [(c, round(price(c)), round(price(c) - c)) for c in (900, 1000, 1100, 1200, 1300)]
+~ [(900, 1030, 130), (1000, 1100, 100), (1100, 1170, 70), (1200, 1240, 40), (1300, 1250, -50)]
+# The formula | And a check: the price there is exactly the ceiling.
+$ pta = (CEIL - (TC + TP)) / SHARE + TC
+$ round(pta, 1), round(price(pta), 1)
+~ (1214.3, 1250)
+? At what cost does the supplier make neither profit nor loss? | At 1,250: from the PTA on, the price stays at 1,250
+@ scrum | A forecast with real numbers | py
+# The last eight sprints | Finished points. 120 are left.
+$ import random; random.seed(1)
+$ past = [18, 24, 21, 26, 19, 25, 20, 23]
+$ def sprints(left):
+.     n = 0
+.     while left > 0: left -= random.choice(past); n += 1
+.     return n
+$ runs = [sprints(120) for _ in range(10_000)]
+# How likely is it after n sprints? | Not one number, but a curve.
+$ {n: f"{sum(r <= n for r in runs) / 10_000:.0%}" for n in (5, 6, 7)}
+~ {5: '6%', 6: '97%', 7: '100%'}
+? What do you tell the sponsor? | "Six sprints are likely, seven are practically certain, if nothing is added"
+@ flow | Little's law and full calendars | py
+# Open work and time | 6 items a week are finished.
+$ {wip: wip / 6 for wip in (28, 24, 12, 9)}
+~ {28: 4.666666666666667, 24: 4.0, 12: 2.0, 9: 1.5}
+# Simulate a queue | One team, random arrivals, on average one day of work per item.
+$ import random; random.seed(1)
+$ def wait(load, n=200_000):
+.     t = free = total = 0
+.     for _ in range(n):
+.         t += random.expovariate(load); start = max(t, free); total += start - t; free = start + random.expovariate(1)
+.     return total / n
+$ {p: round(wait(p), 1) for p in (0.5, 0.8, 0.9)}
+~ {0.5: 1.0, 0.8: 4.0, 0.9: 9.4}
+? What does the theory say for 50, 80 and 90%? | load / (1 − load): 1, 4 and 9 days. The simulation comes close to it
+@ evm | A control report from four numbers | py
+# The state on day 26 | In thousands of euros.
+$ BAC, PV, EV, AC = 800, 400, 340, 425
+$ {"CV": EV - AC, "SV": EV - PV, "CPI": EV / AC, "SPI": EV / PV}
+~ {'CV': -85, 'SV': -60, 'CPI': 0.8, 'SPI': 0.85}
+# Three forecasts | It goes on like this. It was a one-off. Cost and date both press.
+$ round(BAC / (EV / AC)), AC + BAC - EV, round(AC + (BAC - EV) / (EV / AC * EV / PV))
+~ (1000, 885, 1101)
+# Can the budget still be kept? | The efficiency needed from now on.
+$ round((BAC - EV) / (BAC - AC), 2)
+~ 1.23
+# The delay in days | Earned schedule, with even spending over 52 days.
+$ round(26 - EV / BAC * 52, 1)
+~ 3.9
+? What's the ETC in the first forecast? | EAC − AC = 1,000 − 425 = 575
+@ change | A decision log that can be searched | linux
+# Three entries | A text file in Git is enough for a start.
+$ cat > decisions.csv <<'END'
+. id,day,decision,by,days,cost
+. CR-11,14,Extra export for merchants,Lena,5,17600
+. CR-14,17,No dark mode,Sponsor,0,0
+. CR-17,20,Second encryption after cutover,Board,2,12000
+. END
+# What have changes cost so far? | Added up, not felt.
+$ awk -F, 'NR>1 {d+=$5; c+=$6} END {print d " days, " c " EUR"}' decisions.csv
+~ 7 days, 29600 EUR
+# Who decided on encryption? | The question from week 12.
+$ grep -i encryption decisions.csv | cut -d, -f1,2,4
+~ CR-17,20,Board
+- rm decisions.csv
+? Which column would you add first? | The reason. In half a year, nobody will remember it
+@ benefits | Find double counting | py
+# Three profiles | Which budget line does each want to lower?
+$ B = [("Payments", "night shift", 210), ("Payments", "licences", 90), ("Platform", "night shift", 300), ("Automation", "night shift", 170), ("Automation", "rework", 30)]
+$ sum(x[2] for x in B)
+~ 800
+# Who counts the same line? | More than one project per line.
+$ from collections import defaultdict
+$ L = defaultdict(list)
+$ for p, line, v in B: L[line].append((p, v))
+$ {k: v for k, v in L.items() if len(v) > 1}
+~ {'night shift': [('Payments', 210), ('Platform', 300), ('Automation', 170)]}
+# Compare with the budget | The night shift costs 210 in total.
+$ 210 + 90 + 30
+~ 330
+? Who should own the benefit "night shift"? | The head of operations, once, for the whole programme
+@ portfolio | Order by WSJF | py
+# Cost of delay and size | Per week of waiting, and in weeks of work.
+$ W = {"X Payments": (26, 8), "Y Certificates": (21, 3), "Z Warehouse": (26, 13)}
+$ def lost(order):
+.     t = total = 0
+.     for i in order: t += W[i][1]; total += t * W[i][0]
+.     return total
+# By value or by WSJF? | Lost value until everything's finished.
+$ by_size = sorted(W, key=lambda i: -W[i][0] / W[i][1])
+$ by_size, lost(by_size)
+~ (['Y Certificates', 'X Payments', 'Z Warehouse'], 973)
+# Is there anything better? | Try all six orders.
+$ from itertools import permutations
+$ sorted((lost(o), [x[0] for x in o]) for o in permutations(W))
+~ [(973, ['Y', 'X', 'Z']), (1063, ['X', 'Y', 'Z']), (1103, ['Y', 'Z', 'X']), (1258, ['X', 'Z', 'Y']), (1298, ['Z', 'Y', 'X']), (1388, ['Z', 'X', 'Y'])]
+? When is this order not possible? | When X can't begin without Z, for example. Then the dependency decides first
+@ pminternals | Read a plan file and find pinned tasks | py
+# A small plan in the exchange format of Microsoft Project | Two tasks, one link.
+$ xml = """<Project xmlns="http://schemas.microsoft.com/project"><Tasks>
+. <Task><UID>2</UID><Name>B Network link</Name><Duration>PT144H0M0S</Duration><ConstraintType>0</ConstraintType></Task>
+. <Task><UID>4</UID><Name>D Data replica</Name><Duration>PT120H0M0S</Duration><ConstraintType>2</ConstraintType>
+. <PredecessorLink><PredecessorUID>2</PredecessorUID><Type>1</Type><LinkLag>4800</LinkLag></PredecessorLink></Task>
+. </Tasks></Project>"""
+$ import re, xml.etree.ElementTree as ET
+$ N = {"p": "http://schemas.microsoft.com/project"}
+$ T = ET.fromstring(xml).findall(".//p:Task", N)
+# Durations | Working hours, so divide by 8.
+$ {t.findtext("p:Name", None, N): int(re.match(r"PT(\d+)H", t.findtext("p:Duration", None, N))[1]) / 8 for t in T}
+~ {'B Network link': 18.0, 'D Data replica': 15.0}
+# Who's pinned? | Everything that isn't 0 (as soon as possible).
+$ [t.findtext("p:Name", None, N) for t in T if t.findtext("p:ConstraintType", "0", N) != "0"]
+~ ['D Data replica']
+# The link | Type 1 is finish-to-start, the lag is in tenths of a minute.
+$ l = T[1].find("p:PredecessorLink", N)
+$ ["FF", "FS", "SF", "SS"][int(l.findtext("p:Type", None, N))], int(l.findtext("p:LinkLag", None, N)) / 10 / 60
+~ ('FS', 8.0)
+? How do you get such a file from your own plan? | In the desktop version of Microsoft Project: File → Save As → XML. Then ET.parse("plan.xml") instead of the text

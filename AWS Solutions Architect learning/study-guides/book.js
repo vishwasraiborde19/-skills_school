@@ -9,7 +9,7 @@ const SECTIONS=[
   ["Design and data","Drawing systems that grow, then Kafka, MongoDB, Redis and Elasticsearch from the inside",["sysdesign-guide","kafka-guide","mongodb-guide","redis-guide","elastic-guide","datasys-guide","dataeng-guide"]],
   ["Trust and operations","Who may do what, how to protect it, and how to keep it running",["identity-guide","cloudsec-guide","sre-guide"]],
   ["Machine learning and AI","From the first model to AI in a customer's company",["mlops-guide","ai-fde-guide"]],
-  ["Architecture","Designing for whole companies",["solarch-guide","togaf-guide"]]];
+  ["Architecture and delivery","Designing for whole companies, and leading the projects and programmes that build it",["solarch-guide","togaf-guide","pm-guide"]]];
 module.exports=()=>{
   let issues=0;const warn=m=>{issues++;console.log("  [book] "+m);};
   const read=f=>fs.readFileSync(path.join(dir,f),"utf8"),strip=t=>String(t).replace(/<[^>]+>/g,"").replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").trim();

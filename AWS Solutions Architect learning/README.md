@@ -1,8 +1,8 @@
 # Knowledge Base
 
-22 study guides in one knowledge base, with 1,548 step-by-step animations: AWS, Google Cloud, Kubernetes, containers,
+23 study guides in one knowledge base, with 1,589 step-by-step animations: AWS, Google Cloud, Kubernetes, containers,
 Terraform, Linux, networking, Python, system design, data, SRE, cloud security, identity, MLOps,
-AI engineering, solution architecture and TOGAF.
+AI engineering, solution architecture, TOGAF, and project and programme management.
 
 ## Read it
 
